@@ -61,7 +61,7 @@
     done: (files) => { const heads = files.map((f) => f + ':'); return Object.keys(data.q).filter((k) => heads.some((h) => k.startsWith(h))).length; },
     review: () => Object.keys(data.q).filter((k) => data.q[k] !== 'k'),
     any: () => Object.keys(data.q).length > 0,
-    reset() { ['cm:progress', 'go_blanks_progress'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to clear */ } }); location.reload(); },
+    reset() { ['cm:progress', 'go_blanks_progress', 'dsa-marks', 'dsa-random'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to clear */ } }); location.reload(); },
   };
   const GRADES = { k: 'Knew it', p: 'Partly', m: 'Missed it' };
 

@@ -186,3 +186,4 @@ pre,code,.blank,.diff,.editor textarea{font-variant-ligatures:none}
 #doc>.mute:first-of-type::first-letter,details.q .mute:first-child::first-letter{text-transform:uppercase}
 .problems a{overflow-wrap:anywhere}.problems td:nth-child(3){flex:none}
 [tabindex="-1"]:focus{outline:none}
+.maplink{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-top:40px}.maplink h2{font-size:24px}.maplink p{margin-top:6px;color:#c3d0da}.maplink .btn{background:var(--sun);border-color:var(--sun);color:#10202e}

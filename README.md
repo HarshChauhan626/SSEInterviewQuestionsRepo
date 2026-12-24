@@ -16,6 +16,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | --- | --- |
 | `index.html` | Dashboard |
 | `questions-viewer.html`, `dsa-questions-viewer.html` | Practice view for questions and DSA problems (`assets/practice.js`) |
+| `dsa-pattern-map.html` | 98 DSA patterns with step-through diagrams (`assets/pattern-map.js`, `assets/pattern-map.css`) |
 | `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |
 | `codechecker.html`, `golang-fill-blanks.html` | Code from memory, Go drills |
 | `markdownreader.html` | Guides and notes from `docs/` |

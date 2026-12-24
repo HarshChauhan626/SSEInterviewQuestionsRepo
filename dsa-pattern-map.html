@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA pattern map - Code Monsoon</title>
+<meta name="description" content="98 DSA patterns drawn like a metro map. Step through each one with your own input, then test yourself on naming the pattern.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/pattern-map.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('dsa')</script>
+<section class="hero" id="main"><div class="wrap">
+<div><h1>DSA pattern map</h1>
+<p>Eleven lines, 98 stations. Each station is one pattern: how to spot it, the problem with test cases, a diagram you can step through with your own input, pseudocode that lights up line by line, and an explanation in simple words.</p>
+<p class="now" id="now">Tap any station on the map to run a BFS from it.</p><p><button class="rnd big">Random station</button></p></div>
+<svg id="map" viewBox="0 0 400 306" role="img" aria-label="Metro map with eleven coloured lines: arrays, strings, stacks and queues, linked lists, trees, tries, graphs, heaps, class design, backtracking and DP. Tapping a station runs breadth-first search and numbers every station by its distance."></svg>
+</div></section>
+<div id="solo" hidden><span id="s-info" aria-live="polite"></span><button id="s-prev">Back</button><button id="s-next">Next random</button><button id="s-exit">Exit</button></div>
+<nav class="bar" aria-label="Sections"><div class="wrap scroll" id="nav"></div></nav>
+<section class="cues wrap" id="spot"><h2>The question says this, you reach for that</h2>
+<p>Most of the work in an interview is this lookup. Cover the right side and say the pattern out loud.</p>
+<ul id="cues"></ul></section>
+<section class="idx" id="all"><div class="wrap"><h2>All 98 stations</h2>
+<p>Turn on recall mode to hide every line of pseudocode, then write it from memory and tap a line to check. Mark each station as you go: a full dot is solid, a yellow dot is shaky. "Random station" shows them one at a time with no repeats, and uses only the set you have switched on. Short on time? "Start here" keeps the 51 stations behind the Blind 75 list plus the basics, and leaves backtracking and DP for later.</p>
+<div class="tools"><button class="rnd">Random station</button><button id="recall" aria-pressed="false">Recall mode</button><button id="core" aria-pressed="false">Start here</button><button id="only" aria-pressed="false">Only shaky</button><span id="score"></span></div>
+<div id="strips"></div></div></section>
+<section class="cov wrap" id="coverage"><h2>138 of 150 common interview problems have a station</h2>
+<p>Checked against the public <a href="https://neetcode.io/practice/practice/neetcode150">NeetCode 150</a> list, problem by problem. The 12 without one are hard DP or one-off tricks that rarely repeat.</p>
+<p>A station means the main idea is here. You still have to solve a few of each yourself. Open a row to see which problem belongs where.</p>
+<div id="cov"></div></section>
+<main id="lines"></main>
+<section class="mix" id="mix-match"><div class="wrap"><h2>Interchanges: mix and match</h2>
+<p>Harder questions are usually two stations joined together. Learn the joins and they stop looking new.</p>
+<div id="mix"></div></div></section>
+<section class="drill wrap" id="drill"><h2>Name the pattern</h2>
+<div id="q"><p class="ask" id="ask"></p><div id="opts"></div><p id="why"></p><div class="row"><span id="tally"></span><button id="next">Next question</button></div></div></section>
+<script>CM.footer()</script>
+<script src="assets/catalog.js"></script>
+<script src="assets/pattern-map.js"></script>
+<script>
+// Link each line to its problem sets on this site.
+{
+const SETS = { arrays: ['dsaeasytomedium', 'twopointer', 'slidingwindow', 'prefixsum', 'binarysearch'], strings: ['strings'], 'stacks-queues': ['queue', 'monotonicstack'], 'linked-lists': ['linkedlist'], trees: ['trees'], tries: ['trie'], graphs: ['graph', 'disjoinset'], 'heaps-greedy': ['heap', 'intervals', 'greedy'], backtracking: ['recursion', 'backtracking'], 'dp-basics': ['dp'] };
+for (const [line, sets] of Object.entries(SETS)) document.querySelector(`#${line} .band .wrap`).insertAdjacentHTML('beforeend', `<div class="practise">${sets.map((id) => CATALOG.dsa.find((d) => d.id === id)).map((d) => `<a href="dsa-questions-viewer.html?t=${d.id}">${d.name}: ${d.n} problems</a>`).join('')}</div>`);
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+</script>
+</body>
+</html>

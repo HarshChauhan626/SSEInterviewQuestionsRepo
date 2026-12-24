@@ -5,6 +5,8 @@
   const app = $('#app'), params = new URLSearchParams(location.search);
   const isDsa = document.body.dataset.kind === 'dsa';
   const review = params.has('review');
+  // Each DSA set and its place on the pattern map
+  const MAP = { dsaeasytomedium: 'arrays', strings: 'strings', twopointer: 'opposite-ends', slidingwindow: 'fixed-window', prefixsum: 'prefix-sum', binarysearch: 'binary-search', linkedlist: 'linked-lists', queue: 'stacks-queues', monotonicstack: 'monotonic-stack', recursion: 'backtracking', backtracking: 'backtracking', trees: 'trees', trie: 'tries', heap: 'top-k', intervals: 'merge-intervals', greedy: 'furthest-reach', graph: 'graphs', disjoinset: 'union-find', dp: 'dp-basics' };
 
   // Old links used ?topic=questions-data/kafka.json
   const oldFile = (/([\w-]+)\.json$/.exec(params.get('topic') || '') || [])[1];
@@ -38,7 +40,7 @@
   else if (!review) { const next = order.findIndex((q) => !progress.of(q.ref)); i = next < 0 ? 0 : next; }
 
   app.innerHTML = `<div class="pbar"><div class="wrap"><strong>${esc(name)}</strong><span class="right" id="count"></span></div><div class="pline"><i id="line"></i></div></div>
-    <div class="wrap practice"><main id="main"><div class="tools"><button class="link" id="mode"></button><button class="link" id="mix">Shuffle</button><span class="mute small keys"><kbd>Space</kbd> show answer &nbsp;<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade &nbsp;<kbd>←</kbd> <kbd>→</kbd> move</span></div><div id="stage"></div></main>
+    <div class="wrap practice"><main id="main"><div class="tools"><button class="link" id="mode"></button><button class="link" id="mix">Shuffle</button>${isDsa && MAP[id] ? `<a class="link" href="dsa-pattern-map.html#${MAP[id]}">See the patterns step by step</a>` : ''}<span class="mute small keys"><kbd>Space</kbd> show answer &nbsp;<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade &nbsp;<kbd>←</kbd> <kbd>→</kbd> move</span></div><div id="stage"></div></main>
     <aside aria-label="Question list"><label class="field"><span>Find a question</span><input type="search" id="find" autocomplete="off"></label>
     <div class="chips" style="margin-top:12px">${[['all', 'All'], ['new', 'New'], ['due', 'To review']].map(([k, l]) => `<button class="chip" data-f="${k}">${l}</button>`).join('')}</div><ol class="qlist" id="qlist"></ol></aside></div>`;
 

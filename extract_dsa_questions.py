@@ -332,11 +332,11 @@ def extract_questions_from_md(filepath):
 
         questions.append({
             "id": len(questions) + 1,
-            "question": question_text,
+            "question": re.sub(r'^[🟢🟡🔴]\s*', '', question_text),
             "leetcode_link": generate_leetcode_link(question_text),
             "level": level,
             "priority": priority,
-            "problem": nodes["problem"],
+            "problem": re.sub(r'^\*\*Problem:\*\*\s*', '', nodes["problem"]),
             "intuition": nodes["intuition"],
             "code": nodes["code"],
             "test_cases": nodes["test_cases"],
