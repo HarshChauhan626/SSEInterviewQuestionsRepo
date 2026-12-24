@@ -20,6 +20,8 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `visual-*.html` | Animated guides. Each has its own script in `assets/visual/`; they share `assets/visual-guide.css` |
 | `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |
 | `codechecker.html`, `golang-fill-blanks.html` | Code from memory, Go drills |
+| `login.html`, `account.html` | Working login for one user (`assets/account.js`). Change it with `node scripts/set-login.mjs <username>`. No page is locked behind it |
+| `signup.html`, `forgot-password.html`, `reset-password.html`, `verify-email.html`, `contact.html` | Placeholders. They send and save nothing |
 | `markdownreader.html` | Guides and notes from `docs/` |
 | `assets/shell.css` | Colours, type, header and footer |
 | `assets/site.css`, `assets/site.js` | Shared page styles and helpers |

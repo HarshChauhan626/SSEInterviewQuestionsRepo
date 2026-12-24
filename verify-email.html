@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify your email - Code Monsoon</title>
+<meta name="description" content="Verify your email address.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('')</script>
+<main id="main" class="sun auth"><div class="box">
+<h1>Verify your email</h1>
+<p>Enter the 6-digit code from the email.</p>
+<p class="soon">Email verification is not available yet.</p>
+<form class="form" data-say="Email verification is not available yet. Nothing was sent.">
+<div class="field"><span><label for="code">Code</label></span><input type="text" id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6 digits" required></div>
+<p class="say" role="status"></p>
+<button class="btn" type="submit">Verify email</button>
+</form>
+<div class="alt"><a class="link" href="signup.html">Back to sign up</a><a class="link" href="login.html">Log in</a></div>
+</div></main>
+<script>CM.footer()</script>
+<script src="assets/account.js"></script>
+</body>
+</html>

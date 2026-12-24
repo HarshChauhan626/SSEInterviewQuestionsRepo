@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in - Code Monsoon</title>
+<meta name="description" content="Log in to Code Monsoon.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('')</script>
+<main id="main" class="sun auth"><div class="box">
+<h1>Log in</h1>
+<p>Welcome back to Code Monsoon.</p>
+
+<form class="form" id="login" novalidate>
+<div class="field"><span><label for="username">Username</label></span><input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+<div class="field"><span><label for="password">Password</label></span><span class="pw"><input type="password" id="password" name="password" autocomplete="current-password" required><button type="button" aria-label="Show password">Show</button></span></div>
+<div class="row between"><label class="check"><input type="checkbox" name="keep" checked> Keep me logged in</label><a class="link" href="forgot-password.html">Forgot password?</a></div>
+<p class="say" role="status"></p>
+<button class="btn" type="submit">Log in</button>
+</form>
+<div class="alt"><a class="link" href="signup.html">Create an account</a></div>
+</div></main>
+<script>CM.footer()</script>
+<script src="assets/login.js"></script>
+<script src="assets/account.js"></script>
+</body>
+</html>

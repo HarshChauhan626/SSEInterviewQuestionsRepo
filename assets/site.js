@@ -28,17 +28,29 @@
   const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return url.endsWith('.md') ? r.text() : r.json(); };
   const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
 
+  // ── Who is logged in ─────────────────────────────────────
+  // "Keep me logged in" uses localStorage, otherwise the login ends with the tab. No page is locked behind it.
+  const user = {
+    get() { const u = store.get('cm:user'); if (u?.name) return u; try { return JSON.parse(sessionStorage.getItem('cm:user')); } catch (e) { return null; } },
+    set(name, keep) { if (keep) store.set('cm:user', { name }); else try { sessionStorage.setItem('cm:user', JSON.stringify({ name })); } catch (e) { /* private mode */ } },
+    clear() { [() => localStorage, () => sessionStorage].forEach((s) => { try { s().removeItem('cm:user'); } catch (e) { /* nothing to clear */ } }); },
+  };
+
   // ── Header and footer ────────────────────────────────────
   const drop = '<svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C12 1 2 12.2 2 18.8A10 10 0 0 0 22 18.8C22 12.2 12 1 12 1Z" fill="#1c55d4"/><path d="M8.5 14.5 13.5 19 8.5 23.5" fill="none" stroke="#ffc42e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const NAV = [['topics', 'Topics', 'index.html#topics'], ['dsa', 'DSA', 'dsa-questions-viewer.html'], ['test', 'Tests', 'custom-test.html'], ['code', 'Code', 'codechecker.html'], ['guides', 'Guides', 'markdownreader.html']];
   function header(current) {
-    const el = document.createElement('header');
+    const el = document.createElement('header'), me = user.get();
     el.className = 'cm-head';
     el.innerHTML = `<a class="cm-skip" href="#main">Skip to content</a><div class="cm-bar"><a class="cm-logo" href="index.html">${drop}Code Monsoon</a>
-      <nav class="cm-nav" aria-label="Main">${NAV.map(([id, label, to]) => `<a href="${to}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav><button type="button"></button></div>`;
+      <nav class="cm-nav" aria-label="Main">${NAV.map(([id, label, to]) => `<a href="${to}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav><button type="button"></button><a class="cm-user" href="${me ? 'account.html' : 'login.html'}">${me ? esc(me.name) : 'Log in'}</a></div>`;
     document.currentScript.replaceWith(el);
     const btn = $('button', el);
-    const label = () => { btn.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; };
+    const label = () => {
+      const dark = root.dataset.theme === 'dark', text = dark ? 'Light mode' : 'Dark mode';
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'}</svg><span>${text}</span>`;
+      btn.setAttribute('aria-label', text);
+    };
     label();
     btn.onclick = () => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); store.set('cm:theme', root.dataset.theme); label(); document.dispatchEvent(new Event('cm:theme')); };
     system.addEventListener('change', () => { if (!store.get('cm:theme')) { setTheme(system.matches ? 'dark' : 'light'); label(); document.dispatchEvent(new Event('cm:theme')); } });
@@ -46,7 +58,7 @@
   function footer() {
     const el = document.createElement('footer');
     el.className = 'cm-foot';
-    el.innerHTML = '<div><span>Code Monsoon. Interview practice for software engineers.</span><a href="scenariobasedsystemdesignquestions.html">Scenarios</a><a href="systemdesign.html">System design examples</a><a href="systemdesignterminology.html">Glossary</a><a href="golang-fill-blanks.html">Go drills</a></div>';
+    el.innerHTML = '<div><span>Code Monsoon. Interview practice for software engineers.</span><a href="scenariobasedsystemdesignquestions.html">Scenarios</a><a href="systemdesign.html">System design examples</a><a href="systemdesignterminology.html">Glossary</a><a href="golang-fill-blanks.html">Go drills</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>';
     document.currentScript.replaceWith(el);
   }
 
@@ -174,5 +186,5 @@
       .map(([id, ref, title]) => ({ title, where: id === 'dsa' ? 'DSA' : topic(id).name, href: (id === 'dsa' ? `dsa-questions-viewer.html?t=${ref.slice(4).split(':')[0]}` : practiceUrl(id)) + '&q=' + encodeURIComponent(ref) }));
   }
 
-  window.CM = { store, esc, inline, shuffle, $, $$, num, plural, get, typing, header, footer, progress, GRADES, topic, questions, quiz, md, highlight, enhance, front, back, gradeButtons, topicTable, gauges, search, practiceUrl, visuals };
+  window.CM = { store, user, esc, inline, shuffle, $, $$, num, plural, get, typing, header, footer, progress, GRADES, topic, questions, quiz, md, highlight, enhance, front, back, gradeButtons, topicTable, gauges, search, practiceUrl, visuals };
 })();

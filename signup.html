@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up - Code Monsoon</title>
+<meta name="description" content="Create a Code Monsoon account.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('')</script>
+<main id="main" class="sun auth"><div class="box">
+<h1>Create an account</h1>
+<p>You do not need one to practise. Every question and guide is open to everyone.</p>
+<p class="soon">Sign-up is not open yet. This form does not send or save anything.</p>
+<form class="form" data-say="Sign-up is not open yet. Nothing was sent or saved.">
+<div class="field"><span><label for="email">Email</label></span><input type="email" id="email" name="email" autocomplete="email" required></div>
+<div class="field"><span><label for="username">Username</label></span><input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+<div class="field"><span><label for="password">Password</label></span><span class="pw"><input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required><button type="button" aria-label="Show password">Show</button></span><small>At least 10 characters</small></div>
+<p class="say" role="status"></p>
+<button class="btn" type="submit">Create account</button>
+</form>
+<div class="alt"><a class="link" href="login.html">I have an account</a><a class="link" href="verify-email.html">I have a code</a></div>
+</div></main>
+<script>CM.footer()</script>
+<script src="assets/account.js"></script>
+</body>
+</html>

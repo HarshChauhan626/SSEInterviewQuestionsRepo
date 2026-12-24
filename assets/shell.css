@@ -32,6 +32,8 @@ html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
 .cm-nav a[aria-current]{background:var(--soft);font-weight:650}
 .cm-head button{margin-left:auto;font:500 15px/1 var(--sans);height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer;white-space:nowrap}
 .cm-head button:hover{background:var(--soft)}
+.cm-head button svg{display:none}
+.cm-head .cm-user{display:inline-flex;align-items:center;height:44px;padding:0 18px;margin-left:-18px;border-radius:10px;background:var(--btn);color:var(--on-btn);font-weight:600;font-size:15px;white-space:nowrap}
 .cm-foot{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
 .cm-foot>div{max-width:1288px;margin:0 auto;padding:28px 24px;display:flex;flex-wrap:wrap;gap:8px 28px}
 .cm-foot span:first-child{margin-right:auto}
@@ -42,6 +44,8 @@ html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
   .cm-nav{order:3;width:calc(100% + 32px);margin:8px -16px 0;padding:0 8px;overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:none}
   .cm-nav a{padding:12px 10px;border-radius:0;flex:1 0 auto;text-align:center;font-size:15px}
   .cm-nav a[aria-current]{background:none;box-shadow:inset 0 -3px var(--ink)}
+  .cm-head .cm-user{margin-left:8px;max-width:128px;display:block;line-height:44px;overflow:hidden;text-overflow:ellipsis;padding:0 14px}
   .cm-foot>div{padding:24px 16px}.cm-foot span:first-child{width:100%}
 }
+@media(max-width:480px){.cm-head button{padding:0;width:44px;display:grid;place-items:center}.cm-head button svg{display:block}.cm-head button span{display:none}}
 @media print{.cm-head,.cm-foot{display:none}}

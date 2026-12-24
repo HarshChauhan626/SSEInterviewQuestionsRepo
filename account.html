@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account - Code Monsoon</title>
+<meta name="description" content="Your Code Monsoon account.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('')</script>
+<main id="main" class="wrap sec">
+<div class="row between"><div><p class="mute">Logged in as</p><h1 id="me"></h1></div><button class="btn line" id="logout">Log out</button></div>
+<div class="facts" id="facts"></div>
+<h2 style="margin-bottom:14px">Settings</h2>
+<div id="settings"><div class="set"><div><b>Profile</b><span>Name and email</span></div><button class="btn line sm" data-soon="Editing your profile">Edit</button></div><div class="set"><div><b>Password</b><span>Change the password you log in with</span></div><button class="btn line sm" data-soon="Changing your password">Change</button></div><div class="set"><div><b>Email reminders</b><span>A nudge when questions are due for review</span></div><button class="btn line sm" data-soon="Email reminders">Turn on</button></div><div class="set"><div><b>Delete account</b><span>Remove your account and its data</span></div><button class="btn line sm" data-soon="Deleting your account">Delete</button></div></div>
+<p id="soon" role="status" style="min-height:28px;margin-top:12px"></p>
+<p class="mute" style="margin-top:12px">Your progress is saved in this browser only. It does not move to other devices yet.</p>
+</main>
+<script>CM.footer()</script>
+<script src="assets/account.js"></script>
+</body>
+</html>
