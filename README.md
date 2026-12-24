@@ -37,7 +37,10 @@ python3 extract_questions.py
 python3 extract_dsa_questions.py
 node convert_terminology.js
 node scripts/build-catalog.mjs
+node scripts/stamp-assets.mjs
 node scripts/check-site.mjs
 ```
+
+Run `stamp-assets.mjs` after any change in `assets/`, so visitors get the new styles and scripts at once.
 
 `build-catalog.mjs` counts the real content, so the numbers on the site are always right. Progress is kept in the visitor's browser (`localStorage`).
