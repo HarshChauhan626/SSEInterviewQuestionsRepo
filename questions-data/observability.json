@@ -3,7 +3,7 @@
   "description": "Logging, metrics, tracing, OpenTelemetry, alerting, and incident response",
   "icon": "📊",
   "accent": "#c084fc",
-  "source": "observability.md",
+  "source": "observabilityqna.md",
   "questions": [
     {
       "id": 1,

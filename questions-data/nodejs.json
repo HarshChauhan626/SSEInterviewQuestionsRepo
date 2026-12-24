@@ -49,8 +49,8 @@
     },
     {
       "id": 8,
-      "question": "Event Loop & Async",
-      "answer": "### 9. What is the event loop?\nThe event loop is the mechanism that allows Node.js to perform **non-blocking I/O** despite being single-threaded. It continuously checks if the call stack is empty, then picks up callbacks from queues and pushes them onto the stack for execution. It is the heart of Node.js's async model.",
+      "question": "What is the event loop?",
+      "answer": "The event loop is the mechanism that allows Node.js to perform **non-blocking I/O** despite being single-threaded. It continuously checks if the call stack is empty, then picks up callbacks from queues and pushes them onto the stack for execution. It is the heart of Node.js's async model.",
       "images": []
     },
     {
@@ -181,8 +181,8 @@
     },
     {
       "id": 30,
-      "question": "Node.js Architecture",
-      "answer": "### 31. Explain Node.js architecture\nNode.js architecture has these layers:\n- **JavaScript code** — Your application code.\n- **Node.js core APIs** — Built-in modules (`fs`, `http`, `path`, etc.).\n- **Node.js bindings (C/C++)** — Bridges JS and the underlying C++ libraries.\n- **V8** — Executes JavaScript.\n- **libuv** — Provides the event loop, thread pool, and async I/O abstraction.\n- **OS** — System-level I/O (file system, networking, DNS).",
+      "question": "Explain Node.js architecture",
+      "answer": "Node.js architecture has these layers:\n- **JavaScript code** — Your application code.\n- **Node.js core APIs** — Built-in modules (`fs`, `http`, `path`, etc.).\n- **Node.js bindings (C/C++)** — Bridges JS and the underlying C++ libraries.\n- **V8** — Executes JavaScript.\n- **libuv** — Provides the event loop, thread pool, and async I/O abstraction.\n- **OS** — System-level I/O (file system, networking, DNS).",
       "images": []
     },
     {
@@ -313,8 +313,8 @@
     },
     {
       "id": 52,
-      "question": "File System (fs)",
-      "answer": "### 54. What is the fs module?\nThe `fs` (File System) module is a **built-in Node.js module** that provides APIs to interact with the file system — reading, writing, deleting, renaming files and directories, watching for changes, and more.",
+      "question": "What is the fs module?",
+      "answer": "The `fs` (File System) module is a **built-in Node.js module** that provides APIs to interact with the file system — reading, writing, deleting, renaming files and directories, watching for changes, and more.",
       "images": []
     },
     {
@@ -445,8 +445,8 @@
     },
     {
       "id": 74,
-      "question": "Process & OS",
-      "answer": "### 78. What is the process object?\n`process` is a **global object** in Node.js providing information and control over the current Node.js process — environment variables, command-line args, stdin/stdout, exit codes, memory usage, and lifecycle events.",
+      "question": "What is the process object?",
+      "answer": "`process` is a **global object** in Node.js providing information and control over the current Node.js process — environment variables, command-line args, stdin/stdout, exit codes, memory usage, and lifecycle events.",
       "images": []
     },
     {

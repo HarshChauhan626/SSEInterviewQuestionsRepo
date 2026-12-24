@@ -1,275 +1,166 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dev Notes — Coming Soon</title>
-  <meta name="description" content="A focused knowledge base for DSA, system design, backend engineering, and interview preparation. Coming Soon.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    :root {
-      --bg: #05070a;
-      --surface: #0a0d14;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #e8edf5;
-      --text-muted: #8b95a8;
-      --accent: #6c8cff;
-      --accent-glow: rgba(108, 140, 255, 0.3);
-      --gradient-text: linear-gradient(135deg, #6c8cff 0%, #a78bfa 50%, #22d3a6 100%);
-    }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Noise Texture */
-    body::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      opacity: 0.03;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      pointer-events: none;
-    }
-
-    /* Ambient Glowing Blobs */
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      z-index: 0;
-      opacity: 0.4;
-      animation: float 10s ease-in-out infinite alternate;
-    }
-    
-    .blob-1 {
-      width: 600px; height: 600px;
-      top: -200px; left: -100px;
-      background: radial-gradient(circle, rgba(108,140,255,0.2) 0%, transparent 70%);
-      animation-delay: 0s;
-    }
-    
-    .blob-2 {
-      width: 500px; height: 500px;
-      bottom: -150px; right: -100px;
-      background: radial-gradient(circle, rgba(34,211,166,0.15) 0%, transparent 70%);
-      animation-delay: -5s;
-    }
-    
-    .blob-3 {
-      width: 400px; height: 400px;
-      top: 30%; left: 60%;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%);
-      animation-duration: 12s;
-    }
-
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(30px, -30px) scale(1.05); }
-    }
-
-    /* Container */
-    .container {
-      position: relative;
-      z-index: 10;
-      max-width: 800px;
-      padding: 40px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 32px;
-    }
-
-    /* Badge */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(108, 140, 255, 0.1);
-      border: 1px solid rgba(108, 140, 255, 0.2);
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      box-shadow: 0 0 20px var(--accent-glow);
-      animation: pulse-badge 3s infinite alternate;
-    }
-
-    .badge::before {
-      content: '';
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    @keyframes pulse-badge {
-      0% { box-shadow: 0 0 15px rgba(108, 140, 255, 0.1); }
-      100% { box-shadow: 0 0 30px rgba(108, 140, 255, 0.4); }
-    }
-
-    /* Hero Text */
-    h1 {
-      font-size: clamp(3rem, 8vw, 5rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.04em;
-      color: var(--text);
-      margin: 0;
-    }
-
-    h1 span {
-      background: var(--gradient-text);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: inline-block;
-    }
-
-    p.subtitle {
-      font-size: clamp(1.1rem, 3vw, 1.35rem);
-      color: var(--text-muted);
-      line-height: 1.6;
-      max-width: 650px;
-      margin: 0 auto;
-    }
-
-    /* Features Grid */
-    .features {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 24px;
-    }
-
-    .feature-card {
-      background: rgba(16, 20, 28, 0.6);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      padding: 20px 24px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      min-width: 240px;
-      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-      text-align: left;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(255,255,255,0.2);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-
-    .feature-icon {
-      font-size: 1.8rem;
-      background: rgba(255,255,255,0.05);
-      width: 48px; height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .feature-text h3 {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .feature-text p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* Entry Animation */
-    .animate-up {
-      opacity: 0;
-      transform: translateY(30px);
-      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .delay-1 { animation-delay: 0.1s; }
-    .delay-2 { animation-delay: 0.2s; }
-    .delay-3 { animation-delay: 0.3s; }
-    .delay-4 { animation-delay: 0.4s; }
-
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Monsoon - Practise engineering interviews</title>
+<meta name="description" content="Practise backend, system design, DSA and AI interviews one question at a time. Free, with full answers and quizzes.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
 </head>
 <body>
+<script>CM.header('')</script>
+<main id="main">
+<section class="sun"><div class="wrap hero" id="hero"></div></section>
 
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-
-  <div class="container">
-    <div class="badge animate-up">Coming Soon</div>
-    
-    <h1 class="animate-up delay-1">
-      The ultimate resource for<br>
-      <span>Software Engineers.</span>
-    </h1>
-    
-    <p class="subtitle animate-up delay-2">
-      A meticulously curated knowledge base designed to help you master algorithms, system design, and backend engineering. Get ready to ace your next interview.
-    </p>
-
-    <div class="features animate-up delay-3">
-      <div class="feature-card">
-        <div class="feature-icon">🏗️</div>
-        <div class="feature-text">
-          <h3>System Design</h3>
-          <p>Scenarios, diagrams & patterns</p>
-        </div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">💻</div>
-        <div class="feature-text">
-          <h3>Algorithms & DSA</h3>
-          <p>Comprehensive notes & logic puzzles</p>
-        </div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">📝</div>
-        <div class="feature-text">
-          <h3>Interactive Quizzes</h3>
-          <p>Test your backend engineering skills</p>
-        </div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🎯</div>
-        <div class="feature-text">
-          <h3>Interview Q&A</h3>
-          <p>2900+ questions across 20 topics</p>
-        </div>
-      </div>
-    </div>
+<section class="wrap sec" id="topics">
+  <div class="row between" style="align-items:end">
+    <h2>Topics</h2>
+    <label class="field" style="flex:0 1 380px"><span>Search topics and questions</span><input type="search" id="search" placeholder="Try goroutines, indexing or OAuth" autocomplete="off"></label>
   </div>
+  <div class="chips" id="tabs" style="margin:22px 0 10px"></div>
+  <div id="table"></div>
+  <div id="found" aria-live="polite"></div>
+</section>
 
+<section class="storm" id="dsa"><div class="wrap sec">
+  <div class="row between" style="align-items:end;margin-bottom:28px"><h2>DSA patterns in study order</h2><p class="mute" id="dsanote"></p></div>
+  <div class="gauges" id="gauges"></div>
+  <p style="margin-top:24px"><a href="dsa-questions-viewer.html#problems">Browse every problem by difficulty</a></p>
+</div></section>
+
+<section class="wrap sec two" id="test">
+  <div>
+    <h2>Test yourself</h2>
+    <p style="margin:14px 0 24px;max-width:52ch" id="testnote"></p>
+    <div class="row"><a class="btn" href="custom-test.html">Build a test</a><a class="btn line" href="custom-test.html?quick=1">Start a quick 10</a></div>
+  </div>
+  <div>
+    <a class="item" href="codechecker.html"><b>Write code from memory</b><span>Solve a DSA problem against the clock, then compare with the reference solution.</span></a>
+    <a class="item" href="golang-fill-blanks.html"><b>Go syntax drills</b><span id="gonote"></span></a>
+    <a class="item" href="scenariobasedsystemdesignquestions.html"><b>System design scenarios</b><span>38 real-world failures and the decisions that fix them.</span></a>
+  </div>
+</section>
+
+<section style="background:var(--soft)" id="read"><div class="wrap sec">
+  <h2 style="margin-bottom:24px">Guides to read</h2>
+  <div class="three">
+    <a href="markdownreader.html?file=kuberneteslearning.md"><b>Kubernetes</b><span>Pods and networking to EKS, Argo CD and security</span></a>
+    <a href="markdownreader.html?file=observabilitylearning.md"><b>Observability</b><span>Logs, metrics, traces and OpenTelemetry</span></a>
+    <a href="markdownreader.html?file=openstack.md"><b>OpenStack</b><span>Nova, Neutron, Cinder and load balancing</span></a>
+    <a href="apiprotocols.html"><b>GraphQL and gRPC</b><span>Streaming, N+1 problems and interview questions</span></a>
+    <a href="systemdesign.html"><b>System design examples</b><span>Architecture diagrams with a plain walkthrough</span></a>
+    <a href="systemdesignterminology.html"><b>System design glossary</b><span>Terms explained, with diagrams</span></a>
+  </div>
+  <p id="reset" class="small mute" style="margin-top:36px" hidden>Your progress is saved in this browser only. <button class="link small">Clear my progress</button></p>
+</div></section>
+</main>
+<script>CM.footer()</script>
+<script src="assets/catalog.js"></script>
+<script src="assets/vendor/marked.js"></script>
+<script src="assets/vendor/purify.js"></script>
+<script src="assets/vendor/highlight.js"></script>
+<script>
+{
+const { $, esc, num, progress, enhance } = CM, { topics, dsa, totals } = CATALOG;
+const hero = $('#hero'), last = progress.data.last;
+
+// ── The question card at the top ──
+let card = null, open = false;
+function drawCard() {
+  const box = $('#card'); if (!box) return;
+  if (!card) { box.innerHTML = '<p class="mute" role="status">Loading a question…</p>'; return; }
+  const { q, label, count } = card;
+  box.innerHTML = `<div class="row between mute small"><span>${esc(label)}</span><span>${count}</span></div><h2>${esc(q.question)}</h2>` + (open
+    ? `<div class="ans" tabindex="0" aria-label="Answer">${CM.back(q)}</div>${CM.gradeButtons()}`
+    : `<p class="mute">${q.dsa ? 'Plan your approach before you look at the solution.' : 'Say your answer out loud first, then check it.'}</p><div class="push"><button class="btn" id="show" style="width:100%">Show ${q.dsa ? 'solution' : 'answer'}</button></div>`);
+  enhance(box);
+}
+async function nextCard(files, label, from) {
+  card = null; open = false; drawCard();
+  try {
+    const all = (await Promise.all(files.map(CM.questions))).flat();
+    let n = from ? all.findIndex((q) => q.ref === from) : -1;
+    if (n < 0 || progress.of(all[n].ref)) { const later = all.findIndex((q, k) => k > n && !progress.of(q.ref)); n = later >= 0 ? later : Math.max(0, all.findIndex((q) => !progress.of(q.ref))); }
+    card = { q: all[n], label, count: `${n + 1} of ${all.length}`, files }; drawCard();
+  } catch (e) { $('#card').innerHTML = '<p>The question did not load. Check your connection, then reload the page.</p>'; }
+}
+
+// ── First visit ──
+const ROLES = [['Go backend', 'golang'], ['Node.js backend', 'nodejs'], ['.NET backend', 'dotnet'], ['Frontend', 'react'], ['Cloud and platform', 'kubernetes'], ['AI engineer', 'agentic-ai']];
+function newVisitor() {
+  let role = Math.max(0, ROLES.findIndex((r) => r[1] === CM.store.get('cm:role')));
+  hero.innerHTML = `<div><h1>Practise engineering interviews, one question at a time</h1><p class="lead">${num(totals.all)} questions with full answers. Free, no sign-up.</p>
+    <p style="font-weight:650;margin:26px 0 10px">What are you preparing for?</p><div class="chips" id="roles">${ROLES.map((r, k) => `<button class="chip" data-r="${k}">${r[0]}</button>`).join('')}</div><p style="margin-top:24px"><a class="btn" id="start"></a></p></div><div class="qcard" id="card"></div>`;
+  const pick = (k) => { role = k; const t = CM.topic(ROLES[k][1]); CM.$$('[data-r]').forEach((b, n) => b.setAttribute('aria-pressed', n === k)); $('#start').textContent = 'Start with ' + t.name; $('#start').href = CM.practiceUrl(t.id); nextCard(t.files, t.name); };
+  $('#roles').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) { pick(+b.dataset.r); CM.store.set('cm:role', ROLES[role][1]); } };
+  pick(role);
+}
+
+// ── Coming back ──
+function setOf(key) {
+  if (key.startsWith('dsa/')) { const d = dsa.find((x) => x.id === key.slice(4)); return d && { key, name: d.name, files: [key], total: d.n, href: `dsa-questions-viewer.html?t=${d.id}` }; }
+  const t = CM.topic(key); return t && { key, name: t.name, files: t.files, total: t.qa, href: CM.practiceUrl(t.id) };
+}
+function back() {
+  const sets = [...topics.filter((t) => t.qa).map((t) => t.id), ...dsa.map((d) => 'dsa/' + d.id)].map(setOf).map((s) => ({ ...s, done: progress.done(s.files) }));
+  const now = (last && sets.find((s) => s.key === last.key)) || sets.filter((s) => s.done).sort((a, b) => b.done - a.done)[0];
+  hero.classList.add('back');
+  const paint = () => {
+    now.done = progress.done(now.files);
+    const others = sets.filter((s) => s.key !== now.key && s.done && s.done < s.total).sort((a, b) => b.done - a.done).slice(0, 2), due = progress.review().length;
+    $('#left').innerHTML = `<h1>Carry on with ${esc(now.name)}</h1><div class="row" style="margin-top:22px;flex-wrap:nowrap"><div class="meter"><i style="width:${now.done / now.total * 100}%"></i></div><b style="white-space:nowrap">${now.done} of ${now.total} done</b></div>`;
+    $('#resume').innerHTML = `<p style="font-weight:650;margin-bottom:6px">Or switch to</p>${due ? `<a href="questions-viewer.html?review=1"><span>${CM.plural(due, 'question')} to review</span><b>Review</b></a>` : ''}
+      ${others.map((s) => `<a href="${s.href}"><span>${esc(s.name)}, ${s.done} of ${s.total} done</span><b>Resume</b></a>`).join('')}<a href="${now.href}"><span>${esc(now.name)}, full view</span><b>Open</b></a>`;
+  };
+  hero.innerHTML = '<div><div id="left"></div><div class="resume" id="resume" style="margin-top:28px"></div></div><div class="qcard" id="card"></div>';
+  paint(); nextCard(now.files, now.name, last && last.key === now.key ? last.ref : null);
+  back.paint = paint; $('#reset').hidden = false;
+}
+progress.any() || last ? back() : newVisitor();
+
+hero.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !card) return;
+  if (b.id === 'show') { open = true; drawCard(); $('.ans').focus({ preventScroll: true }); }
+  if (b.dataset.g) { const { q, files, label } = card; progress.grade(q.ref, b.dataset.g); back.paint?.(); drawTable(); nextCard(files, label, q.ref); }
+});
+
+// ── Topics and search ──
+const GROUPS = ['All', ...new Set(topics.map((t) => t.group))];
+let group = 'All', all = false, text = '';
+function drawTable() {
+  const words = text.toLowerCase();
+  let list = topics.filter((t) => (group === 'All' || t.group === group) && (!words || (t.name + ' ' + t.about).toLowerCase().includes(words)));
+  if (group === 'All' && !words) list = [...list].sort((a, b) => !!progress.done(b.files) - !!progress.done(a.files));
+  const cut = !all && group === 'All' && !words && list.length > 10;
+  $('#tabs').innerHTML = GROUPS.map((g) => `<button class="chip" aria-pressed="${g === group}">${g}</button>`).join('');
+  $('#table').innerHTML = (list.length ? CM.topicTable(cut ? list.slice(0, 10) : list) : '') + (cut ? `<button class="btn quiet" id="more" style="margin-top:20px">Show all ${topics.length} topics</button>` : '');
+  return list.length;
+}
+$('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { group = b.textContent; drawTable(); [...document.querySelectorAll('#tabs button')].find((x) => x.textContent === group).focus(); } };
+$('#table').onclick = (e) => { if (e.target.id === 'more') { all = true; drawTable(); } };
+let turn = 0;
+$('#search').addEventListener('input', async (e) => {
+  text = e.target.value.trim(); if (text) group = 'All';
+  const topicsFound = drawTable(), mine = ++turn, box = $('#found');
+  if (text.length < 2) { box.innerHTML = ''; return; }
+  try {
+    const hits = await CM.search(text); if (mine !== turn) return;
+    box.innerHTML = hits.length ? `<h3 style="margin:28px 0 10px">Questions</h3><div class="found">${hits.map((h) => `<a href="${esc(h.href)}"><span>${esc(h.title)}</span><span>${esc(h.where)}</span></a>`).join('')}</div>`
+      : topicsFound ? '' : `<p style="padding:20px 0">Nothing matches “${esc(text)}”. Try a shorter word.</p>`;
+  } catch (err) { if (mine === turn) box.innerHTML = '<p style="padding:20px 0">Question search did not load. Check your connection and try again.</p>'; }
+});
+drawTable();
+
+$('#gauges').innerHTML = CM.gauges();
+$('#dsanote').textContent = `${totals.dsa} problems in ${dsa.length} sets. Each gauge fills as you go.`;
+$('#testnote').textContent = `Mix ${num(totals.mcq)} multiple-choice questions with open questions and DSA problems. You get a score and a list of what to fix.`;
+$('#gonote').textContent = `${totals.go} snippets with the keyword missing. Channels, mutexes, goroutines.`;
+$('#reset button').onclick = () => { if (confirm('Clear all your progress, scores and review list in this browser? This cannot be undone.')) progress.reset(); };
+if (location.hash) document.querySelector(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
+}
+</script>
 </body>
 </html>

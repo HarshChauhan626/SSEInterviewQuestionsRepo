@@ -367,7 +367,7 @@
     },
     {
       "id": 61,
-      "question": "gRPC vs REST?",
+      "question": "Grpc vs rest?",
       "answer": "| | REST | gRPC |\n|---|---|---|\n| Protocol | HTTP/1.1, JSON | HTTP/2, Protocol Buffers |\n| Performance | Slower (text, HTTP/1) | Faster (binary, multiplexing) |\n| Contract | OpenAPI (optional) | `.proto` file (required) |\n| Streaming | Limited (SSE/WebSocket) | Native bidirectional streaming |\n| Browser support | Universal | Requires grpc-web proxy |\n| Code generation | Optional | Built-in (`protoc`) |\n| Human readable | Yes | No (binary) |\n| Use case | Public APIs, browser | Internal microservices |\n\n```go\n// gRPC server\ns := grpc.NewServer(grpc.UnaryInterceptor(loggingInterceptor))\npb.RegisterUserServiceServer(s, &UserServer{})\ns.Serve(lis)\n```",
       "images": []
     },

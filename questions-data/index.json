@@ -53,7 +53,7 @@
     "description": "Hands-on Go coding challenges and code-reading questions",
     "icon": "💻",
     "accent": "#10b981",
-    "count": 5
+    "count": 7
   },
   {
     "file": "questions-data/kafka.json",
@@ -77,7 +77,7 @@
     "description": "TCP/IP, HTTP, DNS, TLS, CDN, load balancing, and network protocols",
     "icon": "🔌",
     "accent": "#fb7185",
-    "count": 70
+    "count": 126
   },
   {
     "file": "questions-data/nodejs.json",
@@ -109,7 +109,7 @@
     "description": "React hooks, state management, rendering, Next.js, and Redux",
     "icon": "⚛️",
     "accent": "#38bdf8",
-    "count": 9
+    "count": 147
   },
   {
     "file": "questions-data/securityrelatedtopics.json",
@@ -117,7 +117,7 @@
     "description": "Auth, OAuth2, JWT, RBAC, API security, secrets management, and more",
     "icon": "🔐",
     "accent": "#f87171",
-    "count": 27
+    "count": 48
   },
   {
     "file": "questions-data/systemdesigneventdrivenetc.json",
@@ -149,7 +149,7 @@
     "description": "WebSocket protocol, scaling, security, reliability, and system design",
     "icon": "🔄",
     "accent": "#67e8f9",
-    "count": 60
+    "count": 109
   },
   {
     "file": "questions-data/a2arag.json",

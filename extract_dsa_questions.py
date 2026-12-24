@@ -10,6 +10,7 @@ import json
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DOCS_DIR = os.path.join(BASE_DIR, "docs")
 OUT_DIR = os.path.join(BASE_DIR, "dsa-questions-data")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -346,7 +347,7 @@ def extract_questions_from_md(filepath):
 
 
 def build_json_for_file(md_filename, topic, description, icon, accent):
-    filepath = os.path.join(BASE_DIR, md_filename)
+    filepath = os.path.join(DOCS_DIR, md_filename)
     if not os.path.exists(filepath):
         print(f"  WARNING: File not found: {md_filename}")
         return None
@@ -355,7 +356,7 @@ def build_json_for_file(md_filename, topic, description, icon, accent):
     questions = extract_questions_from_md(filepath)
 
     if md_filename == "dsaeasytomedium.md":
-        pseudo_filepath = os.path.join(BASE_DIR, "dsaeasytomedium_pseudocode.md")
+        pseudo_filepath = os.path.join(DOCS_DIR, "dsaeasytomedium_pseudocode.md")
         if os.path.exists(pseudo_filepath):
             pseudo_qs = extract_questions_from_md(pseudo_filepath)
             for i in range(min(len(questions), len(pseudo_qs))):

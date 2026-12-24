@@ -61,8 +61,8 @@
     },
     {
       "id": 10,
-      "question": "Replication & Replication Lag",
-      "answer": "### 11. What causes replication lag?\n\nReplication lag is the delay between a write being committed on the primary and being applied on replicas. Causes include:\n\n- **High write throughput**: If the primary is writing faster than replicas can apply changes, lag accumulates.\n- **Single-threaded replication**: Traditional MySQL replication applies binlog events serially; parallel replication reduces but doesn't eliminate this.\n- **Network latency / bandwidth**: Cross-region replication inherently has higher latency.\n- **Long-running queries on replicas**: Analytical queries or maintenance tasks on replicas block the replication thread.\n- **Large transactions**: A single large transaction (e.g., bulk INSERT of millions of rows) blocks replication until it fully applies.\n- **Disk I/O bottlenecks**: If the replica's disk is slower, applying WAL/binlog takes longer.\n- **Replica resource constraints**: Running replicas on smaller instances than the primary.",
+      "question": "What causes replication lag?",
+      "answer": "Replication lag is the delay between a write being committed on the primary and being applied on replicas. Causes include:\n\n- **High write throughput**: If the primary is writing faster than replicas can apply changes, lag accumulates.\n- **Single-threaded replication**: Traditional MySQL replication applies binlog events serially; parallel replication reduces but doesn't eliminate this.\n- **Network latency / bandwidth**: Cross-region replication inherently has higher latency.\n- **Long-running queries on replicas**: Analytical queries or maintenance tasks on replicas block the replication thread.\n- **Large transactions**: A single large transaction (e.g., bulk INSERT of millions of rows) blocks replication until it fully applies.\n- **Disk I/O bottlenecks**: If the replica's disk is slower, applying WAL/binlog takes longer.\n- **Replica resource constraints**: Running replicas on smaller instances than the primary.",
       "images": []
     },
     {
@@ -175,8 +175,8 @@
     },
     {
       "id": 29,
-      "question": "Event-Driven Architecture",
-      "answer": "### 31. Event-driven vs request-response architecture?\n\n**Request-response** (synchronous): Service A calls Service B and waits for a response. Simple, easy to debug, immediate feedback. Tightly coupled in time — if B is slow or down, A is affected.\n\n**Event-driven** (asynchronous): Service A publishes an event to a broker; Service B (and C, D...) consume it independently. Services are decoupled in time and space. A doesn't need to know about B.\n\n**When to use event-driven**:\n- Fan-out to multiple consumers (order placed → notify warehouse, email service, analytics).\n- Operations where immediate response isn't required (sending emails, generating reports).\n- Buffering against traffic spikes.\n\n**When request-response is better**:\n- Real-time UX that requires an immediate answer.\n- Simple request/reply where adding a broker is unnecessary complexity.\n- When you need the response to complete the current user flow.",
+      "question": "Event-driven vs request-response architecture?",
+      "answer": "**Request-response** (synchronous): Service A calls Service B and waits for a response. Simple, easy to debug, immediate feedback. Tightly coupled in time — if B is slow or down, A is affected.\n\n**Event-driven** (asynchronous): Service A publishes an event to a broker; Service B (and C, D...) consume it independently. Services are decoupled in time and space. A doesn't need to know about B.\n\n**When to use event-driven**:\n- Fan-out to multiple consumers (order placed → notify warehouse, email service, analytics).\n- Operations where immediate response isn't required (sending emails, generating reports).\n- Buffering against traffic spikes.\n\n**When request-response is better**:\n- Real-time UX that requires an immediate answer.\n- Simple request/reply where adding a broker is unnecessary complexity.\n- When you need the response to complete the current user flow.",
       "images": []
     },
     {
@@ -343,8 +343,8 @@
     },
     {
       "id": 57,
-      "question": "Backpressure & Scaling",
-      "answer": "### 61. What is backpressure?\n\nBackpressure is a flow control mechanism where a downstream system signals to upstream producers to slow down when it's overwhelmed. It propagates the signal of \"I'm at capacity\" back through the call chain.\n\n**Example**: A database can handle 1,000 writes/second. If the application tier is sending 5,000 writes/second, without backpressure the database is overwhelmed. With backpressure, the database (or a queue in front of it) signals: \"slow down, I'm at capacity.\"\n\nBackpressure is the correct long-term solution. The wrong response is to silently drop requests or allow unbounded queue growth (which causes memory exhaustion and delayed failures).",
+      "question": "What is backpressure?",
+      "answer": "Backpressure is a flow control mechanism where a downstream system signals to upstream producers to slow down when it's overwhelmed. It propagates the signal of \"I'm at capacity\" back through the call chain.\n\n**Example**: A database can handle 1,000 writes/second. If the application tier is sending 5,000 writes/second, without backpressure the database is overwhelmed. With backpressure, the database (or a queue in front of it) signals: \"slow down, I'm at capacity.\"\n\nBackpressure is the correct long-term solution. The wrong response is to silently drop requests or allow unbounded queue growth (which causes memory exhaustion and delayed failures).",
       "images": []
     },
     {
@@ -511,8 +511,8 @@
     },
     {
       "id": 85,
-      "question": "Partitioning & Sharding",
-      "answer": "### 91. Partitioning vs sharding?\n\n**Partitioning**: Dividing a single table into multiple physical segments within the **same database instance**. The database engine manages routing transparently. Queries can span all partitions via the same connection.\n\n**Sharding**: Distributing data across **multiple separate database instances** (different servers). The application (or a proxy layer) routes queries to the correct shard. Shards are fully independent.\n\n**Key difference**: Partitioning is vertical/horizontal decomposition within one node; sharding is distributing across many nodes. Sharding provides horizontal scale-out beyond what a single machine can handle.",
+      "question": "Partitioning vs sharding?",
+      "answer": "**Partitioning**: Dividing a single table into multiple physical segments within the **same database instance**. The database engine manages routing transparently. Queries can span all partitions via the same connection.\n\n**Sharding**: Distributing data across **multiple separate database instances** (different servers). The application (or a proxy layer) routes queries to the correct shard. Shards are fully independent.\n\n**Key difference**: Partitioning is vertical/horizontal decomposition within one node; sharding is distributing across many nodes. Sharding provides horizontal scale-out beyond what a single machine can handle.",
       "images": []
     },
     {
@@ -625,8 +625,8 @@
     },
     {
       "id": 104,
-      "question": "Concurrency & Transactions",
-      "answer": "### 111. What causes deadlocks?\n\nA deadlock occurs when two or more transactions are each waiting for a lock held by another transaction in the set, creating a cycle:\n\n- Transaction A holds lock on row 1, waits for row 2.\n- Transaction B holds lock on row 2, waits for row 1.\n- Neither can proceed.\n\n**Common patterns**:\n- **Inconsistent lock ordering**: Transaction A locks rows in order (1, 2); Transaction B locks in order (2, 1). They meet in the middle.\n- **Gap lock + range conflicts**: In MySQL with repeatable read isolation, gap locks can create unexpected deadlocks.\n- **Application-level lock ordering**: Different code paths acquiring the same set of locks in different orders.\n- **Lock escalation**: An operation that starts with row locks escalates to a table lock, conflicting with existing row locks.",
+      "question": "What causes deadlocks?",
+      "answer": "A deadlock occurs when two or more transactions are each waiting for a lock held by another transaction in the set, creating a cycle:\n\n- Transaction A holds lock on row 1, waits for row 2.\n- Transaction B holds lock on row 2, waits for row 1.\n- Neither can proceed.\n\n**Common patterns**:\n- **Inconsistent lock ordering**: Transaction A locks rows in order (1, 2); Transaction B locks in order (2, 1). They meet in the middle.\n- **Gap lock + range conflicts**: In MySQL with repeatable read isolation, gap locks can create unexpected deadlocks.\n- **Application-level lock ordering**: Different code paths acquiring the same set of locks in different orders.\n- **Lock escalation**: An operation that starts with row locks escalates to a table lock, conflicting with existing row locks.",
       "images": []
     },
     {
@@ -685,8 +685,8 @@
     },
     {
       "id": 114,
-      "question": "Data Lifecycle & Evolution",
-      "answer": "### 121. How do you safely evolve schemas?\n\nSchema evolution is one of the highest-risk database operations. Safe evolution principles:\n\n1. **Never rename or drop columns directly** — old application code may still reference them.\n2. **Prefer additive changes**: Adding new columns (with defaults or nullable) is safe because old code ignores them.\n3. **Use the expand-contract pattern** (see Q124) for breaking changes.\n4. **Deploy schema changes before code changes**: The new column exists but old code doesn't use it yet — safe.\n5. **Deploy code changes after**: New code uses the new column — which now exists.\n6. **Clean up old columns last**: After all instances are running new code, drop the old column.\n7. **Test with production-like data**: Migration performance on small dev data doesn't predict behavior on 1B-row tables.",
+      "question": "How do you safely evolve schemas?",
+      "answer": "Schema evolution is one of the highest-risk database operations. Safe evolution principles:\n\n1. **Never rename or drop columns directly** — old application code may still reference them.\n2. **Prefer additive changes**: Adding new columns (with defaults or nullable) is safe because old code ignores them.\n3. **Use the expand-contract pattern** (see Q124) for breaking changes.\n4. **Deploy schema changes before code changes**: The new column exists but old code doesn't use it yet — safe.\n5. **Deploy code changes after**: New code uses the new column — which now exists.\n6. **Clean up old columns last**: After all instances are running new code, drop the old column.\n7. **Test with production-like data**: Migration performance on small dev data doesn't predict behavior on 1B-row tables.",
       "images": []
     },
     {
@@ -799,8 +799,8 @@
     },
     {
       "id": 133,
-      "question": "Reliability & Resiliency",
-      "answer": "### 141. What is graceful degradation?\n\nGraceful degradation means the system continues to function with reduced capabilities when components fail, rather than failing completely.\n\n**Examples**:\n- Search service down → show popular/trending results instead of personalized recommendations.\n- Payment provider timeout → show \"try again shortly\" instead of crashing the checkout flow.\n- Database replicas lagging → serve cached content for non-critical reads rather than returning errors.\n- ML recommendation service down → fall back to rule-based recommendations.\n\n**Implementation**:\n- Define critical vs non-critical features.\n- For non-critical features, implement fallbacks.\n- Use circuit breakers with fallback behavior.\n- Return partial responses rather than complete errors when some dependencies fail.\n\nThe goal: users experience reduced quality, not complete outage.",
+      "question": "What is graceful degradation?",
+      "answer": "Graceful degradation means the system continues to function with reduced capabilities when components fail, rather than failing completely.\n\n**Examples**:\n- Search service down → show popular/trending results instead of personalized recommendations.\n- Payment provider timeout → show \"try again shortly\" instead of crashing the checkout flow.\n- Database replicas lagging → serve cached content for non-critical reads rather than returning errors.\n- ML recommendation service down → fall back to rule-based recommendations.\n\n**Implementation**:\n- Define critical vs non-critical features.\n- For non-critical features, implement fallbacks.\n- Use circuit breakers with fallback behavior.\n- Return partial responses rather than complete errors when some dependencies fail.\n\nThe goal: users experience reduced quality, not complete outage.",
       "images": []
     },
     {
@@ -847,7 +847,7 @@
     },
     {
       "id": 141,
-      "question": "RPO vs RTO?",
+      "question": "Rpo vs rto?",
       "answer": "**RPO (Recovery Point Objective)**: How much data can you afford to lose? The maximum acceptable age of data at recovery.\n- RPO = 0: No data loss (synchronous replication required).\n- RPO = 1 hour: Can lose up to 1 hour of data (hourly backups are sufficient).\n\n**RTO (Recovery Time Objective)**: How long can the system be down? The maximum acceptable time from failure to recovery.\n- RTO = 5 minutes: Must be back online within 5 minutes.\n- RTO = 4 hours: 4-hour outage is acceptable.\n\n**Relationship to cost**: Lower RPO/RTO = higher cost. Achieving RPO = 0 requires synchronous replication; RTO = 0 requires active-active deployment. Not every system needs this.\n\n**Setting targets**: Define per service, not globally. Your billing service may need RPO = 0 / RTO = 5 minutes. Your analytics dashboard may be fine with RPO = 24 hours / RTO = 4 hours.",
       "images": []
     },

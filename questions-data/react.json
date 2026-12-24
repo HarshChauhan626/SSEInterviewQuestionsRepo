@@ -7,56 +7,884 @@
   "questions": [
     {
       "id": 1,
-      "question": "React Rendering & Performance",
-      "answer": "### 1. What triggers a re-render in React?\n\n- `setState` / `useState` setter called\n- Parent component re-renders (and child doesn’t memoize)\n- Context value changes\n- `useReducer` dispatch\n\n### 2. How to optimize React performance?\n\n- `React.memo` for components with stable props\n- `useMemo` / `useCallback` for expensive values and callbacks\n- Virtualize long lists (`react-window` / `react-virtual`)\n- Code split with `React.lazy` + `Suspense`\n- Avoid deeply nested context that changes frequently\n- Move state down / colocate state\n\n### 3. What is memoization?\n\nMemoization caches the result of a function for given inputs, returning the cached result when the same inputs appear again — trading memory for speed.\n\n### 4. Explain React.memo\n\n`React.memo` is a HOC that wraps a component and shallowly compares props. If props haven’t changed, React skips re-rendering the component.\n\n```jsx\nconst MyComp = React.memo(({ name }) => <div>{name}</div>);\n```\n\n### 5. Difference between controlled and uncontrolled components?\n\n|               |Controlled              |Uncontrolled       |\n|---------------|------------------------|-------------------|\n|Source of truth|React state             |DOM (via ref)      |\n|Value access   |`value` prop            |`ref.current.value`|\n|Validation     |Easy — in change handler|Harder             |\n\n### 6. What is prop drilling?\n\nProp drilling is passing data through multiple intermediate components that don’t need it, just to reach a deeply nested child. Solved by Context API, Redux, or component composition.\n\n### 7. How do you avoid unnecessary renders?\n\n- Wrap components in `React.memo`\n- Stabilize callbacks with `useCallback`\n- Memoize computed values with `useMemo`\n- Split context into smaller, focused providers\n- Use state management that only re-renders subscribed components\n\n### 8. Explain lazy loading in React\n\n`React.lazy` lets you dynamically import a component, so its code is only loaded when it’s first rendered.\n\n```jsx\nconst Chart = React.lazy(() => import('./Chart'));\n```\n\n### 9. What is code splitting?\n\nCode splitting breaks the JS bundle into smaller chunks loaded on demand. React supports it via `React.lazy` + `Suspense`, and bundlers (Webpack, Vite) split at dynamic `import()` boundaries.\n\n### 10. Explain Suspense\n\n`Suspense` shows a fallback UI while waiting for lazy-loaded components (or async data in React 18+) to resolve.\n\n```jsx\n<Suspense fallback={<Spinner />}>\n  <Chart />\n</Suspense>\n```\n\n### 11. What are Higher Order Components (HOC)?\n\nA HOC is a function that takes a component and returns an enhanced component. Used for cross-cutting concerns: authentication guards, analytics, theming.\n\n```js\nconst withAuth = (Comp) => (props) =>\n  isLoggedIn ? <Comp {...props} /> : <Redirect to=\"/login\" />;\n```\n\n### 12. Render props vs HOC?\n\nBoth share logic between components, but render props pass a function as a prop instead of wrapping. Render props are more flexible and avoid HOC naming collisions, but can lead to “callback hell” nesting. Custom hooks have largely replaced both patterns.\n\n### 13. What is Context API?\n\nContext provides a way to share values (theme, user, locale) across the component tree without prop drilling. Created with `createContext`, provided with `<Context.Provider>`, and consumed with `useContext`.\n\n### 14. Context API vs Redux?\n\n|           |Context API                       |Redux                             |\n|-----------|----------------------------------|----------------------------------|\n|Best for   |Low-frequency global data         |Complex, frequently-changing state|\n|DevTools   |No                                |Excellent                         |\n|Middleware |No                                |Yes (thunk, saga)                 |\n|Boilerplate|Low                               |Medium (RTK reduces it)           |\n|Performance|Re-renders all consumers on change|Selective re-renders via selectors|\n\n### 15. What are error boundaries?\n\nError boundaries are class components that implement `componentDidCatch` and `getDerivedStateFromError` to catch JavaScript errors in their child tree and display a fallback UI instead of crashing the whole app. (No hook equivalent yet.)",
+      "question": "What is React and why is it used?",
+      "answer": "React is a JavaScript library built by Meta for building user interfaces, primarily single-page applications. It is used because it enables component-based architecture (reusable UI pieces), efficient DOM updates via a Virtual DOM, a large ecosystem, and a declarative programming model that makes UI state predictable.",
       "images": []
     },
     {
       "id": 2,
-      "question": "Forms & Events",
-      "answer": "### 1. How does event handling work in React?\n\nReact attaches a single event listener at the root (event delegation) rather than on individual nodes. Handlers receive a `SyntheticEvent` and are written as camelCase props.\n\n```jsx\n<button onClick={handleClick}>Click</button>\n```\n\n### 2. What is Synthetic Event?\n\nA `SyntheticEvent` is React’s cross-browser wrapper around the native browser event. It normalizes behavior across browsers and pools event objects for performance. Access native event via `e.nativeEvent`.\n\n### 3. Controlled vs uncontrolled forms?\n\n**Controlled**: form values live in React state; every change goes through `onChange`. **Uncontrolled**: values live in the DOM, accessed via refs. Controlled forms are easier to validate and submit; uncontrolled forms are simpler for basic file inputs.\n\n### 4. How do you validate forms?\n\n- Manual: validate in `onChange` or `onSubmit`, store errors in state\n- Libraries: **React Hook Form** (performant, minimal re-renders), **Formik** + **Yup** (schema-based)\n\n### 5. Prevent default behavior in React?\n\nCall `e.preventDefault()` inside the event handler, just as in plain JS.\n\n```jsx\n<form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>\n```\n\n### 6. How to handle multiple inputs in forms?\n\nUse a single state object and a shared handler that reads the input `name` attribute:\n\n```js\nconst [form, setForm] = useState({ email: '', password: '' });\nconst handleChange = (e) =>\n  setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));\n```",
+      "question": "What is Virtual DOM?",
+      "answer": "The Virtual DOM is a lightweight, in-memory JavaScript representation of the real DOM. React maintains this tree and uses it to compute the minimal set of changes needed before touching the actual browser DOM.",
       "images": []
     },
     {
       "id": 3,
-      "question": "Next.js Basics",
-      "answer": "### 1. What is Next.js?\n\nNext.js is a React framework by Vercel that adds server-side rendering, static generation, file-based routing, API routes, image optimization, and more — turning React into a full-stack solution out of the box.\n\n### 2. Advantages of Next.js over React?\n\n- Built-in SSR, SSG, and ISR\n- File-based routing (no router config)\n- API routes (backend in the same repo)\n- Automatic code splitting\n- Image, font, and script optimization\n- Better SEO by default\n\n### 3. What is file-based routing?\n\nEvery file inside `app/` (or `pages/`) automatically becomes a route. No router configuration needed. `app/about/page.tsx` → `/about`.\n\n### 4. Difference between React Router and Next.js routing?\n\nReact Router is a client-side library you configure manually. Next.js routing is file-system based, supports server rendering, nested layouts, parallel routes, and intercepting routes — far more powerful for production apps.\n\n### 5. What is App Router?\n\nThe App Router (introduced in Next.js 13) uses the `app/` directory and enables React Server Components, nested layouts, streaming, and the `use` cache primitives. It is the current recommended approach.\n\n### 6. Difference between App Router and Pages Router?\n\n|                      |App Router                 |Pages Router                          |\n|----------------------|---------------------------|--------------------------------------|\n|Directory             |`app/`                     |`pages/`                              |\n|Default component type|Server Component           |Client Component                      |\n|Layouts               |Nested, persistent         |`_app.tsx` only                       |\n|Data fetching         |`async` components, `fetch`|`getServerSideProps`, `getStaticProps`|\n|Streaming             |Yes                        |No                                    |\n\n### 7. What are layouts in Next.js?\n\nA `layout.tsx` file wraps all pages in its segment and persists across navigations (no re-mount). Layouts can be nested, enabling shared UI (sidebars, navbars) at different route levels.\n\n### 8. What are server components?\n\nServer Components render exclusively on the server. They can directly access databases, file systems, and secrets without shipping any JS to the client. They are the default in the App Router.\n\n### 9. What are client components?\n\nClient Components are marked with `\"use client\"` and run in the browser. They are needed for interactivity (event handlers, hooks, browser APIs). Their JS is bundled and sent to the client.\n\n### 10. Difference between server and client components?\n\n|                   |Server Component|Client Component          |\n|-------------------|----------------|--------------------------|\n|Runs on            |Server only     |Browser (+ server for SSR)|\n|Can use hooks      |No              |Yes                       |\n|Bundle contribution|None            |Yes                       |\n|Data access        |Direct (DB, fs) |Via API                   |\n|Directive          |None (default)  |`\"use client\"`            |",
+      "question": "Difference between DOM and Virtual DOM?",
+      "answer": "|                   |Real DOM                  |Virtual DOM              |\n|-------------------|--------------------------|-------------------------|\n|Location           |Browser memory            |JS heap                  |\n|Update cost        |Expensive (reflow/repaint)|Cheap (JS object diffing)|\n|Direct manipulation|Yes                       |No — synced by React     |",
       "images": []
     },
     {
       "id": 4,
-      "question": "Data Fetching (Next.js)",
-      "answer": "### 1. How does data fetching work in Next.js?\n\nIn the App Router, Server Components are `async` functions that `await fetch()` directly. Next.js extends the native `fetch` with caching and revalidation options. Client Components use hooks (`useEffect`, SWR, React Query).\n\n### 2. Difference between getServerSideProps, getStaticProps, and getStaticPaths?\n\n- `getStaticProps` — runs at build time, generates static HTML\n- `getStaticPaths` — used with `getStaticProps` for dynamic routes; defines which paths to pre-render\n- `getServerSideProps` — runs on every request, always fresh\n  *(These are Pages Router APIs; the App Router replaces them with async Server Components.)*\n\n### 3. How do server components fetch data?\n\nDirectly with `async/await` — no API layer needed:\n\n```js\nasync function Page() {\n  const data = await db.query('SELECT * FROM posts');\n  return <PostList posts={data} />;\n}\n```\n\n### 4. How do you cache API calls in Next.js?\n\nNext.js extends `fetch` with a `cache` option:\n\n- `fetch(url, { cache: 'force-cache' })` — cache indefinitely (SSG behaviour)\n- `fetch(url, { cache: 'no-store' })` — never cache (SSR behaviour)\n- `fetch(url, { next: { revalidate: 60 } })` — ISR behaviour (revalidate every 60 s)\n\n### 5. What is revalidation?\n\nRevalidation is the process of refreshing a cached response after a time-to-live expires (time-based) or when explicitly triggered via `revalidatePath()` / `revalidateTag()` (on-demand). It keeps static content fresh without full redeploys.",
+      "question": "What are React components?",
+      "answer": "Components are independent, reusable pieces of UI. They accept inputs (props) and return JSX describing what should appear on screen. Everything in a React app is built from components.",
       "images": []
     },
     {
       "id": 5,
-      "question": "API & Backend Features (Next.js)",
-      "answer": "### 1. What are API routes?\n\nAPI routes are server-side endpoints defined as files in `app/api/**/route.ts`. They export HTTP method handlers and run on the server, allowing you to build a backend within the Next.js project.\n\n```ts\n// app/api/users/route.ts\nexport async function GET() {\n  return Response.json({ users });\n}\n```\n\n### 2. How do middleware work in Next.js?\n\n`middleware.ts` at the project root runs before every matched request — used for auth checks, redirects, header manipulation, A/B testing. It runs on the **Edge Runtime** for ultra-low latency.\n\n### 3. What is edge runtime?\n\nA lightweight, V8-based runtime (no Node.js APIs) that runs on CDN edge nodes globally. It has near-zero cold start and minimal latency, but limited APIs (no `fs`, limited `crypto`).\n\n### 4. Difference between edge and node runtime?\n\n|              |Edge                |Node                         |\n|--------------|--------------------|-----------------------------|\n|Location      |CDN edge            |Single-region server         |\n|Cold start    |Near zero           |Higher                       |\n|APIs available|Limited             |Full Node.js                 |\n|Use case      |Auth, redirects, A/B|DB queries, heavy computation|\n\n### 5. How do you implement authentication in Next.js?\n\nCommon approaches:\n\n- **NextAuth.js / Auth.js** — handles OAuth, credentials, sessions\n- **Clerk / Supabase Auth** — managed auth services\n- **Custom JWTs** — sign tokens in API routes, store in `httpOnly` cookies\n  Middleware is used to protect routes by checking session/token before render.\n\n### 6. How do cookies work in Next.js?\n\nUse the `cookies()` helper from `next/headers` in Server Components and Route Handlers. For client-side, use `document.cookie` or libraries like `js-cookie`. Always use `httpOnly` + `secure` + `SameSite` flags for auth cookies.\n\n### 7. How do you secure APIs?\n\n- Validate and sanitize all input\n- Authenticate via JWT or session cookie on every protected route\n- Use CORS headers to restrict origins\n- Rate-limit endpoints\n- Never expose secrets — use environment variables\n- CSRF protection for mutations",
+      "question": "Difference between functional and class components?",
+      "answer": "|              |Functional     |Class            |\n|--------------|---------------|-----------------|\n|Syntax        |JS function    |ES6 class        |\n|State         |`useState` hook|`this.state`     |\n|Lifecycle     |`useEffect`    |lifecycle methods|\n|`this` keyword|Not needed     |Required         |\n|Performance   |Slightly better|Slightly heavier |\n\nFunctional components are the modern standard.",
       "images": []
     },
     {
       "id": 6,
-      "question": "Performance & Optimization (Next.js)",
-      "answer": "### 1. How does image optimization work in Next.js?\n\nThe `<Image>` component from `next/image` automatically serves modern formats (WebP/AVIF), resizes to the required dimensions, lazy-loads by default, and prevents layout shift with reserved dimensions.\n\n### 2. What is dynamic import?\n\n`next/dynamic` is Next.js’s wrapper around `React.lazy` that also supports SSR control:\n\n```js\nconst Chart = dynamic(() => import('./Chart'), { ssr: false });\n```\n\n### 3. What is route prefetching?\n\nNext.js automatically prefetches linked pages when the `<Link>` component is visible in the viewport, so navigation feels instant. Disable with `prefetch={false}`.\n\n### 4. How does Next.js improve SEO?\n\n- SSR/SSG delivers fully-rendered HTML to crawlers\n- `<head>` metadata via the Metadata API\n- `<Image>` prevents layout shift (good CLS)\n- Fast TTFB improves Core Web Vitals\n- Built-in sitemap/robots support\n\n### 5. How does Next.js handle caching?\n\nNext.js has four cache layers:\n\n1. **Request Memoization** — deduplicates same `fetch` in one render pass\n1. **Data Cache** — persists `fetch` responses across requests (revalidatable)\n1. **Full Route Cache** — caches rendered HTML/RSC payloads at build time\n1. **Router Cache** — client-side cache of visited route segments\n\n### 6. How to reduce bundle size?\n\n- Use `dynamic()` imports for heavy components\n- Audit with `@next/bundle-analyzer`\n- Tree-shake large libraries (use specific imports)\n- Replace heavy libraries with lighter alternatives\n- Enable `experimental.optimizePackageImports` for common packages\n\n### 7. What are common Next.js performance issues?\n\n- Large third-party scripts blocking render\n- Not using `<Image>` for images\n- Over-fetching data in Server Components\n- Missing `loading.tsx` causing blocking waterfalls\n- Client Components higher up the tree than necessary",
+      "question": "What are props in React?",
+      "answer": "Props (short for properties) are read-only data passed from a parent component to a child. They allow components to be configurable and reusable. Props flow **downward** (parent → child) and cannot be modified by the receiving component.",
       "images": []
     },
     {
       "id": 7,
-      "question": "Async Handling (Redux)",
-      "answer": "### 1. How do you handle API calls in Redux?\n\nWith Redux Toolkit: use `createAsyncThunk` to wrap the API call and `extraReducers` in the slice to handle `pending`, `fulfilled`, and `rejected` states. For complex flows, RTK Query eliminates most of this boilerplate entirely.\n\n### 2. What is middleware?\n\nMiddleware is a function that intercepts dispatched actions before they reach the reducer. It can log, cancel, delay, or transform actions, and is where async logic lives.\n\n### 3. What is Redux Thunk?\n\nThunk middleware allows you to dispatch **functions** (thunks) instead of plain action objects. The function receives `dispatch` and `getState`, enabling async logic like API calls.\n\n```js\nconst fetchData = () => async (dispatch) => {\n  dispatch(loading());\n  const data = await api.get();\n  dispatch(loaded(data));\n};\n```\n\n### 4. Difference between Thunk and Saga?\n\n|                   |Redux Thunk               |Redux Saga                     |\n|-------------------|--------------------------|-------------------------------|\n|Paradigm           |Async functions / Promises|Generator functions            |\n|Learning curve     |Low                       |High                           |\n|Complex async flows|Difficult                 |Excellent                      |\n|Testing            |Harder                    |Easy (effects are descriptions)|\n|Bundle size        |Tiny                      |Larger                         |\n\n### 5. When would you use Saga over Thunk?\n\n- Complex async flows: race conditions, cancellation, retry logic\n- Long-running background tasks\n- When you need fine-grained control over concurrent requests\n- When testability of async logic is a priority",
+      "question": "What is state?",
+      "answer": "State is mutable data managed **within** a component. When state changes, React re-renders the component. In functional components, state is managed with the `useState` hook.\n\n```js\nconst [count, setCount] = useState(0);\n```",
       "images": []
     },
     {
       "id": 8,
-      "question": "Redux + React",
-      "answer": "### 1. Explain useSelector\n\n`useSelector` reads a value from the Redux store and subscribes the component to it. The component re-renders only when the selected value changes.\n\n```js\nconst count = useSelector((state) => state.counter.value);\n```\n\n### 2. Explain useDispatch\n\n`useDispatch` returns the store’s `dispatch` function, letting you send actions from a component.\n\n```js\nconst dispatch = useDispatch();\ndispatch(increment());\n```\n\n### 3. What causes Redux-connected components to re-render?\n\nA component re-renders when the value returned by its `useSelector` callback changes (via reference equality). If the selector returns a new object/array on every call (even with same data), the component re-renders unnecessarily.\n\n### 4. How do you optimize Redux performance?\n\n- Write granular selectors that return primitives or stable references\n- Use `shallowEqual` as the second argument to `useSelector` for object comparisons\n- Memoize selectors with Reselect\n- Normalize state shape to avoid deep nesting and duplicated data\n\n### 5. What is selector memoization?\n\nSelector memoization caches a selector’s output and recomputes it only when its input selectors return new values — preventing unnecessary re-renders when unrelated state changes.\n\n### 6. Explain Reselect\n\nReselect is a library for creating memoized selectors. `createSelector` takes input selectors and a result function; it only recomputes when inputs change.\n\n```js\nconst selectTotal = createSelector(\n  [selectItems],\n  (items) => items.reduce((sum, i) => sum + i.price, 0)\n);\n```",
+      "question": "Difference between props and state?",
+      "answer": "|                  |Props                 |State                 |\n|------------------|----------------------|----------------------|\n|Ownership         |Passed from parent    |Owned by the component|\n|Mutability        |Read-only             |Mutable via setter    |\n|Triggers re-render|When parent re-renders|When setter is called |",
       "images": []
     },
     {
       "id": 9,
-      "question": "Scenario-Based Questions",
-      "answer": "### 1. How would you optimize a slow React application?\n\nProfile with React DevTools Profiler to identify expensive renders → memoize components (`React.memo`) and values (`useMemo`) → virtualize long lists → code split heavy routes → move state closer to where it’s used → avoid anonymous functions/objects in JSX props.\n\n### 2. How would you handle authentication in Next.js?\n\nUse Auth.js (NextAuth): configure providers, store session in a signed `httpOnly` cookie, protect routes in `middleware.ts` by checking the session, expose session to Server Components via `auth()`, and use `useSession` in Client Components.\n\n### 3. How would you structure a large React project?\n\n```\nsrc/\n  features/          # feature-based modules (auth, cart, profile)\n    auth/\n      components/\n      hooks/\n      store/\n  shared/            # reusable across features\n    components/\n    hooks/\n    utils/\n  app/               # root providers, router\n```\n\nFeature-based colocation over type-based (`all components/`, `all hooks/`) for scalability.\n\n### 4. When would you choose Context API over Redux?\n\nFor infrequently updated global data (theme, locale, user preferences) in a small-to-medium app without complex async state or DevTools requirements.\n\n### 5. How would you avoid prop drilling?\n\n- Context API for global/shared data\n- Component composition (pass components as children/props)\n- Redux or Zustand for complex shared state\n- Custom hooks to encapsulate data fetching close to usage\n\n### 6. Explain a difficult bug you solved in React.\n\n*Example answer framework:* Stale closure in a `useEffect` caused a WebSocket message handler to always read the initial state value. Debugged with `console.log` inside the handler showing stale data. Fixed by using a `useRef` to hold the latest state value so the closure always read `.current`, and updated the ref on every state change.\n\n### 7. How would you implement infinite scrolling?\n\nUse an `IntersectionObserver` on a sentinel element at the bottom of the list. When the sentinel enters the viewport, fetch the next page and append to the list. Alternatively, use `react-query`’s `useInfiniteQuery` which handles pagination state automatically.\n\n### 8. How would you implement debouncing in search?\n\n```js\nfunction useDebounce(value, delay) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(id);\n  }, [value, delay]);\n  return debounced;\n}\n// Then: useEffect(() => fetchResults(debouncedQuery), [debouncedQuery]);\n```\n\n### 9. How would you prevent unnecessary API calls?\n\n- Debounce/throttle input-triggered calls\n- Cache responses (React Query, SWR, RTK Query) with stale-while-revalidate\n- Deduplicate concurrent identical requests\n- Use `AbortController` to cancel in-flight requests when dependencies change\n- Only fetch when dependencies actually change (useEffect deps)\n\n### 10. How would you manage WebSocket state in React?\n\nCreate a custom hook `useWebSocket` that opens the connection, stores messages in `useRef` or state, and closes on cleanup. Expose message state globally via Context or Redux so any component can subscribe. Use `useRef` for the socket instance to avoid re-creating it on re-renders.\n\n### 11. How would you implement role-based access?\n\nStore the user’s role in auth state (Context or Redux). Create a `<ProtectedRoute role=\"admin\">` wrapper component that checks the role and redirects if unauthorized. In Next.js, also enforce roles in `middleware.ts` on the server before the page is even rendered.\n\n### 12. How would you handle global error handling?\n\n- React Error Boundaries for render errors (wrap page-level components)\n- A global axios/fetch interceptor for API errors → dispatch to an error slice in Redux\n- A toast/notification system connected to that error slice\n- Log errors to a monitoring service (Sentry) in the boundary’s `componentDidCatch`\n\n### 13. How would you implement dark mode globally?\n\nStore preference in `localStorage` (or user profile). Provide it via Context. Apply a `data-theme=\"dark\"` attribute to `<html>` and define CSS custom properties for each theme. Avoid flash of wrong theme by reading `localStorage` in a blocking script before React hydrates.\n\n### 14. How would you optimize Redux store structure?\n\n- Normalize relational data (entities as flat maps, not nested arrays)\n- Split into feature slices\n- Store only serializable, minimal data — derive computed values in selectors\n- Keep UI-only state (modal open, selected tab) local — not in Redux\n\n### 15. How would you cache API responses?\n\nUse RTK Query or React Query — both implement stale-while-revalidate, deduplication, background refetching, and cache invalidation out of the box. For manual caching: store responses in Redux with a timestamp, and skip fetching if `Date.now() - fetchedAt < TTL`.",
+      "question": "What is JSX?",
+      "answer": "JSX (JavaScript XML) is a syntax extension that lets you write HTML-like code inside JavaScript. Babel compiles it to `React.createElement()` calls. It is not required but makes component templates far more readable.\n\n```jsx\nconst el = <h1>Hello</h1>;\n// compiles to:\nconst el = React.createElement('h1', null, 'Hello');\n```",
+      "images": []
+    },
+    {
+      "id": 10,
+      "question": "Why do we use keys in lists?",
+      "answer": "Keys help React identify which items in a list have changed, been added, or removed. They make reconciliation efficient by giving each element a stable identity.\n\n```jsx\nitems.map(item => <li key={item.id}>{item.name}</li>)\n```",
+      "images": []
+    },
+    {
+      "id": 11,
+      "question": "What happens if keys are not unique?",
+      "answer": "React may incorrectly reuse DOM nodes, leading to subtle UI bugs — wrong content displayed, input state mixed between items, or failed animations. Non-unique keys are a silent correctness issue, not just a performance concern.",
+      "images": []
+    },
+    {
+      "id": 12,
+      "question": "What is reconciliation in React?",
+      "answer": "Reconciliation is the process React uses to diff the new Virtual DOM tree against the previous one and determine the minimal DOM operations needed. It uses a heuristic O(n) algorithm: same type → update, different type → unmount & remount, keys → match list items across renders.",
+      "images": []
+    },
+    {
+      "id": 13,
+      "question": "What is React Fiber?",
+      "answer": "Fiber is the internal reimplementation of React’s reconciliation engine (shipped in React 16). It breaks rendering work into small units that can be paused, aborted, or prioritized, enabling **concurrent features** like `Suspense`, `useTransition`, and time-slicing without blocking the main thread.",
+      "images": []
+    },
+    {
+      "id": 14,
+      "question": "What is a Hook?",
+      "answer": "A Hook is a special function (prefixed with `use`) that lets functional components tap into React features like state, lifecycle, context, and more. Hooks replaced the need for class components.",
+      "images": []
+    },
+    {
+      "id": 15,
+      "question": "Explain useState",
+      "answer": "`useState` adds local state to a functional component. It returns the current value and a setter function.\n\n```js\nconst [name, setName] = useState('');\n// setName('Alice') triggers a re-render\n```",
+      "images": []
+    },
+    {
+      "id": 16,
+      "question": "Explain useEffect",
+      "answer": "`useEffect` runs side effects (data fetching, subscriptions, DOM mutations) after render. It accepts a callback and an optional dependency array.\n\n```js\nuseEffect(() => {\n  fetchData();\n}, [userId]); // re-runs when userId changes\n```",
+      "images": []
+    },
+    {
+      "id": 17,
+      "question": "Difference between useEffect and useLayoutEffect?",
+      "answer": "|        |`useEffect`             |`useLayoutEffect`                    |\n|--------|------------------------|-------------------------------------|\n|Timing  |After paint (async)     |After DOM update, before paint (sync)|\n|Use case|API calls, subscriptions|DOM measurements, preventing flicker |\n\nPrefer `useEffect` by default; use `useLayoutEffect` only when you need to read/modify layout before the browser paints.",
+      "images": []
+    },
+    {
+      "id": 18,
+      "question": "What are dependency arrays in useEffect?",
+      "answer": "The dependency array controls when the effect re-runs:\n\n- `[]` — run once on mount\n- `[a, b]` — re-run when `a` or `b` change\n- Omitted — re-run after every render",
+      "images": []
+    },
+    {
+      "id": 19,
+      "question": "What causes infinite re-renders?",
+      "answer": "- Updating state inside `useEffect` without (or with wrong) dependencies\n- Creating a new object/array/function in the dependency array on every render\n- Missing stable references for callbacks passed to child components\n\n```js\n// Bug: new object every render → infinite loop\nuseEffect(() => { setData({}); }, [{}]);\n```",
+      "images": []
+    },
+    {
+      "id": 20,
+      "question": "Explain useMemo",
+      "answer": "`useMemo` memoizes the **result** of an expensive computation, recomputing only when dependencies change.\n\n```js\nconst sorted = useMemo(() => heavySort(list), [list]);\n```",
+      "images": []
+    },
+    {
+      "id": 21,
+      "question": "Explain useCallback",
+      "answer": "`useCallback` memoizes a **function reference**, so the same function object is returned across renders unless dependencies change.\n\n```js\nconst handleClick = useCallback(() => doSomething(id), [id]);\n```",
+      "images": []
+    },
+    {
+      "id": 22,
+      "question": "Difference between useMemo and useCallback?",
+      "answer": "|        |`useMemo`             |`useCallback`                   |\n|--------|----------------------|--------------------------------|\n|Returns |A **value**           |A **function**                  |\n|Use case|Expensive calculations|Stable callbacks for child props|\n\n`useCallback(fn, deps)` is equivalent to `useMemo(() => fn, deps)`.",
+      "images": []
+    },
+    {
+      "id": 23,
+      "question": "Explain useRef",
+      "answer": "`useRef` returns a mutable ref object whose `.current` property persists across renders. Used for:\n\n- Accessing DOM nodes directly\n- Storing values that shouldn’t trigger re-renders (timers, previous values)\n\n```js\nconst inputRef = useRef(null);\ninputRef.current.focus();\n```",
+      "images": []
+    },
+    {
+      "id": 24,
+      "question": "Can changing useRef.current trigger re-render?",
+      "answer": "No. Mutating `.current` does **not** trigger a re-render. This is intentional — refs are an escape hatch for values you want to track without causing UI updates.",
+      "images": []
+    },
+    {
+      "id": 25,
+      "question": "Explain custom hooks",
+      "answer": "Custom hooks are functions starting with `use` that extract and share stateful logic between components. They can call other hooks internally.\n\n```js\nfunction useFetch(url) {\n  const [data, setData] = useState(null);\n  useEffect(() => { fetch(url).then(r => r.json()).then(setData); }, [url]);\n  return data;\n}\n```",
+      "images": []
+    },
+    {
+      "id": 26,
+      "question": "What is hook cleanup?",
+      "answer": "A cleanup function returned from `useEffect` runs before the next effect execution and on unmount — used to cancel subscriptions, timers, or abort controllers.\n\n```js\nuseEffect(() => {\n  const sub = subscribe(id);\n  return () => sub.unsubscribe(); // cleanup\n}, [id]);\n```",
+      "images": []
+    },
+    {
+      "id": 27,
+      "question": "Rules of Hooks?",
+      "answer": "1. Only call hooks **at the top level** (not inside loops, conditions, or nested functions)\n1. Only call hooks **in React functions** (functional components or custom hooks)\n\nThese rules ensure hooks are called in the same order every render, which React relies on for correct state association.",
+      "images": []
+    },
+    {
+      "id": 28,
+      "question": "Explain stale closures in React",
+      "answer": "A stale closure occurs when a hook (usually `useEffect` or `useCallback`) captures a variable from a previous render and continues using it even after the variable has been updated.\n\n```js\n// Bug: count is stale — always 0\nuseEffect(() => {\n  const id = setInterval(() => console.log(count), 1000);\n  return () => clearInterval(id);\n}, []); // missing count in deps\n```\n\nFix: add the variable to the dependency array, or use the functional updater form of `setState`.",
+      "images": []
+    },
+    {
+      "id": 29,
+      "question": "What triggers a re-render in React?",
+      "answer": "- `setState` / `useState` setter called\n- Parent component re-renders (and child doesn’t memoize)\n- Context value changes\n- `useReducer` dispatch",
+      "images": []
+    },
+    {
+      "id": 30,
+      "question": "How to optimize React performance?",
+      "answer": "- `React.memo` for components with stable props\n- `useMemo` / `useCallback` for expensive values and callbacks\n- Virtualize long lists (`react-window` / `react-virtual`)\n- Code split with `React.lazy` + `Suspense`\n- Avoid deeply nested context that changes frequently\n- Move state down / colocate state",
+      "images": []
+    },
+    {
+      "id": 31,
+      "question": "What is memoization?",
+      "answer": "Memoization caches the result of a function for given inputs, returning the cached result when the same inputs appear again — trading memory for speed.",
+      "images": []
+    },
+    {
+      "id": 32,
+      "question": "Explain React.memo",
+      "answer": "`React.memo` is a HOC that wraps a component and shallowly compares props. If props haven’t changed, React skips re-rendering the component.\n\n```jsx\nconst MyComp = React.memo(({ name }) => <div>{name}</div>);\n```",
+      "images": []
+    },
+    {
+      "id": 33,
+      "question": "Difference between controlled and uncontrolled components?",
+      "answer": "|               |Controlled              |Uncontrolled       |\n|---------------|------------------------|-------------------|\n|Source of truth|React state             |DOM (via ref)      |\n|Value access   |`value` prop            |`ref.current.value`|\n|Validation     |Easy — in change handler|Harder             |",
+      "images": []
+    },
+    {
+      "id": 34,
+      "question": "What is prop drilling?",
+      "answer": "Prop drilling is passing data through multiple intermediate components that don’t need it, just to reach a deeply nested child. Solved by Context API, Redux, or component composition.",
+      "images": []
+    },
+    {
+      "id": 35,
+      "question": "How do you avoid unnecessary renders?",
+      "answer": "- Wrap components in `React.memo`\n- Stabilize callbacks with `useCallback`\n- Memoize computed values with `useMemo`\n- Split context into smaller, focused providers\n- Use state management that only re-renders subscribed components",
+      "images": []
+    },
+    {
+      "id": 36,
+      "question": "Explain lazy loading in React",
+      "answer": "`React.lazy` lets you dynamically import a component, so its code is only loaded when it’s first rendered.\n\n```jsx\nconst Chart = React.lazy(() => import('./Chart'));\n```",
+      "images": []
+    },
+    {
+      "id": 37,
+      "question": "What is code splitting?",
+      "answer": "Code splitting breaks the JS bundle into smaller chunks loaded on demand. React supports it via `React.lazy` + `Suspense`, and bundlers (Webpack, Vite) split at dynamic `import()` boundaries.",
+      "images": []
+    },
+    {
+      "id": 38,
+      "question": "Explain Suspense",
+      "answer": "`Suspense` shows a fallback UI while waiting for lazy-loaded components (or async data in React 18+) to resolve.\n\n```jsx\n<Suspense fallback={<Spinner />}>\n  <Chart />\n</Suspense>\n```",
+      "images": []
+    },
+    {
+      "id": 39,
+      "question": "What are Higher Order Components (HOC)?",
+      "answer": "A HOC is a function that takes a component and returns an enhanced component. Used for cross-cutting concerns: authentication guards, analytics, theming.\n\n```js\nconst withAuth = (Comp) => (props) =>\n  isLoggedIn ? <Comp {...props} /> : <Redirect to=\"/login\" />;\n```",
+      "images": []
+    },
+    {
+      "id": 40,
+      "question": "Render props vs HOC?",
+      "answer": "Both share logic between components, but render props pass a function as a prop instead of wrapping. Render props are more flexible and avoid HOC naming collisions, but can lead to “callback hell” nesting. Custom hooks have largely replaced both patterns.",
+      "images": []
+    },
+    {
+      "id": 41,
+      "question": "What is Context API?",
+      "answer": "Context provides a way to share values (theme, user, locale) across the component tree without prop drilling. Created with `createContext`, provided with `<Context.Provider>`, and consumed with `useContext`.",
+      "images": []
+    },
+    {
+      "id": 42,
+      "question": "Context API vs Redux?",
+      "answer": "|           |Context API                       |Redux                             |\n|-----------|----------------------------------|----------------------------------|\n|Best for   |Low-frequency global data         |Complex, frequently-changing state|\n|DevTools   |No                                |Excellent                         |\n|Middleware |No                                |Yes (thunk, saga)                 |\n|Boilerplate|Low                               |Medium (RTK reduces it)           |\n|Performance|Re-renders all consumers on change|Selective re-renders via selectors|",
+      "images": []
+    },
+    {
+      "id": 43,
+      "question": "What are error boundaries?",
+      "answer": "Error boundaries are class components that implement `componentDidCatch` and `getDerivedStateFromError` to catch JavaScript errors in their child tree and display a fallback UI instead of crashing the whole app. (No hook equivalent yet.)",
+      "images": []
+    },
+    {
+      "id": 44,
+      "question": "How does event handling work in React?",
+      "answer": "React attaches a single event listener at the root (event delegation) rather than on individual nodes. Handlers receive a `SyntheticEvent` and are written as camelCase props.\n\n```jsx\n<button onClick={handleClick}>Click</button>\n```",
+      "images": []
+    },
+    {
+      "id": 45,
+      "question": "What is Synthetic Event?",
+      "answer": "A `SyntheticEvent` is React’s cross-browser wrapper around the native browser event. It normalizes behavior across browsers and pools event objects for performance. Access native event via `e.nativeEvent`.",
+      "images": []
+    },
+    {
+      "id": 46,
+      "question": "Controlled vs uncontrolled forms?",
+      "answer": "**Controlled**: form values live in React state; every change goes through `onChange`. **Uncontrolled**: values live in the DOM, accessed via refs. Controlled forms are easier to validate and submit; uncontrolled forms are simpler for basic file inputs.",
+      "images": []
+    },
+    {
+      "id": 47,
+      "question": "How do you validate forms?",
+      "answer": "- Manual: validate in `onChange` or `onSubmit`, store errors in state\n- Libraries: **React Hook Form** (performant, minimal re-renders), **Formik** + **Yup** (schema-based)",
+      "images": []
+    },
+    {
+      "id": 48,
+      "question": "Prevent default behavior in React?",
+      "answer": "Call `e.preventDefault()` inside the event handler, just as in plain JS.\n\n```jsx\n<form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>\n```",
+      "images": []
+    },
+    {
+      "id": 49,
+      "question": "How to handle multiple inputs in forms?",
+      "answer": "Use a single state object and a shared handler that reads the input `name` attribute:\n\n```js\nconst [form, setForm] = useState({ email: '', password: '' });\nconst handleChange = (e) =>\n  setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));\n```",
+      "images": []
+    },
+    {
+      "id": 50,
+      "question": "What are different ways to manage state in React?",
+      "answer": "- **Local state** — `useState` / `useReducer`\n- **Lifted state** — shared in a common ancestor\n- **Context API** — global, low-frequency data\n- **Redux / Redux Toolkit** — complex, high-frequency global state\n- **Zustand / Jotai / Recoil** — lightweight alternatives\n- **React Query / SWR** — server/async state",
+      "images": []
+    },
+    {
+      "id": 51,
+      "question": "When should you use Context API?",
+      "answer": "When you need to share data across many components that doesn’t change frequently — e.g., theme, authenticated user, language/locale. Avoid using it for state that updates on every keystroke or frame.",
+      "images": []
+    },
+    {
+      "id": 52,
+      "question": "When is Redux preferred?",
+      "answer": "When the app has complex state interactions, many components need the same data, you need powerful DevTools (time-travel debugging), or you need middleware for async/side-effect control.",
+      "images": []
+    },
+    {
+      "id": 53,
+      "question": "Local state vs global state?",
+      "answer": "Local state lives in one component and is only relevant there (form inputs, toggles). Global state is shared across unrelated parts of the app (user session, cart, notifications) and needs a centralized store.",
+      "images": []
+    },
+    {
+      "id": 54,
+      "question": "What problems does Redux solve?",
+      "answer": "- Predictable state mutations via pure reducers\n- Single source of truth for global data\n- Middleware for async operations\n- Time-travel debugging via Redux DevTools\n- Decoupled state logic from UI components",
+      "images": []
+    },
+    {
+      "id": 55,
+      "question": "What is Next.js?",
+      "answer": "Next.js is a React framework by Vercel that adds server-side rendering, static generation, file-based routing, API routes, image optimization, and more — turning React into a full-stack solution out of the box.",
+      "images": []
+    },
+    {
+      "id": 56,
+      "question": "Advantages of Next.js over React?",
+      "answer": "- Built-in SSR, SSG, and ISR\n- File-based routing (no router config)\n- API routes (backend in the same repo)\n- Automatic code splitting\n- Image, font, and script optimization\n- Better SEO by default",
+      "images": []
+    },
+    {
+      "id": 57,
+      "question": "What is file-based routing?",
+      "answer": "Every file inside `app/` (or `pages/`) automatically becomes a route. No router configuration needed. `app/about/page.tsx` → `/about`.",
+      "images": []
+    },
+    {
+      "id": 58,
+      "question": "Difference between React Router and Next.js routing?",
+      "answer": "React Router is a client-side library you configure manually. Next.js routing is file-system based, supports server rendering, nested layouts, parallel routes, and intercepting routes — far more powerful for production apps.",
+      "images": []
+    },
+    {
+      "id": 59,
+      "question": "What is App Router?",
+      "answer": "The App Router (introduced in Next.js 13) uses the `app/` directory and enables React Server Components, nested layouts, streaming, and the `use` cache primitives. It is the current recommended approach.",
+      "images": []
+    },
+    {
+      "id": 60,
+      "question": "Difference between App Router and Pages Router?",
+      "answer": "|                      |App Router                 |Pages Router                          |\n|----------------------|---------------------------|--------------------------------------|\n|Directory             |`app/`                     |`pages/`                              |\n|Default component type|Server Component           |Client Component                      |\n|Layouts               |Nested, persistent         |`_app.tsx` only                       |\n|Data fetching         |`async` components, `fetch`|`getServerSideProps`, `getStaticProps`|\n|Streaming             |Yes                        |No                                    |",
+      "images": []
+    },
+    {
+      "id": 61,
+      "question": "What are layouts in Next.js?",
+      "answer": "A `layout.tsx` file wraps all pages in its segment and persists across navigations (no re-mount). Layouts can be nested, enabling shared UI (sidebars, navbars) at different route levels.",
+      "images": []
+    },
+    {
+      "id": 62,
+      "question": "What are server components?",
+      "answer": "Server Components render exclusively on the server. They can directly access databases, file systems, and secrets without shipping any JS to the client. They are the default in the App Router.",
+      "images": []
+    },
+    {
+      "id": 63,
+      "question": "What are client components?",
+      "answer": "Client Components are marked with `\"use client\"` and run in the browser. They are needed for interactivity (event handlers, hooks, browser APIs). Their JS is bundled and sent to the client.",
+      "images": []
+    },
+    {
+      "id": 64,
+      "question": "Difference between server and client components?",
+      "answer": "|                   |Server Component|Client Component          |\n|-------------------|----------------|--------------------------|\n|Runs on            |Server only     |Browser (+ server for SSR)|\n|Can use hooks      |No              |Yes                       |\n|Bundle contribution|None            |Yes                       |\n|Data access        |Direct (DB, fs) |Via API                   |\n|Directive          |None (default)  |`\"use client\"`            |",
+      "images": []
+    },
+    {
+      "id": 65,
+      "question": "What is SSR?",
+      "answer": "**Server-Side Rendering** — the HTML is generated on the server for each request and sent to the browser. The page is always up to date. Useful for personalized or real-time pages.",
+      "images": []
+    },
+    {
+      "id": 66,
+      "question": "What is CSR?",
+      "answer": "**Client-Side Rendering** — an empty HTML shell is sent; JavaScript fetches data and renders the UI in the browser. Fast after hydration, but poor initial load and SEO.",
+      "images": []
+    },
+    {
+      "id": 67,
+      "question": "What is SSG?",
+      "answer": "**Static Site Generation** — HTML is generated at build time and served as static files. Extremely fast; ideal for content that doesn’t change per request (blogs, docs, marketing pages).",
+      "images": []
+    },
+    {
+      "id": 68,
+      "question": "What is ISR?",
+      "answer": "**Incremental Static Regeneration** — SSG pages are regenerated in the background after a set interval without a full rebuild. Combines the speed of static with the freshness of SSR.",
+      "images": []
+    },
+    {
+      "id": 69,
+      "question": "Difference between SSR and SSG?",
+      "answer": "|             |SSR               |SSG                             |\n|-------------|------------------|--------------------------------|\n|When rendered|Each request      |Build time                      |\n|Freshness    |Always fresh      |Stale until rebuild / revalidate|\n|Performance  |Slower TTFB       |Very fast (CDN cached)          |\n|Use case     |User-specific data|Shared, stable content          |",
+      "images": []
+    },
+    {
+      "id": 70,
+      "question": "When would you use ISR?",
+      "answer": "When content changes occasionally (product pages, blog posts, news) and you want static performance without re-deploying after every update. Set `revalidate` to how many seconds the cached version is valid.",
+      "images": []
+    },
+    {
+      "id": 71,
+      "question": "What is hydration?",
+      "answer": "Hydration is the process where React attaches event listeners and makes the server-rendered HTML interactive on the client. The client receives static HTML (fast paint) then React “hydrates” it by reconciling the server tree with the client render.",
+      "images": []
+    },
+    {
+      "id": 72,
+      "question": "Hydration mismatch causes?",
+      "answer": "- Content that differs between server and client (e.g., `Date.now()`, `Math.random()`, `window` access)\n- Incorrect nesting of HTML elements\n- Browser extensions modifying the DOM before React hydrates\n- Conditional rendering based on `typeof window`",
+      "images": []
+    },
+    {
+      "id": 73,
+      "question": "How does data fetching work in Next.js?",
+      "answer": "In the App Router, Server Components are `async` functions that `await fetch()` directly. Next.js extends the native `fetch` with caching and revalidation options. Client Components use hooks (`useEffect`, SWR, React Query).",
+      "images": []
+    },
+    {
+      "id": 74,
+      "question": "Difference between getServerSideProps, getStaticProps, and getStaticPaths?",
+      "answer": "- `getStaticProps` — runs at build time, generates static HTML\n- `getStaticPaths` — used with `getStaticProps` for dynamic routes; defines which paths to pre-render\n- `getServerSideProps` — runs on every request, always fresh\n  *(These are Pages Router APIs; the App Router replaces them with async Server Components.)*",
+      "images": []
+    },
+    {
+      "id": 75,
+      "question": "How do server components fetch data?",
+      "answer": "Directly with `async/await` — no API layer needed:\n\n```js\nasync function Page() {\n  const data = await db.query('SELECT * FROM posts');\n  return <PostList posts={data} />;\n}\n```",
+      "images": []
+    },
+    {
+      "id": 76,
+      "question": "How do you cache API calls in Next.js?",
+      "answer": "Next.js extends `fetch` with a `cache` option:\n\n- `fetch(url, { cache: 'force-cache' })` — cache indefinitely (SSG behaviour)\n- `fetch(url, { cache: 'no-store' })` — never cache (SSR behaviour)\n- `fetch(url, { next: { revalidate: 60 } })` — ISR behaviour (revalidate every 60 s)",
+      "images": []
+    },
+    {
+      "id": 77,
+      "question": "What is revalidation?",
+      "answer": "Revalidation is the process of refreshing a cached response after a time-to-live expires (time-based) or when explicitly triggered via `revalidatePath()` / `revalidateTag()` (on-demand). It keeps static content fresh without full redeploys.",
+      "images": []
+    },
+    {
+      "id": 78,
+      "question": "What are API routes?",
+      "answer": "API routes are server-side endpoints defined as files in `app/api/**/route.ts`. They export HTTP method handlers and run on the server, allowing you to build a backend within the Next.js project.\n\n```ts\n// app/api/users/route.ts\nexport async function GET() {\n  return Response.json({ users });\n}\n```",
+      "images": []
+    },
+    {
+      "id": 79,
+      "question": "How do middleware work in Next.js?",
+      "answer": "`middleware.ts` at the project root runs before every matched request — used for auth checks, redirects, header manipulation, A/B testing. It runs on the **Edge Runtime** for ultra-low latency.",
+      "images": []
+    },
+    {
+      "id": 80,
+      "question": "What is edge runtime?",
+      "answer": "A lightweight, V8-based runtime (no Node.js APIs) that runs on CDN edge nodes globally. It has near-zero cold start and minimal latency, but limited APIs (no `fs`, limited `crypto`).",
+      "images": []
+    },
+    {
+      "id": 81,
+      "question": "Difference between edge and node runtime?",
+      "answer": "|              |Edge                |Node                         |\n|--------------|--------------------|-----------------------------|\n|Location      |CDN edge            |Single-region server         |\n|Cold start    |Near zero           |Higher                       |\n|APIs available|Limited             |Full Node.js                 |\n|Use case      |Auth, redirects, A/B|DB queries, heavy computation|",
+      "images": []
+    },
+    {
+      "id": 82,
+      "question": "How do you implement authentication in Next.js?",
+      "answer": "Common approaches:\n\n- **NextAuth.js / Auth.js** — handles OAuth, credentials, sessions\n- **Clerk / Supabase Auth** — managed auth services\n- **Custom JWTs** — sign tokens in API routes, store in `httpOnly` cookies\n  Middleware is used to protect routes by checking session/token before render.",
+      "images": []
+    },
+    {
+      "id": 83,
+      "question": "How do cookies work in Next.js?",
+      "answer": "Use the `cookies()` helper from `next/headers` in Server Components and Route Handlers. For client-side, use `document.cookie` or libraries like `js-cookie`. Always use `httpOnly` + `secure` + `SameSite` flags for auth cookies.",
+      "images": []
+    },
+    {
+      "id": 84,
+      "question": "How do you secure APIs?",
+      "answer": "- Validate and sanitize all input\n- Authenticate via JWT or session cookie on every protected route\n- Use CORS headers to restrict origins\n- Rate-limit endpoints\n- Never expose secrets — use environment variables\n- CSRF protection for mutations",
+      "images": []
+    },
+    {
+      "id": 85,
+      "question": "How does image optimization work in Next.js?",
+      "answer": "The `<Image>` component from `next/image` automatically serves modern formats (WebP/AVIF), resizes to the required dimensions, lazy-loads by default, and prevents layout shift with reserved dimensions.",
+      "images": []
+    },
+    {
+      "id": 86,
+      "question": "What is dynamic import?",
+      "answer": "`next/dynamic` is Next.js’s wrapper around `React.lazy` that also supports SSR control:\n\n```js\nconst Chart = dynamic(() => import('./Chart'), { ssr: false });\n```",
+      "images": []
+    },
+    {
+      "id": 87,
+      "question": "What is route prefetching?",
+      "answer": "Next.js automatically prefetches linked pages when the `<Link>` component is visible in the viewport, so navigation feels instant. Disable with `prefetch={false}`.",
+      "images": []
+    },
+    {
+      "id": 88,
+      "question": "How does Next.js improve SEO?",
+      "answer": "- SSR/SSG delivers fully-rendered HTML to crawlers\n- `<head>` metadata via the Metadata API\n- `<Image>` prevents layout shift (good CLS)\n- Fast TTFB improves Core Web Vitals\n- Built-in sitemap/robots support",
+      "images": []
+    },
+    {
+      "id": 89,
+      "question": "How does Next.js handle caching?",
+      "answer": "Next.js has four cache layers:\n\n1. **Request Memoization** — deduplicates same `fetch` in one render pass\n1. **Data Cache** — persists `fetch` responses across requests (revalidatable)\n1. **Full Route Cache** — caches rendered HTML/RSC payloads at build time\n1. **Router Cache** — client-side cache of visited route segments",
+      "images": []
+    },
+    {
+      "id": 90,
+      "question": "How to reduce bundle size?",
+      "answer": "- Use `dynamic()` imports for heavy components\n- Audit with `@next/bundle-analyzer`\n- Tree-shake large libraries (use specific imports)\n- Replace heavy libraries with lighter alternatives\n- Enable `experimental.optimizePackageImports` for common packages",
+      "images": []
+    },
+    {
+      "id": 91,
+      "question": "What are common Next.js performance issues?",
+      "answer": "- Large third-party scripts blocking render\n- Not using `<Image>` for images\n- Over-fetching data in Server Components\n- Missing `loading.tsx` causing blocking waterfalls\n- Client Components higher up the tree than necessary",
+      "images": []
+    },
+    {
+      "id": 92,
+      "question": "What is Redux?",
+      "answer": "Redux is a predictable state management library based on three principles: single store, read-only state, and pure reducers. State can only change by dispatching actions.",
+      "images": []
+    },
+    {
+      "id": 93,
+      "question": "Why do we need Redux?",
+      "answer": "When multiple unrelated components need shared state, passing props becomes unmanageable. Redux provides a single source of truth, predictable updates, and excellent DevTools.",
+      "images": []
+    },
+    {
+      "id": 94,
+      "question": "What are reducers?",
+      "answer": "Reducers are pure functions `(state, action) => newState` that specify how state changes in response to an action. They must not mutate state or have side effects.",
+      "images": []
+    },
+    {
+      "id": 95,
+      "question": "What is an action?",
+      "answer": "An action is a plain object with a `type` field describing what happened, and an optional `payload` with data.\n\n```js\n{ type: 'cart/addItem', payload: { id: 1, name: 'Book' } }\n```",
+      "images": []
+    },
+    {
+      "id": 96,
+      "question": "What is a store?",
+      "answer": "The store holds the entire application state tree, exposes `getState()`, `dispatch()`, and `subscribe()`. Created once, usually via `configureStore()` in Redux Toolkit.",
+      "images": []
+    },
+    {
+      "id": 97,
+      "question": "Explain Redux flow",
+      "answer": "1. **Component** dispatches an action\n1. **Store** passes (currentState, action) to the **reducer**\n1. Reducer returns **new state**\n1. Store notifies subscribed components\n1. Connected components re-render with new data",
+      "images": []
+    },
+    {
+      "id": 98,
+      "question": "What is immutability?",
+      "answer": "Immutability means never mutating existing state objects — always returning new ones. This lets Redux detect changes via reference equality (`===`) and enables time-travel debugging.",
+      "images": []
+    },
+    {
+      "id": 99,
+      "question": "Why should reducers be pure functions?",
+      "answer": "Pure functions are predictable and testable: given the same inputs, always the same output, with no side effects. This makes Redux state changes fully reproducible — essential for debugging and time travel.",
+      "images": []
+    },
+    {
+      "id": 100,
+      "question": "What is Redux Toolkit?",
+      "answer": "Redux Toolkit (RTK) is the official, opinionated toolset for Redux that reduces boilerplate and enforces best practices. It includes `createSlice`, `configureStore`, `createAsyncThunk`, and RTK Query.",
+      "images": []
+    },
+    {
+      "id": 101,
+      "question": "Why is Redux Toolkit preferred?",
+      "answer": "- Dramatically less boilerplate than vanilla Redux\n- Immer built in (write “mutating” code safely)\n- `createAsyncThunk` for async actions\n- RTK Query for data fetching\n- Sane defaults (Redux DevTools, thunk middleware)",
+      "images": []
+    },
+    {
+      "id": 102,
+      "question": "What is createSlice?",
+      "answer": "`createSlice` generates action creators and a reducer from a single object. The `reducers` field contains case reducers; Immer lets you write mutating syntax safely.\n\n```js\nconst counterSlice = createSlice({\n  name: 'counter',\n  initialState: { value: 0 },\n  reducers: {\n    increment: (state) => { state.value += 1; }\n  }\n});\nexport const { increment } = counterSlice.actions;\n```",
+      "images": []
+    },
+    {
+      "id": 103,
+      "question": "What is configureStore?",
+      "answer": "`configureStore` creates the Redux store with sensible defaults: Redux DevTools Extension, `redux-thunk` middleware, and Immer integration.\n\n```js\nconst store = configureStore({ reducer: { counter: counterSlice.reducer } });\n```",
+      "images": []
+    },
+    {
+      "id": 104,
+      "question": "What is createAsyncThunk?",
+      "answer": "`createAsyncThunk` creates a thunk that dispatches `pending`, `fulfilled`, and `rejected` actions around an async operation. Handle those states in `extraReducers`.\n\n```js\nconst fetchUser = createAsyncThunk('user/fetch', async (id) => {\n  return await api.getUser(id);\n});\n```",
+      "images": []
+    },
+    {
+      "id": 105,
+      "question": "Difference between Redux and Redux Toolkit?",
+      "answer": "RTK is not a different library — it wraps Redux with utilities. Vanilla Redux requires manual action types, action creators, immutable updates, and middleware setup. RTK handles all of that with much less code.",
+      "images": []
+    },
+    {
+      "id": 106,
+      "question": "How does Immer work in Redux Toolkit?",
+      "answer": "Immer uses a JavaScript `Proxy` to track mutations on a draft copy of state. When the reducer returns, Immer produces a new immutable state from the recorded mutations — so you write `state.value++` but the actual state is never mutated.",
+      "images": []
+    },
+    {
+      "id": 107,
+      "question": "How do you handle API calls in Redux?",
+      "answer": "With Redux Toolkit: use `createAsyncThunk` to wrap the API call and `extraReducers` in the slice to handle `pending`, `fulfilled`, and `rejected` states. For complex flows, RTK Query eliminates most of this boilerplate entirely.",
+      "images": []
+    },
+    {
+      "id": 108,
+      "question": "What is middleware?",
+      "answer": "Middleware is a function that intercepts dispatched actions before they reach the reducer. It can log, cancel, delay, or transform actions, and is where async logic lives.",
+      "images": []
+    },
+    {
+      "id": 109,
+      "question": "What is Redux Thunk?",
+      "answer": "Thunk middleware allows you to dispatch **functions** (thunks) instead of plain action objects. The function receives `dispatch` and `getState`, enabling async logic like API calls.\n\n```js\nconst fetchData = () => async (dispatch) => {\n  dispatch(loading());\n  const data = await api.get();\n  dispatch(loaded(data));\n};\n```",
+      "images": []
+    },
+    {
+      "id": 110,
+      "question": "Difference between Thunk and Saga?",
+      "answer": "|                   |Redux Thunk               |Redux Saga                     |\n|-------------------|--------------------------|-------------------------------|\n|Paradigm           |Async functions / Promises|Generator functions            |\n|Learning curve     |Low                       |High                           |\n|Complex async flows|Difficult                 |Excellent                      |\n|Testing            |Harder                    |Easy (effects are descriptions)|\n|Bundle size        |Tiny                      |Larger                         |",
+      "images": []
+    },
+    {
+      "id": 111,
+      "question": "When would you use Saga over Thunk?",
+      "answer": "- Complex async flows: race conditions, cancellation, retry logic\n- Long-running background tasks\n- When you need fine-grained control over concurrent requests\n- When testability of async logic is a priority",
+      "images": []
+    },
+    {
+      "id": 112,
+      "question": "Explain useSelector",
+      "answer": "`useSelector` reads a value from the Redux store and subscribes the component to it. The component re-renders only when the selected value changes.\n\n```js\nconst count = useSelector((state) => state.counter.value);\n```",
+      "images": []
+    },
+    {
+      "id": 113,
+      "question": "Explain useDispatch",
+      "answer": "`useDispatch` returns the store’s `dispatch` function, letting you send actions from a component.\n\n```js\nconst dispatch = useDispatch();\ndispatch(increment());\n```",
+      "images": []
+    },
+    {
+      "id": 114,
+      "question": "What causes Redux-connected components to re-render?",
+      "answer": "A component re-renders when the value returned by its `useSelector` callback changes (via reference equality). If the selector returns a new object/array on every call (even with same data), the component re-renders unnecessarily.",
+      "images": []
+    },
+    {
+      "id": 115,
+      "question": "How do you optimize Redux performance?",
+      "answer": "- Write granular selectors that return primitives or stable references\n- Use `shallowEqual` as the second argument to `useSelector` for object comparisons\n- Memoize selectors with Reselect\n- Normalize state shape to avoid deep nesting and duplicated data",
+      "images": []
+    },
+    {
+      "id": 116,
+      "question": "What is selector memoization?",
+      "answer": "Selector memoization caches a selector’s output and recomputes it only when its input selectors return new values — preventing unnecessary re-renders when unrelated state changes.",
+      "images": []
+    },
+    {
+      "id": 117,
+      "question": "Explain Reselect",
+      "answer": "Reselect is a library for creating memoized selectors. `createSelector` takes input selectors and a result function; it only recomputes when inputs change.\n\n```js\nconst selectTotal = createSelector(\n  [selectItems],\n  (items) => items.reduce((sum, i) => sum + i.price, 0)\n);\n```",
+      "images": []
+    },
+    {
+      "id": 118,
+      "question": "How would you optimize a slow React application?",
+      "answer": "Profile with React DevTools Profiler to identify expensive renders → memoize components (`React.memo`) and values (`useMemo`) → virtualize long lists → code split heavy routes → move state closer to where it’s used → avoid anonymous functions/objects in JSX props.",
+      "images": []
+    },
+    {
+      "id": 119,
+      "question": "How would you handle authentication in Next.js?",
+      "answer": "Use Auth.js (NextAuth): configure providers, store session in a signed `httpOnly` cookie, protect routes in `middleware.ts` by checking the session, expose session to Server Components via `auth()`, and use `useSession` in Client Components.",
+      "images": []
+    },
+    {
+      "id": 120,
+      "question": "How would you structure a large React project?",
+      "answer": "```\nsrc/\n  features/          # feature-based modules (auth, cart, profile)\n    auth/\n      components/\n      hooks/\n      store/\n  shared/            # reusable across features\n    components/\n    hooks/\n    utils/\n  app/               # root providers, router\n```\n\nFeature-based colocation over type-based (`all components/`, `all hooks/`) for scalability.",
+      "images": []
+    },
+    {
+      "id": 121,
+      "question": "When would you choose Context API over Redux?",
+      "answer": "For infrequently updated global data (theme, locale, user preferences) in a small-to-medium app without complex async state or DevTools requirements.",
+      "images": []
+    },
+    {
+      "id": 122,
+      "question": "How would you avoid prop drilling?",
+      "answer": "- Context API for global/shared data\n- Component composition (pass components as children/props)\n- Redux or Zustand for complex shared state\n- Custom hooks to encapsulate data fetching close to usage",
+      "images": []
+    },
+    {
+      "id": 123,
+      "question": "Explain a difficult bug you solved in React.",
+      "answer": "*Example answer framework:* Stale closure in a `useEffect` caused a WebSocket message handler to always read the initial state value. Debugged with `console.log` inside the handler showing stale data. Fixed by using a `useRef` to hold the latest state value so the closure always read `.current`, and updated the ref on every state change.",
+      "images": []
+    },
+    {
+      "id": 124,
+      "question": "How would you implement infinite scrolling?",
+      "answer": "Use an `IntersectionObserver` on a sentinel element at the bottom of the list. When the sentinel enters the viewport, fetch the next page and append to the list. Alternatively, use `react-query`’s `useInfiniteQuery` which handles pagination state automatically.",
+      "images": []
+    },
+    {
+      "id": 125,
+      "question": "How would you implement debouncing in search?",
+      "answer": "```js\nfunction useDebounce(value, delay) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(id);\n  }, [value, delay]);\n  return debounced;\n}\n// Then: useEffect(() => fetchResults(debouncedQuery), [debouncedQuery]);\n```",
+      "images": []
+    },
+    {
+      "id": 126,
+      "question": "How would you prevent unnecessary API calls?",
+      "answer": "- Debounce/throttle input-triggered calls\n- Cache responses (React Query, SWR, RTK Query) with stale-while-revalidate\n- Deduplicate concurrent identical requests\n- Use `AbortController` to cancel in-flight requests when dependencies change\n- Only fetch when dependencies actually change (useEffect deps)",
+      "images": []
+    },
+    {
+      "id": 127,
+      "question": "How would you manage WebSocket state in React?",
+      "answer": "Create a custom hook `useWebSocket` that opens the connection, stores messages in `useRef` or state, and closes on cleanup. Expose message state globally via Context or Redux so any component can subscribe. Use `useRef` for the socket instance to avoid re-creating it on re-renders.",
+      "images": []
+    },
+    {
+      "id": 128,
+      "question": "How would you implement role-based access?",
+      "answer": "Store the user’s role in auth state (Context or Redux). Create a `<ProtectedRoute role=\"admin\">` wrapper component that checks the role and redirects if unauthorized. In Next.js, also enforce roles in `middleware.ts` on the server before the page is even rendered.",
+      "images": []
+    },
+    {
+      "id": 129,
+      "question": "How would you handle global error handling?",
+      "answer": "- React Error Boundaries for render errors (wrap page-level components)\n- A global axios/fetch interceptor for API errors → dispatch to an error slice in Redux\n- A toast/notification system connected to that error slice\n- Log errors to a monitoring service (Sentry) in the boundary’s `componentDidCatch`",
+      "images": []
+    },
+    {
+      "id": 130,
+      "question": "How would you implement dark mode globally?",
+      "answer": "Store preference in `localStorage` (or user profile). Provide it via Context. Apply a `data-theme=\"dark\"` attribute to `<html>` and define CSS custom properties for each theme. Avoid flash of wrong theme by reading `localStorage` in a blocking script before React hydrates.",
+      "images": []
+    },
+    {
+      "id": 131,
+      "question": "How would you optimize Redux store structure?",
+      "answer": "- Normalize relational data (entities as flat maps, not nested arrays)\n- Split into feature slices\n- Store only serializable, minimal data — derive computed values in selectors\n- Keep UI-only state (modal open, selected tab) local — not in Redux",
+      "images": []
+    },
+    {
+      "id": 132,
+      "question": "How would you cache API responses?",
+      "answer": "Use RTK Query or React Query — both implement stale-while-revalidate, deduplication, background refetching, and cache invalidation out of the box. For manual caching: store responses in Redux with a timestamp, and skip fetching if `Date.now() - fetchedAt < TTL`.",
+      "images": []
+    },
+    {
+      "id": 133,
+      "question": "Explain React reconciliation deeply",
+      "answer": "React’s diffing algorithm compares two Virtual DOM trees. Rules: (1) Elements of different types produce entirely different trees; (2) Elements of the same type update only changed attributes; (3) `key` props identify stable children across renders. React Fiber decomposes this work into units that can be interrupted by higher-priority updates.",
+      "images": []
+    },
+    {
+      "id": 134,
+      "question": "How does React batching work?",
+      "answer": "React 18 automatically batches all state updates (including those in `setTimeout`, Promises, and native events) into a single re-render. Before React 18, batching only occurred inside React event handlers. Use `flushSync` when you need an update to render synchronously and immediately.",
+      "images": []
+    },
+    {
+      "id": 135,
+      "question": "What are concurrent features in React?",
+      "answer": "React 18 concurrent features allow React to work on multiple state updates simultaneously, interrupt low-priority renders for urgent ones, and defer non-critical updates. Key APIs: `useTransition`, `useDeferredValue`, `Suspense` for data fetching, and streaming SSR.",
+      "images": []
+    },
+    {
+      "id": 136,
+      "question": "Explain Suspense for data fetching",
+      "answer": "In React 18+ (especially with server components), a component can “suspend” by throwing a Promise. React catches it, shows the nearest `<Suspense fallback>`, and retries when the Promise resolves. This enables declarative loading states without manual `isLoading` flags.",
+      "images": []
+    },
+    {
+      "id": 137,
+      "question": "What are transitions in React?",
+      "answer": "`useTransition` marks a state update as non-urgent. React can interrupt it to handle urgent updates (e.g., typing) first, then resume the transition. This keeps the UI responsive during heavy re-renders (e.g., filtering a large list).\n\n```js\nconst [isPending, startTransition] = useTransition();\nstartTransition(() => setFilter(value));\n```",
+      "images": []
+    },
+    {
+      "id": 138,
+      "question": "How does Next.js streaming work?",
+      "answer": "Next.js uses React’s `renderToPipeableStream` to stream HTML chunks to the browser as they become ready. Wrapped in `<Suspense>`, slow server components stream in after fast ones, so the browser can show and hydrate the fast parts immediately without waiting for the slowest data fetch.",
+      "images": []
+    },
+    {
+      "id": 139,
+      "question": "Explain partial prerendering",
+      "answer": "Partial Prerendering (PPR, experimental in Next.js 14+) generates a static HTML shell at build time and streams dynamic “holes” in at request time. The browser receives a fully-rendered static frame instantly, while personalized/dynamic content fills in via streaming.",
+      "images": []
+    },
+    {
+      "id": 140,
+      "question": "How would you design scalable frontend architecture?",
+      "answer": "- Feature-based folder structure (colocate by domain)\n- Strict layer separation: UI components → feature hooks → services/API layer\n- Shared design system / component library\n- Single state management strategy (RTK or React Query per concern)\n- CI linting, type checking, component testing (Vitest + Testing Library)\n- Module federation or monorepo (Turborepo/Nx) for large teams",
+      "images": []
+    },
+    {
+      "id": 141,
+      "question": "How do you monitor frontend performance?",
+      "answer": "- **Real User Monitoring (RUM)**: Vercel Analytics, Datadog RUM, web-vitals library\n- **Error tracking**: Sentry\n- **Build analysis**: `@next/bundle-analyzer`\n- **Lighthouse / CrUX**: Core Web Vitals in CI\n- **React DevTools Profiler**: identify expensive component renders",
+      "images": []
+    },
+    {
+      "id": 142,
+      "question": "Explain hydration lifecycle in Next.js",
+      "answer": "1. Server renders HTML + RSC payload and sends it\n1. Browser paints static HTML (fast First Contentful Paint)\n1. Next.js downloads the JS bundle\n1. React **hydrates** — reconciles the server tree with a client render, attaches event listeners\n1. Page becomes fully interactive (Time To Interactive)\n\nIf server and client renders differ, React throws a hydration warning.",
+      "images": []
+    },
+    {
+      "id": 143,
+      "question": "What causes memory leaks in React?",
+      "answer": "- Async operations (fetch, setTimeout) that update state after the component unmounts — fix with `AbortController` or an `isMounted` flag in cleanup\n- Event listeners / subscriptions not removed in `useEffect` cleanup\n- Closures in global stores holding references to large objects\n- Uncleared intervals/timers",
+      "images": []
+    },
+    {
+      "id": 144,
+      "question": "How do closures affect hooks?",
+      "answer": "Hooks capture the values from the render in which they were called. If a dependency is missing from the dependency array, the hook uses a stale closure — seeing old state/prop values. Always include all reactive values in deps, or use `useRef` for values you want to read without re-subscribing.",
+      "images": []
+    },
+    {
+      "id": 145,
+      "question": "Explain render phase vs commit phase",
+      "answer": "- **Render phase**: React calls component functions, builds the new Virtual DOM tree, diffs it against the previous one. This is **pure** and can be interrupted or restarted (in concurrent mode).\n- **Commit phase**: React applies the calculated changes to the real DOM (mutations), then runs `useLayoutEffect`, then `useEffect`. The commit phase is **synchronous and cannot be interrupted**.",
+      "images": []
+    },
+    {
+      "id": 146,
+      "question": "How would you implement micro-frontends?",
+      "answer": "- **Module Federation** (Webpack 5): host app loads remote bundles at runtime — independent deploys\n- **iframes**: total isolation but poor UX and communication overhead\n- **Single-SPA**: router that mounts different framework apps per route\n- Use shared design tokens and auth state (via custom events or a shared store) to keep the experience cohesive",
+      "images": []
+    },
+    {
+      "id": 147,
+      "question": "Explain optimistic updates in Redux",
+      "answer": "Optimistic updates immediately apply the expected result to the UI before the API confirms, making the app feel instant. If the API call fails, roll back to the previous state.\n\nWith RTK Query:\n\n```js\n// onQueryStarted in createApi endpoint\nasync onQueryStarted(arg, { dispatch, queryFulfilled }) {\n  const patch = dispatch(api.util.updateQueryData('getPost', arg.id, draft => {\n    draft.liked = true;\n  }));\n  try { await queryFulfilled; }\n  catch { patch.undo(); } // rollback on failure\n}\n```",
       "images": []
     }
   ]

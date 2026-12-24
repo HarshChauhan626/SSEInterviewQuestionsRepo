@@ -1,0 +1,39 @@
+# Code Monsoon
+
+Interview practice for software engineers: questions with full answers, quizzes, DSA problems, Go drills and long-form guides. A static site with no build step, deployed to GitHub Pages on every push to `master`.
+
+## Run it
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening the files directly will not work, because pages load their content with `fetch`.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `index.html` | Dashboard |
+| `questions-viewer.html`, `dsa-questions-viewer.html` | Practice view for questions and DSA problems (`assets/practice.js`) |
+| `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |
+| `codechecker.html`, `golang-fill-blanks.html` | Code from memory, Go drills |
+| `markdownreader.html` | Guides and notes from `docs/` |
+| `assets/shell.css` | Colours, type, header and footer |
+| `assets/site.css`, `assets/site.js` | Shared page styles and helpers |
+| `docs/` | Source notes. Edit these, not the generated JSON |
+
+## Change the content
+
+1. Edit the notes in `docs/` or a quiz in `quiz-data/`.
+2. Rebuild, then check for broken links:
+
+```
+python3 extract_questions.py
+python3 extract_dsa_questions.py
+node convert_terminology.js
+node scripts/build-catalog.mjs
+node scripts/check-site.mjs
+```
+
+`build-catalog.mjs` counts the real content, so the numbers on the site are always right. Progress is kept in the visitor's browser (`localStorage`).

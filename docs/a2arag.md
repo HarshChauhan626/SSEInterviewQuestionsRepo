@@ -1877,8 +1877,8 @@ Semantic search returns:
 
 ```mermaid
 flowchart LR
-    Q[Query:\n"fix a broken arm"] --> QE[Embed query\nq_vec = embed(Q)]
-    QE --> SIM[Cosine similarity\nsim(q_vec, each doc_vec)]
+    Q["Query:\n#quot;fix a broken arm#quot;"] --> QE["Embed query\nq_vec = embed(Q)"]
+    QE --> SIM["Cosine similarity\nsim(q_vec, each doc_vec)"]
     SIM --> RANK[Rank by similarity\nTop-K results]
     RANK --> DOCS[Relevant Documents]
 ```

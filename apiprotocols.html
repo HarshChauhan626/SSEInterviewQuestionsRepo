@@ -4,29 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GraphQL &amp; gRPC — The Complete Guide | Dev Notes</title>
+    <title>GraphQL and gRPC guide - Code Monsoon</title>
     <meta name="description"
-        content="A complete, system-design-grade reference on GraphQL and gRPC: concepts, architecture, schemas, protobufs, streaming, best practices, diagrams, and 50+ senior interview Q&amp;A.">
+        content="A complete, system-design-grade reference on GraphQL and gRPC: concepts, architecture, schemas, protobufs, streaming, best practices, diagrams, and 30 senior interview Q&amp;A.">
     <style>
-        :root {
-            --bg: #0b0e14;
-            --bg-elev: #11151d;
-            --bg-card: #141925;
-            --border: #222a38;
-            --border-soft: #1a212e;
-            --text: #dde3ee;
-            --text-dim: #8c96a8;
-            --text-faint: #5c6577;
-            --accent-gql: #e535ab;
-            --accent-grpc: #3fa7ff;
-            --accent-good: #33d6a6;
-            --accent-warn: #ffb347;
-            --accent-bad: #ff5d6c;
-            --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
-            --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-            --radius: 10px;
-            --maxw: 920px;
-        }
+        :root{--bg-elev:var(--soft);--bg-card:var(--card);--border:var(--line);--border-soft:var(--line);--text:var(--ink);--text-dim:var(--mute);--text-faint:var(--mute);--accent-gql:var(--dg-pink);--accent-grpc:var(--dg-blue);--accent-good:var(--good);--accent-warn:var(--warn);--accent-bad:var(--bad);--radius:12px;}
 
         * {
             box-sizing: border-box;
@@ -68,11 +50,11 @@
             padding: .15em .45em;
             border-radius: 5px;
             font-size: .86em;
-            color: #ffd479;
+            color: inherit;
         }
 
         pre {
-            background: #0a0d13;
+            background: var(--code-bg);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 18px 20px;
@@ -85,31 +67,31 @@
         pre code {
             background: none;
             padding: 0;
-            color: #cdd6e4;
+            color: var(--ink);
         }
 
         .tok-kw {
-            color: #ff79c6;
+            color: var(--code-key);
         }
 
         .tok-type {
-            color: #8be9fd;
+            color: var(--code-type);
         }
 
         .tok-str {
-            color: #f1fa8c;
+            color: var(--code-str);
         }
 
         .tok-com {
-            color: #6272a4;
+            color: var(--code-com);
         }
 
         .tok-fn {
-            color: #50fa7b;
+            color: var(--code-type);
         }
 
         .tok-num {
-            color: #bd93f9;
+            color: var(--code-num);
         }
 
         /* layout shell */
@@ -231,7 +213,7 @@
         }
 
         .toc nav a.active {
-            color: #fff;
+            color:var(--ink);
             border-left-color: var(--accent-gql);
         }
 
@@ -332,7 +314,7 @@
             font-size: 1.7rem;
             margin: 0 0 6px;
             letter-spacing: -.01em;
-            color: #fff;
+            color:var(--ink);
         }
 
         h2.gql-h {
@@ -348,7 +330,7 @@
         h3 {
             font-size: 1.2rem;
             margin: 30px 0 10px;
-            color: #f1f4fa;
+            color: var(--ink);
         }
 
         h4 {
@@ -358,7 +340,7 @@
         }
 
         p {
-            color: #c4cbda;
+            color: var(--ink);
             margin: 10px 0;
         }
 
@@ -369,7 +351,7 @@
 
         ul,
         ol {
-            color: #c4cbda;
+            color: var(--ink);
             padding-left: 22px;
         }
 
@@ -378,7 +360,7 @@
         }
 
         strong {
-            color: #f3f6fb;
+            color: var(--ink);
         }
 
         .callout {
@@ -544,7 +526,7 @@
             align-items: center;
             gap: 14px;
             font-weight: 600;
-            color: #eef1f8;
+            color: var(--ink);
             font-size: .94rem;
             list-style: none;
         }
@@ -649,27 +631,22 @@
             }
         }
     </style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<script src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/reference.css">
 </head>
 
 <body>
 
-    <div class="progress" id="progressBar"></div>
-
-    <div class="topbar">
-        <div class="topbar-inner">
-            <div class="brand"><span class="dot"></span>Dev Notes <span class="brand-sub">/ GraphQL &amp; gRPC</span>
-            </div>
-            <a class="home" href="http://skillhiveonline.com/index.html">&larr; All notes</a>
-        </div>
-    </div>
-
+    <script>CM.header('guides')</script>
     <div class="shell">
         <aside class="toc">
             <p class="toc-title">Contents</p>
             <nav id="tocNav">
                 <a href="#intro">Introduction</a>
                 <a href="#apis-101">API Styles Compared</a>
-                <a href="#graphql" class="sub">— GraphQL —</a>
+                <a href="#graphql" class="sub">GraphQL</a>
                 <a href="#gql-what" class="sub">What &amp; Why</a>
                 <a href="#gql-schema" class="sub">Schema &amp; Types</a>
                 <a href="#gql-ops" class="sub">Queries / Mutations / Subs</a>
@@ -678,7 +655,7 @@
                 <a href="#gql-arch" class="sub">Architecture Patterns</a>
                 <a href="#gql-best" class="sub">Best Practices</a>
                 <a href="#gql-pitfalls" class="sub">Pitfalls &amp; Security</a>
-                <a href="#grpc" class="sub">— gRPC —</a>
+                <a href="#grpc" class="sub">gRPC</a>
                 <a href="#grpc-what" class="sub">What &amp; Why</a>
                 <a href="#protobuf" class="sub">Protocol Buffers</a>
                 <a href="#grpc-rpc" class="sub">RPC Types</a>
@@ -689,24 +666,23 @@
                 <a href="#perf">Performance &amp; Benchmarks</a>
                 <a href="#sysdesign">System Design Diagrams</a>
                 <a href="#choosing">Choosing the Right Tool</a>
-                <a href="#faq" class="qsec">Interview Q&amp;A (90+)</a>
+                <a href="#faq" class="qsec">Interview Q&amp;A (30)</a>
                 <a href="#cheat">Quick Cheat Sheet</a>
             </nav>
         </aside>
 
-        <main>
+        <main id="main">
 
             <section class="hero">
                 <div class="eyebrow">man graphql-grpc</div>
                 <h1>GraphQL &amp; gRPC, end to end</h1>
                 <p class="lede">A single reference covering both protocols from first principles to production
                     architecture — schemas, protobufs, streaming, N+1 problems, security, system design diagrams, and
-                    50+ senior-level interview questions with answers.</p>
+                    30 senior-level interview questions with answers.</p>
                 <div class="stats">
                     <div class="stat"><b>3</b><span>Protocols</span></div>
-                    <div class="stat"><b>11</b><span>Diagrams</span></div>
-                    <div class="stat"><b>90+</b><span>Interview Q&amp;A</span></div>
-                    <div class="stat"><b>7</b><span>Topic Categories</span></div>
+                    <div class="stat"><b>6</b><span>Diagrams</span></div>
+                    <div class="stat"><b>30</b><span>Interview Q&amp;A</span></div>
                 </div>
             </section>
 
@@ -726,7 +702,7 @@
                 </p>
                 <div class="callout">
                     <div class="callout-label">How to read this doc</div>
-                    The doc is split into a GraphQL half, a gRPC half, a combined system design section, and a 50+
+                    The doc is split into a GraphQL half, a gRPC half, a combined system design section, and a 30
                     question interview bank at the end. Read top to bottom once, then use the sidebar + cheat sheet for
                     revision.
                 </div>
@@ -999,32 +975,32 @@
                     <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 12px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .box {
-                                fill: #141925;
-                                stroke: #222a38;
+                                fill: var(--dg-box);
+                                stroke: var(--dg-line);
                                 rx: 8;
                             }
 
                             .bad {
-                                stroke: #ff5d6c;
+                                stroke: var(--dg-red);
                             }
 
                             .good {
-                                stroke: #33d6a6;
+                                stroke: var(--dg-green);
                             }
 
                             .arrow {
-                                stroke: #5c6577;
+                                stroke: var(--dg-dim);
                                 stroke-width: 1.4;
                                 marker-end: url(#ah);
                                 fill: none;
@@ -1032,7 +1008,7 @@
                         </style>
                         <defs>
                             <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#5c6577" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-dim)" />
                             </marker>
                         </defs>
 
@@ -1045,7 +1021,7 @@
                             class="lbl">resolve orders() per user → 10 separate queries</text>
                         <path class="arrow" d="M160,57 L195,57" />
                         <path class="arrow" d="M270,74 L185,100" />
-                        <text x="20" y="160" class="lbl" fill="#ff5d6c">Total: 11 round trips to the database</text>
+                        <text x="20" y="160" class="lbl" fill="var(--dg-red)">Total: 11 round trips to the database</text>
 
                         <text x="420" y="24" class="hd">With DataLoader (batched)</text>
                         <rect x="420" y="40" width="140" height="34" class="box good" rx="8" /><text x="435" y="61"
@@ -1094,37 +1070,37 @@
                     <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 12px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .box {
-                                fill: #141925;
-                                stroke: #222a38;
+                                fill: var(--dg-box);
+                                stroke: var(--dg-line);
                                 rx: 8;
                             }
 
                             .client {
-                                stroke: #e535ab;
+                                stroke: var(--dg-pink);
                             }
 
                             .gw {
-                                stroke: #e535ab;
+                                stroke: var(--dg-pink);
                                 stroke-width: 2;
                             }
 
                             .svc {
-                                stroke: #3fa7ff;
+                                stroke: var(--dg-blue);
                             }
 
                             .arrow {
-                                stroke: #5c6577;
+                                stroke: var(--dg-dim);
                                 stroke-width: 1.4;
                                 marker-end: url(#ah2);
                                 fill: none;
@@ -1132,7 +1108,7 @@
                         </style>
                         <defs>
                             <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#5c6577" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-dim)" />
                             </marker>
                         </defs>
 
@@ -1158,7 +1134,7 @@
                         <path class="arrow" d="M460,78 L555,78" />
                         <path class="arrow" d="M460,90 L555,118" />
 
-                        <rect x="40" y="190" width="690" height="80" class="box" rx="10" stroke="#222a38" />
+                        <rect x="40" y="190" width="690" height="80" class="box" rx="10" stroke="var(--dg-line)" />
                         <text x="60" y="212" class="hd">One client request →</text>
                         <text x="60" y="232" class="lbl">1. Gateway parses query against schema, builds execution
                             plan</text>
@@ -1381,31 +1357,31 @@
                     <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 11.5px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .box {
-                                fill: #141925;
-                                stroke: #3fa7ff;
+                                fill: var(--dg-box);
+                                stroke: var(--dg-blue);
                                 rx: 7;
                             }
 
                             .arrow {
-                                stroke: #3fa7ff;
+                                stroke: var(--dg-blue);
                                 stroke-width: 1.6;
                                 marker-end: url(#ah3);
                                 fill: none;
                             }
 
                             .arrowback {
-                                stroke: #33d6a6;
+                                stroke: var(--dg-green);
                                 stroke-width: 1.6;
                                 marker-end: url(#ah4);
                                 fill: none;
@@ -1413,10 +1389,10 @@
                         </style>
                         <defs>
                             <marker id="ah3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#3fa7ff" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-blue)" />
                             </marker>
                             <marker id="ah4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#33d6a6" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-green)" />
                             </marker>
                         </defs>
 
@@ -1464,7 +1440,7 @@
                         <text x="420" y="222" class="lbl">Independent streams both ways over one connection (e.g.
                             chat).</text>
 
-                        <rect x="20" y="250" width="690" height="90" class="box" rx="9" stroke="#222a38" />
+                        <rect x="20" y="250" width="690" height="90" class="box" rx="9" stroke="var(--dg-line)" />
                         <text x="40" y="274" class="hd">.proto declarations for each</text>
                         <text x="40" y="296" class="lbl">rpc GetUser(Req) returns (User); // unary</text>
                         <text x="40" y="312" class="lbl">rpc WatchOrders(Req) returns (stream Order); // server
@@ -1541,38 +1517,38 @@
                     <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 12px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .box {
-                                fill: #141925;
-                                stroke: #222a38;
+                                fill: var(--dg-box);
+                                stroke: var(--dg-line);
                                 rx: 8;
                             }
 
                             .edge {
-                                stroke: #e535ab;
+                                stroke: var(--dg-pink);
                             }
 
                             .svc {
-                                stroke: #3fa7ff;
+                                stroke: var(--dg-blue);
                                 stroke-width: 2;
                             }
 
                             .side {
-                                stroke: #ffb347;
+                                stroke: var(--dg-amber);
                                 stroke-dasharray: 3 3;
                             }
 
                             .arrow {
-                                stroke: #5c6577;
+                                stroke: var(--dg-dim);
                                 stroke-width: 1.4;
                                 marker-end: url(#ah5);
                                 fill: none;
@@ -1580,7 +1556,7 @@
                         </style>
                         <defs>
                             <marker id="ah5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#5c6577" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-dim)" />
                             </marker>
                         </defs>
 
@@ -1603,7 +1579,7 @@
                         <rect x="276" y="232" width="118" height="16" class="box side" rx="4" /><text x="284" y="244"
                             class="lbl" font-size="9.5px">sidecar proxy</text>
 
-                        <rect x="540" y="20" width="180" height="236" class="box" rx="10" stroke="#222a38" />
+                        <rect x="540" y="20" width="180" height="236" class="box" rx="10" stroke="var(--dg-line)" />
                         <text x="558" y="44" class="hd">Service mesh control plane</text>
                         <text x="558" y="68" class="lbl">· service discovery</text>
                         <text x="558" y="86" class="lbl">· mTLS between sidecars</text>
@@ -1784,32 +1760,32 @@
                     <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 12px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .bar-rest {
-                                fill: #6272a4;
+                                fill: var(--code-com);
                             }
 
                             .bar-gql {
-                                fill: #e535ab;
+                                fill: var(--dg-pink);
                                 opacity: .8;
                             }
 
                             .bar-grpc {
-                                fill: #3fa7ff;
+                                fill: var(--dg-blue);
                                 opacity: .9;
                             }
 
                             .axis {
-                                stroke: #222a38;
+                                stroke: var(--dg-line);
                                 stroke-width: 1;
                             }
                         </style>
@@ -1829,9 +1805,9 @@
                         <text x="580" y="111" class="lbl" text-anchor="middle">gRPC/protobuf</text>
                         <text x="580" y="170" class="lbl" text-anchor="middle">~62 bytes</text>
                         <!-- Axis labels -->
-                        <text x="40" y="160" class="lbl" fill="#5c6577">0</text>
-                        <text x="20" y="58" class="lbl" fill="#5c6577">large</text>
-                        <text x="400" y="195" class="hd" fill="#5c6577" text-anchor="middle" font-size="11">Wire payload
+                        <text x="40" y="160" class="lbl" fill="var(--dg-dim)">0</text>
+                        <text x="20" y="58" class="lbl" fill="var(--dg-dim)">large</text>
+                        <text x="400" y="195" class="hd" fill="var(--dg-dim)" text-anchor="middle" font-size="11">Wire payload
                             for equivalent user + 5 order records</text>
                     </svg>
                     <p class="diagram-cap">Illustrative payload comparison — protobuf is typically 3–7× smaller than
@@ -1915,55 +1891,55 @@
                     <svg viewBox="0 0 780 340" xmlns="http://www.w3.org/2000/svg">
                         <style>
                             .lbl {
-                                fill: #c4cbda;
+                                fill: var(--ink);
                                 font-size: 11.5px;
                             }
 
                             .hd {
-                                fill: #fff;
+                                fill:var(--ink);
                                 font-size: 13px;
                                 font-weight: 700;
                             }
 
                             .box {
-                                fill: #141925;
-                                stroke: #222a38;
+                                fill: var(--dg-box);
+                                stroke: var(--dg-line);
                                 rx: 8;
                             }
 
                             .client {
-                                stroke: #e535ab;
+                                stroke: var(--dg-pink);
                             }
 
                             .gw {
-                                stroke: #e535ab;
+                                stroke: var(--dg-pink);
                                 stroke-width: 2;
                             }
 
                             .svc {
-                                stroke: #3fa7ff;
+                                stroke: var(--dg-blue);
                             }
 
                             .db {
-                                stroke: #33d6a6;
+                                stroke: var(--dg-green);
                             }
 
                             .arrow {
-                                stroke: #5c6577;
+                                stroke: var(--dg-dim);
                                 stroke-width: 1.4;
                                 marker-end: url(#ah6);
                                 fill: none;
                             }
 
                             .lbl2 {
-                                fill: #5c6577;
+                                fill: var(--dg-dim);
                                 font-size: 10px;
                                 font-style: italic;
                             }
                         </style>
                         <defs>
                             <marker id="ah6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                                <path d="M0,0 L6,3 L0,6 Z" fill="#5c6577" />
+                                <path d="M0,0 L6,3 L0,6 Z" fill="var(--dg-dim)" />
                             </marker>
                         </defs>
 
@@ -2007,15 +1983,15 @@
                         <path class="arrow" d="M630,120 L675,120" />
                         <path class="arrow" d="M630,170 L675,170" />
 
-                        <rect x="230" y="160" width="400" height="36" class="box svc" rx="8" stroke="#ffb347" />
+                        <rect x="230" y="160" width="400" height="36" class="box svc" rx="8" stroke="var(--dg-amber)" />
                         <text x="248" y="183" class="lbl">Orders svc → Payments svc: gRPC client streaming (chunked
                             refund batch)</text>
 
-                        <rect x="230" y="210" width="400" height="36" class="box svc" rx="8" stroke="#ffb347" />
+                        <rect x="230" y="210" width="400" height="36" class="box svc" rx="8" stroke="var(--dg-amber)" />
                         <text x="248" y="233" class="lbl">GraphQL subscription ← Orders svc: gRPC server stream → WS
                             push to client</text>
 
-                        <rect x="20" y="270" width="740" height="56" class="box" rx="10" stroke="#222a38" />
+                        <rect x="20" y="270" width="740" height="56" class="box" rx="10" stroke="var(--dg-line)" />
                         <text x="40" y="292" class="hd">Why this split works</text>
                         <text x="40" y="312" class="lbl">GraphQL solves the client's "what shape of data do I need"
                             problem at the edge; gRPC solves the backend's "how fast and reliably can services talk"
@@ -2604,22 +2580,19 @@
         </main>
     </div>
 
-    <footer>
-        Dev Notes — GraphQL &amp; gRPC reference. For study and revision purposes; verify against current official docs
-        before relying on specifics in production.
-    </footer>
+    <script>CM.footer()</script>
 
     <a href="#intro" class="backtotop" id="backToTop">↑</a>
 
     <script>
         (function () {
-            // scroll progress bar
-            var bar = document.getElementById('progressBar');
+            // back to top button
+            
             var backBtn = document.getElementById('backToTop');
             function onScroll() {
                 var h = document.documentElement;
-                var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
-                bar.style.width = scrolled + '%';
+                
+                
                 if (h.scrollTop > 600) backBtn.classList.add('show'); else backBtn.classList.remove('show');
             }
             document.addEventListener('scroll', onScroll);

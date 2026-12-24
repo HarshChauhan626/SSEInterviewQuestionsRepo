@@ -16,6 +16,7 @@ import json
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DOCS_DIR = os.path.join(BASE_DIR, "docs")
 OUT_DIR = os.path.join(BASE_DIR, "questions-data")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -34,7 +35,7 @@ FILES = [
     ("kubernetes.md",                      "Kubernetes",               "Pods, deployments, services, networking, storage, and K8s internals",        "☸️", "#38bdf8"),
     ("networkingessentials.md",            "Networking",               "TCP/IP, HTTP, DNS, TLS, CDN, load balancing, and network protocols",         "🔌", "#fb7185"),
     ("nodejs.md",                          "Node.js",                  "Event loop, V8, streams, modules, async patterns, and Node internals",       "🟢", "#84cc16"),
-    ("observability.md",                   "Observability",            "Logging, metrics, tracing, OpenTelemetry, alerting, and incident response",  "📊", "#c084fc"),
+    ("observabilityqna.md",                "Observability",            "Logging, metrics, tracing, OpenTelemetry, alerting, and incident response",  "📊", "#c084fc"),
     ("postgresql.md",                      "PostgreSQL",               "PostgreSQL internals, indexing, MVCC, query planning, and performance",      "🐘", "#60a5fa"),
     ("react.md",                           "React / Next.js",          "React hooks, state management, rendering, Next.js, and Redux",               "⚛️", "#38bdf8"),
     ("securityrelatedtopics.md",           "Security",                 "Auth, OAuth2, JWT, RBAC, API security, secrets management, and more",        "🔐", "#f87171"),
@@ -44,6 +45,20 @@ FILES = [
     ("websocket.md",                       "WebSockets",               "WebSocket protocol, scaling, security, reliability, and system design",      "🔄", "#67e8f9"),
     ("a2arag.md",                          "A2A & RAG",                "Agent-to-Agent communication and Retrieval Augmented Generation patterns",   "🔗", "#a78bfa"),
 ]
+
+# Output names that differ from the source file name.
+OUT_NAMES = {"observabilityqna.md": "observability.json"}
+
+# These notes are organised by heading, not by '---'. Splitting them on '---'
+# merged whole sections into one "question" and dropped the rest, so each
+# heading at the given level becomes its own entry instead.
+HEADING_MODE = {
+    "react.md": "h3",
+    "networkingessentials.md": "h3",
+    "websocket.md": "h3",
+    "golangcodequestions.md": "gocode",
+    "securityrelatedtopics.md": "security",
+}
 
 # Patterns that mark a heading as a structural section label — NOT a question.
 # These chunks get skipped entirely.
@@ -190,9 +205,11 @@ def extract_questions_from_md(filepath):
         if re.match(r'^[-=\s]+$', answer.strip()):
             continue
 
+        question_text, answer = promote_numbered_subheading(question_text, answer)
+
         questions.append({
             "id": len(questions) + 1,
-            "question": question_text,
+            "question": tidy_title(question_text),
             "answer": answer,
             "images": []
         })
@@ -200,14 +217,121 @@ def extract_questions_from_md(filepath):
     return questions
 
 
+ACRONYMS = {"API", "CAP", "CDN", "ID", "IDS", "ML", "SAAS", "SQL", "NOSQL", "SLA", "SLO", "QPS", "URL", "AWS", "UI", "CQRS", "CI", "CD", "VS"}
+
+
+def tidy_title(text):
+    """Turn shouted titles ('LOAD BALANCING & TRAFFIC') into sentence case."""
+    text = re.sub(r'^Q\d+[:.]\s*', '', text).strip()
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < 8 or sum(c.isupper() for c in letters) / len(letters) < 0.7:
+        return text
+    fixed = {"VS": "vs", "SAAS": "SaaS", "IDS": "IDs", "NOSQL": "NoSQL"}
+    words = []
+    for w in re.split(r'(\W+)', text):
+        words.append(fixed.get(w, w) if w in ACRONYMS else w.lower())
+    out = "".join(words)
+    return out[:1].upper() + out[1:]
+
+
+def promote_numbered_subheading(title, answer):
+    """When a section label swallowed its first numbered question
+    ('Messaging Systems' + '### 5.1 Kafka internals?'), use the question."""
+    subs = [l for l in outline(answer) if l[0] <= 4]
+    if len(subs) == 1:
+        m = re.match(r'^#{2,4}\s+(?:Q?\d+(?:\.\d+)*[.:)]?)\s+(.+)$', answer.lstrip().split("\n")[0])
+        if m:
+            return m.group(1).strip(), clean_answer("\n".join(answer.lstrip().split("\n")[1:]))
+    return title, answer
+
+
+def outline(text):
+    """[(level, heading text, line number)] for headings outside code fences."""
+    found, in_code = [], False
+    for n, line in enumerate(text.split("\n")):
+        if line.strip().startswith(("```", "~~~")):
+            in_code = not in_code
+        elif not in_code:
+            m = re.match(r'^(#{1,6})\s+(.+)$', line)
+            if m:
+                found.append((len(m.group(1)), m.group(2).strip(), n))
+    return found
+
+
+def sections(text, level):
+    """[(parent heading, heading, body)] for every heading of `level`."""
+    lines, heads, parent, out = text.split("\n"), outline(text), "", []
+    for i, (lv, title, n) in enumerate(heads):
+        if lv < level:
+            parent = title
+        if lv != level:
+            continue
+        end = next((h[2] for h in heads[i + 1:] if h[0] <= level), len(lines))
+        out.append((parent, title, "\n".join(lines[n + 1:end])))
+    return out
+
+
+def strip_rules(body):
+    return clean_answer(re.sub(r'(?m)^\s*-{3,}\s*$', '', body))
+
+
+def extract_by_heading(filepath, mode):
+    with open(filepath, "r", encoding="utf-8") as f:
+        text = f.read().replace("\r\n", "\n")
+    items = []
+
+    def add(title, body):
+        title = tidy_title(clean_heading_text("## " + title))
+        body = strip_rules(body)
+        if title and len(body) >= 25 and not re.match(r'(?i)(table of contents|closing note)', title):
+            items.append((title, body))
+
+    if mode == "h3":
+        with_h3 = {p for p, _, _ in sections(text, 3)}
+        h3 = {}
+        for parent, title, body in sections(text, 3):
+            h3.setdefault(parent, []).append((title, body))
+        for _, title, body in sections(text, 2):
+            if title in with_h3:
+                for t, b in h3.pop(title, []):
+                    add(t, b)
+            else:
+                add(title, body)
+    elif mode == "gocode":
+        for _, title, body in sections(text, 2):
+            if not title.startswith("Interview Questions"):
+                add(title, body)
+        for _, title, body in sections(text, 3):
+            if re.match(r'Q\d+', title):
+                add(title, body)
+    elif mode == "security":
+        for _, title, body in sections(text, 1):
+            if re.search(r'(?i)table of contents|interview questions|security questions|revision|preparation', title):
+                continue
+            # Drop the nested Q&A here: each one becomes its own entry below.
+            head = re.split(r'(?mi)^## .*(?:interview question|most asked).*$', body)[0]
+            add(title, head)
+            for _, sub, answer in sections(body, 3):
+                if sub.endswith("?"):
+                    add(sub, answer)
+    seen, questions = set(), []
+    for title, body in items:
+        if title.lower() in seen:
+            continue
+        seen.add(title.lower())
+        questions.append({"id": len(questions) + 1, "question": title, "answer": body, "images": []})
+    return questions
+
+
 def build_json_for_file(md_filename, topic, description, icon, accent):
-    filepath = os.path.join(BASE_DIR, md_filename)
+    filepath = os.path.join(DOCS_DIR, md_filename)
     if not os.path.exists(filepath):
         print(f"  WARNING: File not found: {md_filename}")
         return None
 
     print(f"  Parsing {md_filename}...")
-    questions = extract_questions_from_md(filepath)
+    mode = HEADING_MODE.get(md_filename)
+    questions = extract_by_heading(filepath, mode) if mode else extract_questions_from_md(filepath)
     print(f"    -> {len(questions)} questions extracted")
 
     return {
@@ -230,7 +354,7 @@ def main():
         if data is None:
             continue
 
-        out_name = md_filename.replace(".md", ".json")
+        out_name = OUT_NAMES.get(md_filename, md_filename.replace(".md", ".json"))
         out_path = os.path.join(OUT_DIR, out_name)
 
         with open(out_path, "w", encoding="utf-8") as f:

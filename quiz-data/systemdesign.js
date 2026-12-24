@@ -1,6 +1,4 @@
-window.QUIZ_DATA = ["Scalability","Load Balancing","Caching","Databases","CAP Theorem","Consistency","Replication","Sharding","Microservices","Message Queues","CDN","API Design","Rate Limiting","SQL vs NoSQL","Hashing","Distributed Systems","Consensus Algorithms","Storage","Networking","Security","Observability","Service Discovery","Event-Driven","Data Pipelines","System Design Patterns","Kubernetes","Cloud","Database Internals","Design Problems"];
-
-const ALL_QUESTIONS = [
+window.QUIZ_DATA = [
   // ── SCALABILITY ──
   {cat:"Scalability",q:"What does horizontal scaling (scaling out) mean?",opts:["Increasing CPU and RAM of a single server","Adding more machines to distribute the load","Optimizing application code for performance","Partitioning data across databases"],ans:1,exp:"Horizontal scaling (scale-out) means adding more servers/nodes to handle increased load, distributing it across machines. Vertical scaling (scale-up) means upgrading hardware on a single machine."},
   {cat:"Scalability",q:"Which of the following is a key challenge when scaling stateful services horizontally?",opts:["More hardware costs","Session/state management across nodes","DNS resolution latency","Increased CPU usage"],ans:1,exp:"Stateful services store session data per server. When scaling horizontally, you need strategies like sticky sessions, distributed caches (Redis), or JWT tokens to share state across nodes."},

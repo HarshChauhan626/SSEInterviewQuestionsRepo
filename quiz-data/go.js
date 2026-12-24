@@ -1,12 +1,4 @@
-const TOPICS = [
-    "Goroutines", "Channels", "Sync Primitives", "Context", "Error Handling",
-    "Interfaces", "Generics", "Memory & GC", "Slices & Maps", "Structs & Embedding",
-    "Worker Pools", "Concurrency Patterns", "Scheduler & Runtime", "Testing",
-    "HTTP & net", "Reflection", "Build & Tooling", "Modules", "Panic & Recover",
-    "Go Internals"
-];
-
-const ALL_QUESTIONS = [
+window.QUIZ_DATA = [
 
     // ── GOROUTINES ──
     {
@@ -1252,5 +1244,3 @@ const ALL_QUESTIONS = [
         exp: "Before Go 1.9, a mutex could be repeatedly re-acquired by new goroutines, starving waiting goroutines. Starvation mode (Go 1.9+): if a goroutine waits > 1ms, the mutex enters starvation mode, passing ownership directly to the longest waiting goroutine. Prevents starvation."
     }
 ];
-
-window.QUIZ_DATA = ALL_QUESTIONS;

@@ -3,25 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>38 System Design Scenarios — SkillHive</title>
+<title>38 system design scenarios - Code Monsoon</title>
 <style>
-  :root {
-    --bg: #0f1117;
-    --surface: #181c27;
-    --surface2: #1e2335;
-    --border: #2a2f45;
-    --border-light: #333a55;
-    --accent: #6c8bff;
-    --accent2: #a78bfa;
-    --accent3: #34d399;
-    --accent-warn: #f59e0b;
-    --accent-danger: #f87171;
-    --text: #e2e8f0;
-    --text-muted: #8892aa;
-    --text-faint: #4a5270;
-    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-    --sans: 'Inter', system-ui, -apple-system, sans-serif;
-  }
+  :root{--surface:var(--card);--surface2:var(--soft);--border:var(--line);--border-light:var(--mute);--accent:var(--rain);--accent2:var(--dg-violet);--accent3:var(--good);--accent-warn:var(--warn);--accent-danger:var(--bad);--text:var(--ink);--text-muted:var(--mute);--text-faint:var(--mute);}
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,8 +19,6 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
   /* ── HERO ── */
   .hero {
@@ -62,7 +44,7 @@
     letter-spacing: -0.03em;
     line-height: 1.15;
     margin-bottom: 16px;
-    background: linear-gradient(135deg, #e2e8f0 0%, #a5b4fc 60%, #6c8bff 100%);
+    background: linear-gradient(135deg, var(--ink) 0%, var(--ink) 60%, var(--dg-blue) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -313,17 +295,17 @@
     font-family: var(--mono);
     font-size: 12px;
     line-height: 1.6;
-    color: #a5b4fc;
+    color: var(--ink);
     overflow-x: auto;
     margin: 14px 0;
     white-space: pre;
   }
 
-  .code-block .kw { color: #f472b6; }
-  .code-block .str { color: #34d399; }
-  .code-block .cm { color: #4a5270; }
-  .code-block .fn { color: #93c5fd; }
-  .code-block .num { color: #fb923c; }
+  .code-block .kw { color: var(--code-key); }
+  .code-block .str { color: var(--dg-green); }
+  .code-block .cm { color: var(--dg-dim); }
+  .code-block .fn { color: var(--dg-blue); }
+  .code-block .num { color: var(--code-num); }
 
   /* ── CONCEPT PILLS ── */
   .concept-grid {
@@ -341,11 +323,11 @@
     border: 1px solid;
   }
 
-  .cp-blue   { border-color: rgba(108,139,255,0.35); color: #93c5fd; background: rgba(108,139,255,0.08); }
-  .cp-green  { border-color: rgba(52,211,153,0.35);  color: #6ee7b7; background: rgba(52,211,153,0.08);  }
-  .cp-purple { border-color: rgba(167,139,250,0.35); color: #c4b5fd; background: rgba(167,139,250,0.08); }
-  .cp-amber  { border-color: rgba(245,158,11,0.35);  color: #fcd34d; background: rgba(245,158,11,0.08);  }
-  .cp-red    { border-color: rgba(248,113,113,0.35); color: #fca5a5; background: rgba(248,113,113,0.08); }
+  .cp-blue   { border-color: rgba(108,139,255,0.35); color: var(--dg-blue); background: rgba(108,139,255,0.08); }
+  .cp-green  { border-color: rgba(52,211,153,0.35);  color: var(--good); background: rgba(52,211,153,0.08);  }
+  .cp-purple { border-color: rgba(167,139,250,0.35); color: var(--dg-violet); background: rgba(167,139,250,0.08); }
+  .cp-amber  { border-color: rgba(245,158,11,0.35);  color: var(--warn); background: rgba(245,158,11,0.08);  }
+  .cp-red    { border-color: rgba(248,113,113,0.35); color: var(--bad); background: rgba(248,113,113,0.08); }
 
   /* ── STEP LIST ── */
   .step-list { list-style: none; margin: 10px 0; }
@@ -389,10 +371,10 @@
     align-items: flex-start;
   }
 
-  .callout.tip   { background: rgba(52,211,153,0.07);  border: 1px solid rgba(52,211,153,0.2);  color: #a7f3d0; }
-  .callout.warn  { background: rgba(245,158,11,0.07);  border: 1px solid rgba(245,158,11,0.2);  color: #fde68a; }
-  .callout.info  { background: rgba(108,139,255,0.07); border: 1px solid rgba(108,139,255,0.2); color: #bfdbfe; }
-  .callout.error { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); color: #fecaca; }
+  .callout.tip   { background: rgba(52,211,153,0.07);  border: 1px solid rgba(52,211,153,0.2);  color: var(--ink); }
+  .callout.warn  { background: rgba(245,158,11,0.07);  border: 1px solid rgba(245,158,11,0.2);  color: var(--ink); }
+  .callout.info  { background: rgba(108,139,255,0.07); border: 1px solid rgba(108,139,255,0.2); color: var(--ink); }
+  .callout.error { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); color: var(--ink); }
 
   .callout-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
 
@@ -426,8 +408,8 @@
   .tradeoff-table tr:last-child td { border-bottom: none; }
   .tradeoff-table tr:hover td { background: rgba(255,255,255,0.02); }
 
-  .td-pro  { color: #6ee7b7; font-weight: 500; }
-  .td-con  { color: #fca5a5; font-weight: 500; }
+  .td-pro  { color: var(--good); font-weight: 500; }
+  .td-con  { color: var(--bad); font-weight: 500; }
 
   /* ── EXPAND ALL ── */
   .expand-row {
@@ -451,7 +433,7 @@
 
   .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,139,255,0.07); }
   .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn.primary:hover { background: #5a78f0; border-color: #5a78f0; }
+  .btn.primary:hover { background: var(--btn); border-color: var(--btn); }
 
   /* ── PROGRESS ── */
   .progress-bar {
@@ -477,22 +459,20 @@
     .hero { padding: 36px 20px 32px; }
   }
 </style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<script src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/reference.css">
 </head>
 <body>
+<script>CM.header('')</script>
 
 <!-- HERO -->
 <div class="hero">
-  <span class="hero-eyebrow">// System Design Interview Prep</span>
-  <h1>38 Scenario-Based<br>System Design Questions</h1>
+  
+  <h1>38 system design scenarios</h1>
   <p>Real-world failures, distributed chaos, and the architecture decisions that matter at scale. Answer every question like you're in the interview room.</p>
-  <div class="tag-row">
-    <span class="tag blue">Distributed Systems</span>
-    <span class="tag green">Reliability Engineering</span>
-    <span class="tag purple">Scalability</span>
-    <span class="tag">Kafka</span>
-    <span class="tag">Caching</span>
-    <span class="tag">Microservices</span>
-  </div>
+  
 </div>
 
 <!-- PAGE LAYOUT -->
@@ -500,7 +480,7 @@
 
   <!-- SIDEBAR TOC -->
   <nav class="toc">
-    <span class="toc-title">// questions</span>
+    <span class="toc-title">Scenarios</span>
     <a href="#q1"><span class="toc-num">01</span>URL Shortener Crash</a>
     <a href="#q2"><span class="toc-num">02</span>WhatsApp Duplicates</a>
     <a href="#q3"><span class="toc-num">03</span>Wrong Rider Location</a>
@@ -523,7 +503,6 @@
     <a href="#q20"><span class="toc-num">20</span>OTP Service Fails</a>
     <a href="#q21"><span class="toc-num">21</span>Cascading Microservice Failure</a>
     <a href="#q22"><span class="toc-num">22</span>API Gateway Bottleneck</a>
-    <span class="toc-section">Added 16</span>
     <a href="#q23"><span class="toc-num">23</span>Dropbox File Sync Conflict</a>
     <a href="#q24"><span class="toc-num">24</span>Google Docs Concurrent Edits</a>
     <a href="#q25"><span class="toc-num">25</span>Database Replication Lag</a>
@@ -543,10 +522,10 @@
   </nav>
 
   <!-- MAIN CONTENT -->
-  <main class="main">
+  <main class="main" id="main">
     <div class="expand-row">
-      <button class="btn primary" onclick="expandAll()">Expand All</button>
-      <button class="btn" onclick="collapseAll()">Collapse All</button>
+      <button class="btn primary" onclick="expandAll()">Open all</button>
+      <button class="btn" onclick="collapseAll()">Close all</button>
     </div>
 
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
@@ -554,7 +533,7 @@
     <!-- ══════════════════════════════════════════════════ -->
     <!-- Q1 -->
     <div class="q-card" id="q1">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">01</span>
         <div class="q-title-block">
           <div class="q-title">URL Shortener Suddenly Crashes During IPL Finals</div>
@@ -562,71 +541,71 @@
             <span class="q-tag">CDN</span><span class="q-tag">Redis</span><span class="q-tag">Hot Keys</span><span class="q-tag">Horizontal Scaling</span>
           </div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your URL shortener normally handles traffic well. During IPL finals, a celebrity shares a shortened URL and the redirect service starts failing. Traffic goes from 1K req/s to 500K req/s in under a minute.
         </div>
 
-        <span class="section-label">// interview answer</span>
+        <span class="section-label">interview answer</span>
         <p class="answer-text">
           "Let me think through this systematically. The root cause is almost certainly a combination of a <strong>hot key problem</strong> in our cache, database saturation, and servers running out of capacity — all at once."
         </p>
 
         <div class="diagram">
-          <div class="diagram-title">// architecture — before vs after fix</div>
+          <div class="diagram-title">architecture — before vs after fix</div>
           <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
             <!-- BEFORE -->
-            <text x="10" y="22" fill="#4a5270" font-size="10" letter-spacing="1">BEFORE (broken)</text>
-            <rect x="10" y="32" width="80" height="32" rx="5" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="50" y="53" fill="#f87171" font-size="10" text-anchor="middle">Users</text>
-            <line x1="90" y1="48" x2="130" y2="48" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="130" y="32" width="90" height="32" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="175" y="53" fill="#6c8bff" font-size="10" text-anchor="middle">App Server</text>
-            <line x1="220" y1="48" x2="260" y2="48" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="260" y="32" width="80" height="32" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="300" y="49" fill="#f59e0b" font-size="10" text-anchor="middle">Redis</text>
-            <text x="300" y="61" fill="#f59e0b" font-size="8" text-anchor="middle">(hot key 🔥)</text>
-            <line x1="340" y1="48" x2="380" y2="48" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="380" y="32" width="80" height="32" rx="5" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="420" y="49" fill="#f87171" font-size="10" text-anchor="middle">MySQL</text>
-            <text x="420" y="61" fill="#f87171" font-size="8" text-anchor="middle">(overloaded)</text>
+            <text x="10" y="22" fill="var(--dg-dim)" font-size="10" letter-spacing="1">BEFORE (broken)</text>
+            <rect x="10" y="32" width="80" height="32" rx="5" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="50" y="53" fill="var(--dg-red)" font-size="10" text-anchor="middle">Users</text>
+            <line x1="90" y1="48" x2="130" y2="48" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="130" y="32" width="90" height="32" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="175" y="53" fill="var(--dg-blue)" font-size="10" text-anchor="middle">App Server</text>
+            <line x1="220" y1="48" x2="260" y2="48" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="260" y="32" width="80" height="32" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="300" y="49" fill="var(--dg-amber)" font-size="10" text-anchor="middle">Redis</text>
+            <text x="300" y="61" fill="var(--dg-amber)" font-size="8" text-anchor="middle">(hot key 🔥)</text>
+            <line x1="340" y1="48" x2="380" y2="48" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="380" y="32" width="80" height="32" rx="5" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="420" y="49" fill="var(--dg-red)" font-size="10" text-anchor="middle">MySQL</text>
+            <text x="420" y="61" fill="var(--dg-red)" font-size="8" text-anchor="middle">(overloaded)</text>
 
             <!-- AFTER -->
-            <text x="10" y="130" fill="#4a5270" font-size="10" letter-spacing="1">AFTER (fixed)</text>
-            <rect x="10" y="140" width="70" height="28" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="45" y="159" fill="#34d399" font-size="10" text-anchor="middle">Users</text>
-            <line x1="80" y1="154" x2="110" y2="154" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="110" y="140" width="70" height="28" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="145" y="158" fill="#a78bfa" font-size="10" text-anchor="middle">CDN</text>
-            <text x="145" y="168" fill="#a78bfa" font-size="7" text-anchor="middle">edge cache</text>
-            <line x1="180" y1="154" x2="210" y2="154" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="210" y="118" width="80" height="28" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <rect x="210" y="150" width="80" height="28" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <rect x="210" y="182" width="80" height="28" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="250" y="133" fill="#6c8bff" font-size="9" text-anchor="middle">App ×N</text>
-            <text x="250" y="165" fill="#6c8bff" font-size="9" text-anchor="middle">App ×N</text>
-            <text x="250" y="197" fill="#6c8bff" font-size="9" text-anchor="middle">App ×N</text>
-            <line x1="290" y1="132" x2="330" y2="154" stroke="#333a55" stroke-width="1" marker-end="url(#arr)"/>
-            <line x1="290" y1="154" x2="330" y2="154" stroke="#333a55" stroke-width="1" marker-end="url(#arr)"/>
-            <line x1="290" y1="196" x2="330" y2="154" stroke="#333a55" stroke-width="1" marker-end="url(#arr)"/>
-            <rect x="330" y="140" width="90" height="28" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="375" y="158" fill="#34d399" font-size="9" text-anchor="middle">Redis Cluster</text>
-            <text x="375" y="168" fill="#34d399" font-size="7" text-anchor="middle">local replica</text>
-            <line x1="420" y1="154" x2="455" y2="154" stroke="#333a55" stroke-width="1.2" marker-end="url(#arr)"/>
-            <rect x="455" y="140" width="75" height="28" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="492" y="158" fill="#f59e0b" font-size="9" text-anchor="middle">Read Replica</text>
+            <text x="10" y="130" fill="var(--dg-dim)" font-size="10" letter-spacing="1">AFTER (fixed)</text>
+            <rect x="10" y="140" width="70" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="45" y="159" fill="var(--dg-green)" font-size="10" text-anchor="middle">Users</text>
+            <line x1="80" y1="154" x2="110" y2="154" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="110" y="140" width="70" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="145" y="158" fill="var(--dg-violet)" font-size="10" text-anchor="middle">CDN</text>
+            <text x="145" y="168" fill="var(--dg-violet)" font-size="7" text-anchor="middle">edge cache</text>
+            <line x1="180" y1="154" x2="210" y2="154" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="210" y="118" width="80" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <rect x="210" y="150" width="80" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <rect x="210" y="182" width="80" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="250" y="133" fill="var(--dg-blue)" font-size="9" text-anchor="middle">App ×N</text>
+            <text x="250" y="165" fill="var(--dg-blue)" font-size="9" text-anchor="middle">App ×N</text>
+            <text x="250" y="197" fill="var(--dg-blue)" font-size="9" text-anchor="middle">App ×N</text>
+            <line x1="290" y1="132" x2="330" y2="154" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="290" y1="154" x2="330" y2="154" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="290" y1="196" x2="330" y2="154" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr)"/>
+            <rect x="330" y="140" width="90" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="375" y="158" fill="var(--dg-green)" font-size="9" text-anchor="middle">Redis Cluster</text>
+            <text x="375" y="168" fill="var(--dg-green)" font-size="7" text-anchor="middle">local replica</text>
+            <line x1="420" y1="154" x2="455" y2="154" stroke="var(--dg-dim)" stroke-width="1.2" marker-end="url(#arr)"/>
+            <rect x="455" y="140" width="75" height="28" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="492" y="158" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Read Replica</text>
             <defs>
               <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/>
+                <path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/>
               </marker>
             </defs>
           </svg>
         </div>
 
-        <span class="section-label">// root causes & fixes</span>
+        <span class="section-label">root causes & fixes</span>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Hot key in Redis:</strong> One single cache key (the celebrity's shortened URL) is being hit 500K times/sec. Redis becomes a bottleneck. Fix: Local in-memory cache (Guava/Caffeine) on each app server instance. If key is in local cache, we never hit Redis. Add Redis read replicas and route reads to them.</div></li>
           <li><span class="step-num">02</span><div><strong>App server saturation:</strong> Single server can't handle 500K req/s. Fix: Auto-scaling group with horizontal scaling. Put a load balancer in front. Target CPU ~60%.</div></li>
@@ -643,69 +622,69 @@
 
     <!-- Q2 -->
     <div class="q-card" id="q2">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">02</span>
         <div class="q-title-block">
           <div class="q-title">WhatsApp Users Receive Duplicate Messages</div>
           <div class="q-tags"><span class="q-tag">Idempotency</span><span class="q-tag">At-Least-Once</span><span class="q-tag">Deduplication</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Users are receiving the same WhatsApp message twice. This started after a recent deployment. Support tickets are pouring in.
         </div>
 
         <p class="answer-text">"This is a classic distributed systems problem rooted in <strong>at-least-once delivery semantics</strong>. When a sender's client doesn't get an ACK, it retries — and if the server already processed the original message, the user gets a duplicate."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// message delivery flow with deduplication</div>
+          <div class="diagram-title">message delivery flow with deduplication</div>
           <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
             <defs>
               <marker id="arr2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/>
+                <path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/>
               </marker>
             </defs>
             <!-- Sender -->
-            <rect x="10" y="80" width="70" height="60" rx="6" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="45" y="107" fill="#6c8bff" font-size="10" text-anchor="middle">Sender</text>
-            <text x="45" y="120" fill="#4a5270" font-size="8" text-anchor="middle">msg_id:</text>
-            <text x="45" y="131" fill="#f59e0b" font-size="8" text-anchor="middle">uuid-abc</text>
+            <rect x="10" y="80" width="70" height="60" rx="6" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="45" y="107" fill="var(--dg-blue)" font-size="10" text-anchor="middle">Sender</text>
+            <text x="45" y="120" fill="var(--dg-dim)" font-size="8" text-anchor="middle">msg_id:</text>
+            <text x="45" y="131" fill="var(--dg-amber)" font-size="8" text-anchor="middle">uuid-abc</text>
             <!-- arrows to server -->
-            <line x1="80" y1="100" x2="140" y2="100" stroke="#6c8bff" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr2)"/>
-            <text x="110" y="94" fill="#4a5270" font-size="8" text-anchor="middle">attempt 1</text>
-            <line x1="80" y1="130" x2="140" y2="130" stroke="#f87171" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr2)"/>
-            <text x="110" y="124" fill="#f87171" font-size="8" text-anchor="middle">retry (timeout)</text>
+            <line x1="80" y1="100" x2="140" y2="100" stroke="var(--dg-blue)" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr2)"/>
+            <text x="110" y="94" fill="var(--dg-dim)" font-size="8" text-anchor="middle">attempt 1</text>
+            <line x1="80" y1="130" x2="140" y2="130" stroke="var(--dg-red)" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr2)"/>
+            <text x="110" y="124" fill="var(--dg-red)" font-size="8" text-anchor="middle">retry (timeout)</text>
             <!-- Server -->
-            <rect x="140" y="70" width="100" height="80" rx="6" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="190" y="100" fill="#a78bfa" font-size="10" text-anchor="middle">Message</text>
-            <text x="190" y="113" fill="#a78bfa" font-size="10" text-anchor="middle">Server</text>
-            <text x="190" y="130" fill="#4a5270" font-size="8" text-anchor="middle">dedup check</text>
-            <text x="190" y="141" fill="#34d399" font-size="8" text-anchor="middle">↓ Redis/DB</text>
+            <rect x="140" y="70" width="100" height="80" rx="6" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="190" y="100" fill="var(--dg-violet)" font-size="10" text-anchor="middle">Message</text>
+            <text x="190" y="113" fill="var(--dg-violet)" font-size="10" text-anchor="middle">Server</text>
+            <text x="190" y="130" fill="var(--dg-dim)" font-size="8" text-anchor="middle">dedup check</text>
+            <text x="190" y="141" fill="var(--dg-green)" font-size="8" text-anchor="middle">↓ Redis/DB</text>
             <!-- Dedup store -->
-            <rect x="280" y="70" width="100" height="60" rx="6" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="330" y="98" fill="#f59e0b" font-size="10" text-anchor="middle">Dedup Store</text>
-            <text x="330" y="110" fill="#4a5270" font-size="8" text-anchor="middle">seen_ids SET</text>
-            <text x="330" y="121" fill="#4a5270" font-size="8" text-anchor="middle">TTL 24h</text>
-            <line x1="240" y1="100" x2="280" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr2)"/>
+            <rect x="280" y="70" width="100" height="60" rx="6" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="330" y="98" fill="var(--dg-amber)" font-size="10" text-anchor="middle">Dedup Store</text>
+            <text x="330" y="110" fill="var(--dg-dim)" font-size="8" text-anchor="middle">seen_ids SET</text>
+            <text x="330" y="121" fill="var(--dg-dim)" font-size="8" text-anchor="middle">TTL 24h</text>
+            <line x1="240" y1="100" x2="280" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr2)"/>
             <!-- Decision -->
-            <polygon points="420,90 460,110 420,130 380,110" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="420" y="106" fill="#34d399" font-size="9" text-anchor="middle">seen</text>
-            <text x="420" y="117" fill="#34d399" font-size="9" text-anchor="middle">before?</text>
-            <line x1="340" y1="100" x2="380" y2="110" stroke="#4a5270" stroke-width="1" marker-end="url(#arr2)"/>
+            <polygon points="420,90 460,110 420,130 380,110" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="420" y="106" fill="var(--dg-green)" font-size="9" text-anchor="middle">seen</text>
+            <text x="420" y="117" fill="var(--dg-green)" font-size="9" text-anchor="middle">before?</text>
+            <line x1="340" y1="100" x2="380" y2="110" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr2)"/>
             <!-- YES path -->
-            <line x1="460" y1="110" x2="520" y2="80" stroke="#f87171" stroke-width="1" marker-end="url(#arr2)"/>
-            <text x="495" y="76" fill="#f87171" font-size="8">YES → drop</text>
+            <line x1="460" y1="110" x2="520" y2="80" stroke="var(--dg-red)" stroke-width="1" marker-end="url(#arr2)"/>
+            <text x="495" y="76" fill="var(--dg-red)" font-size="8">YES → drop</text>
             <!-- NO path -->
-            <line x1="460" y1="110" x2="520" y2="140" stroke="#34d399" stroke-width="1" marker-end="url(#arr2)"/>
-            <text x="493" y="155" fill="#34d399" font-size="8">NO → deliver</text>
-            <rect x="520" y="125" width="80" height="30" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="560" y="144" fill="#34d399" font-size="8" text-anchor="middle">→ Receiver</text>
+            <line x1="460" y1="110" x2="520" y2="140" stroke="var(--dg-green)" stroke-width="1" marker-end="url(#arr2)"/>
+            <text x="493" y="155" fill="var(--dg-green)" font-size="8">NO → deliver</text>
+            <rect x="520" y="125" width="80" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="560" y="144" fill="var(--dg-green)" font-size="8" text-anchor="middle">→ Receiver</text>
           </svg>
         </div>
 
-        <span class="section-label">// solution layers</span>
+        <span class="section-label">solution layers</span>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Idempotency Key (msg_id):</strong> The sender generates a UUID per message before sending. On retry, it sends the same UUID. The server uses this UUID as a deduplication key.</div></li>
           <li><span class="step-num">02</span><div><strong>Dedup Store:</strong> A Redis SET or a DB table stores processed msg_ids with a TTL (24–48h is enough since retries happen in seconds/minutes). Before processing, check if msg_id exists. If yes, return 200 OK but don't process again.</div></li>
@@ -713,13 +692,13 @@
           <li><span class="step-num">04</span><div><strong>ACK mechanism:</strong> Server sends ACK with sequence number. Client only retries if no ACK received within a timeout window.</div></li>
         </ul>
 
-        <div class="code-block"><span class="cm">// Pseudocode — server-side dedup</span>
+        <div class="code-block"><span class="cm">Pseudocode — server-side dedup</span>
 <span class="kw">function</span> <span class="fn">handleMessage</span>(msg):
   <span class="kw">if</span> redis.SISMEMBER(<span class="str">"seen_msgs"</span>, msg.id):
-    <span class="kw">return</span> <span class="str">"OK"</span>  <span class="cm">// Already processed, silent ack</span>
+    <span class="kw">return</span> <span class="str">"OK"</span>  <span class="cm">Already processed, silent ack</span>
   
   redis.SADD(<span class="str">"seen_msgs"</span>, msg.id)
-  redis.EXPIRE(msg.id, <span class="num">86400</span>)  <span class="cm">// 24h TTL</span>
+  redis.EXPIRE(msg.id, <span class="num">86400</span>)  <span class="cm">24h TTL</span>
   deliverToRecipient(msg)
   <span class="kw">return</span> <span class="str">"OK"</span></div>
 
@@ -732,50 +711,50 @@
 
     <!-- Q3 -->
     <div class="q-card" id="q3">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">03</span>
         <div class="q-title-block">
           <div class="q-title">Swiggy Shows Wrong Rider Location</div>
           <div class="q-tags"><span class="q-tag">WebSockets</span><span class="q-tag">GPS Polling</span><span class="q-tag">Eventual Consistency</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           The delivery partner is 3 km away according to GPS, but the customer app shows him standing at their door. There's a location lag of several minutes.
         </div>
 
         <p class="answer-text">"This is a <strong>real-time data freshness</strong> problem. Location data needs to flow from the rider's device to our servers to the customer's screen in near real-time, but something in that pipeline is stale or broken."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// real-time location pipeline</div>
+          <div class="diagram-title">real-time location pipeline</div>
           <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
-            <rect x="10" y="60" width="80" height="40" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="50" y="78" fill="#34d399" font-size="9" text-anchor="middle">Rider App</text>
-            <text x="50" y="90" fill="#4a5270" font-size="8" text-anchor="middle">GPS every 3s</text>
-            <line x1="90" y1="80" x2="120" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
-            <rect x="120" y="60" width="90" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="165" y="78" fill="#6c8bff" font-size="9" text-anchor="middle">Location API</text>
-            <text x="165" y="90" fill="#4a5270" font-size="8" text-anchor="middle">REST / gRPC</text>
-            <line x1="210" y1="80" x2="240" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
-            <rect x="240" y="60" width="90" height="40" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="285" y="78" fill="#f59e0b" font-size="9" text-anchor="middle">Kafka Topic</text>
-            <text x="285" y="90" fill="#4a5270" font-size="8" text-anchor="middle">location-events</text>
-            <line x1="330" y1="80" x2="360" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
-            <rect x="360" y="60" width="90" height="40" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="405" y="78" fill="#a78bfa" font-size="9" text-anchor="middle">Location</text>
-            <text x="405" y="90" fill="#a78bfa" font-size="9" text-anchor="middle">Service</text>
-            <line x1="450" y1="80" x2="480" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
-            <rect x="480" y="50" width="80" height="30" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <rect x="480" y="90" width="80" height="30" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="520" y="69" fill="#34d399" font-size="8" text-anchor="middle">WebSocket</text>
-            <text x="520" y="79" fill="#34d399" font-size="8" text-anchor="middle">→ Customer</text>
-            <text x="520" y="109" fill="#34d399" font-size="8" text-anchor="middle">Redis Geo</text>
-            <text x="520" y="119" fill="#34d399" font-size="8" text-anchor="middle">Store</text>
-            <line x1="450" y1="75" x2="480" y2="65" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
-            <line x1="450" y1="85" x2="480" y2="105" stroke="#4a5270" stroke-width="1" marker-end="url(#arr3)"/>
+            <defs><marker id="arr3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
+            <rect x="10" y="60" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="50" y="78" fill="var(--dg-green)" font-size="9" text-anchor="middle">Rider App</text>
+            <text x="50" y="90" fill="var(--dg-dim)" font-size="8" text-anchor="middle">GPS every 3s</text>
+            <line x1="90" y1="80" x2="120" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
+            <rect x="120" y="60" width="90" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="165" y="78" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Location API</text>
+            <text x="165" y="90" fill="var(--dg-dim)" font-size="8" text-anchor="middle">REST / gRPC</text>
+            <line x1="210" y1="80" x2="240" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
+            <rect x="240" y="60" width="90" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="285" y="78" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Kafka Topic</text>
+            <text x="285" y="90" fill="var(--dg-dim)" font-size="8" text-anchor="middle">location-events</text>
+            <line x1="330" y1="80" x2="360" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
+            <rect x="360" y="60" width="90" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="405" y="78" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Location</text>
+            <text x="405" y="90" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Service</text>
+            <line x1="450" y1="80" x2="480" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
+            <rect x="480" y="50" width="80" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <rect x="480" y="90" width="80" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="520" y="69" fill="var(--dg-green)" font-size="8" text-anchor="middle">WebSocket</text>
+            <text x="520" y="79" fill="var(--dg-green)" font-size="8" text-anchor="middle">→ Customer</text>
+            <text x="520" y="109" fill="var(--dg-green)" font-size="8" text-anchor="middle">Redis Geo</text>
+            <text x="520" y="119" fill="var(--dg-green)" font-size="8" text-anchor="middle">Store</text>
+            <line x1="450" y1="75" x2="480" y2="65" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
+            <line x1="450" y1="85" x2="480" y2="105" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr3)"/>
           </svg>
         </div>
 
@@ -795,23 +774,23 @@
 
     <!-- Q4 -->
     <div class="q-card" id="q4">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">04</span>
         <div class="q-title-block">
           <div class="q-title">BookMyShow Accidentally Sells the Same Seat Twice</div>
           <div class="q-tags"><span class="q-tag">Race Conditions</span><span class="q-tag">Distributed Locking</span><span class="q-tag">Optimistic vs Pessimistic</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Two users — User A and User B — both select seat 12C in a Friday night show. Both get confirmation emails. Both show up at the theater.
         </div>
 
         <p class="answer-text">"This is a <strong>race condition</strong> — a classic concurrency bug. Two transactions read the seat as 'available', both proceed to book, both succeed. The read and the write weren't atomic. Let me walk through the solutions."</p>
 
-        <span class="section-label">// the race condition visualized</span>
+        <span class="section-label">the race condition visualized</span>
         <div class="code-block"><span class="cm">-- BROKEN: Both transactions read AVAILABLE at the same time</span>
 
 T1: SELECT status FROM seats WHERE id='12C'  → 'AVAILABLE' ✓
@@ -819,7 +798,7 @@ T2: SELECT status FROM seats WHERE id='12C'  → 'AVAILABLE' ✓  (race!)
 T1: UPDATE seats SET status='BOOKED', user='A' WHERE id='12C'  ← overwrites
 T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!</div>
 
-        <span class="section-label">// solution 1 — pessimistic locking</span>
+        <span class="section-label">solution 1 — pessimistic locking</span>
         <div class="code-block"><span class="cm">-- SELECT FOR UPDATE acquires a row-level lock</span>
 <span class="kw">BEGIN</span>;
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> seats
@@ -830,7 +809,7 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 <span class="kw">UPDATE</span> seats <span class="kw">SET</span> status=<span class="str">'BOOKED'</span>, user=<span class="str">'A'</span> <span class="kw">WHERE</span> id=<span class="str">'12C'</span>;
 <span class="kw">COMMIT</span>;</div>
 
-        <span class="section-label">// solution 2 — optimistic locking</span>
+        <span class="section-label">solution 2 — optimistic locking</span>
         <div class="code-block"><span class="cm">-- Add a version column, check it on update</span>
 <span class="kw">SELECT</span> id, status, version <span class="kw">FROM</span> seats <span class="kw">WHERE</span> id=<span class="str">'12C'</span>;
 <span class="cm">-- Got: { status: 'AVAILABLE', version: 7 }</span>
@@ -840,9 +819,9 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
   <span class="kw">WHERE</span> id=<span class="str">'12C'</span> <span class="kw">AND</span> version=<span class="num">7</span>;  <span class="cm">-- Only succeeds if nobody changed it</span>
 <span class="cm">-- If rows_affected = 0, someone else grabbed it → retry/fail</span></div>
 
-        <span class="section-label">// solution 3 — distributed lock for temporary hold</span>
+        <span class="section-label">solution 3 — distributed lock for temporary hold</span>
         <ul class="step-list">
-          <li><span class="step-num">01</span><div>User selects seat → acquire Redis lock: <code style="font-family:var(--mono);font-size:11px;color:#f59e0b">SET seat:12C:lock userA NX PX 300000</code> (5 min TTL)</div></li>
+          <li><span class="step-num">01</span><div>User selects seat → acquire Redis lock: <code style="font-family:var(--mono);font-size:11px;color:var(--dg-amber)">SET seat:12C:lock userA NX PX 300000</code> (5 min TTL)</div></li>
           <li><span class="step-num">02</span><div>While locked: seat shows as "reserved" to all other users</div></li>
           <li><span class="step-num">03</span><div>User completes payment → DB write → release lock</div></li>
           <li><span class="step-num">04</span><div>If payment fails or times out → lock auto-expires → seat becomes available again</div></li>
@@ -861,63 +840,63 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q5 -->
     <div class="q-card" id="q5">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">05</span>
         <div class="q-title-block">
           <div class="q-title">Netflix Starts Buffering Right After a New Season Release</div>
           <div class="q-tags"><span class="q-tag">CDN</span><span class="q-tag">Cache Prewarming</span><span class="q-tag">Auto-scaling</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Stranger Things Season 5 drops. 20 million users hit play in the first hour. CDN cache is cold. Origin servers are getting slammed.
         </div>
 
         <p class="answer-text">"Netflix actually <strong>pre-warms their CDN</strong> before a major release. The fact that we're buffering means we either skipped that, had a cache miss storm, or underestimated the auto-scaling lead time. Let me break down the full solution."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// netflix-style video delivery architecture</div>
+          <div class="diagram-title">netflix-style video delivery architecture</div>
           <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr5" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
+            <defs><marker id="arr5" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
             <!-- User -->
-            <rect x="10" y="80" width="60" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="40" y="103" fill="#6c8bff" font-size="9" text-anchor="middle">20M Users</text>
-            <line x1="70" y1="100" x2="105" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
+            <rect x="10" y="80" width="60" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="40" y="103" fill="var(--dg-blue)" font-size="9" text-anchor="middle">20M Users</text>
+            <line x1="70" y1="100" x2="105" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
             <!-- CDN -->
-            <rect x="105" y="60" width="90" height="80" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="150" y="90" fill="#34d399" font-size="9" text-anchor="middle">CDN</text>
-            <text x="150" y="103" fill="#34d399" font-size="9" text-anchor="middle">Edge Nodes</text>
-            <text x="150" y="117" fill="#4a5270" font-size="8" text-anchor="middle">Pre-warmed ✓</text>
-            <text x="150" y="129" fill="#4a5270" font-size="8" text-anchor="middle">95% cache hit</text>
+            <rect x="105" y="60" width="90" height="80" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="150" y="90" fill="var(--dg-green)" font-size="9" text-anchor="middle">CDN</text>
+            <text x="150" y="103" fill="var(--dg-green)" font-size="9" text-anchor="middle">Edge Nodes</text>
+            <text x="150" y="117" fill="var(--dg-dim)" font-size="8" text-anchor="middle">Pre-warmed ✓</text>
+            <text x="150" y="129" fill="var(--dg-dim)" font-size="8" text-anchor="middle">95% cache hit</text>
             <!-- Cache hit arrow back -->
-            <path d="M105,85 Q80,60 70,90" stroke="#34d399" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#arr5)"/>
-            <text x="72" y="68" fill="#34d399" font-size="7">cache hit</text>
+            <path d="M105,85 Q80,60 70,90" stroke="var(--dg-green)" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#arr5)"/>
+            <text x="72" y="68" fill="var(--dg-green)" font-size="7">cache hit</text>
             <!-- Arrow to LB -->
-            <line x1="195" y1="100" x2="235" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
-            <text x="215" y="92" fill="#4a5270" font-size="7">miss ~5%</text>
+            <line x1="195" y1="100" x2="235" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
+            <text x="215" y="92" fill="var(--dg-dim)" font-size="7">miss ~5%</text>
             <!-- LB -->
-            <rect x="235" y="75" width="75" height="50" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="272" y="98" fill="#f59e0b" font-size="9" text-anchor="middle">Load</text>
-            <text x="272" y="110" fill="#f59e0b" font-size="9" text-anchor="middle">Balancer</text>
-            <line x1="310" y1="100" x2="350" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
-            <line x1="310" y1="100" x2="350" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
-            <line x1="310" y1="100" x2="350" y2="120" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
+            <rect x="235" y="75" width="75" height="50" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="272" y="98" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Load</text>
+            <text x="272" y="110" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Balancer</text>
+            <line x1="310" y1="100" x2="350" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
+            <line x1="310" y1="100" x2="350" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
+            <line x1="310" y1="100" x2="350" y2="120" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
             <!-- Streaming workers -->
-            <rect x="350" y="65" width="80" height="25" rx="4" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <rect x="350" y="95" width="80" height="25" rx="4" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <rect x="350" y="125" width="80" height="25" rx="4" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="390" y="82" fill="#a78bfa" font-size="8" text-anchor="middle">Stream Worker</text>
-            <text x="390" y="112" fill="#a78bfa" font-size="8" text-anchor="middle">Stream Worker</text>
-            <text x="390" y="142" fill="#a78bfa" font-size="8" text-anchor="middle">Stream Worker</text>
-            <text x="390" y="160" fill="#4a5270" font-size="7" text-anchor="middle">auto-scaled</text>
+            <rect x="350" y="65" width="80" height="25" rx="4" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <rect x="350" y="95" width="80" height="25" rx="4" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <rect x="350" y="125" width="80" height="25" rx="4" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="390" y="82" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Stream Worker</text>
+            <text x="390" y="112" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Stream Worker</text>
+            <text x="390" y="142" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Stream Worker</text>
+            <text x="390" y="160" fill="var(--dg-dim)" font-size="7" text-anchor="middle">auto-scaled</text>
             <!-- S3 -->
-            <line x1="430" y1="105" x2="470" y2="105" stroke="#4a5270" stroke-width="1" marker-end="url(#arr5)"/>
-            <rect x="470" y="80" width="80" height="50" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="510" y="103" fill="#f59e0b" font-size="9" text-anchor="middle">S3 / Blob</text>
-            <text x="510" y="115" fill="#f59e0b" font-size="9" text-anchor="middle">Storage</text>
-            <text x="510" y="127" fill="#4a5270" font-size="8" text-anchor="middle">multi-region</text>
+            <line x1="430" y1="105" x2="470" y2="105" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr5)"/>
+            <rect x="470" y="80" width="80" height="50" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="510" y="103" fill="var(--dg-amber)" font-size="9" text-anchor="middle">S3 / Blob</text>
+            <text x="510" y="115" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Storage</text>
+            <text x="510" y="127" fill="var(--dg-dim)" font-size="8" text-anchor="middle">multi-region</text>
           </svg>
         </div>
 
@@ -934,56 +913,56 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q6 -->
     <div class="q-card" id="q6">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">06</span>
         <div class="q-title-block">
           <div class="q-title">Uber Surge Pricing During Rain</div>
           <div class="q-tags"><span class="q-tag">Stream Processing</span><span class="q-tag">Kafka</span><span class="q-tag">Real-time Analytics</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           It starts raining in Mumbai. Within seconds, ride requests spike 10x. Uber needs to compute surge pricing dynamically and reflect it in the app instantly.
         </div>
 
         <p class="answer-text">"Surge pricing is a <strong>real-time supply-demand matching problem</strong>. We need a streaming pipeline that continuously computes demand vs. supply per geo-cell and emits a multiplier. Latency needs to be sub-second."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// surge pricing pipeline</div>
+          <div class="diagram-title">surge pricing pipeline</div>
           <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr6" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
-            <rect x="10" y="70" width="75" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="47" y="88" fill="#6c8bff" font-size="9" text-anchor="middle">Ride</text>
-            <text x="47" y="100" fill="#6c8bff" font-size="9" text-anchor="middle">Requests</text>
-            <rect x="10" y="120" width="75" height="40" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="47" y="138" fill="#34d399" font-size="9" text-anchor="middle">Driver</text>
-            <text x="47" y="150" fill="#34d399" font-size="9" text-anchor="middle">Locations</text>
-            <line x1="85" y1="90" x2="120" y2="110" stroke="#4a5270" stroke-width="1" marker-end="url(#arr6)"/>
-            <line x1="85" y1="140" x2="120" y2="115" stroke="#4a5270" stroke-width="1" marker-end="url(#arr6)"/>
-            <rect x="120" y="95" width="80" height="40" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="160" y="113" fill="#f59e0b" font-size="9" text-anchor="middle">Kafka</text>
-            <text x="160" y="125" fill="#f59e0b" font-size="9" text-anchor="middle">Topics</text>
-            <line x1="200" y1="115" x2="235" y2="115" stroke="#4a5270" stroke-width="1" marker-end="url(#arr6)"/>
-            <rect x="235" y="95" width="100" height="40" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="285" y="113" fill="#a78bfa" font-size="9" text-anchor="middle">Flink / Spark</text>
-            <text x="285" y="125" fill="#a78bfa" font-size="9" text-anchor="middle">Streaming</text>
-            <line x1="335" y1="115" x2="370" y2="115" stroke="#4a5270" stroke-width="1" marker-end="url(#arr6)"/>
-            <rect x="370" y="85" width="110" height="60" rx="5" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="425" y="108" fill="#f87171" font-size="9" text-anchor="middle">Surge Computer</text>
-            <text x="425" y="120" fill="#4a5270" font-size="8" text-anchor="middle">demand/supply ratio</text>
-            <text x="425" y="132" fill="#4a5270" font-size="8" text-anchor="middle">per h3 geo-cell</text>
-            <line x1="480" y1="115" x2="515" y2="115" stroke="#4a5270" stroke-width="1" marker-end="url(#arr6)"/>
-            <rect x="515" y="95" width="90" height="40" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="560" y="113" fill="#34d399" font-size="9" text-anchor="middle">Redis / App</text>
-            <text x="560" y="125" fill="#34d399" font-size="9" text-anchor="middle">→ User App</text>
+            <defs><marker id="arr6" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
+            <rect x="10" y="70" width="75" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="47" y="88" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Ride</text>
+            <text x="47" y="100" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Requests</text>
+            <rect x="10" y="120" width="75" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="47" y="138" fill="var(--dg-green)" font-size="9" text-anchor="middle">Driver</text>
+            <text x="47" y="150" fill="var(--dg-green)" font-size="9" text-anchor="middle">Locations</text>
+            <line x1="85" y1="90" x2="120" y2="110" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr6)"/>
+            <line x1="85" y1="140" x2="120" y2="115" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr6)"/>
+            <rect x="120" y="95" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="160" y="113" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Kafka</text>
+            <text x="160" y="125" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Topics</text>
+            <line x1="200" y1="115" x2="235" y2="115" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr6)"/>
+            <rect x="235" y="95" width="100" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="285" y="113" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Flink / Spark</text>
+            <text x="285" y="125" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Streaming</text>
+            <line x1="335" y1="115" x2="370" y2="115" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr6)"/>
+            <rect x="370" y="85" width="110" height="60" rx="5" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="425" y="108" fill="var(--dg-red)" font-size="9" text-anchor="middle">Surge Computer</text>
+            <text x="425" y="120" fill="var(--dg-dim)" font-size="8" text-anchor="middle">demand/supply ratio</text>
+            <text x="425" y="132" fill="var(--dg-dim)" font-size="8" text-anchor="middle">per h3 geo-cell</text>
+            <line x1="480" y1="115" x2="515" y2="115" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr6)"/>
+            <rect x="515" y="95" width="90" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="560" y="113" fill="var(--dg-green)" font-size="9" text-anchor="middle">Redis / App</text>
+            <text x="560" y="125" fill="var(--dg-green)" font-size="9" text-anchor="middle">→ User App</text>
           </svg>
         </div>
 
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>H3 Geo-indexing:</strong> Divide the city into hexagonal cells (Uber's H3 library). Each cell tracks its own demand/supply independently. Mumbai cell 8f2830... sees 50 requests, 3 available drivers → surge.</div></li>
-          <li><span class="step-num">02</span><div><strong>Kafka as event backbone:</strong> Every ride request and every driver location update is a Kafka event. Topics: <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">ride.requests</code> and <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">driver.locations</code>.</div></li>
+          <li><span class="step-num">02</span><div><strong>Kafka as event backbone:</strong> Every ride request and every driver location update is a Kafka event. Topics: <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">ride.requests</code> and <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">driver.locations</code>.</div></li>
           <li><span class="step-num">03</span><div><strong>Flink sliding window:</strong> 5-minute sliding window, compute demand/supply ratio per cell. Ratio > 2 → 1.5x surge. Ratio > 5 → 2.5x surge. Emit to Redis.</div></li>
           <li><span class="step-num">04</span><div><strong>App reads surge from Redis:</strong> Sub-millisecond reads. Price shown in app reflects current surge. Updates every 30s to user.</div></li>
         </ul>
@@ -994,17 +973,17 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q7 -->
     <div class="q-card" id="q7">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">07</span>
         <div class="q-title-block">
           <div class="q-title">Amazon Cart Shows Old Data</div>
           <div class="q-tags"><span class="q-tag">Cache Invalidation</span><span class="q-tag">Eventual Consistency</span><span class="q-tag">Event-Driven</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A user removes shoes from their cart on mobile. Refreshes on laptop — shoes still there. 3 minutes later, laptop finally shows the correct cart.
         </div>
 
@@ -1013,7 +992,7 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Write-through cache:</strong> When item is removed via mobile → write to DB AND invalidate (delete) the cart cache key simultaneously in the same transaction. Next read will be a cache miss → fetch fresh from DB → repopulate cache.</div></li>
           <li><span class="step-num">02</span><div><strong>Event-driven invalidation:</strong> Cart update event published to Kafka. Cache invalidation service consumes the event and deletes the stale key from Redis across all regions.</div></li>
-          <li><span class="step-num">03</span><div><strong>Cache key per session vs per user:</strong> If each device has its own session cache, invalidating one doesn't help the other. Use user-level cache keys: <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">cart:userId:12345</code> — same key for all devices.</div></li>
+          <li><span class="step-num">03</span><div><strong>Cache key per session vs per user:</strong> If each device has its own session cache, invalidating one doesn't help the other. Use user-level cache keys: <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">cart:userId:12345</code> — same key for all devices.</div></li>
           <li><span class="step-num">04</span><div><strong>Short TTL:</strong> Set TTL of 60–120s on cart cache. Even without explicit invalidation, stale data self-corrects within 2 minutes. For cart, that's acceptable.</div></li>
           <li><span class="step-num">05</span><div><strong>Version/ETag in response:</strong> Return a cart version number. Client sends current version in next request. If server version is newer, return fresh data; otherwise 304 Not Modified.</div></li>
         </ul>
@@ -1024,54 +1003,54 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q8 -->
     <div class="q-card" id="q8">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">08</span>
         <div class="q-title-block">
           <div class="q-title">Instagram Notification Storm</div>
           <div class="q-tags"><span class="q-tag">Fan-out</span><span class="q-tag">Async Processing</span><span class="q-tag">Backpressure</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Virat Kohli uploads a post. He has 260 million followers. All of them should get a push notification "Virat posted something." That's 260M notifications to deliver instantly.
         </div>
 
         <p class="answer-text">"This is a classic <strong>fan-out on write vs read</strong> problem. 260 million notifications cannot be sent synchronously. We need an async, queued, batched, prioritized delivery pipeline."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// fanout architecture — celebrity post</div>
+          <div class="diagram-title">fanout architecture — celebrity post</div>
           <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr8" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
-            <rect x="10" y="80" width="80" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="50" y="98" fill="#6c8bff" font-size="9" text-anchor="middle">Virat Posts</text>
-            <text x="50" y="110" fill="#4a5270" font-size="8" text-anchor="middle">260M followers</text>
-            <line x1="90" y1="100" x2="130" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <rect x="130" y="80" width="80" height="40" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="170" y="98" fill="#f59e0b" font-size="9" text-anchor="middle">Fan-out</text>
-            <text x="170" y="110" fill="#f59e0b" font-size="9" text-anchor="middle">Service</text>
-            <line x1="210" y1="100" x2="250" y2="60" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <line x1="210" y1="100" x2="250" y2="100" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <line x1="210" y1="100" x2="250" y2="140" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <rect x="250" y="43" width="90" height="30" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <rect x="250" y="83" width="90" height="30" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <rect x="250" y="123" width="90" height="30" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="295" y="62" fill="#a78bfa" font-size="8" text-anchor="middle">Notif Queue A</text>
-            <text x="295" y="102" fill="#a78bfa" font-size="8" text-anchor="middle">Notif Queue B</text>
-            <text x="295" y="142" fill="#a78bfa" font-size="8" text-anchor="middle">Notif Queue C</text>
-            <text x="295" y="165" fill="#4a5270" font-size="7" text-anchor="middle">sharded by user_id</text>
-            <line x1="340" y1="58" x2="380" y2="75" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <line x1="340" y1="98" x2="380" y2="98" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <line x1="340" y1="138" x2="380" y2="120" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <rect x="380" y="60" width="100" height="76" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="430" y="90" fill="#34d399" font-size="9" text-anchor="middle">Worker Pool</text>
-            <text x="430" y="103" fill="#4a5270" font-size="8" text-anchor="middle">APNs (iOS)</text>
-            <text x="430" y="115" fill="#4a5270" font-size="8" text-anchor="middle">FCM (Android)</text>
-            <text x="430" y="127" fill="#4a5270" font-size="8" text-anchor="middle">WebPush</text>
-            <line x1="480" y1="98" x2="515" y2="98" stroke="#4a5270" stroke-width="1" marker-end="url(#arr8)"/>
-            <rect x="515" y="80" width="80" height="36" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="555" y="101" fill="#6c8bff" font-size="9" text-anchor="middle">260M Users</text>
+            <defs><marker id="arr8" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
+            <rect x="10" y="80" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="50" y="98" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Virat Posts</text>
+            <text x="50" y="110" fill="var(--dg-dim)" font-size="8" text-anchor="middle">260M followers</text>
+            <line x1="90" y1="100" x2="130" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <rect x="130" y="80" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="170" y="98" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Fan-out</text>
+            <text x="170" y="110" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Service</text>
+            <line x1="210" y1="100" x2="250" y2="60" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <line x1="210" y1="100" x2="250" y2="100" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <line x1="210" y1="100" x2="250" y2="140" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <rect x="250" y="43" width="90" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <rect x="250" y="83" width="90" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <rect x="250" y="123" width="90" height="30" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="295" y="62" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Notif Queue A</text>
+            <text x="295" y="102" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Notif Queue B</text>
+            <text x="295" y="142" fill="var(--dg-violet)" font-size="8" text-anchor="middle">Notif Queue C</text>
+            <text x="295" y="165" fill="var(--dg-dim)" font-size="7" text-anchor="middle">sharded by user_id</text>
+            <line x1="340" y1="58" x2="380" y2="75" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <line x1="340" y1="98" x2="380" y2="98" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <line x1="340" y1="138" x2="380" y2="120" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <rect x="380" y="60" width="100" height="76" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="430" y="90" fill="var(--dg-green)" font-size="9" text-anchor="middle">Worker Pool</text>
+            <text x="430" y="103" fill="var(--dg-dim)" font-size="8" text-anchor="middle">APNs (iOS)</text>
+            <text x="430" y="115" fill="var(--dg-dim)" font-size="8" text-anchor="middle">FCM (Android)</text>
+            <text x="430" y="127" fill="var(--dg-dim)" font-size="8" text-anchor="middle">WebPush</text>
+            <line x1="480" y1="98" x2="515" y2="98" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr8)"/>
+            <rect x="515" y="80" width="80" height="36" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="555" y="101" fill="var(--dg-blue)" font-size="9" text-anchor="middle">260M Users</text>
           </svg>
         </div>
 
@@ -1087,77 +1066,77 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q9 -->
     <div class="q-card" id="q9">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">09</span>
         <div class="q-title-block">
           <div class="q-title">Payment Deducted But Order Failed</div>
           <div class="q-tags"><span class="q-tag">Saga Pattern</span><span class="q-tag">Distributed Transactions</span><span class="q-tag">Compensation</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           User checks out on Zomato. Payment goes through (₹450 deducted), but the order creation service crashes immediately after. User has no order, but money is gone.
         </div>
 
         <p class="answer-text">"This is the most important distributed systems problem in e-commerce. We can't use a traditional ACID transaction across two microservices — payment service and order service run different databases. The solution is the <strong>Saga pattern</strong>."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// saga pattern — choreography style</div>
+          <div class="diagram-title">saga pattern — choreography style</div>
           <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker>
-            <marker id="arr9r" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#f87171"/></marker></defs>
+            <defs><marker id="arr9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker>
+            <marker id="arr9r" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-red)"/></marker></defs>
             <!-- HAPPY PATH -->
-            <text x="10" y="20" fill="#4a5270" font-size="9" letter-spacing="1">HAPPY PATH →</text>
-            <rect x="10" y="30" width="85" height="35" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="52" y="51" fill="#6c8bff" font-size="9" text-anchor="middle">Checkout</text>
-            <line x1="95" y1="47" x2="128" y2="47" stroke="#4a5270" stroke-width="1" marker-end="url(#arr9)"/>
-            <rect x="128" y="30" width="90" height="35" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="173" y="51" fill="#f59e0b" font-size="9" text-anchor="middle">Payment Svc</text>
-            <line x1="218" y1="47" x2="252" y2="47" stroke="#4a5270" stroke-width="1" marker-end="url(#arr9)"/>
-            <rect x="252" y="30" width="90" height="35" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="297" y="47" fill="#a78bfa" font-size="9" text-anchor="middle">Order Svc</text>
-            <text x="297" y="58" fill="#4a5270" font-size="7" text-anchor="middle">creates order</text>
-            <line x1="342" y1="47" x2="376" y2="47" stroke="#4a5270" stroke-width="1" marker-end="url(#arr9)"/>
-            <rect x="376" y="30" width="90" height="35" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="421" y="47" fill="#34d399" font-size="9" text-anchor="middle">Inventory</text>
-            <text x="421" y="58" fill="#4a5270" font-size="7" text-anchor="middle">reserve items</text>
-            <line x1="466" y1="47" x2="500" y2="47" stroke="#4a5270" stroke-width="1" marker-end="url(#arr9)"/>
-            <rect x="500" y="30" width="85" height="35" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="542" y="51" fill="#34d399" font-size="9" text-anchor="middle">✓ Confirmed</text>
+            <text x="10" y="20" fill="var(--dg-dim)" font-size="9" letter-spacing="1">HAPPY PATH →</text>
+            <rect x="10" y="30" width="85" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="52" y="51" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Checkout</text>
+            <line x1="95" y1="47" x2="128" y2="47" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr9)"/>
+            <rect x="128" y="30" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="173" y="51" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Payment Svc</text>
+            <line x1="218" y1="47" x2="252" y2="47" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr9)"/>
+            <rect x="252" y="30" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="297" y="47" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Order Svc</text>
+            <text x="297" y="58" fill="var(--dg-dim)" font-size="7" text-anchor="middle">creates order</text>
+            <line x1="342" y1="47" x2="376" y2="47" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr9)"/>
+            <rect x="376" y="30" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="421" y="47" fill="var(--dg-green)" font-size="9" text-anchor="middle">Inventory</text>
+            <text x="421" y="58" fill="var(--dg-dim)" font-size="7" text-anchor="middle">reserve items</text>
+            <line x1="466" y1="47" x2="500" y2="47" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr9)"/>
+            <rect x="500" y="30" width="85" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="542" y="51" fill="var(--dg-green)" font-size="9" text-anchor="middle">✓ Confirmed</text>
 
             <!-- FAILURE PATH -->
-            <text x="10" y="115" fill="#f87171" font-size="9" letter-spacing="1">FAILURE + ROLLBACK ←</text>
-            <rect x="10" y="125" width="85" height="35" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="52" y="146" fill="#6c8bff" font-size="9" text-anchor="middle">Checkout</text>
-            <line x1="128" y1="142" x2="95" y2="142" stroke="#f87171" stroke-width="1" marker-end="url(#arr9r)"/>
-            <text x="112" y="136" fill="#f87171" font-size="7">refund event</text>
-            <rect x="128" y="125" width="90" height="35" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="173" y="141" fill="#f59e0b" font-size="9" text-anchor="middle">Payment Svc</text>
-            <text x="173" y="152" fill="#f59e0b" font-size="7" text-anchor="middle">compensate: refund</text>
-            <line x1="252" y1="142" x2="218" y2="142" stroke="#f87171" stroke-width="1" marker-end="url(#arr9r)"/>
-            <text x="235" y="136" fill="#f87171" font-size="7">order.failed</text>
-            <rect x="252" y="125" width="90" height="35" rx="5" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="297" y="141" fill="#f87171" font-size="9" text-anchor="middle">Order Svc</text>
-            <text x="297" y="153" fill="#f87171" font-size="7" text-anchor="middle">💥 CRASHES</text>
-            <line x1="342" y1="142" x2="376" y2="142" stroke="#4a5270" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr9)"/>
-            <rect x="376" y="125" width="90" height="35" rx="5" fill="#1e2335" stroke="#4a5270" stroke-width="1.2" stroke-dasharray="4,2"/>
-            <text x="421" y="146" fill="#4a5270" font-size="9" text-anchor="middle">Inventory</text>
-            <text x="421" y="158" fill="#4a5270" font-size="7" text-anchor="middle">(never reached)</text>
+            <text x="10" y="115" fill="var(--dg-red)" font-size="9" letter-spacing="1">FAILURE + ROLLBACK ←</text>
+            <rect x="10" y="125" width="85" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="52" y="146" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Checkout</text>
+            <line x1="128" y1="142" x2="95" y2="142" stroke="var(--dg-red)" stroke-width="1" marker-end="url(#arr9r)"/>
+            <text x="112" y="136" fill="var(--dg-red)" font-size="7">refund event</text>
+            <rect x="128" y="125" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="173" y="141" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Payment Svc</text>
+            <text x="173" y="152" fill="var(--dg-amber)" font-size="7" text-anchor="middle">compensate: refund</text>
+            <line x1="252" y1="142" x2="218" y2="142" stroke="var(--dg-red)" stroke-width="1" marker-end="url(#arr9r)"/>
+            <text x="235" y="136" fill="var(--dg-red)" font-size="7">order.failed</text>
+            <rect x="252" y="125" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="297" y="141" fill="var(--dg-red)" font-size="9" text-anchor="middle">Order Svc</text>
+            <text x="297" y="153" fill="var(--dg-red)" font-size="7" text-anchor="middle">💥 CRASHES</text>
+            <line x1="342" y1="142" x2="376" y2="142" stroke="var(--dg-dim)" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr9)"/>
+            <rect x="376" y="125" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-dim)" stroke-width="1.2" stroke-dasharray="4,2"/>
+            <text x="421" y="146" fill="var(--dg-dim)" font-size="9" text-anchor="middle">Inventory</text>
+            <text x="421" y="158" fill="var(--dg-dim)" font-size="7" text-anchor="middle">(never reached)</text>
           </svg>
         </div>
 
-        <span class="section-label">// idempotency key — the critical detail</span>
-        <div class="code-block"><span class="cm">// Payment request with idempotency key</span>
+        <span class="section-label">idempotency key — the critical detail</span>
+        <div class="code-block"><span class="cm">Payment request with idempotency key</span>
 {
   <span class="str">"amount"</span>: <span class="num">450</span>,
   <span class="str">"user_id"</span>: <span class="str">"u_123"</span>,
   <span class="str">"idempotency_key"</span>: <span class="str">"checkout_session_abc_v1"</span>
 }
 
-<span class="cm">// If we retry, same key → same result, no double charge</span>
-<span class="cm">// Payment service stores: key → result for 24h</span></div>
+<span class="cm">If we retry, same key → same result, no double charge</span>
+<span class="cm">Payment service stores: key → result for 24h</span></div>
 
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Saga choreography:</strong> Each service publishes events. Next service listens and acts. On failure, publish a failure event → previous services run compensation actions (refund, un-reserve, etc.)</div></li>
@@ -1171,63 +1150,63 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q10 -->
     <div class="q-card" id="q10">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">10</span>
         <div class="q-title-block">
           <div class="q-title">YouTube Video Processing Pipeline</div>
           <div class="q-tags"><span class="q-tag">Async Workers</span><span class="q-tag">Encoding Pipeline</span><span class="q-tag">Chunk Processing</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A user uploads a 2GB 4K video. Within minutes, they expect it to stream in 360p, 720p, 1080p, and 4K with chapters, thumbnails, and captions.
         </div>
 
         <p class="answer-text">"This is a classic <strong>async processing pipeline</strong> problem. Video processing is CPU-intensive, time-consuming, and can fail at any stage. We must never do this synchronously in a web request."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// video processing pipeline</div>
+          <div class="diagram-title">video processing pipeline</div>
           <svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr10" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
-            <rect x="10" y="65" width="70" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="45" y="83" fill="#6c8bff" font-size="9" text-anchor="middle">Upload</text>
-            <text x="45" y="95" fill="#4a5270" font-size="8" text-anchor="middle">chunked</text>
-            <line x1="80" y1="85" x2="110" y2="85" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <rect x="110" y="65" width="70" height="40" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="145" y="83" fill="#f59e0b" font-size="9" text-anchor="middle">Raw S3</text>
-            <text x="145" y="95" fill="#4a5270" font-size="8" text-anchor="middle">Bucket</text>
-            <line x1="180" y1="85" x2="210" y2="85" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <rect x="210" y="65" width="80" height="40" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="250" y="83" fill="#a78bfa" font-size="9" text-anchor="middle">Job Queue</text>
-            <text x="250" y="95" fill="#4a5270" font-size="8" text-anchor="middle">SQS / Kafka</text>
-            <line x1="290" y1="85" x2="320" y2="60" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <line x1="290" y1="85" x2="320" y2="85" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <line x1="290" y1="85" x2="320" y2="110" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <rect x="320" y="43" width="85" height="26" rx="4" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <rect x="320" y="73" width="85" height="26" rx="4" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <rect x="320" y="103" width="85" height="26" rx="4" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="362" y="60" fill="#34d399" font-size="8" text-anchor="middle">ffmpeg: 360p</text>
-            <text x="362" y="90" fill="#34d399" font-size="8" text-anchor="middle">ffmpeg: 1080p</text>
-            <text x="362" y="120" fill="#34d399" font-size="8" text-anchor="middle">ffmpeg: 4K</text>
-            <line x1="405" y1="60" x2="435" y2="80" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <line x1="405" y1="86" x2="435" y2="86" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <line x1="405" y1="116" x2="435" y2="95" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <rect x="435" y="65" width="80" height="40" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="475" y="83" fill="#f59e0b" font-size="9" text-anchor="middle">Processed</text>
-            <text x="475" y="95" fill="#f59e0b" font-size="9" text-anchor="middle">S3 Bucket</text>
-            <line x1="515" y1="85" x2="545" y2="85" stroke="#4a5270" stroke-width="1" marker-end="url(#arr10)"/>
-            <rect x="545" y="65" width="80" height="40" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="585" y="83" fill="#6c8bff" font-size="9" text-anchor="middle">CDN</text>
-            <text x="585" y="95" fill="#4a5270" font-size="8" text-anchor="middle">→ Streaming</text>
+            <defs><marker id="arr10" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
+            <rect x="10" y="65" width="70" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="45" y="83" fill="var(--dg-blue)" font-size="9" text-anchor="middle">Upload</text>
+            <text x="45" y="95" fill="var(--dg-dim)" font-size="8" text-anchor="middle">chunked</text>
+            <line x1="80" y1="85" x2="110" y2="85" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <rect x="110" y="65" width="70" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="145" y="83" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Raw S3</text>
+            <text x="145" y="95" fill="var(--dg-dim)" font-size="8" text-anchor="middle">Bucket</text>
+            <line x1="180" y1="85" x2="210" y2="85" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <rect x="210" y="65" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="250" y="83" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Job Queue</text>
+            <text x="250" y="95" fill="var(--dg-dim)" font-size="8" text-anchor="middle">SQS / Kafka</text>
+            <line x1="290" y1="85" x2="320" y2="60" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <line x1="290" y1="85" x2="320" y2="85" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <line x1="290" y1="85" x2="320" y2="110" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <rect x="320" y="43" width="85" height="26" rx="4" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <rect x="320" y="73" width="85" height="26" rx="4" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <rect x="320" y="103" width="85" height="26" rx="4" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="362" y="60" fill="var(--dg-green)" font-size="8" text-anchor="middle">ffmpeg: 360p</text>
+            <text x="362" y="90" fill="var(--dg-green)" font-size="8" text-anchor="middle">ffmpeg: 1080p</text>
+            <text x="362" y="120" fill="var(--dg-green)" font-size="8" text-anchor="middle">ffmpeg: 4K</text>
+            <line x1="405" y1="60" x2="435" y2="80" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <line x1="405" y1="86" x2="435" y2="86" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <line x1="405" y1="116" x2="435" y2="95" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <rect x="435" y="65" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="475" y="83" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Processed</text>
+            <text x="475" y="95" fill="var(--dg-amber)" font-size="9" text-anchor="middle">S3 Bucket</text>
+            <line x1="515" y1="85" x2="545" y2="85" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr10)"/>
+            <rect x="545" y="65" width="80" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="585" y="83" fill="var(--dg-blue)" font-size="9" text-anchor="middle">CDN</text>
+            <text x="585" y="95" fill="var(--dg-dim)" font-size="8" text-anchor="middle">→ Streaming</text>
           </svg>
         </div>
 
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Chunked upload:</strong> Client splits video into 5MB chunks, uploads in parallel with resumability. Reassembled in S3 using multipart upload. Never fail a 2GB upload on a 1.9GB progress.</div></li>
           <li><span class="step-num">02</span><div><strong>Parallel encoding workers:</strong> Multiple quality levels encoded in parallel across separate worker machines. 360p doesn't wait for 4K to finish — 360p is ready first, user can start watching.</div></li>
-          <li><span class="step-num">03</span><div><strong>Progressive availability:</strong> DB record for video shows status: PROCESSING. As each quality becomes available, update: <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">qualities_ready: [360p, 720p]</code>. Video is viewable as soon as 360p is done.</div></li>
+          <li><span class="step-num">03</span><div><strong>Progressive availability:</strong> DB record for video shows status: PROCESSING. As each quality becomes available, update: <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">qualities_ready: [360p, 720p]</code>. Video is viewable as soon as 360p is done.</div></li>
           <li><span class="step-num">04</span><div><strong>Idempotent workers:</strong> If a worker crashes mid-encode, it restarts from beginning. To avoid re-encoding from scratch, use segment-based processing — encode 10s segments independently.</div></li>
         </ul>
       </div>
@@ -1235,35 +1214,35 @@ T2: UPDATE seats SET status='BOOKED', user='B' WHERE id='12C'  ← both succeed!
 
     <!-- Q11 -->
     <div class="q-card" id="q11">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">11</span>
         <div class="q-title-block">
           <div class="q-title">Kafka Consumer Processes Same Event Twice</div>
           <div class="q-tags"><span class="q-tag">Kafka Offsets</span><span class="q-tag">Exactly-Once</span><span class="q-tag">Idempotent Consumers</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your notification consumer processed a Kafka event and sent the notification — but crashed before committing the offset. On restart, it re-reads the same event and sends duplicate notification.
         </div>
 
         <p class="answer-text">"Kafka provides <strong>at-least-once delivery by default</strong>. If a consumer crashes after processing but before committing the offset, it will reprocess on restart. This is expected behavior — we need to design consumers to be <strong>idempotent</strong>."</p>
 
-        <div class="code-block"><span class="cm">// THE PROBLEM — crash between process and commit</span>
+        <div class="code-block"><span class="cm">THE PROBLEM — crash between process and commit</span>
 consumer.poll() → gets event E1 at offset 42
 process(E1)      → sends notification ✓
 consumer.crash() → offset 42 never committed!
 
-<span class="cm">// On restart:</span>
+<span class="cm">On restart:</span>
 consumer.poll() → gets E1 AGAIN at offset 42
 process(E1)      → sends notification AGAIN 💥
 
-<span class="cm">// THE FIX — idempotent processing</span>
+<span class="cm">THE FIX — idempotent processing</span>
 <span class="kw">function</span> <span class="fn">process</span>(event):
   <span class="kw">if</span> db.exists(<span class="str">`processed:${event.id}`</span>):
-    <span class="kw">return</span>  <span class="cm">// Already done, skip safely</span>
+    <span class="kw">return</span>  <span class="cm">Already done, skip safely</span>
   
   <span class="kw">begin</span> transaction:
     sendNotification(event)
@@ -1272,8 +1251,8 @@ process(E1)      → sends notification AGAIN 💥
 
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Dedup table:</strong> Store processed event IDs in a DB table with a unique constraint. Before processing, check if ID exists. If yes, skip and commit offset.</div></li>
-          <li><span class="step-num">02</span><div><strong>Kafka's exactly-once semantics (EOS):</strong> Use <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">enable.idempotence=true</code> + transactional producer. Works for Kafka-to-Kafka flows. For Kafka-to-DB, you still need the dedup approach above.</div></li>
-          <li><span class="step-num">03</span><div><strong>Manual offset commit:</strong> Only commit offset <em>after</em> successfully processing AND recording in DB. Use <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">enable.auto.commit=false</code>.</div></li>
+          <li><span class="step-num">02</span><div><strong>Kafka's exactly-once semantics (EOS):</strong> Use <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">enable.idempotence=true</code> + transactional producer. Works for Kafka-to-Kafka flows. For Kafka-to-DB, you still need the dedup approach above.</div></li>
+          <li><span class="step-num">03</span><div><strong>Manual offset commit:</strong> Only commit offset <em>after</em> successfully processing AND recording in DB. Use <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">enable.auto.commit=false</code>.</div></li>
           <li><span class="step-num">04</span><div><strong>Dead Letter Queue (DLQ):</strong> If an event fails after N retries, move it to a DLQ topic. Don't block the main consumer. Alert on DLQ size.</div></li>
         </ul>
       </div>
@@ -1281,30 +1260,30 @@ process(E1)      → sends notification AGAIN 💥
 
     <!-- Q12 -->
     <div class="q-card" id="q12">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">12</span>
         <div class="q-title-block">
           <div class="q-title">Order Events Arrive Out of Sequence</div>
           <div class="q-tags"><span class="q-tag">Event Ordering</span><span class="q-tag">Kafka Partitions</span><span class="q-tag">Sequence Numbers</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your order tracking service receives "Order Delivered" before it receives "Order Shipped." The UI shows delivered but then flips back to shipped when the late event arrives.
         </div>
 
         <p class="answer-text">"Event ordering is a fundamental distributed systems challenge. In Kafka, ordering is only guaranteed <strong>within a single partition</strong>. If order events land on different partitions, they can arrive out of order. Let me explain why and how to fix it."</p>
 
         <ul class="step-list">
-          <li><span class="step-num">01</span><div><strong>Partition by order_id:</strong> Use <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">order_id</code> as the Kafka message key. All events for the same order will always go to the same partition (consistent hashing). Same partition → strict ordering.</div></li>
-          <li><span class="step-num">02</span><div><strong>Sequence numbers:</strong> Each event carries a <code style="font-family:var(--mono);color:#f59e0b;font-size:11px">sequence_num</code>. Consumer applies events only in order: if current state is sequence 3, and you receive sequence 5, hold event 5 in a buffer until sequence 4 arrives.</div></li>
+          <li><span class="step-num">01</span><div><strong>Partition by order_id:</strong> Use <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">order_id</code> as the Kafka message key. All events for the same order will always go to the same partition (consistent hashing). Same partition → strict ordering.</div></li>
+          <li><span class="step-num">02</span><div><strong>Sequence numbers:</strong> Each event carries a <code style="font-family:var(--mono);color:var(--dg-amber);font-size:11px">sequence_num</code>. Consumer applies events only in order: if current state is sequence 3, and you receive sequence 5, hold event 5 in a buffer until sequence 4 arrives.</div></li>
           <li><span class="step-num">03</span><div><strong>State machine validation:</strong> Define valid state transitions: PLACED→CONFIRMED→SHIPPED→DELIVERED. If DELIVERED arrives when current state is PLACED, reject it as invalid. Emit alert for investigation.</div></li>
           <li><span class="step-num">04</span><div><strong>Timestamp-based resolution:</strong> If two conflicting events arrive, take the one with the later event_timestamp, not the one that arrived later.</div></li>
         </ul>
 
-        <div class="code-block"><span class="cm">// State machine — reject invalid transitions</span>
+        <div class="code-block"><span class="cm">State machine — reject invalid transitions</span>
 VALID_TRANSITIONS = {
   <span class="str">"PLACED"</span>: [<span class="str">"CONFIRMED"</span>, <span class="str">"CANCELLED"</span>],
   <span class="str">"CONFIRMED"</span>: [<span class="str">"SHIPPED"</span>, <span class="str">"CANCELLED"</span>],
@@ -1313,23 +1292,23 @@ VALID_TRANSITIONS = {
 }
 
 <span class="kw">if</span> newState <span class="kw">not in</span> VALID_TRANSITIONS[currentState]:
-  publishToDLQ(event)  <span class="cm">// Out-of-order — handle separately</span></div>
+  publishToDLQ(event)  <span class="cm">Out-of-order — handle separately</span></div>
       </div>
     </div>
 
     <!-- Q13 -->
     <div class="q-card" id="q13">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">13</span>
         <div class="q-title-block">
           <div class="q-title">Notification Service Crashes During Flash Sale</div>
           <div class="q-tags"><span class="q-tag">Backpressure</span><span class="q-tag">Rate Limiting</span><span class="q-tag">Load Shedding</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Big Billion Day begins. 5 million "sale started!" notifications need to go out. The notification service starts timing out. The queue grows. Eventually, OOM crash.
         </div>
         <p class="answer-text">"The notification service is a <strong>bounded resource</strong> being asked to do unbounded work. The solution is backpressure — slow down the producer, protect the consumer, and shed load gracefully."</p>
@@ -1348,17 +1327,17 @@ VALID_TRANSITIONS = {
 
     <!-- Q14 -->
     <div class="q-card" id="q14">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">14</span>
         <div class="q-title-block">
           <div class="q-title">Why Instagram Avoids JOINs at Scale</div>
           <div class="q-tags"><span class="q-tag">Denormalization</span><span class="q-tag">NoSQL</span><span class="q-tag">Read Optimization</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Why do companies like Instagram, Twitter, and Facebook avoid SQL JOINs in their main production queries, even though they use relational databases?
         </div>
         <p class="answer-text">"At Instagram's scale — 2 billion users — a JOIN that looks like O(n) in dev becomes O(n × m) across sharded databases on different machines. You can't JOIN across database servers. The answer is <strong>denormalization and data locality</strong>."</p>
@@ -1382,31 +1361,31 @@ VALID_TRANSITIONS = {
 
     <!-- Q15 -->
     <div class="q-card" id="q15">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">15</span>
         <div class="q-title-block">
           <div class="q-title">DynamoDB Hot Partition Problem</div>
           <div class="q-tags"><span class="q-tag">Partition Keys</span><span class="q-tag">Sharding</span><span class="q-tag">Hot Partitions</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your DynamoDB table uses celebrity user_id as the partition key for a fan activity table. When a celebrity does a live session, all 50M fans write activity records simultaneously → one partition explodes, ProvisionedThroughputExceededException everywhere.
         </div>
         <p class="answer-text">"DynamoDB distributes data across partitions based on the partition key. If one key receives disproportionate traffic, that physical partition becomes a bottleneck. The solution is to <strong>artificially distribute the hot key across multiple partitions</strong>."</p>
 
-        <div class="code-block"><span class="cm">// BAD: All activity for celebrity_123 goes to one partition</span>
+        <div class="code-block"><span class="cm">BAD: All activity for celebrity_123 goes to one partition</span>
 PK: <span class="str">"celebrity_123"</span>
 
-<span class="cm">// GOOD: Add random suffix to spread across 10 partitions</span>
+<span class="cm">GOOD: Add random suffix to spread across 10 partitions</span>
 suffix = random.randint(<span class="num">0</span>, <span class="num">9</span>)
 PK: <span class="str">f"celebrity_123_{suffix}"</span>
-<span class="cm">// → celebrity_123_0, celebrity_123_1 ... celebrity_123_9</span>
-<span class="cm">// 10x write throughput immediately</span>
+<span class="cm">→ celebrity_123_0, celebrity_123_1 ... celebrity_123_9</span>
+<span class="cm">10x write throughput immediately</span>
 
-<span class="cm">// To READ all activity: scatter-gather</span>
+<span class="cm">To READ all activity: scatter-gather</span>
 results = []
 <span class="kw">for</span> suffix <span class="kw">in</span> range(<span class="num">0</span>, <span class="num">10</span>):
   results += query(PK=<span class="str">f"celebrity_123_{suffix}"</span>)
@@ -1423,31 +1402,31 @@ merge_and_sort(results)</div>
 
     <!-- Q16 -->
     <div class="q-card" id="q16">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">16</span>
         <div class="q-title-block">
           <div class="q-title">Redis Cache Causes Production Outage</div>
           <div class="q-tags"><span class="q-tag">Cache Stampede</span><span class="q-tag">TTL Jitter</span><span class="q-tag">Request Coalescing</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           At 3 AM, your Redis cache has a scheduled TTL expiration for 10 million keys (all set at the same time during a data load 24h ago). All expire simultaneously. Every request becomes a cache miss. Database gets 10 million queries at once. Database dies.
         </div>
         <p class="answer-text">"This is called a <strong>Cache Stampede</strong> or Thundering Herd problem. Millions of simultaneous cache misses create a spike of database reads that the DB can't handle. The root cause was synchronized TTL expiration."</p>
 
-        <div class="code-block"><span class="cm">// BAD: All keys expire at exactly the same time</span>
-redis.SET(<span class="str">"product:1"</span>, data, EX=<span class="num">86400</span>)  <span class="cm">// 24h</span>
-redis.SET(<span class="str">"product:2"</span>, data, EX=<span class="num">86400</span>)  <span class="cm">// 24h</span>
-<span class="cm">// 10M keys, all expire at same instant 💥</span>
+        <div class="code-block"><span class="cm">BAD: All keys expire at exactly the same time</span>
+redis.SET(<span class="str">"product:1"</span>, data, EX=<span class="num">86400</span>)  <span class="cm">24h</span>
+redis.SET(<span class="str">"product:2"</span>, data, EX=<span class="num">86400</span>)  <span class="cm">24h</span>
+<span class="cm">10M keys, all expire at same instant 💥</span>
 
-<span class="cm">// GOOD: TTL jitter — spread expirations</span>
+<span class="cm">GOOD: TTL jitter — spread expirations</span>
 base_ttl = <span class="num">86400</span>
-jitter = random.randint(<span class="num">0</span>, <span class="num">3600</span>)  <span class="cm">// ±1h random</span>
+jitter = random.randint(<span class="num">0</span>, <span class="num">3600</span>)  <span class="cm">±1h random</span>
 redis.SET(key, data, EX=base_ttl + jitter)
-<span class="cm">// Expirations now spread over 1 hour, not 1 second</span></div>
+<span class="cm">Expirations now spread over 1 hour, not 1 second</span></div>
 
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>TTL Jitter:</strong> Add random offset to every TTL. If base TTL is 24h, set each key to 24h + random(0, 1h). Expirations spread across an hour instead of happening simultaneously.</div></li>
@@ -1461,59 +1440,59 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q17 -->
     <div class="q-card" id="q17">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">17</span>
         <div class="q-title-block">
           <div class="q-title">AI Chatbot Gives Wrong Answers (Hallucinations)</div>
           <div class="q-tags"><span class="q-tag">RAG</span><span class="q-tag">Vector DB</span><span class="q-tag">Prompt Engineering</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your customer service AI chatbot confidently tells users that a product has features it doesn't have, or quotes prices that are wrong, or makes up return policies.
         </div>
         <p class="answer-text">"This is the <strong>hallucination problem</strong>. LLMs generate plausible-sounding text based on patterns, but they don't know your company's internal data. The solution is <strong>Retrieval-Augmented Generation (RAG)</strong> — ground the LLM's answers in your actual data."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// RAG architecture</div>
+          <div class="diagram-title">RAG architecture</div>
           <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr17" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
+            <defs><marker id="arr17" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
             <!-- User -->
-            <rect x="10" y="80" width="70" height="35" rx="5" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="45" y="101" fill="#6c8bff" font-size="9" text-anchor="middle">User Query</text>
-            <line x1="80" y1="97" x2="110" y2="97" stroke="#4a5270" stroke-width="1" marker-end="url(#arr17)"/>
+            <rect x="10" y="80" width="70" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="45" y="101" fill="var(--dg-blue)" font-size="9" text-anchor="middle">User Query</text>
+            <line x1="80" y1="97" x2="110" y2="97" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr17)"/>
             <!-- Embed -->
-            <rect x="110" y="80" width="90" height="35" rx="5" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="155" y="96" fill="#a78bfa" font-size="9" text-anchor="middle">Embedding</text>
-            <text x="155" y="107" fill="#a78bfa" font-size="9" text-anchor="middle">Model</text>
-            <line x1="200" y1="97" x2="230" y2="97" stroke="#4a5270" stroke-width="1" marker-end="url(#arr17)"/>
+            <rect x="110" y="80" width="90" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="155" y="96" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Embedding</text>
+            <text x="155" y="107" fill="var(--dg-violet)" font-size="9" text-anchor="middle">Model</text>
+            <line x1="200" y1="97" x2="230" y2="97" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr17)"/>
             <!-- Vector search -->
-            <rect x="230" y="65" width="95" height="65" rx="5" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="277" y="92" fill="#f59e0b" font-size="9" text-anchor="middle">Vector DB</text>
-            <text x="277" y="104" fill="#4a5270" font-size="8" text-anchor="middle">Pinecone/</text>
-            <text x="277" y="114" fill="#4a5270" font-size="8" text-anchor="middle">Qdrant</text>
-            <text x="277" y="124" fill="#4a5270" font-size="8" text-anchor="middle">ANN search</text>
+            <rect x="230" y="65" width="95" height="65" rx="5" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="277" y="92" fill="var(--dg-amber)" font-size="9" text-anchor="middle">Vector DB</text>
+            <text x="277" y="104" fill="var(--dg-dim)" font-size="8" text-anchor="middle">Pinecone/</text>
+            <text x="277" y="114" fill="var(--dg-dim)" font-size="8" text-anchor="middle">Qdrant</text>
+            <text x="277" y="124" fill="var(--dg-dim)" font-size="8" text-anchor="middle">ANN search</text>
             <!-- docs -->
-            <rect x="230" y="10" width="95" height="40" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="277" y="28" fill="#34d399" font-size="8" text-anchor="middle">Knowledge Base</text>
-            <text x="277" y="40" fill="#4a5270" font-size="7" text-anchor="middle">product docs, FAQs,</text>
-            <text x="277" y="50" fill="#4a5270" font-size="7" text-anchor="middle">return policy, prices</text>
-            <line x1="277" y1="50" x2="277" y2="65" stroke="#4a5270" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#arr17)"/>
+            <rect x="230" y="10" width="95" height="40" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="277" y="28" fill="var(--dg-green)" font-size="8" text-anchor="middle">Knowledge Base</text>
+            <text x="277" y="40" fill="var(--dg-dim)" font-size="7" text-anchor="middle">product docs, FAQs,</text>
+            <text x="277" y="50" fill="var(--dg-dim)" font-size="7" text-anchor="middle">return policy, prices</text>
+            <line x1="277" y1="50" x2="277" y2="65" stroke="var(--dg-dim)" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#arr17)"/>
             <!-- Context -->
-            <line x1="325" y1="97" x2="360" y2="97" stroke="#4a5270" stroke-width="1" marker-end="url(#arr17)"/>
-            <text x="342" y="89" fill="#4a5270" font-size="7">top-K docs</text>
+            <line x1="325" y1="97" x2="360" y2="97" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr17)"/>
+            <text x="342" y="89" fill="var(--dg-dim)" font-size="7">top-K docs</text>
             <!-- LLM -->
-            <rect x="360" y="65" width="100" height="65" rx="5" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="410" y="92" fill="#f87171" font-size="9" text-anchor="middle">LLM</text>
-            <text x="410" y="104" fill="#4a5270" font-size="8" text-anchor="middle">Prompt =</text>
-            <text x="410" y="114" fill="#4a5270" font-size="8" text-anchor="middle">query + context</text>
-            <text x="410" y="124" fill="#4a5270" font-size="8" text-anchor="middle">+ instructions</text>
-            <line x1="460" y1="97" x2="495" y2="97" stroke="#4a5270" stroke-width="1" marker-end="url(#arr17)"/>
-            <rect x="495" y="80" width="95" height="35" rx="5" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <text x="542" y="96" fill="#34d399" font-size="9" text-anchor="middle">Grounded</text>
-            <text x="542" y="107" fill="#34d399" font-size="9" text-anchor="middle">Answer ✓</text>
+            <rect x="360" y="65" width="100" height="65" rx="5" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="410" y="92" fill="var(--dg-red)" font-size="9" text-anchor="middle">LLM</text>
+            <text x="410" y="104" fill="var(--dg-dim)" font-size="8" text-anchor="middle">Prompt =</text>
+            <text x="410" y="114" fill="var(--dg-dim)" font-size="8" text-anchor="middle">query + context</text>
+            <text x="410" y="124" fill="var(--dg-dim)" font-size="8" text-anchor="middle">+ instructions</text>
+            <line x1="460" y1="97" x2="495" y2="97" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#arr17)"/>
+            <rect x="495" y="80" width="95" height="35" rx="5" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <text x="542" y="96" fill="var(--dg-green)" font-size="9" text-anchor="middle">Grounded</text>
+            <text x="542" y="107" fill="var(--dg-green)" font-size="9" text-anchor="middle">Answer ✓</text>
           </svg>
         </div>
 
@@ -1528,17 +1507,17 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q18 -->
     <div class="q-card" id="q18">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">18</span>
         <div class="q-title-block">
           <div class="q-title">AI Platform Suddenly Becomes Very Expensive</div>
           <div class="q-tags"><span class="q-tag">Prompt Optimization</span><span class="q-tag">Model Routing</span><span class="q-tag">Caching Responses</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You built an AI feature using GPT-4. It's wildly popular. Your monthly LLM bill goes from $2,000 to $80,000 in 3 weeks. You need to cut costs without degrading quality.
         </div>
         <p class="answer-text">"LLM costs scale with tokens in + tokens out. The levers are: <strong>reduce tokens, cache results, route to cheaper models</strong>. Let me walk through each."</p>
@@ -1557,27 +1536,27 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q19 -->
     <div class="q-card" id="q19">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">19</span>
         <div class="q-title-block">
           <div class="q-title">AI Search Feels Slow</div>
           <div class="q-tags"><span class="q-tag">Vector Indexing</span><span class="q-tag">ANN Search</span><span class="q-tag">Recall vs Latency</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your semantic search feature (find similar products using embeddings) takes 3–4 seconds per query. Users expect sub-200ms results.
         </div>
         <p class="answer-text">"Exact nearest-neighbor search in high-dimensional space (768 dims) across 10M vectors is O(n × d) — impossibly slow at scale. The solution is <strong>Approximate Nearest Neighbor (ANN)</strong> search — accept tiny accuracy loss for massive speed gains."</p>
 
         <table class="tradeoff-table">
           <tr><th>Algorithm</th><th>Speed</th><th>Recall</th><th>Best For</th></tr>
-          <tr><td style="font-family:var(--mono);color:#f59e0b;font-size:12px">Exact KNN</td><td class="td-con">Slow (O(n))</td><td class="td-pro">100%</td><td>Small datasets &lt;100K</td></tr>
-          <tr><td style="font-family:var(--mono);color:#f59e0b;font-size:12px">HNSW</td><td class="td-pro">Fast (&lt;10ms)</td><td class="td-pro">~99%</td><td>General purpose, large scale</td></tr>
-          <tr><td style="font-family:var(--mono);color:#f59e0b;font-size:12px">IVF-PQ</td><td class="td-pro">Very Fast</td><td>~95%</td><td>Billion-scale, memory constrained</td></tr>
-          <tr><td style="font-family:var(--mono);color:#f59e0b;font-size:12px">LSH</td><td class="td-pro">Fast</td><td>~85%</td><td>Simple, low-maintenance</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--dg-amber);font-size:12px">Exact KNN</td><td class="td-con">Slow (O(n))</td><td class="td-pro">100%</td><td>Small datasets &lt;100K</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--dg-amber);font-size:12px">HNSW</td><td class="td-pro">Fast (&lt;10ms)</td><td class="td-pro">~99%</td><td>General purpose, large scale</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--dg-amber);font-size:12px">IVF-PQ</td><td class="td-pro">Very Fast</td><td>~95%</td><td>Billion-scale, memory constrained</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--dg-amber);font-size:12px">LSH</td><td class="td-pro">Fast</td><td>~85%</td><td>Simple, low-maintenance</td></tr>
         </table>
 
         <ul class="step-list">
@@ -1591,17 +1570,17 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q20 -->
     <div class="q-card" id="q20">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">20</span>
         <div class="q-title-block">
           <div class="q-title">OTP Service Fails During Peak Traffic</div>
           <div class="q-tags"><span class="q-tag">Rate Limiting</span><span class="q-tag">Provider Failover</span><span class="q-tag">Queue Buffering</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           During a cricket match live ticket sale, 500K users try to log in simultaneously. OTP SMS delivery fails for 40% of users. SMS provider is rate-limited. Users can't log in.
         </div>
         <p class="answer-text">"OTP delivery is a critical path — if it fails, users can't access the product. We need <strong>multi-provider failover, queuing, and retry logic</strong>."</p>
@@ -1620,53 +1599,53 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q21 -->
     <div class="q-card" id="q21">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">21</span>
         <div class="q-title-block">
           <div class="q-title">One Microservice Failure Takes Down Entire Platform</div>
           <div class="q-tags"><span class="q-tag">Circuit Breaker</span><span class="q-tag">Bulkhead</span><span class="q-tag">Timeouts</span><span class="q-tag">Resilience</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your recommendation service starts responding in 30 seconds instead of 30ms (maybe a memory leak). Every API call to the homepage waits 30s for recommendations. Thread pool exhausts. The entire platform becomes unresponsive.
         </div>
         <p class="answer-text">"This is cascading failure — one slow service blocks threads in all upstream services. The slow microservice becomes a distributed system-wide denial of service. The patterns to prevent this are <strong>timeouts, circuit breakers, and bulkheads</strong>."</p>
 
         <div class="diagram">
-          <div class="diagram-title">// circuit breaker state machine</div>
+          <div class="diagram-title">circuit breaker state machine</div>
           <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
-            <defs><marker id="arr21" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
-            <rect x="50" y="70" width="110" height="50" rx="8" fill="#1e2335" stroke="#34d399" stroke-width="1.5"/>
-            <text x="105" y="93" fill="#34d399" font-size="11" text-anchor="middle" font-weight="600">CLOSED</text>
-            <text x="105" y="108" fill="#4a5270" font-size="8" text-anchor="middle">requests pass through</text>
+            <defs><marker id="arr21" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
+            <rect x="50" y="70" width="110" height="50" rx="8" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.5"/>
+            <text x="105" y="93" fill="var(--dg-green)" font-size="11" text-anchor="middle" font-weight="600">CLOSED</text>
+            <text x="105" y="108" fill="var(--dg-dim)" font-size="8" text-anchor="middle">requests pass through</text>
 
-            <rect x="240" y="70" width="110" height="50" rx="8" fill="#1e2335" stroke="#f87171" stroke-width="1.5"/>
-            <text x="295" y="93" fill="#f87171" font-size="11" text-anchor="middle" font-weight="600">OPEN</text>
-            <text x="295" y="108" fill="#4a5270" font-size="8" text-anchor="middle">all requests fail fast</text>
+            <rect x="240" y="70" width="110" height="50" rx="8" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.5"/>
+            <text x="295" y="93" fill="var(--dg-red)" font-size="11" text-anchor="middle" font-weight="600">OPEN</text>
+            <text x="295" y="108" fill="var(--dg-dim)" font-size="8" text-anchor="middle">all requests fail fast</text>
 
-            <rect x="430" y="70" width="120" height="50" rx="8" fill="#1e2335" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="490" y="93" fill="#f59e0b" font-size="11" text-anchor="middle" font-weight="600">HALF-OPEN</text>
-            <text x="490" y="108" fill="#4a5270" font-size="8" text-anchor="middle">probe requests</text>
+            <rect x="430" y="70" width="120" height="50" rx="8" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.5"/>
+            <text x="490" y="93" fill="var(--dg-amber)" font-size="11" text-anchor="middle" font-weight="600">HALF-OPEN</text>
+            <text x="490" y="108" fill="var(--dg-dim)" font-size="8" text-anchor="middle">probe requests</text>
 
             <!-- CLOSED → OPEN -->
-            <path d="M160,80 Q200,40 240,80" stroke="#f87171" stroke-width="1.2" fill="none" marker-end="url(#arr21)"/>
-            <text x="200" y="35" fill="#f87171" font-size="8" text-anchor="middle">failures > threshold</text>
-            <text x="200" y="46" fill="#4a5270" font-size="7" text-anchor="middle">(5 errors in 10s)</text>
+            <path d="M160,80 Q200,40 240,80" stroke="var(--dg-red)" stroke-width="1.2" fill="none" marker-end="url(#arr21)"/>
+            <text x="200" y="35" fill="var(--dg-red)" font-size="8" text-anchor="middle">failures > threshold</text>
+            <text x="200" y="46" fill="var(--dg-dim)" font-size="7" text-anchor="middle">(5 errors in 10s)</text>
 
             <!-- OPEN → HALF-OPEN -->
-            <path d="M350,95 Q390,130 430,95" stroke="#f59e0b" stroke-width="1.2" fill="none" marker-end="url(#arr21)"/>
-            <text x="390" y="143" fill="#f59e0b" font-size="8" text-anchor="middle">timeout (30s)</text>
+            <path d="M350,95 Q390,130 430,95" stroke="var(--dg-amber)" stroke-width="1.2" fill="none" marker-end="url(#arr21)"/>
+            <text x="390" y="143" fill="var(--dg-amber)" font-size="8" text-anchor="middle">timeout (30s)</text>
 
             <!-- HALF-OPEN → CLOSED (success) -->
-            <path d="M430,80 Q300,20 160,80" stroke="#34d399" stroke-width="1.2" fill="none" stroke-dasharray="4,2" marker-end="url(#arr21)"/>
-            <text x="295" y="15" fill="#34d399" font-size="8" text-anchor="middle">probe succeeds → CLOSED</text>
+            <path d="M430,80 Q300,20 160,80" stroke="var(--dg-green)" stroke-width="1.2" fill="none" stroke-dasharray="4,2" marker-end="url(#arr21)"/>
+            <text x="295" y="15" fill="var(--dg-green)" font-size="8" text-anchor="middle">probe succeeds → CLOSED</text>
 
             <!-- HALF-OPEN → OPEN (fail) -->
-            <path d="M490,120 Q430,160 350,110" stroke="#f87171" stroke-width="1.2" fill="none" stroke-dasharray="4,2" marker-end="url(#arr21)"/>
-            <text x="415" y="168" fill="#f87171" font-size="8" text-anchor="middle">probe fails → OPEN again</text>
+            <path d="M490,120 Q430,160 350,110" stroke="var(--dg-red)" stroke-width="1.2" fill="none" stroke-dasharray="4,2" marker-end="url(#arr21)"/>
+            <text x="415" y="168" fill="var(--dg-red)" font-size="8" text-anchor="middle">probe fails → OPEN again</text>
           </svg>
         </div>
 
@@ -1683,17 +1662,17 @@ redis.SET(key, data, EX=base_ttl + jitter)
 
     <!-- Q22 -->
     <div class="q-card" id="q22">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">22</span>
         <div class="q-title-block">
           <div class="q-title">API Gateway Becomes a Bottleneck</div>
           <div class="q-tags"><span class="q-tag">Auth Overhead</span><span class="q-tag">Gateway Scaling</span><span class="q-tag">Edge Caching</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           All 300 microservices route traffic through a single API gateway. At peak, the gateway becomes the bottleneck — high CPU, increasing latency. Scaling services doesn't help because the gateway is the chokepoint.
         </div>
         <p class="answer-text">"An API gateway that does too much becomes a distributed monolith. The fix is to <strong>minimize gateway responsibility</strong> and <strong>scale the gateway itself</strong> — or remove it from the hot path for cacheable content."</p>
@@ -1706,7 +1685,7 @@ redis.SET(key, data, EX=base_ttl + jitter)
           <li><span class="step-num">05</span><div><strong>Service mesh:</strong> Migrate from centralized gateway to a service mesh (Istio, Linkerd). mTLS, load balancing, and observability happen at the network layer between services — no central chokepoint. Gateway only handles ingress from external clients.</div></li>
         </ul>
 
-        <div class="code-block"><span class="cm">// Gateway responsibility matrix</span>
+        <div class="code-block"><span class="cm">Gateway responsibility matrix</span>
 GATEWAY SHOULD DO:
   ✓ SSL termination
   ✓ Request routing
@@ -1725,17 +1704,17 @@ GATEWAY SHOULD NOT DO:
 
     <!-- Q23 -->
     <div class="q-card" id="q23">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">23</span>
         <div class="q-title-block">
           <div class="q-title">Dropbox: Same File Edited on Two Devices While Offline</div>
           <div class="q-tags"><span class="q-tag">Conflict Resolution</span><span class="q-tag">CRDT</span><span class="q-tag">Vector Clocks</span><span class="q-tag">Last-Write-Wins</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You edit report.docx on your laptop while offline. Your colleague edits the same file from the office. Both come back online. Dropbox has two conflicting versions. What should happen?
         </div>
         <p class="answer-text">"This is the <strong>distributed write conflict</strong> problem. Two writers, same object, no coordination. Resolution strategy depends on the data type — text files, structured data, and spreadsheets need different approaches."</p>
@@ -1751,28 +1730,28 @@ GATEWAY SHOULD NOT DO:
 
     <!-- Q24 -->
     <div class="q-card" id="q24">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">24</span>
         <div class="q-title-block">
           <div class="q-title">Google Docs: Two People Editing the Same Line Simultaneously</div>
           <div class="q-tags"><span class="q-tag">Operational Transformation</span><span class="q-tag">CRDT</span><span class="q-tag">WebSocket</span><span class="q-tag">Consistency</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Alice types "Hello" and Bob simultaneously types "World" at position 0 of an empty document. Both are connected via WebSocket. How do both clients converge to the same document state without losing either edit?
         </div>
         <p class="answer-text">"This is the <strong>real-time collaborative editing</strong> problem. The naive last-write-wins approach loses changes. The solution: <strong>Operational Transformation (OT)</strong>, which transforms concurrent operations to account for each other."</p>
-        <div class="code-block"><span class="cm">// OT core idea</span>
-Alice: Insert(<span class="str">"Hello"</span>, position=<span class="num">0</span>)   <span class="cm">// document: ""</span>
-Bob:   Insert(<span class="str">"World"</span>, position=<span class="num">0</span>)   <span class="cm">// same position</span>
+        <div class="code-block"><span class="cm">OT core idea</span>
+Alice: Insert(<span class="str">"Hello"</span>, position=<span class="num">0</span>)   <span class="cm">document: ""</span>
+Bob:   Insert(<span class="str">"World"</span>, position=<span class="num">0</span>)   <span class="cm">same position</span>
 
-<span class="cm">// Server receives Alice's op first, applies it → "Hello"</span>
-<span class="cm">// Bob's op arrives: Insert("World", position=0)</span>
-<span class="cm">// Server applies to "Hello" → "WorldHello"</span>
-<span class="cm">// Sends transformed op to Alice — she converges to "WorldHello" ✓</span></div>
+<span class="cm">Server receives Alice's op first, applies it → "Hello"</span>
+<span class="cm">Bob's op arrives: Insert("World", position=0)</span>
+<span class="cm">Server applies to "Hello" → "WorldHello"</span>
+<span class="cm">Sends transformed op to Alice — she converges to "WorldHello" ✓</span></div>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Operations, not states:</strong> Send operations (Insert, Delete) not full document snapshots. Operations are tiny, composable, and can be transformed against each other.</div></li>
           <li><span class="step-num">02</span><div><strong>Server as arbiter:</strong> Server receives all operations, orders them, applies them to the canonical document, transforms concurrent ops, and broadcasts transformed ops to all other clients. Server is always the truth.</div></li>
@@ -1784,17 +1763,17 @@ Bob:   Insert(<span class="str">"World"</span>, position=<span class="num">0</sp
 
     <!-- Q25 -->
     <div class="q-card" id="q25">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">25</span>
         <div class="q-title-block">
           <div class="q-title">Database Replication Lag Causes Stale Reads After Writes</div>
           <div class="q-tags"><span class="q-tag">Read-Your-Writes</span><span class="q-tag">Replication Lag</span><span class="q-tag">Session Consistency</span><span class="q-tag">Monotonic Reads</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           User updates their profile picture. The update goes to the primary DB. Next request reads from a read replica that hasn't replicated the update yet — user sees their old profile picture immediately after updating it.
         </div>
         <p class="answer-text">"This violates <strong>read-your-writes consistency</strong>. Asynchronous replication means replicas lag the primary by 10ms to seconds. Users must always see their own changes."</p>
@@ -1809,26 +1788,26 @@ Bob:   Insert(<span class="str">"World"</span>, position=<span class="num">0</sp
 
     <!-- Q26 -->
     <div class="q-card" id="q26">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">26</span>
         <div class="q-title-block">
           <div class="q-title">Scheduled Job Runs Twice Because of Leader Election Race</div>
           <div class="q-tags"><span class="q-tag">Distributed Cron</span><span class="q-tag">Leader Election</span><span class="q-tag">Idempotency</span><span class="q-tag">Fencing Tokens</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You have 10 app servers. The "send daily email digest" cron job runs on every server at midnight. 10 million users each receive 10 emails. Support is flooded.
         </div>
         <p class="answer-text">"Running the same cron on multiple servers without coordination causes duplicate execution. Three solutions: distributed locking, external schedulers, and idempotent job design."</p>
-        <div class="code-block"><span class="cm">// Redis distributed lock for cron</span>
+        <div class="code-block"><span class="cm">Redis distributed lock for cron</span>
 <span class="kw">function</span> <span class="fn">runDailyDigest</span>():
-  lock_key = <span class="str">"cron:daily_digest:2024-01-15"</span>  <span class="cm">// date in key!</span>
+  lock_key = <span class="str">"cron:daily_digest:2024-01-15"</span>  <span class="cm">date in key!</span>
   acquired = redis.SET(lock_key, <span class="str">"server_3"</span>, NX=True, PX=<span class="num">3600000</span>)
   <span class="kw">if not</span> acquired:
-    <span class="kw">return</span>  <span class="cm">// Another server is running this. Skip.</span>
+    <span class="kw">return</span>  <span class="cm">Another server is running this. Skip.</span>
   <span class="kw">try</span>:
     sendDigestEmails()
   <span class="kw">finally</span>:
@@ -1844,26 +1823,26 @@ Bob:   Insert(<span class="str">"World"</span>, position=<span class="num">0</sp
 
     <!-- Q27 -->
     <div class="q-card" id="q27">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">27</span>
         <div class="q-title-block">
           <div class="q-title">Paytm Wallet Balance Goes Negative</div>
           <div class="q-tags"><span class="q-tag">Ledger Design</span><span class="q-tag">Event Sourcing</span><span class="q-tag">Atomic Balance Update</span><span class="q-tag">Double-Entry Accounting</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A user has ₹100 in their Paytm wallet. They initiate two simultaneous payments — ₹80 to merchant A and ₹70 to merchant B. Both payments succeed. Wallet shows ₹-50. Money was created from thin air.
         </div>
         <p class="answer-text">"This is the classic <strong>distributed double-spend problem</strong>. Two concurrent transactions both read balance=100, both decide 100 &gt; amount, both proceed. Fix: atomic check-and-deduct with database-level constraints."</p>
-        <div class="code-block"><span class="cm">// BROKEN: read-then-write (race condition)</span>
+        <div class="code-block"><span class="cm">BROKEN: read-then-write (race condition)</span>
 balance = SELECT balance FROM wallets WHERE user_id=<span class="num">123</span>
 <span class="kw">if</span> balance &gt;= amount:
-  UPDATE wallets SET balance = balance - amount ...  <span class="cm">// two txns both pass! 💥</span>
+  UPDATE wallets SET balance = balance - amount ...  <span class="cm">two txns both pass! 💥</span>
 
-<span class="cm">// FIXED: atomic conditional update</span>
+<span class="cm">FIXED: atomic conditional update</span>
 UPDATE wallets
   SET balance = balance - <span class="num">80</span>
   WHERE user_id = <span class="num">123</span>
@@ -1871,11 +1850,11 @@ UPDATE wallets
     AND version = <span class="num">5</span>      <span class="cm">-- optimistic lock</span>
 <span class="cm">-- rows_affected = 0 means insufficient funds OR concurrent update</span>
 
-<span class="cm">// DB CONSTRAINT as last resort guardian</span>
+<span class="cm">DB CONSTRAINT as last resort guardian</span>
 ALTER TABLE wallets ADD CONSTRAINT balance_non_negative CHECK (balance &gt;= 0);
 <span class="cm">-- Even if application logic fails, DB refuses to go negative</span>
 
-<span class="cm">// EVENT SOURCING — never store balance, compute it</span>
+<span class="cm">EVENT SOURCING — never store balance, compute it</span>
 SELECT SUM(CASE WHEN type=<span class="str">'CREDIT'</span> THEN amount ELSE -amount END)
 FROM ledger_entries WHERE wallet_id = <span class="num">123</span></div>
         <ul class="step-list">
@@ -1890,17 +1869,17 @@ FROM ledger_entries WHERE wallet_id = <span class="num">123</span></div>
 
     <!-- Q28 -->
     <div class="q-card" id="q28">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">28</span>
         <div class="q-title-block">
           <div class="q-title">WhatsApp "Last Seen" Shows Wrong Timestamp</div>
           <div class="q-tags"><span class="q-tag">Presence System</span><span class="q-tag">Heartbeat</span><span class="q-tag">Redis TTL</span><span class="q-tag">Fan-out</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A user's "last seen" on WhatsApp shows 3 hours ago, but they were active 5 minutes ago. Or conversely, it shows "Online" for a user whose phone died. The presence system is out of sync.
         </div>
         <p class="answer-text">"Presence is a <strong>heartbeat-driven system with aggressive TTL-based expiry</strong>. The challenge: 1 billion+ users, frequent state changes, and the need to fan-out status to all of a user's contacts in real time."</p>
@@ -1917,34 +1896,34 @@ FROM ledger_entries WHERE wallet_id = <span class="num">123</span></div>
 
     <!-- Q29 -->
     <div class="q-card" id="q29">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">29</span>
         <div class="q-title-block">
           <div class="q-title">Real-Time Leaderboard for 10 Million Players</div>
           <div class="q-tags"><span class="q-tag">Redis ZSET</span><span class="q-tag">Percentile Rank</span><span class="q-tag">Sharded Counters</span><span class="q-tag">Score Aggregation</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A mobile game has 10 million concurrent players during a tournament. Every kill or score update needs to update the leaderboard in real time. Players see their rank and the top 100. The SQL-based leaderboard collapses under 50K updates per second.
         </div>
         <p class="answer-text">"The SQL leaderboard runs a <span class="inline-code">SELECT COUNT(*) WHERE score &gt; ?</span> for every rank query — O(n) per query. Redis Sorted Sets (ZSET) give O(log n) rank queries and O(log n) score updates — exactly what we need."</p>
-        <div class="code-block"><span class="cm">// Redis Sorted Set leaderboard — O(log N) for all ops</span>
+        <div class="code-block"><span class="cm">Redis Sorted Set leaderboard — O(log N) for all ops</span>
 
-<span class="cm">// Update score (kills, points)</span>
+<span class="cm">Update score (kills, points)</span>
 redis.ZADD(<span class="str">"leaderboard:tournament:2024"</span>, score, player_id)
-<span class="cm">// or increment</span>
+<span class="cm">or increment</span>
 redis.ZINCRBY(<span class="str">"leaderboard:tournament:2024"</span>, <span class="num">10</span>, player_id)
 
-<span class="cm">// Get top 100</span>
+<span class="cm">Get top 100</span>
 redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, <span class="num">0</span>, <span class="num">99</span>, WITHSCORES=True)
 
-<span class="cm">// Get player's rank (0-indexed, so +1)</span>
+<span class="cm">Get player's rank (0-indexed, so +1)</span>
 rank = redis.ZREVRANK(<span class="str">"leaderboard:tournament:2024"</span>, player_id) + <span class="num">1</span>
 
-<span class="cm">// Get players around you (rank 48-52)</span>
+<span class="cm">Get players around you (rank 48-52)</span>
 redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<span class="num">3</span>, rank+<span class="num">1</span>, WITHSCORES=True)</div>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Redis Sorted Set (ZSET):</strong> ZADD is O(log N). ZREVRANK (get rank) is O(log N). ZREVRANGE (get top K) is O(K log N). For 10M players, that's ~23 operations to find a rank — versus a full table scan in SQL. This is the canonical solution for real-time leaderboards.</div></li>
@@ -1958,17 +1937,17 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q30 -->
     <div class="q-card" id="q30">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">30</span>
         <div class="q-title-block">
           <div class="q-title">S3 Upload Speeds Are Painfully Slow for Users in India</div>
           <div class="q-tags"><span class="q-tag">Multipart Upload</span><span class="q-tag">Transfer Acceleration</span><span class="q-tag">Regional Endpoints</span><span class="q-tag">Presigned URLs</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your S3 bucket is in us-east-1. Users in Mumbai uploading 50MB files experience 30-45 second upload times. Latency from India to Virginia is ~200ms per RTT × hundreds of TCP slow-start rounds = slow uploads.
         </div>
         <p class="answer-text">"S3 upload latency from India to us-east-1 is dominated by <strong>TCP slow start over high-latency links</strong>. Three solutions: regional buckets, S3 Transfer Acceleration, and multipart parallel upload."</p>
@@ -1984,17 +1963,17 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q31 -->
     <div class="q-card" id="q31">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">31</span>
         <div class="q-title-block">
           <div class="q-title">Service Discovery Failure Causes Total Outage</div>
           <div class="q-tags"><span class="q-tag">Consul</span><span class="q-tag">DNS-based Discovery</span><span class="q-tag">Health Checks</span><span class="q-tag">Client-side LB</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your microservices use Consul for service discovery. Consul cluster loses quorum during a network partition. All services report "unable to resolve service endpoints." Every service that makes an internal call goes down. The entire platform is offline because of a 3-node Consul cluster.
         </div>
         <p class="answer-text">"Making <strong>service discovery a synchronous hard dependency</strong> means its failure takes everything down. The fix is client-side caching of discovery results, multiple fallback mechanisms, and treating service discovery as eventually consistent."</p>
@@ -2010,17 +1989,17 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q32 -->
     <div class="q-card" id="q32">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">32</span>
         <div class="q-title-block">
           <div class="q-title">Multi-Region Data Sync Causes Split-Brain</div>
           <div class="q-tags"><span class="q-tag">Active-Active</span><span class="q-tag">Active-Passive</span><span class="q-tag">CAP Theorem</span><span class="q-tag">Conflict Resolution</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You run active-active deployments in us-east-1 and ap-south-1 for low latency. A user updates their email in Mumbai. The same user's request hits Virginia before replication completes. Virginia uses the old email for a password reset. The user is now locked out.
         </div>
         <p class="answer-text">"This is <strong>CAP theorem in action</strong>. You cannot have perfect Consistency, Availability, and Partition tolerance simultaneously. Active-active sacrifices strong consistency. The fix is knowing which data requires strong consistency and handling it differently."</p>
@@ -2036,32 +2015,32 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q33 -->
     <div class="q-card" id="q33">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">33</span>
         <div class="q-title-block">
           <div class="q-title">Dark Mode Feature Flag Rollout Crashes 5% of Users</div>
           <div class="q-tags"><span class="q-tag">Feature Flags</span><span class="q-tag">Canary Releases</span><span class="q-tag">Kill Switch</span><span class="q-tag">A/B Testing</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You roll out dark mode to 100% of users at once. A bug in the dark mode CSS crashes the app for users running iOS 14. 5% of your user base is on iOS 14. 5 million crash reports. Rollback requires a full app store re-submission — 24-hour review process.
         </div>
         <p class="answer-text">"<strong>Big-bang releases are high-risk</strong>. The fix: feature flags that let you control exposure at runtime without deploying code, combined with progressive rollout and automatic kill switches."</p>
-        <div class="code-block"><span class="cm">// Feature flag evaluation — server-side, runtime-controlled</span>
+        <div class="code-block"><span class="cm">Feature flag evaluation — server-side, runtime-controlled</span>
 <span class="kw">function</span> <span class="fn">isFeatureEnabled</span>(user_id, feature_name):
   flag = featureFlags.get(feature_name)
   <span class="kw">if not</span> flag.<span class="fn">enabled</span>:
     <span class="kw">return</span> False
   
-  <span class="cm">// Percentage rollout: hash(user_id) % 100 &lt; rollout_percent</span>
+  <span class="cm">Percentage rollout: hash(user_id) % 100 &lt; rollout_percent</span>
   user_bucket = hash(user_id) % <span class="num">100</span>
   <span class="kw">if</span> user_bucket &gt;= flag.rollout_percent:
     <span class="kw">return</span> False
   
-  <span class="cm">// Targeting rules: exclude iOS 14</span>
+  <span class="cm">Targeting rules: exclude iOS 14</span>
   <span class="kw">if</span> user.os_version == <span class="str">"iOS 14"</span> <span class="kw">and</span> flag.exclude_ios14:
     <span class="kw">return</span> False
   
@@ -2078,17 +2057,17 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q34 -->
     <div class="q-card" id="q34">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">34</span>
         <div class="q-title-block">
           <div class="q-title">Elasticsearch Cluster Goes OOM and Falls Over</div>
           <div class="q-tags"><span class="q-tag">Heap Tuning</span><span class="q-tag">Shard Sizing</span><span class="q-tag">Index Lifecycle</span><span class="q-tag">Circuit Breaker</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your Elasticsearch cluster runs 3 nodes × 32GB RAM. Search traffic doubles over 3 weeks. Then a heavy aggregation query (faceted search across 500M documents) triggers OOM on two data nodes. Cluster goes red. Search is down for 45 minutes while shards are reallocated.
         </div>
         <p class="answer-text">"Elasticsearch is memory-hungry by design — it caches field data in JVM heap. The OOM was caused by a combination of <strong>under-sized heap, over-sized shards, and an expensive aggregation query</strong> loading massive field data into RAM."</p>
@@ -2104,34 +2083,34 @@ redis.ZREVRANGE(<span class="str">"leaderboard:tournament:2024"</span>, rank-<sp
 
     <!-- Q35 -->
     <div class="q-card" id="q35">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">35</span>
         <div class="q-title-block">
           <div class="q-title">Zero-Downtime Deployment for a Database Schema Change</div>
           <div class="q-tags"><span class="q-tag">Expand-Contract</span><span class="q-tag">Blue-Green</span><span class="q-tag">Backward Compatibility</span><span class="q-tag">Rolling Deploy</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           You need to rename a database column from <span class="inline-code">user_name</span> to <span class="inline-code">username</span>. The naive approach: add an ALTER TABLE, deploy new code. But during the deploy, old code instances are still running and reading <span class="inline-code">user_name</span> — which no longer exists. 503s for 2 minutes during rollout.
         </div>
         <p class="answer-text">"Schema changes and code changes must be decoupled. The <strong>Expand-Contract pattern</strong> deploys database changes and application changes in separate, independent phases, ensuring zero downtime."</p>
-        <div class="code-block"><span class="cm">// EXPAND-CONTRACT PATTERN — 3 phases</span>
+        <div class="code-block"><span class="cm">EXPAND-CONTRACT PATTERN — 3 phases</span>
 
-<span class="cm">// PHASE 1: EXPAND (backward compatible — old code still works)</span>
+<span class="cm">PHASE 1: EXPAND (backward compatible — old code still works)</span>
 ALTER TABLE users ADD COLUMN username VARCHAR(255);
-UPDATE users SET username = user_name;  <span class="cm">// backfill</span>
-<span class="cm">// Deploy new code that reads BOTH columns (falls back to user_name if username is null)</span>
+UPDATE users SET username = user_name;  <span class="cm">backfill</span>
+<span class="cm">Deploy new code that reads BOTH columns (falls back to user_name if username is null)</span>
 
-<span class="cm">// PHASE 2: MIGRATE (all code uses new column)</span>
-<span class="cm">// New code only writes to 'username'. Trigger/app keeps both columns in sync.</span>
-<span class="cm">// Verify old column is no longer read by any deployed instance.</span>
+<span class="cm">PHASE 2: MIGRATE (all code uses new column)</span>
+<span class="cm">New code only writes to 'username'. Trigger/app keeps both columns in sync.</span>
+<span class="cm">Verify old column is no longer read by any deployed instance.</span>
 
-<span class="cm">// PHASE 3: CONTRACT (remove old column — now safe)</span>
+<span class="cm">PHASE 3: CONTRACT (remove old column — now safe)</span>
 ALTER TABLE users DROP COLUMN user_name;
-<span class="cm">// Deploy code that references only 'username'</span></div>
+<span class="cm">Deploy code that references only 'username'</span></div>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Expand-Contract (parallel-change pattern):</strong> Phase 1 adds the new column alongside the old (backward compatible). Phase 2 migrates all writes to the new column while reads support both. Phase 3 removes the old column after all instances are updated. Three separate deploys, zero downtime.</div></li>
           <li><span class="step-num">02</span><div><strong>Online schema migration tools:</strong> <span class="inline-code">ALTER TABLE</span> on a large table locks the table for minutes (MySQL) or is safe but slow (PostgreSQL). Use pt-online-schema-change (Percona) or gh-ost (GitHub) — they create a shadow table, copy data in batches, and swap atomically. Zero lock on production table.</div></li>
@@ -2143,30 +2122,30 @@ ALTER TABLE users DROP COLUMN user_name;
 
     <!-- Q36 -->
     <div class="q-card" id="q36">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">36</span>
         <div class="q-title-block">
           <div class="q-title">Autocomplete Search Needs to Handle 1 Million RPS</div>
           <div class="q-tags"><span class="q-tag">Trie</span><span class="q-tag">Redis ZSET</span><span class="q-tag">Prefix Cache</span><span class="q-tag">Top-K</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your search bar sends a request on every keystroke. With 100K concurrent users typing at ~2 keystrokes/second, that's 200K RPS just for autocomplete. The naïve SQL <span class="inline-code">LIKE 'query%'</span> with a full-text index can't keep up — P99 latency is 800ms.
         </div>
         <p class="answer-text">"Autocomplete is a <strong>prefix search problem on a Top-K query set</strong>. Precompute the top suggestions for every prefix and serve from in-memory structures. LIKE queries on large tables can never achieve &lt;20ms at 200K RPS."</p>
-        <div class="code-block"><span class="cm">// Redis ZSET autocomplete — top suggestions per prefix</span>
+        <div class="code-block"><span class="cm">Redis ZSET autocomplete — top suggestions per prefix</span>
 
-<span class="cm">// On query popularity update (after a successful search)</span>
-<span class="kw">for</span> prefix <span class="kw">in</span> all_prefixes(<span class="str">"iphone"</span>):  <span class="cm">// "i","ip","iph","ipho","iphon","iphone"</span>
+<span class="cm">On query popularity update (after a successful search)</span>
+<span class="kw">for</span> prefix <span class="kw">in</span> all_prefixes(<span class="str">"iphone"</span>):  <span class="cm">"i","ip","iph","ipho","iphon","iphone"</span>
   redis.ZINCRBY(<span class="str">f"auto:{prefix}"</span>, <span class="num">1</span>, <span class="str">"iphone"</span>)
 
-<span class="cm">// On user keystroke (query time)</span>
+<span class="cm">On user keystroke (query time)</span>
 <span class="kw">function</span> <span class="fn">autocomplete</span>(prefix):
-  <span class="kw">return</span> redis.ZREVRANGE(<span class="str">f"auto:{prefix}"</span>, <span class="num">0</span>, <span class="num">9</span>)  <span class="cm">// top 10</span>
-<span class="cm">// O(log N) per request. 1M RPS = 1M Redis ops/sec. Cluster handles it.</span></div>
+  <span class="kw">return</span> redis.ZREVRANGE(<span class="str">f"auto:{prefix}"</span>, <span class="num">0</span>, <span class="num">9</span>)  <span class="cm">top 10</span>
+<span class="cm">O(log N) per request. 1M RPS = 1M Redis ops/sec. Cluster handles it.</span></div>
         <ul class="step-list">
           <li><span class="step-num">01</span><div><strong>Precomputed prefix sets in Redis ZSET:</strong> For every popular search term, write the term to all of its prefix sets scored by search frequency. "iphone" goes into sets "i", "ip", "iph", etc. Autocomplete = single ZREVRANGE on <span class="inline-code">auto:{prefix}</span>. Sub-millisecond reads.</div></li>
           <li><span class="step-num">02</span><div><strong>Limit prefix fan-out:</strong> A term with 20 characters has 20 prefixes. Writing to 20 Redis keys per popular query is fine. But with millions of tail queries, the number of keys explodes. Set a minimum prefix length of 2 characters and only maintain Top-1000 queries per prefix — prune the long tail.</div></li>
@@ -2179,51 +2158,51 @@ ALTER TABLE users DROP COLUMN user_name;
 
     <!-- Q37 -->
     <div class="q-card" id="q37">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">37</span>
         <div class="q-title-block">
           <div class="q-title">Real-Time Fraud Detection Must Decide in 50ms</div>
           <div class="q-tags"><span class="q-tag">Stream Processing</span><span class="q-tag">Feature Store</span><span class="q-tag">ML Inference</span><span class="q-tag">Risk Scoring</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           A payment is submitted. You have 50ms to decide: approve or flag for review. The fraud model needs 40+ features: user transaction history, device fingerprint, location, merchant category, spending velocity in last 1 hour. The DB queries to compute these take 800ms.
         </div>
         <p class="answer-text">"The 800ms query time means you're computing features at inference time from cold storage. The fix is a <strong>Feature Store</strong> — precompute and maintain features in low-latency storage, so inference time is just a lookup."</p>
         <div class="diagram">
-          <div class="diagram-title">// fraud detection pipeline: feature store + ML inference</div>
+          <div class="diagram-title">fraud detection pipeline: feature store + ML inference</div>
           <svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace" font-size="9">
-            <defs><marker id="a39" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#4a5270"/></marker></defs>
+            <defs><marker id="a39" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--dg-dim)"/></marker></defs>
             <!-- Online path -->
-            <rect x="10" y="60" width="80" height="36" rx="4" fill="#1e2335" stroke="#6c8bff" stroke-width="1.2"/>
-            <text x="50" y="76" fill="#6c8bff" text-anchor="middle">Payment</text>
-            <text x="50" y="87" fill="#4a5270" text-anchor="middle">submitted</text>
-            <line x1="90" y1="78" x2="120" y2="78" stroke="#4a5270" stroke-width="1" marker-end="url(#a39)"/>
-            <rect x="120" y="55" width="110" height="46" rx="4" fill="#1e2335" stroke="#a78bfa" stroke-width="1.2"/>
-            <text x="175" y="72" fill="#a78bfa" text-anchor="middle">Feature Lookup</text>
-            <text x="175" y="83" fill="#4a5270" text-anchor="middle">Redis: user features</text>
-            <text x="175" y="94" fill="#34d399" text-anchor="middle">&lt;5ms total</text>
-            <line x1="230" y1="78" x2="260" y2="78" stroke="#4a5270" stroke-width="1" marker-end="url(#a39)"/>
-            <rect x="260" y="55" width="110" height="46" rx="4" fill="#1e2335" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="315" y="72" fill="#f59e0b" text-anchor="middle">ML Model</text>
-            <text x="315" y="83" fill="#4a5270" text-anchor="middle">gradient boost</text>
-            <text x="315" y="94" fill="#34d399" text-anchor="middle">&lt;10ms inference</text>
-            <line x1="370" y1="68" x2="400" y2="55" stroke="#34d399" stroke-width="1" marker-end="url(#a39)"/>
-            <line x1="370" y1="88" x2="400" y2="100" stroke="#f87171" stroke-width="1" marker-end="url(#a39)"/>
-            <rect x="400" y="40" width="100" height="28" rx="4" fill="#1e2335" stroke="#34d399" stroke-width="1.2"/>
-            <rect x="400" y="86" width="100" height="28" rx="4" fill="#1e2335" stroke="#f87171" stroke-width="1.2"/>
-            <text x="450" y="57" fill="#34d399" text-anchor="middle">APPROVE ✓</text>
-            <text x="450" y="70" fill="#4a5270" text-anchor="middle">risk &lt; 0.3</text>
-            <text x="450" y="103" fill="#f87171" text-anchor="middle">FLAG / BLOCK</text>
-            <text x="450" y="116" fill="#4a5270" text-anchor="middle">risk &gt;= 0.3</text>
+            <rect x="10" y="60" width="80" height="36" rx="4" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1.2"/>
+            <text x="50" y="76" fill="var(--dg-blue)" text-anchor="middle">Payment</text>
+            <text x="50" y="87" fill="var(--dg-dim)" text-anchor="middle">submitted</text>
+            <line x1="90" y1="78" x2="120" y2="78" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#a39)"/>
+            <rect x="120" y="55" width="110" height="46" rx="4" fill="var(--dg-box)" stroke="var(--dg-violet)" stroke-width="1.2"/>
+            <text x="175" y="72" fill="var(--dg-violet)" text-anchor="middle">Feature Lookup</text>
+            <text x="175" y="83" fill="var(--dg-dim)" text-anchor="middle">Redis: user features</text>
+            <text x="175" y="94" fill="var(--dg-green)" text-anchor="middle">&lt;5ms total</text>
+            <line x1="230" y1="78" x2="260" y2="78" stroke="var(--dg-dim)" stroke-width="1" marker-end="url(#a39)"/>
+            <rect x="260" y="55" width="110" height="46" rx="4" fill="var(--dg-box)" stroke="var(--dg-amber)" stroke-width="1.2"/>
+            <text x="315" y="72" fill="var(--dg-amber)" text-anchor="middle">ML Model</text>
+            <text x="315" y="83" fill="var(--dg-dim)" text-anchor="middle">gradient boost</text>
+            <text x="315" y="94" fill="var(--dg-green)" text-anchor="middle">&lt;10ms inference</text>
+            <line x1="370" y1="68" x2="400" y2="55" stroke="var(--dg-green)" stroke-width="1" marker-end="url(#a39)"/>
+            <line x1="370" y1="88" x2="400" y2="100" stroke="var(--dg-red)" stroke-width="1" marker-end="url(#a39)"/>
+            <rect x="400" y="40" width="100" height="28" rx="4" fill="var(--dg-box)" stroke="var(--dg-green)" stroke-width="1.2"/>
+            <rect x="400" y="86" width="100" height="28" rx="4" fill="var(--dg-box)" stroke="var(--dg-red)" stroke-width="1.2"/>
+            <text x="450" y="57" fill="var(--dg-green)" text-anchor="middle">APPROVE ✓</text>
+            <text x="450" y="70" fill="var(--dg-dim)" text-anchor="middle">risk &lt; 0.3</text>
+            <text x="450" y="103" fill="var(--dg-red)" text-anchor="middle">FLAG / BLOCK</text>
+            <text x="450" y="116" fill="var(--dg-dim)" text-anchor="middle">risk &gt;= 0.3</text>
             <!-- Feature store update -->
-            <rect x="10" y="128" width="600" height="36" rx="4" fill="#1e2335" stroke="#6c8bff" stroke-width="1"/>
-            <text x="20" y="144" fill="#6c8bff" font-size="9" letter-spacing="1">OFFLINE: FEATURE COMPUTATION (Flink / Spark):</text>
-            <text x="330" y="144" fill="#8892aa">Computes velocity, history, geo-anomaly every 60s → writes to Redis Feature Store</text>
-            <text x="20" y="157" fill="#4a5270">Users never wait for feature computation — it's always precomputed and ready in Redis. Payment gets a feature vector in &lt;5ms.</text>
+            <rect x="10" y="128" width="600" height="36" rx="4" fill="var(--dg-box)" stroke="var(--dg-blue)" stroke-width="1"/>
+            <text x="20" y="144" fill="var(--dg-blue)" font-size="9" letter-spacing="1">OFFLINE: FEATURE COMPUTATION (Flink / Spark):</text>
+            <text x="330" y="144" fill="var(--dg-dim)">Computes velocity, history, geo-anomaly every 60s → writes to Redis Feature Store</text>
+            <text x="20" y="157" fill="var(--dg-dim)">Users never wait for feature computation — it's always precomputed and ready in Redis. Payment gets a feature vector in &lt;5ms.</text>
           </svg>
         </div>
         <ul class="step-list">
@@ -2237,17 +2216,17 @@ ALTER TABLE users DROP COLUMN user_name;
 
     <!-- Q38 -->
     <div class="q-card" id="q38">
-      <div class="q-header" onclick="toggle(this)">
+      <div class="q-header" onclick="toggle(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="q-num">38</span>
         <div class="q-title-block">
           <div class="q-title">Log Pipeline Is Drowning in 10TB Per Day</div>
           <div class="q-tags"><span class="q-tag">Sampling</span><span class="q-tag">Log Aggregation</span><span class="q-tag">Structured Logging</span><span class="q-tag">Tiered Storage</span></div>
         </div>
-        <span class="q-toggle">⌄</span>
+        <span class="q-toggle" aria-hidden="true"></span>
       </div>
       <div class="q-body">
         <div class="scenario-box">
-          <span class="scenario-label">// scenario</span>
+          <span class="scenario-label">scenario</span>
           Your platform generates 10TB of logs per day. Elasticsearch ingestion is falling behind. Log search latency is 45 seconds. Storage bill is $50K/month. Engineers stopped looking at logs because they're too slow and too expensive.
         </div>
         <p class="answer-text">"Logging everything at DEBUG level without a retention strategy is a common mistake. The fix is <strong>log tiering, structured logging, and intelligent sampling</strong> — not more Elasticsearch capacity."</p>
@@ -2263,13 +2242,14 @@ ALTER TABLE users DROP COLUMN user_name;
 
     <!-- END NOTE -->
     <div style="margin-top:40px; padding:28px; background:var(--surface); border:1px solid var(--border); border-radius:10px; border-left:3px solid var(--accent);">
-      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.14em;margin-bottom:10px;">// final thought</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.14em;margin-bottom:10px;">final thought</div>
       <p style="font-size:14px;color:var(--text);line-height:1.75;margin:0;">The engineers who advance to Staff and Principal levels aren't the ones who know the most frameworks. They're the ones who can <strong style="color:var(--accent)">reason under uncertainty</strong> — who ask "what breaks here?" before the system breaks in production. These 38 scenarios are a starting point. The real skill is building the <em>mental model</em> that generates new answers to new failures you've never seen before.</p>
     </div>
 
   </main>
 </div>
 
+<script>CM.footer()</script>
 <script>
   function toggle(header) {
     const card = header.parentElement;
@@ -2323,6 +2303,13 @@ ALTER TABLE users DROP COLUMN user_name;
   }, { threshold: 0.3 });
 
   document.querySelectorAll('.q-card').forEach(card => observer.observe(card));
+
+  // Keyboard access, and tell screen readers whether an answer is open
+  document.querySelectorAll('.q-header').forEach(h => {
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(h); } });
+    const say = () => h.setAttribute('aria-expanded', h.parentElement.classList.contains('open'));
+    say(); new MutationObserver(say).observe(h.parentElement, { attributes: true, attributeFilter: ['class'] });
+  });
 </script>
 </body>
 </html>

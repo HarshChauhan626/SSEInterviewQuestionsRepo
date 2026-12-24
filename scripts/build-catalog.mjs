@@ -1,0 +1,87 @@
+// Rebuilds assets/catalog.js, assets/search-index.json and md-files.json from
+// the real data, so the counts on the site can never drift from the content.
+// Run after changing docs/, questions-data/, dsa-questions-data/ or quiz-data/:
+//   python3 extract_questions.py && python3 extract_dsa_questions.py && node scripts/build-catalog.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const json = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+
+// id, name, group, what it covers, question files, quiz id, guide links [label, href]
+const TOPICS = [
+  ['golang', 'Golang', 'Languages', 'Goroutines, channels, interfaces, a concurrency pipeline', ['golang', 'golangcodequestions'], 'go', [['Go notes', 'golang.md']]],
+  ['nodejs', 'Node.js', 'Languages', 'Event loop, streams, async patterns, V8', ['nodejs'], 'nodejs', [['Node.js notes', 'nodejs.md']]],
+  ['react', 'React and Next.js', 'Languages', 'Hooks, rendering, server components, Redux', ['react'], 'reactnextjs', [['React notes', 'react.md']]],
+  ['dotnet', '.NET and C#', 'Languages', 'ASP.NET, async/await, LINQ, internals', ['dotnet'], null, [['.NET notes', 'dotnet.md']]],
+  ['kafka', 'Kafka', 'Data', 'Partitions, consumers, producers, delivery guarantees', ['kafka'], 'kafka', [['Kafka notes', 'kafka.md']]],
+  ['databases', 'Databases', 'Data', 'Indexing, transactions, sharding, internals', ['databases'], 'databases', [['Database notes', 'databases.md']]],
+  ['postgresql', 'PostgreSQL', 'Data', 'MVCC, query planning, partitioning', ['postgresql'], 'postgresql', [['PostgreSQL notes', 'postgresql.md']]],
+  ['system-design', 'System design', 'System design', 'Interview frameworks, event-driven systems, vocabulary', ['systemdesigninterviewdesigncheatsheet', 'systemdesigneventdrivenetc', 'systemdesignterminology'], 'systemdesign', [['Worked examples', 'systemdesign.html']]],
+  ['distributed-systems', 'Distributed systems', 'System design', 'Consistency, CAP, consensus, replication', ['distributedsystems'], null, [['Distributed systems notes', 'distributedsystems.md']]],
+  ['architecture', 'Architecture patterns', 'System design', 'Clean, hexagonal, repository, strategy, observer', ['architecturalpatterns'], null, [['Architecture notes', 'architecturalpatterns.md']]],
+  ['websockets', 'WebSockets', 'System design', 'Protocol, scaling, security, reliability', ['websocket'], null, [['WebSocket notes', 'websocket.md']]],
+  ['kubernetes', 'Kubernetes', 'Cloud', 'Pods, deployments, networking, storage', ['kubernetes'], null, [['Kubernetes guide', 'kuberneteslearning.md']]],
+  ['aws', 'AWS Solutions Architect', 'Cloud', 'EC2, S3, VPC, IAM, Lambda and 57 more areas', [], 'awssolutionarchitect', []],
+  ['networking', 'Networking', 'Cloud', 'TCP/IP, HTTP, DNS, TLS, load balancing', ['networkingessentials'], 'networking', [['GraphQL and gRPC', 'apiprotocols.html']]],
+  ['observability', 'Observability', 'Cloud', 'Logs, metrics, traces, alerting', ['observability'], null, [['Observability guide', 'observabilitylearning.md']]],
+  ['openstack', 'OpenStack', 'Cloud', 'Nova, Neutron, Keystone, Cinder, Octavia', [], null, [['OpenStack guide', 'openstack.md']]],
+  ['agentic-ai', 'Agentic AI', 'AI and security', 'Agents, tool calling, LLM orchestration', ['agenticai'], 'agenticai', [['Agentic AI notes', 'agenticai.md']]],
+  ['a2a-rag', 'A2A and RAG', 'AI and security', 'Agent-to-agent communication, retrieval', ['a2arag'], null, [['A2A and RAG notes', 'a2arag.md']]],
+  ['security', 'Security', 'AI and security', 'OAuth, JWT, RBAC, CSRF, secrets', ['securityrelatedtopics'], null, [['Security notes', 'securityrelatedtopics.md']]],
+];
+
+// The DSA sets in the order we suggest studying them.
+const DSA = [
+  ['dsaeasytomedium', 'Array basics and beyond'], ['strings', 'Strings'], ['twopointer', 'Two pointers'], ['slidingwindow', 'Sliding window'],
+  ['prefixsum', 'Prefix sum'], ['binarysearch', 'Binary search'], ['linkedlist', 'Linked list'], ['queue', 'Queue and stack'],
+  ['monotonicstack', 'Monotonic stack'], ['recursion', 'Recursion'], ['backtracking', 'Backtracking'], ['trees', 'Trees'], ['trie', 'Trie'],
+  ['heap', 'Heap'], ['intervals', 'Intervals'], ['greedy', 'Greedy'], ['graph', 'Graphs'], ['disjoinset', 'Disjoint set'],
+  ['dp', 'Dynamic programming'], ['bitmanipulation', 'Bit manipulation'], ['puzzles', 'Logic puzzles'],
+];
+
+function quiz(id) {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'quiz-data', id + '.js'), 'utf8'), ctx);
+  const list = ctx.window.QUIZ_DATA;
+  list.forEach((x, i) => {
+    const o = x.opts || x.o, a = x.ans ?? x.a;
+    if (!x.q || !Array.isArray(o) || o.length < 2 || !(a >= 0 && a < o.length)) throw new Error(`quiz-data/${id}.js: question ${i + 1} is malformed`);
+  });
+  return list.length;
+}
+
+const index = [];
+const count = (dir, file, ref) => {
+  const qs = json(`${dir}/${file}.json`).questions;
+  qs.forEach((q) => index.push([ref, `${dir === 'questions-data' ? '' : 'dsa/'}${file}:${q.id}`, q.question]));
+  return qs.length;
+};
+const topics = TOPICS.map(([id, name, group, about, files, quizId, guides]) => ({
+  id, name, group, about, files, quiz: quizId,
+  qa: files.reduce((n, f) => n + count('questions-data', f, id), 0),
+  mcq: quizId ? quiz(quizId) : 0,
+  guides: guides.map(([label, to]) => [label, to.endsWith('.md') ? 'markdownreader.html?file=' + to : to]),
+}));
+const dsa = DSA.map(([file, name]) => ({ id: file, name, n: count('dsa-questions-data', file, 'dsa') }));
+const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
+const totals = { qa: sum(topics, 'qa'), mcq: sum(topics, 'mcq'), dsa: sum(dsa, 'n'), go: json('golang-project/go-challenges.json').length };
+totals.all = totals.qa + totals.mcq + totals.dsa;
+
+const used = new Set(topics.flatMap((t) => t.files));
+for (const f of fs.readdirSync(path.join(root, 'questions-data'))) if (f !== 'index.json' && !used.has(f.replace('.json', ''))) throw new Error(f + ' belongs to no topic');
+
+const title = (f) => (/^#\s+(.+)$/m.exec(fs.readFileSync(path.join(root, 'docs', f), 'utf8')) || [, f])[1].replace(/[*_`]/g, '').replace(/^[^\p{L}\p{N}.]+/u, '').trim();
+const skip = new Set(['Readme.md', 'a2rag.md', 'neededdiagram.md', 'dsaeasytomedium_pseudocode.md']);
+const dsaNames = Object.fromEntries(DSA.map(([f, n]) => [f + '.md', n]));
+const names = { 'kuberneteslearning.md': 'Kubernetes guide', 'observabilitylearning.md': 'Observability guide', 'openstack.md': 'OpenStack guide', 'observabilityqna.md': 'Observability notes', 'networkingessentials.md': 'Networking notes', 'kubernetes.md': 'Kubernetes notes', 'golangcodequestions.md': 'Go concurrency pipeline', 'systemdesigneventdrivenetc.md': 'Event-driven systems notes', 'systemdesigninterviewdesigncheatsheet.md': 'System design cheat sheet', 'systemdesignterminology.md': 'System design terms' };
+topics.forEach((t) => t.guides.forEach(([label, href]) => { const m = /file=(.+)$/.exec(href); if (m) names[m[1]] ??= label; }));
+const docs = fs.readdirSync(path.join(root, 'docs')).filter((f) => f.endsWith('.md') && !skip.has(f)).sort();
+const guides = docs.map((f) => ({ file: f, name: dsaNames[f] || names[f] || title(f), group: dsaNames[f] ? 'DSA' : /learning|openstack/.test(f) ? 'Guides' : 'Notes' }));
+
+fs.writeFileSync(path.join(root, 'assets/catalog.js'), `// Generated by scripts/build-catalog.mjs. Do not edit by hand.\nwindow.CATALOG = ${JSON.stringify({ totals, topics, dsa, guides }, null, 1)};\n`);
+fs.writeFileSync(path.join(root, 'assets/search-index.json'), JSON.stringify(index));
+fs.writeFileSync(path.join(root, 'md-files.json'), JSON.stringify({ files: docs }, null, 2) + '\n');
+console.log(totals, topics.length + ' topics', guides.length + ' guides', index.length + ' searchable questions');

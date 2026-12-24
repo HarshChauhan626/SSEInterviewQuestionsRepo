@@ -7,164 +7,290 @@
   "questions": [
     {
       "id": 1,
-      "question": "What is Authentication?",
-      "answer": "Authentication answers:\n\n\"Who are you?\"\n\nExamples:\n\n* Username + Password\n* Google Login\n* Face ID\n* OTP",
+      "question": "Security Fundamentals",
+      "answer": "## CIA Triad\n\nSecurity is built around three pillars:\n\n### Confidentiality\n\nOnly authorized people can access data.\n\nExample:\n\n* Password-protected banking account\n* Encrypted database\n\n### Integrity\n\nData cannot be modified by unauthorized users.\n\nExample:\n\n* Digital signatures\n* Checksums\n\n### Availability\n\nSystems remain accessible when needed.\n\nExample:\n\n* Load balancers\n* Multiple replicas\n* DDoS protection\n\n## Security Layers\n\nThink of a castle.\n\n```\nInternet\n    |\nFirewall\n    |\nLoad Balancer\n    |\nAPI Gateway\n    |\nApplication\n    |\nDatabase\n```\n\nEven if one layer fails, others protect the system.\n\nThis is called:\n\n**Defense in Depth**",
       "images": []
     },
     {
       "id": 2,
-      "question": "What is Authorization?",
-      "answer": "Authorization answers:\n\n\"What are you allowed to do?\"\n\nExample:\n\nUser authenticated successfully.\n\nCan they:\n\n* View data?\n* Edit data?\n* Delete data?\n\nAuthorization decides.",
+      "question": "Authentication",
+      "answer": "## What is Authentication?\n\nAuthentication answers:\n\n\"Who are you?\"\n\nExamples:\n\n* Username + Password\n* Google Login\n* Face ID\n* OTP\n\n## Real Life Analogy\n\nEntering an airport:\n\nSecurity asks:\n\n\"Show your passport\"\n\nPassport proves identity.\n\nAuthentication works similarly.\n\n## Types\n\n### Knowledge Based\n\nSomething you know\n\n* Password\n* PIN\n\n### Possession Based\n\nSomething you have\n\n* Mobile\n* Security Key\n\n### Inherence Based\n\nSomething you are\n\n* Fingerprint\n* Face Scan\n\n## Authentication Flow\n\n```\nUser\n |\n | Username + Password\n |\n v\nAuthentication Server\n |\nVerify Credentials\n |\nGenerate Session/JWT\n |\nAuthenticated\n```\n\n## Password Storage\n\nNever store:\n\n```\npassword123\n```\n\nStore:\n\n```\nhash(password123)\n```\n\nExample:\n\n```\nbcrypt(password)\nargon2(password)\nscrypt(password)\n```",
       "images": []
     },
     {
       "id": 3,
-      "question": "Authentication vs Authorization",
-      "answer": "Authentication:\n\n```\nWho are you?\n```\n\nAuthorization:\n\n```\nWhat can you do?\n```",
+      "question": "Why not store passwords in plain text?",
+      "answer": "Database leak exposes all accounts.",
       "images": []
     },
     {
       "id": 4,
-      "question": "What Problem Does OAuth Solve?",
-      "answer": "Without OAuth:\n\n```\nGive password to third party app\n```\n\nDangerous.\n\nOAuth allows:\n\n```\nGrant access\nwithout sharing password\n```",
+      "question": "Why bcrypt over SHA256?",
+      "answer": "SHA256 is fast.\n\nAttackers can brute-force quickly.\n\nbcrypt is intentionally slow.",
       "images": []
     },
     {
       "id": 5,
-      "question": "Why Authorization Code Flow?",
-      "answer": "Access token never exposed directly.\n\nMore secure.",
+      "question": "Authorization",
+      "answer": "## What is Authorization?\n\nAuthorization answers:\n\n\"What are you allowed to do?\"\n\nExample:\n\nUser authenticated successfully.\n\nCan they:\n\n* View data?\n* Edit data?\n* Delete data?\n\nAuthorization decides.\n\n## Example\n\n```\nUser: Harsh\n\nPermissions:\n✓ Read Orders\n✓ Create Orders\n✗ Delete Orders\n```\n\n## Authentication vs Authorization\n\nAuthentication:\n\n```\nWho are you?\n```\n\nAuthorization:\n\n```\nWhat can you do?\n```\n\n## Flow\n\n```\nLogin\n |\nAuthentication\n |\nAuthorization\n |\nAccess Resource\n```",
       "images": []
     },
     {
       "id": 6,
-      "question": "Most Asked OAuth Questions",
-      "answer": "### Why Authorization Code Flow over Implicit Flow?\n\nMore secure.\n\n### Why refresh tokens?\n\nAvoid asking users to login repeatedly.\n\n### What happens if access token leaks?\n\nShort expiry minimizes damage.",
+      "question": "OAuth 2.0",
+      "answer": "## What Problem Does OAuth Solve?\n\nWithout OAuth:\n\n```\nGive password to third party app\n```\n\nDangerous.\n\nOAuth allows:\n\n```\nGrant access\nwithout sharing password\n```\n\n## Example\n\nLogin with Google\n\n```\nApp\n |\nRedirect\n |\nGoogle\n |\nConsent\n |\nAuthorization Code\n |\nAccess Token\n |\nApp Access\n```\n\n## OAuth Actors\n\n### Resource Owner\n\nUser\n\n### Client\n\nApplication\n\n### Authorization Server\n\nGoogle\n\n### Resource Server\n\nGoogle APIs\n\n## Authorization Code Flow\n\nMost important interview topic.\n\n```\nUser\n |\nLogin\n |\nGoogle\n |\nAuthorization Code\n |\nBackend\n |\nExchange Code\n |\nAccess Token\n |\nUse API\n```\n\n## Why Authorization Code Flow?\n\nAccess token never exposed directly.\n\nMore secure.\n\n## Access Token\n\nShort-lived token.\n\nExample:\n\n```\n15 mins\n30 mins\n1 hour\n```\n\n## Refresh Token\n\nUsed to obtain new access token.\n\nExample:\n\n```\nAccess Token expires\n       |\nRefresh Token\n       |\nNew Access Token\n```",
       "images": []
     },
     {
       "id": 7,
-      "question": "What is OIDC?",
-      "answer": "OAuth handles authorization.\n\nOIDC adds authentication.\n\nThink:\n\n```\nOAuth = Access\n\nOIDC = Identity + Access\n```",
+      "question": "Why refresh tokens?",
+      "answer": "Avoid asking users to login repeatedly.",
       "images": []
     },
     {
       "id": 8,
-      "question": "What is SAML?",
-      "answer": "XML based authentication protocol.\n\nCommon in enterprises.\n\nExamples:\n\n* Okta\n* Azure AD\n* Corporate Login",
+      "question": "What happens if access token leaks?",
+      "answer": "Short expiry minimizes damage.",
       "images": []
     },
     {
       "id": 9,
-      "question": "What is JWT?",
-      "answer": "JSON Web Token\n\nPortable authentication token.",
+      "question": "OpenID Connect (OIDC)",
+      "answer": "## What is OIDC?\n\nOAuth handles authorization.\n\nOIDC adds authentication.\n\nThink:\n\n```\nOAuth = Access\n\nOIDC = Identity + Access\n```\n\n## Example\n\nOAuth:\n\n```\nCan access Gmail\n```\n\nOIDC:\n\n```\nWho is Harsh?\nEmail?\nName?\nProfile?\n```\n\n## ID Token\n\nOIDC introduces:\n\n```\nID Token\n```\n\nUsually JWT.\n\nContains identity information.\n\nExample:\n\n```json\n{\n  \"sub\":\"123\",\n  \"email\":\"user@gmail.com\"\n}\n```",
       "images": []
     },
     {
       "id": 10,
-      "question": "Why Signature?",
-      "answer": "Detect tampering.",
+      "question": "Difference between OAuth and OIDC?",
+      "answer": "OAuth:\nAuthorization\n\nOIDC:\nAuthentication",
       "images": []
     },
     {
       "id": 11,
-      "question": "Role Based Access Control",
-      "answer": "Access based on role.\n\nExample:\n\n```\nAdmin\nManager\nAgent\nCustomer\n```",
+      "question": "SAML",
+      "answer": "## What is SAML?\n\nXML based authentication protocol.\n\nCommon in enterprises.\n\nExamples:\n\n* Okta\n* Azure AD\n* Corporate Login\n\n## Analogy\n\nVisitor pass.\n\nReception verifies identity.\n\nEvery department trusts reception.\n\n## Components\n\n### Identity Provider (IdP)\n\nAuthenticates user.\n\nExamples:\n\n* Okta\n* Azure AD\n\n### Service Provider (SP)\n\nApplication.\n\nExamples:\n\n* Jira\n* Salesforce\n\n## Flow\n\n```\nUser\n |\nApplication\n |\nRedirect\n |\nIdentity Provider\n |\nAuthenticate\n |\nSAML Assertion\n |\nApplication\n |\nAccess\n```\n\n## SAML vs OIDC\n\n| SAML            | OIDC            |\n| --------------- | --------------- |\n| XML             | JSON            |\n| Enterprise      | Modern Apps     |\n| Older           | Newer           |\n| Browser Focused | Mobile Friendly |",
       "images": []
     },
     {
       "id": 12,
-      "question": "Attribute Based Access Control",
-      "answer": "Access determined by attributes.",
+      "question": "JWT",
+      "answer": "## What is JWT?\n\nJSON Web Token\n\nPortable authentication token.\n\n## Structure\n\n```\nHeader.Payload.Signature\n```\n\nExample:\n\n```\nxxxxx.yyyyy.zzzzz\n```\n\n## Payload\n\n```json\n{\n \"sub\":\"123\",\n \"role\":\"admin\",\n \"exp\":123456\n}\n```\n\n## Why Signature?\n\nDetect tampering.\n\n## JWT Verification\n\n```\nJWT\n |\nVerify Signature\n |\nValidate Expiry\n |\nAuthorize User\n```\n\n## Common Mistakes\n\n### Storing sensitive data\n\nNever store:\n\n* Passwords\n* Secrets\n\nInside JWT.\n\n### No expiration\n\nHuge security risk.",
       "images": []
     },
     {
       "id": 13,
-      "question": "What is MFA?",
-      "answer": "Multiple authentication factors.\n\nExample:\n\n```\nPassword\n+\nOTP\n```",
+      "question": "Can JWT be revoked?",
+      "answer": "Not easily.\n\nUse:\n\n* Blacklist\n* Short expiration\n* Refresh tokens",
       "images": []
     },
     {
       "id": 14,
-      "question": "Why MFA?",
-      "answer": "Even if password leaks:\n\nAttacker still needs OTP.",
+      "question": "JWT vs Session?",
+      "answer": "JWT:\nStateless\n\nSession:\nStateful",
       "images": []
     },
     {
       "id": 15,
-      "question": "Session Based Authentication",
-      "answer": "Server stores session.\n\n```\nUser\n |\nSession ID\n |\nCookie\n |\nServer Session Store\n```",
+      "question": "RBAC",
+      "answer": "## Role Based Access Control\n\nAccess based on role.\n\nExample:\n\n```\nAdmin\nManager\nAgent\nCustomer\n```\n\n## Diagram\n\n```\nUser\n |\nRole\n |\nPermissions\n```\n\n## Example\n\nAdmin:\n\n```\nRead\nWrite\nDelete\n```\n\nUser:\n\n```\nRead\n```\n\n## Benefits\n\nSimple.\n\nEasy to manage.\n\n## Drawbacks\n\nRole explosion.\n\nExample:\n\n```\nAdmin_US\nAdmin_UK\nAdmin_India\n```\n\nHundreds of roles.",
       "images": []
     },
     {
       "id": 16,
-      "question": "OWASP API Top 10",
-      "answer": "Know these:\n\n1. Broken Object Level Authorization\n2. Broken Authentication\n3. Excessive Data Exposure\n4. Rate Limiting Issues\n5. SSRF\n6. Security Misconfiguration\n7. Injection\n8. Broken Function Level Authorization",
+      "question": "ABAC",
+      "answer": "## Attribute Based Access Control\n\nAccess determined by attributes.\n\n## Example\n\nAllow access when:\n\n```\nDepartment = Finance\n\nAND\n\nCountry = India\n\nAND\n\nTime < 6PM\n```\n\n## Diagram\n\n```\nUser Attributes\n+\nResource Attributes\n+\nEnvironment Attributes\n        |\n      Policy\n        |\n      Decision\n```\n\n## RBAC vs ABAC\n\n| RBAC       | ABAC            |\n| ---------- | --------------- |\n| Role Based | Attribute Based |\n| Simpler    | Flexible        |\n| Easy       | Complex         |",
       "images": []
     },
     {
       "id": 17,
-      "question": "What is a Secret?",
-      "answer": "Sensitive information.\n\nExamples:\n\n* DB Password\n* API Key\n* AWS Credentials\n* JWT Signing Key",
+      "question": "MFA / 2FA",
+      "answer": "## What is MFA?\n\nMultiple authentication factors.\n\nExample:\n\n```\nPassword\n+\nOTP\n```\n\n## Types\n\n### Password\n\nSomething you know\n\n### OTP\n\nSomething you have\n\n### Biometrics\n\nSomething you are\n\n## Flow\n\n```\nPassword\n |\nVerified\n |\nOTP\n |\nVerified\n |\nAccess\n```\n\n## Why MFA?\n\nEven if password leaks:\n\nAttacker still needs OTP.",
       "images": []
     },
     {
       "id": 18,
-      "question": "OAuth/OIDC",
-      "answer": "1. Explain OAuth flow.\n2. What is Authorization Code Flow?\n3. What is PKCE?\n4. Difference between OAuth and OIDC?\n5. Access token vs Refresh token?\n6. Why use refresh tokens?",
+      "question": "Session Management",
+      "answer": "## Session Based Authentication\n\nServer stores session.\n\n```\nUser\n |\nSession ID\n |\nCookie\n |\nServer Session Store\n```\n\n## Session Lifecycle\n\n```\nLogin\n |\nCreate Session\n |\nStore Session\n |\nSend Cookie\n |\nRequest\n |\nLogout\n |\nDestroy Session\n```\n\n## Session Storage\n\n* Redis\n* Database\n* In-memory\n\n## Session Security\n\n### HttpOnly\n\nJavaScript cannot access cookie.\n\n### Secure\n\nHTTPS only.\n\n### SameSite\n\nProtects against CSRF.\n\n## Session vs JWT\n\n### Session\n\nPros:\n\n* Easy revocation\n* More control\n\nCons:\n\n* Requires storage\n\n### JWT\n\nPros:\n\n* Stateless\n* Scalable\n\nCons:\n\n* Hard revocation",
       "images": []
     },
     {
       "id": 19,
-      "question": "Design authentication for 10 million users.",
-      "answer": "### Design SSO for multiple applications.\n\n### JWT or Session? Why?\n\n### How would you secure microservice-to-microservice communication?\n\n### How would you implement zero-trust architecture?\n\n### How would you prevent account takeover attacks?\n\n### How would you design fine-grained permissions?\n\n### How would you implement multi-region authentication?\n\n### How would you secure Kafka communication?\n\n### How would you secure internal APIs?\n\n### How would you handle secret rotation across thousands of services?\n\n### How would you secure a public payment API?",
+      "question": "API Security",
+      "answer": "## Common Threats\n\n### Broken Authentication\n\nWeak login mechanisms.\n\n### Broken Authorization\n\nUser accesses others' resources.\n\n### Injection\n\nSQL Injection\n\n### Rate Abuse\n\nExcessive requests.\n\n## Security Controls\n\n### HTTPS Everywhere\n\nEncrypt traffic.\n\n### API Gateway\n\nCentralized protection.\n\n### Rate Limiting\n\nExample:\n\n```\n100 requests/min\n```\n\n## API Key\n\nSimple application identification.\n\nNot user authentication.\n\n## Security Headers\n\n```\nHSTS\nCSP\nX-Frame-Options\n```\n\n## OWASP API Top 10\n\nKnow these:\n\n1. Broken Object Level Authorization\n2. Broken Authentication\n3. Excessive Data Exposure\n4. Rate Limiting Issues\n5. SSRF\n6. Security Misconfiguration\n7. Injection\n8. Broken Function Level Authorization",
       "images": []
     },
     {
       "id": 20,
-      "question": "What Is CSRF?",
-      "answer": "Tricking a logged-in user into performing unwanted actions.",
+      "question": "Secrets Management",
+      "answer": "## What is a Secret?\n\nSensitive information.\n\nExamples:\n\n* DB Password\n* API Key\n* AWS Credentials\n* JWT Signing Key\n\n## Never\n\n```go\npassword := \"admin123\"\n```\n\ninside code.\n\n## Good Approach\n\n```\nApplication\n |\nSecret Manager\n |\nFetch Secret\n```\n\n## Tools\n\n* HashiCorp Vault\n* AWS Secrets Manager\n* Azure Key Vault\n* GCP Secret Manager\n\n## Secret Rotation\n\nRegularly replace secrets.\n\nExample:\n\n```\nEvery 90 days\n```",
       "images": []
     },
     {
       "id": 21,
-      "question": "What Is An Origin?",
-      "answer": "```text\nProtocol + Domain + Port\n```\n\nExample:\n\n```text\nhttps://app.com\nhttps://api.app.com\n```\n\nDifferent origins.",
+      "question": "PKCE (Proof Key for Code Exchange)",
+      "answer": "## Why PKCE Exists\n\nProblem:\n\nAuthorization Code Flow originally assumed the client could safely store a secret.\n\nMobile apps and SPAs cannot safely store secrets.\n\nAn attacker may intercept the authorization code.\n\nPKCE prevents that.\n\n## Flow\n\n```text\nClient\n |\nGenerate:\nCode Verifier\nCode Challenge\n |\nAuthorization Server\n |\nAuthorization Code\n |\nSend Authorization Code\n+\nOriginal Code Verifier\n |\nValidate\n |\nIssue Token\n```\n\n## Analogy\n\nThink of a movie ticket.\n\nAuthorization Code = Ticket\n\nCode Verifier = Secret PIN\n\nStealing ticket alone is useless.\n\nAttacker also needs PIN.",
       "images": []
     },
     {
       "id": 22,
-      "question": "What Is XSS?",
-      "answer": "Attacker injects JavaScript into web pages.",
+      "question": "Why is PKCE required?",
+      "answer": "Protects Authorization Code Flow from code interception attacks.",
       "images": []
     },
     {
       "id": 23,
-      "question": "Why?",
-      "answer": "Prevent:\n\n* DDoS\n* Brute force attacks\n* API abuse",
+      "question": "Is PKCE only for mobile?",
+      "answer": "No.\n\nRecommended for all OAuth clients including SPAs.",
       "images": []
     },
     {
       "id": 24,
-      "question": "What Is Replay Attack?",
-      "answer": "Attacker captures valid request.\n\nReplays later.",
+      "question": "CSRF (Cross Site Request Forgery)",
+      "answer": "## What Is CSRF?\n\nTricking a logged-in user into performing unwanted actions.\n\n## Example\n\nUser logged into bank.\n\nVisits malicious site.\n\nHidden form submits:\n\n```html\nPOST /transfer\namount=100000\n```\n\nBrowser automatically sends session cookie.\n\nBank thinks request is legitimate.\n\nMoney transferred.\n\n## Diagram\n\n```text\nUser Logged In\n      |\nMalicious Website\n      |\nHidden Request\n      |\nBank Receives Cookie\n      |\nRequest Executed\n```\n\n## Prevention\n\n### CSRF Tokens\n\nServer generates unique token.\n\nRequest must contain token.\n\nAttacker cannot guess it.\n\n### SameSite Cookies\n\n```text\nSameSite=Strict\nSameSite=Lax\n```\n\nBrowser won't send cookies in many cross-site requests.\n\n### Verify Origin Header\n\nValidate:\n\n```text\nOrigin\nReferer\n```",
       "images": []
     },
     {
       "id": 25,
-      "question": "What Is It?",
-      "answer": "Normal HTTPS:\n\nServer proves identity.\n\nmTLS:\n\nBoth sides prove identity.",
+      "question": "Why does JWT often avoid CSRF?",
+      "answer": "If JWT stored in localStorage and manually attached.\n\nHowever:\n\nJWT inside cookies can still suffer from CSRF.",
       "images": []
     },
     {
       "id": 26,
-      "question": "SPIFFE/SPIRE",
-      "answer": "Cloud-native identity.",
+      "question": "CORS (Cross-Origin Resource Sharing)",
+      "answer": "## Problem\n\nBrowser blocks:\n\n```text\nfrontend.com\n     |\n     |\napi.company.com\n```\n\nbecause origins differ.\n\n## What Is An Origin?\n\n```text\nProtocol + Domain + Port\n```\n\nExample:\n\n```text\nhttps://app.com\nhttps://api.app.com\n```\n\nDifferent origins.\n\n## CORS Headers\n\n```http\nAccess-Control-Allow-Origin\nAccess-Control-Allow-Headers\nAccess-Control-Allow-Methods\n```\n\n## Example\n\n```http\nAccess-Control-Allow-Origin:\nhttps://app.company.com\n```\n\nOnly trusted frontend can call API.\n\n## Common Mistake\n\n```http\nAccess-Control-Allow-Origin: *\n```\n\nfor sensitive APIs.",
       "images": []
     },
     {
       "id": 27,
-      "question": "Design secure authentication for 100 million users.",
-      "answer": "### Design SSO across 500 applications.\n\n### OAuth vs Session Authentication?\n\n### JWT revocation strategies?\n\n### How would you secure Kafka?\n\n### How would you secure gRPC?\n\n### How would you secure service-to-service communication?\n\n### How would you design fine-grained authorization?\n\n### How would you implement Zero Trust?\n\n### How would you prevent account takeover?\n\n### How would you secure Kubernetes?\n\n### How would you rotate secrets with zero downtime?\n\n### How would you secure payment APIs?\n\n### How would you detect credential stuffing attacks?\n\n### How would you secure public APIs against abuse?\n\n### How would you secure a multi-tenant SaaS platform?",
+      "question": "Is CORS a server-side security feature?",
+      "answer": "No.\n\nIt's enforced by browsers.",
+      "images": []
+    },
+    {
+      "id": 28,
+      "question": "Cookie Security",
+      "answer": "## HttpOnly\n\nJavaScript cannot read cookie.\n\nProtects against token theft.\n\n```text\ndocument.cookie\n```\n\ncannot access it.\n\n## Secure\n\nCookie only sent over HTTPS.\n\n## SameSite\n\nProtection against CSRF.\n\n```text\nStrict\nLax\nNone\n```\n\n## Recommended\n\n```http\nSet-Cookie:\nHttpOnly\nSecure\nSameSite=Lax\n```",
+      "images": []
+    },
+    {
+      "id": 29,
+      "question": "XSS (Cross Site Scripting)",
+      "answer": "## What Is XSS?\n\nAttacker injects JavaScript into web pages.\n\n## Example\n\nComment field:\n\n```html\n<script>\n stealCookie()\n</script>\n```\n\n## Types\n\n### Stored XSS\n\nSaved in database.\n\n### Reflected XSS\n\nReturned immediately from request.\n\n### DOM XSS\n\nClient-side manipulation.\n\n## Prevention\n\n### Output Encoding\n\n```html\n&lt;script&gt;\n```\n\ninstead of:\n\n```html\n<script>\n```\n\n### CSP\n\nContent Security Policy\n\nRestricts executable scripts.",
+      "images": []
+    },
+    {
+      "id": 30,
+      "question": "Why is HttpOnly useful?",
+      "answer": "Prevents JavaScript from stealing cookies.",
+      "images": []
+    },
+    {
+      "id": 31,
+      "question": "Content Security Policy (CSP)",
+      "answer": "## Purpose\n\nReduce XSS impact.\n\n## Example\n\n```http\nContent-Security-Policy:\nscript-src 'self'\n```\n\nOnly scripts from own domain.\n\n## Benefits\n\n* Prevent malicious scripts\n* Reduce XSS damage\n* Restrict third-party resources",
+      "images": []
+    },
+    {
+      "id": 32,
+      "question": "Rate Limiting",
+      "answer": "## Why?\n\nPrevent:\n\n* DDoS\n* Brute force attacks\n* API abuse\n\n## Algorithms\n\n### Fixed Window\n\n```text\n100 requests/minute\n```\n\nSimple.\n\n### Sliding Window\n\nMore accurate.\n\n### Token Bucket\n\nMost common.\n\n## Diagram\n\n```text\nBucket\n |\nTokens\n |\nRequest consumes token\n |\nNo token => reject\n```",
+      "images": []
+    },
+    {
+      "id": 33,
+      "question": "Why Token Bucket?",
+      "answer": "Allows bursts while maintaining average rate.",
+      "images": []
+    },
+    {
+      "id": 34,
+      "question": "Replay Attack",
+      "answer": "## What Is Replay Attack?\n\nAttacker captures valid request.\n\nReplays later.\n\n## Example\n\n```text\nTransfer ₹1000\n```\n\nCaptured.\n\nSent again.\n\nMoney transferred twice.\n\n## Prevention\n\n### Nonce\n\nUnique request identifier.\n\n### Timestamp\n\nReject old requests.\n\n### Request Signing\n\n```text\nHMAC\n```\n\nValidates integrity.",
+      "images": []
+    },
+    {
+      "id": 35,
+      "question": "HMAC (Hash-Based Message Authentication Code)",
+      "answer": "## Purpose\n\nVerify:\n\n* Integrity\n* Authenticity\n\n## Example\n\nSender:\n\n```text\nmessage + secret\n```\n\ncreates signature.\n\nReceiver recalculates signature.\n\nIf match:\n\nRequest trusted.\n\n## Common Use Cases\n\n* Webhooks\n* Internal APIs\n* Payment gateways",
+      "images": []
+    },
+    {
+      "id": 36,
+      "question": "mTLS (Mutual TLS)",
+      "answer": "## What Is It?\n\nNormal HTTPS:\n\nServer proves identity.\n\nmTLS:\n\nBoth sides prove identity.\n\n## Flow\n\n```text\nClient Certificate\n       |\nServer Certificate\n       |\nMutual Verification\n```\n\n## Real Example\n\nMicroservice communication.\n\n```text\nPayment Service\n      |\nInventory Service\n```\n\nBoth authenticate each other.\n\n## Benefits\n\n* Strong identity\n* No passwords\n* Internal API security",
+      "images": []
+    },
+    {
+      "id": 37,
+      "question": "OAuth vs mTLS?",
+      "answer": "OAuth:\nUser identity.\n\nmTLS:\nMachine identity.",
+      "images": []
+    },
+    {
+      "id": 38,
+      "question": "Service-to-Service Authentication",
+      "answer": "## Common Approaches\n\n### API Keys\n\nSimple but weak.\n\n### JWT\n\nMost common.\n\n### mTLS\n\nStrongest.\n\n### SPIFFE/SPIRE\n\nCloud-native identity.\n\n## Example\n\n```text\nOrder Service\n    |\nJWT\n    |\nInventory Service\n```",
+      "images": []
+    },
+    {
+      "id": 39,
+      "question": "Zero Trust Architecture",
+      "answer": "## Traditional Security\n\n```text\nInside Network = Trusted\n```\n\nBad assumption.\n\n## Zero Trust\n\n```text\nTrust Nobody\nVerify Everything\n```\n\n## Principles\n\n### Verify Explicitly\n\nAuthenticate every request.\n\n### Least Privilege\n\nMinimum permissions.\n\n### Assume Breach\n\nDesign as if attackers already entered.\n\n## Example\n\n```text\nUser\n |\nMFA\n |\nDevice Validation\n |\nAuthorization\n |\nResource\n```",
+      "images": []
+    },
+    {
+      "id": 40,
+      "question": "Core principle?",
+      "answer": "Never trust based solely on network location.",
+      "images": []
+    },
+    {
+      "id": 41,
+      "question": "WAF (Web Application Firewall)",
+      "answer": "## Purpose\n\nProtect applications.\n\n## Blocks\n\n* SQL Injection\n* XSS\n* Known attack patterns\n\n## Placement\n\n```text\nInternet\n |\nWAF\n |\nLoad Balancer\n |\nApplication\n```\n\n## Popular Solutions\n\n* Cloudflare\n* AWS WAF\n* Akamai",
+      "images": []
+    },
+    {
+      "id": 42,
+      "question": "SQL Injection",
+      "answer": "## Vulnerable Code\n\n```sql\nSELECT *\nFROM users\nWHERE username='input'\n```\n\nInput:\n\n```sql\n' OR 1=1 --\n```\n\nQuery compromised.\n\n## Prevention\n\n### Parameterized Queries\n\n```sql\nSELECT *\nFROM users\nWHERE username=?\n```",
+      "images": []
+    },
+    {
+      "id": 43,
+      "question": "Owasp top 10",
+      "answer": "Know all of these.\n\n1. Broken Access Control\n2. Cryptographic Failures\n3. Injection\n4. Insecure Design\n5. Security Misconfiguration\n6. Vulnerable Components\n7. Authentication Failures\n8. Software Integrity Failures\n9. Logging Failures\n10. SSRF",
+      "images": []
+    },
+    {
+      "id": 44,
+      "question": "SSRF (Server Side Request Forgery)",
+      "answer": "## Attack\n\nAttacker tricks server into making requests.\n\nExample:\n\n```text\nhttp://169.254.169.254\n```\n\nAWS metadata endpoint.\n\n## Prevention\n\n* Allow lists\n* Network isolation\n* Block internal IPs",
+      "images": []
+    },
+    {
+      "id": 45,
+      "question": "Secrets Rotation",
+      "answer": "## Problem\n\nCredentials eventually leak.\n\n## Solution\n\nRotate periodically.\n\n```text\nOld Secret\n     |\nNew Secret\n     |\nApplications Updated\n     |\nOld Secret Removed\n```",
+      "images": []
+    },
+    {
+      "id": 46,
+      "question": "Kubernetes Security",
+      "answer": "## Common Topics\n\n### Secrets\n\nNever commit to Git.\n\n### RBAC\n\nControl cluster permissions.\n\n### Network Policies\n\nRestrict pod communication.\n\n### Pod Security\n\nPrevent privileged containers.\n\n### Image Scanning\n\nDetect vulnerabilities.",
+      "images": []
+    },
+    {
+      "id": 47,
+      "question": "Security Headers",
+      "answer": "## Important Headers\n\n```http\nStrict-Transport-Security\nContent-Security-Policy\nX-Frame-Options\nX-Content-Type-Options\nReferrer-Policy\n```",
+      "images": []
+    },
+    {
+      "id": 48,
+      "question": "Secure Microservice Architecture",
+      "answer": "```text\nInternet\n   |\nWAF\n   |\nAPI Gateway\n   |\nAuth Service\n   |\nMicroservices\n   |\nDatabase\n```\n\nSecurity Controls:\n\n* TLS everywhere\n* mTLS internally\n* JWT authentication\n* RBAC/ABAC authorization\n* Rate limiting\n* Audit logging\n* Secrets Manager\n* WAF\n* Monitoring",
       "images": []
     }
   ]
