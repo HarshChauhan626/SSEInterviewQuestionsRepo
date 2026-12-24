@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go concurrency visualizer - Code Monsoon</title>
+<meta name="description" content="Go concurrency explained with step-by-step animations: the scheduler, channels, mutexes, patterns and a real job queue.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/visual-guide.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Go concurrency</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Scheduler playground</a></li></ul><h3>Cores and threads</h3><ul><li><a href="#cores" data-t="1">Concurrency vs parallelism</a></li><li><a href="#oswitch" data-t="1">OS context switch</a></li><li><a href="#stack" data-t="1">Goroutine stacks</a></li></ul><h3>The Go scheduler</h3><ul><li><a href="#gmp" data-t="1">G, M and P</a></li><li><a href="#states" data-t="1">Goroutine states</a></li><li><a href="#gswitch" data-t="1">Goroutine switch</a></li><li><a href="#steal" data-t="1">Work stealing</a></li><li><a href="#syscall" data-t="1">Blocking system calls</a></li><li><a href="#netpoll" data-t="1">Network poller</a></li><li><a href="#preempt" data-t="1">Preemption</a></li></ul><h3>Channels</h3><ul><li><a href="#unbuffered" data-t="1">Unbuffered channel</a></li><li><a href="#buffered" data-t="1">Buffered channel, close, range</a></li><li><a href="#chanrules">Channel rules</a></li><li><a href="#select" data-t="1">select</a></li></ul><h3>Shared memory</h3><ul><li><a href="#race" data-t="1">Race condition</a></li><li><a href="#memory">Memory model</a></li><li><a href="#mutex" data-t="1">Mutex</a></li><li><a href="#rwmutex" data-t="1">RWMutex</a></li><li><a href="#atomic" data-t="1">Atomics and CAS</a></li><li><a href="#waitgroup" data-t="1">WaitGroup</a></li><li><a href="#once" data-t="1">Once</a></li><li><a href="#cond" data-t="1">Cond</a></li><li><a href="#moresync">sync.Map and sync.Pool</a></li></ul><h3>Patterns</h3><ul><li><a href="#workerpool" data-t="1">Worker pool</a></li><li><a href="#fan" data-t="1">Fan-out, fan-in</a></li><li><a href="#pipeline" data-t="1">Pipeline</a></li><li><a href="#semaphore" data-t="1">Semaphore</a></li><li><a href="#context" data-t="1">Context and cancellation</a></li><li><a href="#errgroup" data-t="1">errgroup</a></li><li><a href="#ratelimit" data-t="1">Rate limiter</a></li><li><a href="#singleflight" data-t="1">Singleflight</a></li><li><a href="#shutdown" data-t="1">Graceful shutdown</a></li></ul><h3>Worker pools in practice</h3><ul><li><a href="#poolstop" data-t="1">Stopping a pool</a></li><li><a href="#backpressure" data-t="1">Queue full: wait, reject, drop</a></li><li><a href="#retry" data-t="1">Retry with backoff</a></li><li><a href="#ordered" data-t="1">Results in order</a></li><li><a href="#keyed" data-t="1">One lane per user</a></li><li><a href="#batch" data-t="1">Batching</a></li><li><a href="#autoscale" data-t="1">Growing and shrinking</a></li><li><a href="#poolvariants">Which pool when</a></li></ul><h3>When it goes wrong</h3><ul><li><a href="#deadlock" data-t="1">Deadlock</a></li><li><a href="#asleep" data-t="1">All goroutines asleep</a></li><li><a href="#leak" data-t="1">Goroutine leak</a></li><li><a href="#livelock" data-t="1">Livelock</a></li><li><a href="#starvation" data-t="1">Starvation</a></li><li><a href="#tools">Debugging tools</a></li></ul><h3>Classic examples</h3><ul><li><a href="#lru" data-t="1">LRU cache</a></li><li><a href="#lrulist">LRU with its own list</a></li><li><a href="#shardmap" data-t="1">Sharded map</a></li><li><a href="#pubsub" data-t="1">Pub/sub</a></li><li><a href="#turns" data-t="1">Print in turn</a></li><li><a href="#breaker" data-t="1">Circuit breaker</a></li><li><a href="#practice">More to try</a></li></ul><h3>A full problem: the job queue</h3><ul><li><a href="#problem">The task</a></li></ul><h3>The solution</h3><ul><li><a href="#jobqueue" data-t="1">The job queue at work</a></li><li><a href="#jobload" data-t="1">How many workers?</a></li><li><a href="#jobstop" data-t="1">What Ctrl+C does</a></li><li><a href="#fullcode">The full program</a></li><li><a href="#review">Review of the first version</a></li><li><a href="#jobtest">Testing it</a></li><li><a href="#followups">Follow-up questions</a></li></ul><h3>Look it up</h3><ul><li><a href="#choose">Which tool when</a></li><li><a href="#quiz">Test yourself</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Go concurrency</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Scheduler playground</a></li></ul><h3>Cores and threads</h3><ul><li><a href="#cores" data-t="1">Concurrency vs parallelism</a></li><li><a href="#oswitch" data-t="1">OS context switch</a></li><li><a href="#stack" data-t="1">Goroutine stacks</a></li></ul><h3>The Go scheduler</h3><ul><li><a href="#gmp" data-t="1">G, M and P</a></li><li><a href="#states" data-t="1">Goroutine states</a></li><li><a href="#gswitch" data-t="1">Goroutine switch</a></li><li><a href="#steal" data-t="1">Work stealing</a></li><li><a href="#syscall" data-t="1">Blocking system calls</a></li><li><a href="#netpoll" data-t="1">Network poller</a></li><li><a href="#preempt" data-t="1">Preemption</a></li></ul><h3>Channels</h3><ul><li><a href="#unbuffered" data-t="1">Unbuffered channel</a></li><li><a href="#buffered" data-t="1">Buffered channel, close, range</a></li><li><a href="#chanrules">Channel rules</a></li><li><a href="#select" data-t="1">select</a></li></ul><h3>Shared memory</h3><ul><li><a href="#race" data-t="1">Race condition</a></li><li><a href="#memory">Memory model</a></li><li><a href="#mutex" data-t="1">Mutex</a></li><li><a href="#rwmutex" data-t="1">RWMutex</a></li><li><a href="#atomic" data-t="1">Atomics and CAS</a></li><li><a href="#waitgroup" data-t="1">WaitGroup</a></li><li><a href="#once" data-t="1">Once</a></li><li><a href="#cond" data-t="1">Cond</a></li><li><a href="#moresync">sync.Map and sync.Pool</a></li></ul><h3>Patterns</h3><ul><li><a href="#workerpool" data-t="1">Worker pool</a></li><li><a href="#fan" data-t="1">Fan-out, fan-in</a></li><li><a href="#pipeline" data-t="1">Pipeline</a></li><li><a href="#semaphore" data-t="1">Semaphore</a></li><li><a href="#context" data-t="1">Context and cancellation</a></li><li><a href="#errgroup" data-t="1">errgroup</a></li><li><a href="#ratelimit" data-t="1">Rate limiter</a></li><li><a href="#singleflight" data-t="1">Singleflight</a></li><li><a href="#shutdown" data-t="1">Graceful shutdown</a></li></ul><h3>Worker pools in practice</h3><ul><li><a href="#poolstop" data-t="1">Stopping a pool</a></li><li><a href="#backpressure" data-t="1">Queue full: wait, reject, drop</a></li><li><a href="#retry" data-t="1">Retry with backoff</a></li><li><a href="#ordered" data-t="1">Results in order</a></li><li><a href="#keyed" data-t="1">One lane per user</a></li><li><a href="#batch" data-t="1">Batching</a></li><li><a href="#autoscale" data-t="1">Growing and shrinking</a></li><li><a href="#poolvariants">Which pool when</a></li></ul><h3>When it goes wrong</h3><ul><li><a href="#deadlock" data-t="1">Deadlock</a></li><li><a href="#asleep" data-t="1">All goroutines asleep</a></li><li><a href="#leak" data-t="1">Goroutine leak</a></li><li><a href="#livelock" data-t="1">Livelock</a></li><li><a href="#starvation" data-t="1">Starvation</a></li><li><a href="#tools">Debugging tools</a></li></ul><h3>Classic examples</h3><ul><li><a href="#lru" data-t="1">LRU cache</a></li><li><a href="#lrulist">LRU with its own list</a></li><li><a href="#shardmap" data-t="1">Sharded map</a></li><li><a href="#pubsub" data-t="1">Pub/sub</a></li><li><a href="#turns" data-t="1">Print in turn</a></li><li><a href="#breaker" data-t="1">Circuit breaker</a></li><li><a href="#practice">More to try</a></li></ul><h3>A full problem: the job queue</h3><ul><li><a href="#problem">The task</a></li></ul><h3>The solution</h3><ul><li><a href="#jobqueue" data-t="1">The job queue at work</a></li><li><a href="#jobload" data-t="1">How many workers?</a></li><li><a href="#jobstop" data-t="1">What Ctrl+C does</a></li><li><a href="#fullcode">The full program</a></li><li><a href="#review">Review of the first version</a></li><li><a href="#jobtest">Testing it</a></li><li><a href="#followups">Follow-up questions</a></li></ul><h3>Look it up</h3><ul><li><a href="#choose">Which tool when</a></li><li><a href="#quiz">Test yourself</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Go concurrency, played step by step</h1><p class="lead">Every topic below has an animation. Press Play to watch it, or Next to go through it one step at a time. This first one is the Go scheduler at work: change the numbers and see what happens.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Running</b> on a core</span></li><li><i style="background:var(--ready)"></i><span><b>Ready</b>, waiting for a core</span></li><li><i style="background:var(--block)"></i><span><b>Parked</b>, waiting for something else</span></li><li><i style="background:var(--done)"></i><span><b>Finished</b></span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="playground"></div></div></section>
+<header class="chap"><h2 class="ct">Cores and threads</h2><p>What the hardware and the operating system do before Go enters the picture.</p></header><section class="topic" id="cores"><div class="hd"><h2>One core takes turns, many cores work at once</h2><p class="lead">Concurrency is about structure: several tasks in progress. Parallelism is about hardware: several tasks running in the same instant.</p></div>
+<div class="grid"><div class="player" data-scene="cores"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// logical cores the machine offers</i>
+</span><span class="ln">fmt.<i class="f">Println</i>(runtime.<i class="f">NumCPU</i>())
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// how many goroutines can run Go code</i>
+</span><span class="ln"><i class="c">// at the same instant</i>
+</span><span class="ln">fmt.<i class="f">Println</i>(runtime.<i class="f">GOMAXPROCS</i>(<i class="n">0</i>))
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">for</i> _, name := <i class="k">range</i> []<i class="y">string</i>{<i class="s">"A"</i>, <i class="s">"B"</i>, <i class="s">"C"</i>} {
+</span><span class="ln">  <i class="k">go</i> <i class="f">task</i>(name) <i class="c">// always concurrent</i>
+</span><span class="ln">} <i class="c">// parallel only if cores are free</i>
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>A core</b> executes one stream of instructions at a time. With hyper-threading, one physical core appears as two logical cores, and Go counts the logical ones.</li><li><b>A thread</b> is what the operating system places on a core. A process owns memory and has one or more threads sharing it.</li><li><b>GOMAXPROCS</b> defaults to the number of logical cores. Since Go 1.25 it also respects a container’s CPU limit on Linux, so a pod limited to 2 CPUs gets 2.</li><li><b>More goroutines do not make CPU work faster</b> once every core is busy. They help a lot when tasks spend time waiting on network or disk.</li></ul></div></section><section class="topic" id="oswitch"><div class="hd"><h2>How a core swaps one thread for another</h2><p class="lead">A context switch means saving everything one thread needs to continue, then loading the same for another. The kernel does it, and it has a real price.</p></div>
+<div class="grid"><div class="player" data-scene="oswitch"></div><div class="rt"><h3>OS thread and goroutine switch, side by side</h3><table class=""><thead><tr><th></th><th>OS thread</th><th>Goroutine</th></tr></thead><tbody><tr><th scope="row">Who decides</th><td data-l="OS thread">the kernel</td><td data-l="Goroutine">the Go runtime</td></tr><tr><th scope="row">Enters the kernel</th><td data-l="OS thread">yes</td><td data-l="Goroutine">no</td></tr><tr><th scope="row">Saves</th><td data-l="OS thread">all registers</td><td data-l="Goroutine">PC, SP, BP</td></tr><tr><th scope="row">Takes about</th><td data-l="OS thread">1 to 5 µs</td><td data-l="Goroutine">0.2 µs</td></tr></tbody></table><p class="note">Thread figures are typical values and vary by CPU and kernel. The goroutine figure was measured for this page, see the goroutine switch topic.</p></div></div>
+<div class="more"><ul class="pts"><li><b>What triggers it:</b> the thread’s time slice ends, it makes a call that blocks, or a more urgent thread becomes ready.</li><li><b>Direct cost:</b> entering the kernel, saving and restoring registers, running the kernel scheduler. Usually somewhere in the low microseconds.</li><li><b>Hidden cost:</b> the caches and address translations now hold the wrong thread’s data. Switching between processes is worse, because the memory map changes too.</li></ul></div></section><section class="topic" id="stack"><div class="hd"><h2>Why a goroutine is so cheap</h2><p class="lead">A goroutine is a function plus a small stack that Go manages itself. It starts tiny and grows only if the function needs it.</p></div>
+<div class="grid"><div class="player" data-scene="stack"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">depth</i>(n <i class="y">int</i>) <i class="y">int</i> {
+</span><span class="ln">  <i class="k">var</i> pad [<i class="n">128</i>]<i class="y">byte</i> <i class="c">// uses stack space</i>
+</span><span class="ln">  pad[n%<i class="n">128</i>] = <i class="n">1</i>
+</span><span class="ln">  <i class="k">if</i> n == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">int</i>(pad[<i class="n">0</i>])
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="f">depth</i>(n-<i class="n">1</i>) + <i class="y">int</i>(pad[<i class="n">1</i>])
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">main</i>() {
+</span><span class="ln">  done := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">    <i class="c">// starts at 2 KB, grows as it recurses</i>
+</span><span class="ln">    done &lt;- <i class="f">depth</i>(<i class="n">10_000</i>)
+</span><span class="ln">  }()
+</span><span class="ln">  fmt.<i class="f">Println</i>(&lt;-done)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more wide"><ul class="pts"><li>Growing means <b>copying</b> the whole stack to a new block. Go can do this safely because it knows where every pointer into the stack is.</li><li>When the garbage collector sees that a goroutine uses less than a quarter of its stack, it shrinks it to half.</li><li>Since Go 1.19 the starting size adapts to the average your program needs, so it can begin above 2 KB.</li></ul><div class="sd"><h3>Thread or goroutine</h3><table class=""><thead><tr><th></th><th>OS thread</th><th>Goroutine</th></tr></thead><tbody><tr><th scope="row">Stack at start</th><td data-l="OS thread">8 MB reserved</td><td data-l="Goroutine">2 KB</td></tr><tr><th scope="row">Grows</th><td data-l="OS thread">no</td><td data-l="Goroutine">yes, by copying</td></tr><tr><th scope="row">Created by</th><td data-l="OS thread">the kernel</td><td data-l="Goroutine">the Go runtime</td></tr><tr><th scope="row">Realistic count</th><td data-l="OS thread">thousands</td><td data-l="Goroutine">hundreds of thousands</td></tr></tbody></table></div></div></section><header class="chap"><h2 class="ct">The Go scheduler</h2><p>How millions of goroutines share a handful of threads. This is where most interview questions come from.</p></header><section class="topic" id="gmp"><div class="hd"><h2>The three parts: G, M and P</h2><p class="lead">Go runs its own scheduler inside your program. It maps many goroutines (G) onto few threads (M), and P decides how many may run Go code at once.</p></div>
+<div class="grid"><div class="player" data-scene="gmp"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">main</i>() {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> i := <i class="n">1</i>; i &lt;= <i class="n">3</i>; i++ {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { <i class="c">// creates a G</i>
+</span><span class="ln">      fmt.<i class="f">Println</i>(<i class="s">"hello from"</i>, i)
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>() <i class="c">// main parks, its M moves on</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>G</b> holds the stack, the saved position and the state of one goroutine.</li><li><b>M</b> is a real OS thread. There can be more Ms than Ps, because some are stuck in system calls. The limit is 10,000.</li><li><b>P</b> is the right to run Go code, plus a local run queue of 256 slots and a memory cache. There are exactly GOMAXPROCS of them.</li><li>The newest goroutine goes into a special <b>run next</b> slot. A goroutine you just woke or created therefore often runs first, while its data is still in the cache.</li></ul></div></section><section class="topic" id="states"><div class="hd"><h2>The life of a goroutine</h2><p class="lead">At any moment a goroutine is runnable, running, waiting or dead. Most of the time, most goroutines in a server are waiting.</p></div>
+<div class="grid"><div class="player" data-scene="states"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() { <i class="c">// new G: runnable</i>
+</span><span class="ln">  x := <i class="n">21</i> <i class="c">// running</i>
+</span><span class="ln">  y := &lt;-ch <i class="c">// empty: waiting</i>
+</span><span class="ln">  fmt.<i class="f">Println</i>(x + y) <i class="c">// running again</i>
+</span><span class="ln">}() <i class="c">// returns: dead</i>
+</span><span class="ln"> 
+</span><span class="ln">ch &lt;- <i class="n">21</i> <i class="c">// makes the G runnable</i>
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>There is also a <b>syscall</b> state for goroutines inside a blocking system call. It has its own animation below.</li><li>A stack dump shows these states: <code>[chan receive]</code>, <code>[sync.Mutex.Lock]</code>, <code>[IO wait]</code>. Learning to read them is the quickest way to debug a stuck service.</li></ul></div></section><section class="topic" id="gswitch"><div class="hd"><h2>Switching goroutines never leaves your program</h2><p class="lead">Compare this with the OS switch above. The same idea, but with three registers instead of all of them and no trip into the kernel.</p></div>
+<div class="grid"><div class="player" data-scene="gswitch"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() { <i class="c">// new G: runnable</i>
+</span><span class="ln">  x := <i class="n">21</i> <i class="c">// running</i>
+</span><span class="ln">  y := &lt;-ch <i class="c">// empty: waiting</i>
+</span><span class="ln">  fmt.<i class="f">Println</i>(x + y) <i class="c">// running again</i>
+</span><span class="ln">}() <i class="c">// returns: dead</i>
+</span><span class="ln"> 
+</span><span class="ln">ch &lt;- <i class="n">21</i> <i class="c">// makes the G runnable</i>
+</span></pre></div></div></div>
+<div class="more wide"><ul class="pts"><li><b>Why only three registers?</b> A goroutine normally switches at a function call. At that point the compiler has already saved any other value it needs on the stack.</li><li>The runtime functions are called <code>gopark</code> (put to sleep) and <code>goready</code> (make runnable). Channels, mutexes, timers and network reads all go through them.</li></ul><div class="sd"><h3>Measured for this page</h3><dl class="nums"><div><dt>180 ns</dt><dd>one goroutine switch, through a channel wake-up</dd></div><div><dt>0.6 µs</dt><dd>start a goroutine and finish it</dd></div><div><dt>2.7 KB</dt><dd>memory for each of 100,000 parked goroutines</dd></div></dl><p class="note">Go 1.27.5 on a small 2-core cloud Linux machine. Your numbers will differ, but the scale should be similar.</p></div></div></section><section class="topic" id="steal"><div class="hd"><h2>Idle processors steal from busy ones</h2><p class="lead">Local queues are fast but can become uneven. Work stealing balances them without a central boss.</p></div>
+<div class="grid"><div class="player" data-scene="steal"></div><div class="rt"><h3>Where an idle P looks for work</h3><ol class="ord"><li><b>Its own queue</b><span>the run-next slot first, then up to 256 more. No lock.</span></li><li><b>The global queue</b><span>takes a batch, needs a lock.</span></li><li><b>The network poller</b><span>any goroutine whose socket is ready?</span></li><li><b>Other Ps</b><span>up to four rounds, random order, takes half of a queue.</span></li><li><b>Nothing found</b><span>the P goes idle and the thread sleeps.</span></li></ol><p class="note">This is the order in <code>findRunnable</code> in the Go 1.27 source.</p></div></div>
+<div class="more"><ul class="pts"><li>Every 61st scheduling round a P checks the global queue <b>first</b>, so goroutines there cannot be forgotten.</li><li>The number of threads searching at once is limited to half the number of busy Ps. That finds new work quickly without burning every core.</li></ul></div></section><section class="topic" id="syscall"><div class="hd"><h2>When a thread gets stuck, its P moves on</h2><p class="lead">Some calls, such as reading a file, block the whole thread. Go keeps the other goroutines running by moving the P to a different thread.</p></div>
+<div class="grid"><div class="player" data-scene="syscall"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  <i class="c">// disk read: a blocking system call,</i>
+</span><span class="ln">  <i class="c">// the whole thread waits in the kernel</i>
+</span><span class="ln">  data, err := os.<i class="f">ReadFile</i>(path)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">handle</i>(data)
+</span><span class="ln">}()
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>This is why a program with GOMAXPROCS 4 can show 30 threads. Only four run Go code; the others sit in system calls or are parked spares.</li><li>Very short system calls finish before anyone notices, and the goroutine simply keeps its P.</li><li>C code called through <b>cgo</b> behaves the same way. Many slow cgo calls at once means many threads.</li></ul></div></section><section class="topic" id="netpoll"><div class="hd"><h2>Waiting on the network costs no thread</h2><p class="lead">Network connections take a different route from files. This is what lets one Go server hold a very large number of open connections.</p></div>
+<div class="grid"><div class="player" data-scene="netpoll"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">buf := <i class="y">make</i>([]<i class="y">byte</i>, <i class="n">4096</i>)
+</span><span class="ln"><i class="k">for</i> {
+</span><span class="ln">  <i class="c">// looks blocking, but only the</i>
+</span><span class="ln">  <i class="c">// goroutine parks. The thread is free.</i>
+</span><span class="ln">  n, err := conn.<i class="f">Read</i>(buf)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">handle</i>(buf[:n])
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>The poller uses <b>epoll</b> on Linux, <b>kqueue</b> on macOS and <b>IOCP</b> on Windows.</li><li><code>time.Sleep</code> and timers park the goroutine in a similar way: the P keeps a list of timers, and no thread sleeps for you.</li><li>Node.js uses the same kernel feature. The difference is that Go hides it behind ordinary blocking-style code.</li></ul></div></section><section class="topic" id="preempt"><div class="hd"><h2>No goroutine may hog a core</h2><p class="lead">A loop that never pauses could keep its core forever. The runtime interrupts any goroutine that has run for more than about 10 ms.</p></div>
+<div class="grid"><div class="player" data-scene="preempt"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">runtime.<i class="f">GOMAXPROCS</i>(<i class="n">1</i>) <i class="c">// one P only</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">  } <i class="c">// never calls a function, never blocks</i>
+</span><span class="ln">}()
+</span><span class="ln"> 
+</span><span class="ln">time.<i class="f">Sleep</i>(<i class="n">50</i> * time.Millisecond)
+</span><span class="ln">fmt.<i class="f">Println</i>(<i class="s">"main still gets to run"</i>)
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>Cooperative:</b> at the start of most functions a goroutine checks whether it was asked to stop.</li><li><b>Asynchronous</b> (since Go 1.14): a signal interrupts it even inside a tight loop. In that case all registers are saved, as they may be in use.</li><li>Compare with Node.js, where one long loop blocks every request in the process.</li></ul></div></section><header class="chap"><h2 class="ct">Channels</h2><p>Pass data between goroutines instead of sharing it. The channel does the waiting and the waking.</p></header><section class="topic" id="unbuffered"><div class="hd"><h2>An unbuffered channel is a handshake</h2><p class="lead">Sender and receiver must both be there. Whoever arrives first waits for the other.</p></div>
+<div class="grid"><div class="player" data-scene="unbuffered"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>) <i class="c">// no buffer</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  ch &lt;- <i class="n">42</i> <i class="c">// waits for a receiver</i>
+</span><span class="ln">  fmt.<i class="f">Println</i>(<i class="s">"sent"</i>)
+</span><span class="ln">}()
+</span><span class="ln"> 
+</span><span class="ln">v := &lt;-ch <i class="c">// waits for a sender</i>
+</span><span class="ln">fmt.<i class="f">Println</i>(<i class="s">"got"</i>, v)
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Internally a channel is a struct with a lock, a ring buffer and two wait lists: one of senders, one of receivers.</li><li>If <code>main</code> returned before the receive, the program would end and G1 would never finish its send.</li></ul></div></section><section class="topic" id="buffered"><div class="hd"><h2>A buffered channel is a small queue</h2><p class="lead">A buffer lets the sender run ahead by a fixed number of values. When it is full, the sender has to wait.</p></div>
+<div class="grid"><div class="player" data-scene="buffered"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>, <i class="n">3</i>) <i class="c">// room for 3</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  <i class="k">for</i> i := <i class="n">1</i>; i &lt;= <i class="n">5</i>; i++ {
+</span><span class="ln">    ch &lt;- i <i class="c">// blocks only when full</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="y">close</i>(ch) <i class="c">// no more values</i>
+</span><span class="ln">}()
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">for</i> v := <i class="k">range</i> ch { <i class="c">// ends when drained</i>
+</span><span class="ln">  fmt.<i class="f">Println</i>(v)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>Only the sender closes.</b> Sending on a closed channel panics, so the receiver must never be the one to close it.</li><li>You do not have to close every channel. Do it when receivers need to know that nothing more is coming.</li><li>A buffer absorbs bursts. It does not fix a consumer that is always too slow: it only delays the moment the queue is full.</li></ul></div></section><section class="topic plain" id="chanrules"><h2>What each operation does in every state</h2><p class="lead">Worth knowing by heart. Most channel bugs are one of the cells marked in red.</p><table class="big"><thead><tr><th></th><th>nil channel</th><th>open</th><th>closed</th></tr></thead><tbody><tr><th scope="row">Send</th><td data-l="nil channel"><em>blocks forever</em></td><td data-l="open">waits if full</td><td data-l="closed"><em>panics</em></td></tr><tr><th scope="row">Receive</th><td data-l="nil channel"><em>blocks forever</em></td><td data-l="open">waits if empty</td><td data-l="closed">buffered values first, then zero value with ok = false</td></tr><tr><th scope="row">close</th><td data-l="nil channel"><em>panics</em></td><td data-l="open">works</td><td data-l="closed"><em>panics</em></td></tr></tbody></table></section><section class="topic" id="select"><div class="hd"><h2>select waits on many channels at once</h2><p class="lead">It is a <code>switch</code> for channel operations. It gives you timeouts, cancellation and "try without waiting".</p></div>
+<div class="grid"><div class="player" data-scene="select"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">select</i> {
+</span><span class="ln"><i class="k">case</i> o := &lt;-orders:
+</span><span class="ln">  fmt.<i class="f">Println</i>(<i class="s">"order"</i>, o)
+</span><span class="ln"><i class="k">case</i> e := &lt;-emails:
+</span><span class="ln">  fmt.<i class="f">Println</i>(<i class="s">"email"</i>, e)
+</span><span class="ln"><i class="k">case</i> &lt;-time.<i class="f">After</i>(<i class="n">2</i> * time.Second):
+</span><span class="ln">  fmt.<i class="f">Println</i>(<i class="s">"nothing for 2s, moving on"</i>)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>A case on a <b>nil channel</b> is never ready. Setting a channel variable to nil is a neat way to switch off one case inside a loop.</li><li>Inside a loop, <code>time.After</code> starts a new timer on every round. If you want one overall deadline, create it once before the loop or use a context.</li></ul></div></section><header class="chap"><h2 class="ct">Shared memory</h2><p>When goroutines touch the same variable, you need a rule for who goes first.</p></header><section class="topic" id="race"><div class="hd"><h2>How two goroutines lose an update</h2><p class="lead">A data race happens when two goroutines access the same memory at once, at least one of them writes, and nothing puts them in order.</p></div>
+<div class="grid"><div class="player" data-scene="race"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">count := <i class="n">0</i>
+</span><span class="ln"><i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln"><i class="k">for</i> <i class="k">range</i> <i class="n">1000</i> {
+</span><span class="ln">  wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">    count++ <i class="c">// load, add, store</i>
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln">wg.<i class="f">Wait</i>()
+</span><span class="ln">fmt.<i class="f">Println</i>(count) <i class="c">// 997, 912, 997 ...</i>
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Run your tests with <code>go test -race</code>. It reports both stack traces, and it only catches races that actually happen during the run.</li><li>The result is not just "a slightly wrong number". A racing map write stops the whole program with <code>fatal error: concurrent map writes</code>, which <code>recover</code> cannot catch.</li></ul></div></section><section class="topic plain" id="memory"><h2>The memory model: who is guaranteed to see what</h2><p class="lead">Compilers and CPUs reorder instructions. Without synchronisation, another goroutine may see your writes late, or in a different order. Each of these creates a guaranteed "happens before":</p><ul class="hb"><li><b>go statement</b><span>everything before <code>go f()</code> is visible inside <code>f</code></span></li><li><b>Send → receive</b><span>what the sender wrote before sending is visible after the receive</span></li><li><b>close → receive</b><span>the same for a receive that returns because the channel was closed</span></li><li><b>Unlock → next Lock</b><span>the next holder sees all changes made under the lock</span></li><li><b>Done → Wait returns</b><span>after Wait you may read what the workers wrote</span></li><li><b>Atomic store → load</b><span>if the load sees the value, it also sees what came before the store</span></li></ul><p class="tip">A goroutine <b>ending</b> guarantees nothing by itself. And a <code>time.Sleep</code> is never synchronisation, even if the test passes.</p></section><section class="topic" id="mutex"><div class="hd"><h2>A mutex lets one goroutine in at a time</h2><p class="lead">Lock before touching shared data, unlock afterwards. Everyone else waits in line.</p></div>
+<div class="grid"><div class="player" data-scene="mutex"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Counter <i class="k">struct</i> {
+</span><span class="ln">  mu sync.Mutex
+</span><span class="ln">  n  <i class="y">int</i> <i class="c">// guarded by mu</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Counter) <i class="f">Inc</i>() {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  c.n++ <i class="c">// one goroutine at a time</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>Never copy a mutex</b> after first use. Pass a pointer to the struct that holds it. <code>go vet</code> catches this.</li><li>Go’s mutex is <b>not re-entrant</b>. If a method that holds the lock calls another method that locks, it deadlocks with itself.</li><li>Do not hold a lock during a network call. Copy what you need, unlock, then make the call.</li></ul></div></section><section class="topic" id="rwmutex"><div class="hd"><h2>Many readers or one writer</h2><p class="lead">An RWMutex has two modes. Readers can share it, while a writer gets it alone.</p></div>
+<div class="grid"><div class="player" data-scene="rwmutex"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Config <i class="k">struct</i> {
+</span><span class="ln">  mu sync.RWMutex
+</span><span class="ln">  m  <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Config) <i class="f">Get</i>(k <i class="y">string</i>) <i class="y">string</i> {
+</span><span class="ln">  c.mu.<i class="f">RLock</i>() <i class="c">// many readers together</i>
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">RUnlock</i>()
+</span><span class="ln">  <i class="k">return</i> c.m[k]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Config) <i class="f">Set</i>(k, v <i class="y">string</i>) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>() <i class="c">// writer alone</i>
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  c.m[k] = v
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Do not call <code>RLock</code> twice in the same goroutine. If a writer arrives between the two calls, everyone is stuck.</li><li>You cannot upgrade a read lock to a write lock. Release it, take the write lock, and check the condition again.</li></ul></div></section><section class="topic" id="atomic"><div class="hd"><h2>Update one value without a lock</h2><p class="lead">Atomic operations are single CPU instructions that no other core can interrupt. Compare-and-swap is the one everything else is built on, mutexes included.</p></div>
+<div class="grid"><div class="player" data-scene="atomic"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> n atomic.Int64
+</span><span class="ln">n.<i class="f">Add</i>(<i class="n">1</i>) <i class="c">// the simple case: one instruction</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// custom update: compare-and-swap loop</i>
+</span><span class="ln"><i class="k">for</i> {
+</span><span class="ln">  old := n.<i class="f">Load</i>()
+</span><span class="ln">  next := old + <i class="n">1</i>
+</span><span class="ln">  <i class="k">if</i> n.<i class="f">CompareAndSwap</i>(old, next) {
+</span><span class="ln">    <i class="k">break</i> <i class="c">// nobody changed it: stored</i>
+</span><span class="ln">  } <i class="c">// someone did: read again, retry</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Use them for counters, flags and swapping a pointer to a whole config with <code>atomic.Pointer[T]</code>.</li><li>As soon as <b>two</b> values must change together, use a mutex. Two atomic operations in a row are not atomic as a pair.</li><li>Measured for this page: about 8 ns for an atomic add, about 19 ns for Lock plus Unlock.</li></ul></div></section><section class="topic" id="waitgroup"><div class="hd"><h2>Wait until a group has finished</h2><p class="lead">A WaitGroup is a counter you can wait on. It answers one question: are they all done?</p></div>
+<div class="grid"><div class="player" data-scene="waitgroup"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln"><i class="k">for</i> i := <i class="k">range</i> <i class="n">3</i> {
+</span><span class="ln">  wg.<i class="f">Go</i>(<i class="k">func</i>() { <i class="c">// Add(1), then Done()</i>
+</span><span class="ln">    <i class="f">download</i>(i)
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln">wg.<i class="f">Wait</i>() <i class="c">// parks until counter is 0</i>
+</span><span class="ln">fmt.<i class="f">Println</i>(<i class="s">"all three finished"</i>)
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><code>wg.Go</code> arrived in Go 1.25. In older code you will see <code>wg.Add(1)</code> before the <code>go</code> statement and <code>defer wg.Done()</code> inside.</li><li>In that older form, calling <code>Add</code> <b>inside</b> the goroutine is a classic bug: Wait may run before Add does.</li><li>A WaitGroup does not collect errors. For that, see errgroup below.</li></ul></div></section><section class="topic" id="once"><div class="hd"><h2>Run something exactly once</h2><p class="lead">For setup work that must happen a single time, no matter how many goroutines ask for it at the same moment.</p></div>
+<div class="grid"><div class="player" data-scene="once"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  once sync.Once
+</span><span class="ln">  db   *DB
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">GetDB</i>() *DB {
+</span><span class="ln">  once.<i class="f">Do</i>(<i class="k">func</i>() {
+</span><span class="ln">    db = <i class="f">connect</i>() <i class="c">// runs exactly once</i>
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">return</i> db <i class="c">// safe for every caller</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// same thing in one line</i>
+</span><span class="ln"><i class="k">var</i> getDB = sync.<i class="f">OnceValue</i>(connect)
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>If the function passed to <code>once.Do</code> panics, it still counts as done and will not run again.</li><li><code>sync.OnceValue</code> and <code>OnceValues</code> (Go 1.21) also return the result and are usually the nicer choice.</li></ul></div></section><section class="topic" id="cond"><div class="hd"><h2>Sleep until a condition becomes true</h2><p class="lead">A condition variable lets goroutines wait for a change in shared state, without checking in a loop.</p></div>
+<div class="grid"><div class="player" data-scene="cond"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> mu sync.Mutex
+</span><span class="ln">cond := sync.<i class="f">NewCond</i>(&amp;mu)
+</span><span class="ln">ready := <i class="y">false</i>
+</span><span class="ln"> 
+</span><span class="ln">waiter := <i class="k">func</i>() {
+</span><span class="ln">  mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">for</i> !ready { <i class="c">// re-check after waking</i>
+</span><span class="ln">    cond.<i class="f">Wait</i>() <i class="c">// unlocks, sleeps, relocks</i>
+</span><span class="ln">  }
+</span><span class="ln">  mu.<i class="f">Unlock</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln">announce := <i class="k">func</i>() {
+</span><span class="ln">  mu.<i class="f">Lock</i>()
+</span><span class="ln">  ready = <i class="y">true</i>
+</span><span class="ln">  mu.<i class="f">Unlock</i>()
+</span><span class="ln">  cond.<i class="f">Broadcast</i>() <i class="c">// wake everyone</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Always wait in a <code>for</code> loop, not an <code>if</code>. By the time you get the mutex back, another goroutine may have changed things again.</li><li>You will rarely write one yourself. It is good to know for interviews and for bounded queues where many goroutines wait repeatedly.</li></ul></div></section><section class="topic plain" id="moresync"><h2>Two more tools from the sync package</h2><div class="two"><div><h3>sync.Map</h3><p>A map that is safe for concurrent use. It is best when keys are written once and read many times, or when goroutines work on separate keys. In other cases a normal map with a mutex is simpler and keeps its types.</p></div><div><h3>sync.Pool</h3><p>Keeps temporary objects, such as buffers, for reuse, so the garbage collector has less to do. Items can disappear at any time, so never use it for connections. Always reset an object before you put it back.</p></div></div></section><header class="chap"><h2 class="ct">Patterns</h2><p>The building blocks above, combined into shapes you will use every week in backend code.</p></header><section class="topic" id="workerpool"><div class="hd"><h2>Worker pool: a fixed team, one queue</h2><p class="lead">Start a fixed number of goroutines and let them pull jobs from a shared channel. You control how much runs at once, whatever the number of jobs.</p></div>
+<div class="grid"><div class="player" data-scene="workerpool"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">jobs := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">results := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln"><i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">for</i> <i class="k">range</i> <i class="n">3</i> { <i class="c">// three workers</i>
+</span><span class="ln">  wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">    <i class="k">for</i> j := <i class="k">range</i> jobs {
+</span><span class="ln">      results &lt;- <i class="f">work</i>(j)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  <i class="k">for</i> j := <i class="k">range</i> <i class="n">10</i> {
+</span><span class="ln">    jobs &lt;- j
+</span><span class="ln">  }
+</span><span class="ln">  <i class="y">close</i>(jobs) <i class="c">// workers' loops end</i>
+</span><span class="ln">}()
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="y">close</i>(results) <i class="c">// reader's loop ends</i>
+</span><span class="ln">}()
+</span><span class="ln"><i class="k">for</i> r := <i class="k">range</i> results {
+</span><span class="ln">  fmt.<i class="f">Println</i>(r)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>How many workers?</b> For CPU work, about the number of cores. For I/O work, far more, limited by what the database or API on the other side can take.</li><li>The shutdown order matters: close jobs, workers finish, then close results. Closing <code>results</code> earlier would make a worker panic.</li><li>In production each worker should also watch a <code>ctx.Done()</code> case, so the pool can be stopped halfway. The next chapter shows this and six more versions: <a href="#poolstop">Worker pools in practice</a>.</li></ul></div></section><section class="topic" id="fan"><div class="hd"><h2>Fan-out spreads work, fan-in collects it</h2><p class="lead">Several goroutines read from one channel, and their results are merged back into one.</p></div>
+<div class="grid"><div class="player" data-scene="fan"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">worker</i>(in &lt;-<i class="k">chan</i> <i class="y">int</i>) &lt;-<i class="k">chan</i> <i class="y">int</i> {
+</span><span class="ln">  out := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">    <i class="k">defer</i> <i class="y">close</i>(out)
+</span><span class="ln">    <i class="k">for</i> v := <i class="k">range</i> in { <i class="c">// shared input</i>
+</span><span class="ln">      out &lt;- <i class="f">resize</i>(v)
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">merge</i>(cs ...&lt;-<i class="k">chan</i> <i class="y">int</i>) &lt;-<i class="k">chan</i> <i class="y">int</i> {
+</span><span class="ln">  out := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> cs {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> v := <i class="k">range</i> c {
+</span><span class="ln">        out &lt;- v
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() { wg.<i class="f">Wait</i>(); <i class="y">close</i>(out) }()
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Results arrive <b>out of order</b>. If order matters, send the index with each value, or write to <code>results[i]</code> in a slice that was sized beforehand.</li><li>A worker pool is fan-out and fan-in with one shared output channel. Separate outputs help when stages are written as reusable functions.</li></ul></div></section><section class="topic" id="pipeline"><div class="hd"><h2>Pipeline: an assembly line of goroutines</h2><p class="lead">Split a job into stages connected by channels. Each stage works on one item while the others work on the next ones.</p></div>
+<div class="grid"><div class="player" data-scene="pipeline"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">gen</i>(nums ...<i class="y">int</i>) &lt;-<i class="k">chan</i> <i class="y">int</i> {
+</span><span class="ln">  out := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">    <i class="k">defer</i> <i class="y">close</i>(out)
+</span><span class="ln">    <i class="k">for</i> _, n := <i class="k">range</i> nums {
+</span><span class="ln">      out &lt;- n
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">square</i>(in &lt;-<i class="k">chan</i> <i class="y">int</i>) &lt;-<i class="k">chan</i> <i class="y">int</i> {
+</span><span class="ln">  out := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">    <i class="k">defer</i> <i class="y">close</i>(out)
+</span><span class="ln">    <i class="k">for</i> n := <i class="k">range</i> in {
+</span><span class="ln">      out &lt;- n * n
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">main</i>() {
+</span><span class="ln">  <i class="k">for</i> v := <i class="k">range</i> <i class="f">square</i>(<i class="f">gen</i>(<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>, <i class="n">4</i>)) {
+</span><span class="ln">    fmt.<i class="f">Println</i>(v)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><code>gen</code> is also called the <b>generator</b> pattern: a function that starts a goroutine and returns a receive-only channel.</li><li>If the last stage stops reading early, all earlier stages block forever. Give every send a <code>select</code> with <code>ctx.Done()</code> in real code.</li></ul></div></section><section class="topic" id="semaphore"><div class="hd"><h2>Semaphore: only N at the same time</h2><p class="lead">When goroutines are cheap but the thing they use is not, limit the access instead of the number of goroutines.</p></div>
+<div class="grid"><div class="player" data-scene="semaphore"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">sem := <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}, <i class="n">3</i>) <i class="c">// 3 permits</i>
+</span><span class="ln"><i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">for</i> _, u := <i class="k">range</i> urls {
+</span><span class="ln">  wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">    sem &lt;- <i class="k">struct</i>{}{} <i class="c">// take a permit</i>
+</span><span class="ln">    <i class="k">defer</i> <i class="k">func</i>() { &lt;-sem }() <i class="c">// give it back</i>
+</span><span class="ln">    <i class="f">fetch</i>(u)
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln">wg.<i class="f">Wait</i>()
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>To limit creation as well, take the permit <b>before</b> starting the goroutine. Then a list of a million URLs does not become a million goroutines.</li><li><code>golang.org/x/sync/semaphore</code> has a version with weights and context support, and <code>errgroup.SetLimit</code> covers most everyday cases.</li></ul></div></section><section class="topic" id="context"><div class="hd"><h2>Context: cancel a whole tree of work</h2><p class="lead">A context carries a deadline and a cancel signal through every function call and goroutine that belongs to one request.</p></div>
+<div class="grid"><div class="player" data-scene="context"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">handle</i>(parent context.Context) <i class="y">error</i> {
+</span><span class="ln">  ctx, cancel := context.<i class="f">WithTimeout</i>(
+</span><span class="ln">    parent, <i class="n">50</i>*time.Millisecond)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">cancel</i>() <i class="c">// always release it</i>
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">return</i> <i class="f">queryDB</i>(ctx) <i class="c">// pass it down</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">worker</i>(ctx context.Context, in &lt;-<i class="k">chan</i> <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> <i class="c">// cancelled: clean up, exit</i>
+</span><span class="ln">    <i class="k">case</i> v := &lt;-in:
+</span><span class="ln">      fmt.<i class="f">Println</i>(v)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Pass <code>ctx</code> as the first parameter. Do not store it in a struct.</li><li>Always call <code>cancel</code>, even when all went well. Otherwise the timer and the link to the parent stay in memory until the deadline or the parent ends.</li><li>Cancelling flows <b>down</b> only. A child being cancelled does not affect its parent.</li></ul></div></section><section class="topic" id="errgroup"><div class="hd"><h2>errgroup: wait, collect the error, stop the rest</h2><p class="lead">It is a WaitGroup that also understands errors and cancellation. For parallel calls inside one request, start here.</p></div>
+<div class="grid"><div class="player" data-scene="errgroup"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">g, ctx := errgroup.<i class="f">WithContext</i>(ctx)
+</span><span class="ln">g.<i class="f">SetLimit</i>(<i class="n">10</i>) <i class="c">// optional: cap concurrency</i>
+</span><span class="ln"> 
+</span><span class="ln">g.<i class="f">Go</i>(<i class="k">func</i>() <i class="y">error</i> { <i class="k">return</i> user.<i class="f">Get</i>(ctx) })
+</span><span class="ln">g.<i class="f">Go</i>(<i class="k">func</i>() <i class="y">error</i> { <i class="k">return</i> cart.<i class="f">Get</i>(ctx) })
+</span><span class="ln">g.<i class="f">Go</i>(<i class="k">func</i>() <i class="y">error</i> { <i class="k">return</i> stock.<i class="f">Get</i>(ctx) })
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// waits for all, returns the first error</i>
+</span><span class="ln"><i class="k">if</i> err := g.<i class="f">Wait</i>(); err != <i class="y">nil</i> {
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>It lives in <code>golang.org/x/sync/errgroup</code>, maintained by the Go team but outside the standard library.</li><li>Only the <b>first</b> error is returned. If you need all of them, collect them yourself and use <code>errors.Join</code>.</li></ul></div></section><section class="topic" id="ratelimit"><div class="hd"><h2>Rate limiter: a bucket of tokens</h2><p class="lead">A semaphore limits how many run at once. A rate limiter limits how many start per second.</p></div>
+<div class="grid"><div class="player" data-scene="ratelimit"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// a bucket that holds 3 tokens</i>
+</span><span class="ln">tokens := <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}, <i class="n">3</i>)
+</span><span class="ln"><i class="k">for</i> <i class="k">range</i> <i class="n">3</i> {
+</span><span class="ln">  tokens &lt;- <i class="k">struct</i>{}{} <i class="c">// start full</i>
+</span><span class="ln">}
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> time.<i class="f">Tick</i>(<i class="n">200</i> * time.Millisecond) {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> tokens &lt;- <i class="k">struct</i>{}{}: <i class="c">// refill</i>
+</span><span class="ln">    <i class="k">default</i>: <i class="c">// bucket full: drop it</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}()
+</span><span class="ln"><i class="k">for</i> r := <i class="k">range</i> requests {
+</span><span class="ln">  &lt;-tokens <i class="c">// no token: wait here</i>
+</span><span class="ln">  <i class="k">go</i> <i class="f">call</i>(r)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Bucket size sets the allowed burst. Refill speed sets the long-term rate.</li><li>This limits one process. For a limit across several servers, keep the bucket in something shared, such as Redis.</li></ul></div></section><section class="topic" id="singleflight"><div class="hd"><h2>Singleflight: ask once, share the answer</h2><p class="lead">When many goroutines want the same thing at the same time, let one fetch it and give the result to all.</p></div>
+<div class="grid"><div class="player" data-scene="singleflight"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> group singleflight.Group
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">GetUser</i>(id <i class="y">string</i>) (*User, <i class="y">error</i>) {
+</span><span class="ln">  v, err, _ := group.<i class="f">Do</i>(id, <i class="k">func</i>() (<i class="y">any</i>, <i class="y">error</i>) {
+</span><span class="ln">    <i class="c">// one caller runs this,</i>
+</span><span class="ln">    <i class="c">// the rest wait for its result</i>
+</span><span class="ln">    <i class="k">return</i> db.<i class="f">LoadUser</i>(id)
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> v.(*User), <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>This is the standard answer to a <b>cache stampede</b>: a popular key expires and hundreds of requests hit the database together.</li><li>If the one call fails or hangs, all waiters share that failure. Give the inner call its own timeout.</li></ul></div></section><section class="topic" id="shutdown"><div class="hd"><h2>Graceful shutdown: finish, then leave</h2><p class="lead">Every deploy stops a running server. Done well, no request notices.</p></div>
+<div class="grid"><div class="player" data-scene="shutdown"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln">ctx, stop := signal.<i class="f">NotifyContext</i>(
+</span><span class="ln">  context.<i class="f">Background</i>(),
+</span><span class="ln">  os.Interrupt, syscall.SIGTERM)
+</span><span class="ln"><i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> srv.<i class="f">ListenAndServe</i>()
+</span><span class="ln">&lt;-ctx.<i class="f">Done</i>() <i class="c">// wait for the signal</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// give running requests 10s to finish</i>
+</span><span class="ln">drain, cancel := context.<i class="f">WithTimeout</i>(
+</span><span class="ln">  context.<i class="f">Background</i>(), <i class="n">10</i>*time.Second)
+</span><span class="ln"><i class="k">defer</i> <i class="f">cancel</i>()
+</span><span class="ln"><i class="k">if</i> err := srv.<i class="f">Shutdown</i>(drain); err != <i class="y">nil</i> {
+</span><span class="ln">  log.<i class="f">Println</i>(<i class="s">"forced exit:"</i>, err)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>Set the grace period shorter than the platform’s own limit. Kubernetes kills the pod 30 seconds after SIGTERM by default.</li><li><code>Shutdown</code> does not wait for goroutines you started yourself. Track background workers with a WaitGroup.</li></ul></div></section><header class="chap"><h2 class="ct">Worker pools in practice</h2><p>The plain worker pool from the last chapter, and the seven questions that come up as soon as you use one for real.</p></header><section class="topic" id="poolstop"><div class="hd"><h2>Two ways to stop a pool, and they do different things</h2><p class="lead">Closing the queue means "finish what is there". Cancelling the context means "drop everything". Choose on purpose.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A tailor’s shop at closing time. One way: turn the sign to "closed", but still finish every order that was already taken. The other way: there is a fire alarm, everyone puts down the scissors and walks out. The orders on the pile stay where they are.</p><h3>What really happens</h3><p>The pile is the jobs channel. <code>close(jobs)</code> turns the sign: no new jobs, but workers still receive all that are inside. <code>cancel()</code> is the alarm: each worker sees it at its next <code>select</code> and leaves, however long the queue is.</p><h3>Why it matters</h3><p>Every deploy stops your program. If you only know <code>cancel()</code>, each deploy silently throws away the jobs that were waiting. The full problem at the end of this page is about exactly this.</p></div><figure class="fig"><div class="dia" data-dia="poolstop"></div><figcaption>Start gently and get strict only when time runs out.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Drain</dt><dd>Work through everything that is already in the queue, without letting in anything new.</dd></div><div><dt>Grace period</dt><dd>The time a program gets to finish before it is stopped by force.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="poolstop"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">worker</i>(ctx context.Context, jobs &lt;-<i class="k">chan</i> <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> <i class="c">// stop now, queue is left as it is</i>
+</span><span class="ln"> 
+</span><span class="ln">    <i class="k">case</i> j, ok := &lt;-jobs:
+</span><span class="ln">      <i class="k">if</i> !ok {
+</span><span class="ln">        <i class="k">return</i> <i class="c">// queue closed AND empty</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="f">handle</i>(ctx, j)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// finish first: nothing accepted is lost</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">drain</i>(jobs <i class="k">chan</i> <i class="y">int</i>, wg *sync.WaitGroup) {
+</span><span class="ln">  <i class="y">close</i>(jobs)
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// stop now: queued jobs are abandoned</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">abort</i>(cancel <i class="k">func</i>(), wg *sync.WaitGroup) {
+</span><span class="ln">  <i class="f">cancel</i>()
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>If both cases of the <code>select</code> are ready, Go picks one at random. So after <code>cancel()</code> a worker may still take another job before it notices.</li><li>Only the sending side may call <code>close(jobs)</code>. If a producer is still running, stop it first, or its next send panics.</li><li>Pass <code>ctx</code> into <code>handle</code> as well. Otherwise a job of ten minutes makes "stop now" take ten minutes.</li></ul></div></section><section class="topic" id="backpressure"><div class="hd"><h2>When the queue is full, someone has to pay</h2><p class="lead">A queue helps with short bursts. If jobs keep coming faster than they are done, it will be full sooner or later.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A small restaurant on a Sunday evening. All tables are taken and the bench at the door is full too. You can let guests stand in the street, you can say "sorry, please come later", or you can send away the party that has been sitting on the bench longest.</p><h3>What really happens</h3><p>The bench is the buffered channel. A plain send waits. A send inside a <code>select</code> with <code>default</code> gives up at once and returns an error. To drop the oldest, take one value out yourself and then try again.</p><h3>Why it matters</h3><p>Without a decision, you get one anyway: requests pile up, memory grows, and in the end everything is slow for everybody. Saying no early keeps a service alive.</p></div><figure class="fig"><div class="dia" data-dia="backpressure"></div><figcaption>Same situation, three different losers.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Backpressure</dt><dd>A slow part makes the faster part before it slow down.</dd></div><div><dt>Load shedding</dt><dd>Turning away some work so that the rest is still done well.</dd></div><div><dt>Burst</dt><dd>Many jobs in a short time, followed by a quiet phase.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="backpressure"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">var</i> ErrFull = errors.<i class="f">New</i>(<i class="s">"queue full"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// WAIT: the producer slows down</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">SubmitWait</i>(ctx context.Context, j Job) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> queue &lt;- j:
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// REJECT: the caller hears "no" at once</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TrySubmit</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> queue &lt;- j:
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">    <i class="k">return</i> ErrFull
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// DROP OLDEST: newest data wins (one producer)</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">SubmitLatest</i>(j Job) {
+</span><span class="ln">  <i class="k">for</i> <i class="f">TrySubmit</i>(j) != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-queue: <i class="c">// throw the oldest away</i>
+</span><span class="ln">    <i class="k">default</i>:
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>Keep the queue short. If a job waits 30 seconds in a queue, the user who asked for it has probably left.</li><li>Count rejected jobs and show the number on a dashboard. A rejection nobody sees looks like a bug to the customer.</li><li><code>SubmitLatest</code> is written for one producer. With several, they could take each other’s fresh jobs out again.</li></ul></div></section><section class="topic" id="retry"><div class="hd"><h2>Failed jobs wait longer each time</h2><p class="lead">Many failures go away by themselves. The skill is in when to try again, and when to stop.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You call a friend and the line is busy. You do not press redial every second. You try after a minute, then after five, then after an hour. If it still does not work, you write it on a list and deal with it another way.</p><h3>What really happens</h3><p>After each failure the wait doubles: 1, 2, 4 seconds. A random part, called jitter, moves each wait a little, so that many clients do not come back at the same moment. After the last try, the job goes to a separate list.</p><h3>Why it matters</h3><p>Networks drop packets and services restart. Without retries your users see errors that would have been gone a second later. With careless retries you knock over a service that was just getting up.</p></div><figure class="fig"><div class="dia" data-dia="retry"></div><figcaption>Only the left side deserves a retry.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Exponential backoff</dt><dd>Each wait is twice as long as the one before.</dd></div><div><dt>Jitter</dt><dd>A random part in the waiting time, so that clients do not act in step.</dd></div><div><dt>Dead letter queue</dt><dd>A separate place for jobs that failed for good, so that a person can look at them.</dd></div><div><dt>Idempotent</dt><dd>Doing it twice has the same effect as doing it once.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="retry"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">Retry</i>(ctx context.Context, max <i class="y">int</i>,
+</span><span class="ln">  base time.Duration,
+</span><span class="ln">  do <i class="k">func</i>(context.Context) <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">for</i> n := <i class="n">0</i>; ; n++ {
+</span><span class="ln">    err := <i class="f">do</i>(ctx)
+</span><span class="ln">    <i class="k">if</i> err == <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> errors.<i class="f">Is</i>(err, ErrBadInput) {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// will never work: give up now</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> n == max {
+</span><span class="ln">      <i class="k">return</i> fmt.<i class="f">Errorf</i>(<i class="s">"gave up: %w"</i>, err)
+</span><span class="ln">    }
+</span><span class="ln">    wait := base &lt;&lt; n <i class="c">// 1s, 2s, 4s, ...</i>
+</span><span class="ln">    wait = wait/<i class="n">2</i> + rand.<i class="f">N</i>(wait/<i class="n">2</i>) <i class="c">// jitter</i>
+</span><span class="ln"> 
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(wait):
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> ctx.<i class="f">Err</i>() <i class="c">// do not sleep on</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Only retry what is safe to repeat.</b> A timeout does not tell you whether the payment went through. Send a unique key with it, so the other side can recognise the second try.</li><li>Do not sleep inside the worker. In a pool, put the job aside and let the worker take the next one. The <a href="#jobqueue">job queue</a> below does it that way.</li><li>Retry in one layer only. Three layers with three tries each make 27 calls out of one.</li></ul></div></section><section class="topic" id="ordered"><div class="hd"><h2>Finish in any order, keep the order of the input</h2><p class="lead">Workers finish when they finish. If the caller expects result 0 for input 0, give each result a fixed place.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A teacher gives thirty exam papers to three helpers. They finish in any order. But each paper has a roll number, and there is a shelf with thirty numbered places. In the end the shelf is in perfect order, and nobody had to sort anything.</p><h3>What really happens</h3><p>The shelf is a slice made at full size before the work starts. The channel hands out positions, not values. A worker reads <code>in[i]</code> and writes <code>out[i]</code>. No other goroutine touches that place.</p><h3>Why it matters</h3><p>Resizing images for a page, loading ten products for a list, calling an API for each row of a file: the work should run in parallel, but the answer must match the question.</p></div><figure class="fig"><div class="dia" data-dia="ordered"></div><figcaption>The place is decided before the work begins.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Index</dt><dd>The position of a value in a list, counted from 0.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="ordered"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> Map[T, R <i class="y">any</i>](in []T, workers <i class="y">int</i>,
+</span><span class="ln">  f <i class="k">func</i>(T) R) []R {
+</span><span class="ln"> 
+</span><span class="ln">  out := <i class="y">make</i>([]R, <i class="y">len</i>(in)) <i class="c">// one slot per input</i>
+</span><span class="ln">  next := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)    <i class="c">// carries positions</i>
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> workers {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> i := <i class="k">range</i> next {
+</span><span class="ln">        out[i] = <i class="f">f</i>(in[i]) <i class="c">// only I touch slot i</i>
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> in {
+</span><span class="ln">    next &lt;- i
+</span><span class="ln">  }
+</span><span class="ln">  <i class="y">close</i>(next)
+</span><span class="ln">  wg.<i class="f">Wait</i>() <i class="c">// after this, reading out is safe</i>
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>Different elements of one slice are different memory, so this is not a data race. <code>append</code> from several goroutines is one.</li><li>With errors, use <code>errgroup</code> with <code>SetLimit</code> and the same <code>out[i]</code> idea.</li><li>For an endless stream there is no full list. Then number the values and let the reader hold back those that come too early.</li></ul></div></section><section class="topic" id="keyed"><div class="hd"><h2>Same user, same worker, same order</h2><p class="lead">With a shared queue, two events of one user can be handled at the same time. Lanes prevent that and still run in parallel.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A bank with three counters, where your account number decides the counter. You always stand in the same line, so your deposit is booked before your withdrawal. Customers in the other lines do not have to wait for you.</p><h3>What really happens</h3><p>Each worker has its own queue. A hash turns the user name into a number, and the rest after dividing by the number of lanes is the lane. The same name always gives the same lane, and one worker handles that lane from front to back.</p><h3>Why it matters</h3><p>Order created, order paid, order shipped: in the wrong order these make no sense. Kafka partitions work in exactly this way, so this is also a common interview topic.</p></div><figure class="fig"><div class="dia" data-dia="keyed"></div><figcaption>Above, A2 overtakes A1. Below, it cannot.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Hash</dt><dd>A calculation that turns any text into a number, always the same one for the same text.</dd></div><div><dt>Modulo (%)</dt><dd>What is left after dividing. It turns a big number into 0, 1 or 2.</dd></div><div><dt>Hot key</dt><dd>One user or product with far more events than the others.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="keyed"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Lanes <i class="k">struct</i> {
+</span><span class="ln">  ch []<i class="k">chan</i> Event <i class="c">// one queue per worker</i>
+</span><span class="ln">  wg sync.WaitGroup
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewLanes</i>(n <i class="y">int</i>, handle <i class="k">func</i>(Event)) *Lanes {
+</span><span class="ln">  l := &amp;Lanes{ch: <i class="y">make</i>([]<i class="k">chan</i> Event, n)}
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> l.ch {
+</span><span class="ln">    l.ch[i] = <i class="y">make</i>(<i class="k">chan</i> Event, <i class="n">100</i>)
+</span><span class="ln">    l.wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> e := <i class="k">range</i> l.ch[i] {
+</span><span class="ln">        <i class="f">handle</i>(e)
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> l
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Lanes) <i class="f">Submit</i>(e Event) {
+</span><span class="ln">  h := fnv.<i class="f">New32a</i>()
+</span><span class="ln">  h.<i class="f">Write</i>([]<i class="y">byte</i>(e.User))
+</span><span class="ln">  <i class="c">// same user, same number, same lane</i>
+</span><span class="ln">  l.ch[h.<i class="f">Sum32</i>()%<i class="f">uint32</i>(<i class="y">len</i>(l.ch))] &lt;- e
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>Changing the number of lanes moves users to other lanes. Do it only when the queues are empty, or two workers may hold events of one user.</li><li>Inside a lane you need no mutex for data that belongs to one user, because only one goroutine touches it.</li><li>The lanes in the animation are the real results of this hash for these four names in lower case.</li></ul></div></section><section class="topic" id="batch"><div class="hd"><h2>Collect first, then send together</h2><p class="lead">Send when the batch is full, or when the oldest row has waited long enough. You need both rules.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shared auto at the station. It leaves when all seats are taken. But if only two people are sitting in it, the driver does not wait all night: after ten minutes he goes anyway.</p><h3>What really happens</h3><p>The seats are the buffer, and the driver’s watch is a timer that starts with the first row. A <code>select</code> waits for whichever comes first: another row, or the timer. After sending, the buffer is empty and the timer is off.</p><h3>Why it matters</h3><p>A database can store a hundred rows in one trip almost as fast as one. Logs, metrics, click events and e-mails are nearly always written like this.</p></div><figure class="fig"><div class="dia" data-dia="batch"></div><figcaption>Orange is the same every time, so pay it once.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Flush</dt><dd>Send what is in the buffer and start with an empty one.</dd></div><div><dt>Round trip</dt><dd>The way of a message to another machine and back.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="batch"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">Batch</i>(in &lt;-<i class="k">chan</i> Row, max <i class="y">int</i>,
+</span><span class="ln">  wait time.Duration, flush <i class="k">func</i>([]Row)) {
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">var</i> buf []Row
+</span><span class="ln">  <i class="k">var</i> timer &lt;-<i class="k">chan</i> time.Time <i class="c">// nil = switched off</i>
+</span><span class="ln"> 
+</span><span class="ln">  send := <i class="k">func</i>() {
+</span><span class="ln">    <i class="k">if</i> <i class="y">len</i>(buf) &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="f">flush</i>(buf)
+</span><span class="ln">    }
+</span><span class="ln">    buf, timer = <i class="y">nil</i>, <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> r, ok := &lt;-in:
+</span><span class="ln">      <i class="k">if</i> !ok {
+</span><span class="ln">        <i class="f">send</i>() <i class="c">// the last few rows</i>
+</span><span class="ln">        <i class="k">return</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> <i class="y">len</i>(buf) == <i class="n">0</i> {
+</span><span class="ln">        timer = time.<i class="f">After</i>(wait)
+</span><span class="ln">      }
+</span><span class="ln">      buf = <i class="y">append</i>(buf, r)
+</span><span class="ln">      <i class="k">if</i> <i class="y">len</i>(buf) == max {
+</span><span class="ln">        <i class="f">send</i>() <i class="c">// full</i>
+</span><span class="ln">      }
+</span><span class="ln">    <i class="k">case</i> &lt;-timer:
+</span><span class="ln">      <i class="f">send</i>() <i class="c">// waited long enough</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>A <b>nil channel</b> is never ready. Setting <code>timer = nil</code> is how the timer case is switched off.</li><li>If the program crashes, rows in the buffer are gone. For data you cannot lose, confirm to the sender only after the flush.</li><li>If <code>flush</code> is slow, nobody reads <code>in</code> in the meantime. That is backpressure, and usually what you want.</li></ul></div></section><section class="topic" id="autoscale"><div class="hd"><h2>A pool that grows with the work and shrinks again</h2><p class="lead">Start workers only when they are needed, never more than a limit, and let them go when it is quiet.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A caterer with a list of four helpers. For a small order, one comes. For a wedding, all four come, and if that is not enough, the guests wait a little. When there is nothing to do for a while, the helpers go home one after another.</p><h3>What really happens</h3><p><code>Submit</code> first asks whether a worker is free. If not, it starts a new one, as long as a slot is left. If all slots are taken, it waits. A worker that gets no job for a while returns and gives its slot back.</p><h3>Why it matters</h3><p>Goroutines are cheap, but what they hold often is not: a database connection, a big buffer, an open file. For most services a fixed pool is simpler and good enough. Use this one when load changes a lot.</p></div><figure class="fig"><div class="dia" data-dia="autoscale"></div><figcaption>The yellow line follows the blue one, up to the limit.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Idle time</dt><dd>How long a worker waits for a new job before it returns.</dd></div><div><dt>Slot</dt><dd>The permission for one worker to exist. Here, a place in a buffered channel.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="autoscale"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Pool <i class="k">struct</i> {
+</span><span class="ln">  jobs  <i class="k">chan</i> <i class="k">func</i>()   <i class="c">// unbuffered: a handshake</i>
+</span><span class="ln">  slots <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// capacity = most workers</i>
+</span><span class="ln">  idle  time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">Submit</i>(job <i class="k">func</i>()) {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> p.jobs &lt;- job: <i class="c">// someone is free</i>
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> p.slots &lt;- <i class="k">struct</i>{}{}: <i class="c">// room for one more</i>
+</span><span class="ln">    <i class="k">go</i> p.<i class="f">worker</i>(job)
+</span><span class="ln">  <i class="k">case</i> p.jobs &lt;- job: <i class="c">// at the limit: wait</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">worker</i>(job <i class="k">func</i>()) {
+</span><span class="ln">  <i class="k">defer</i> <i class="k">func</i>() { &lt;-p.slots }()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="f">job</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> job = &lt;-p.jobs:
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(p.idle):
+</span><span class="ln">      <i class="k">return</i> <i class="c">// nothing to do: go home</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>The jobs channel is <b>unbuffered</b> on purpose. A send only succeeds if a worker is waiting right now, which is exactly the question "is someone free?".</li><li><code>defer</code> returns the slot even if a job panics, although the panic still ends the program unless it is recovered.</li></ul></div></section><section class="topic plain" id="poolvariants"><h2>Which kind of pool do I need?</h2><ul class="hb"><li><b>A list with a known end</b><span>plain pool, or <code>errgroup</code> with <code>SetLimit</code></span></li><li><b>The answer must match the input</b><span>write to <a href="#ordered"><code>out[i]</code></a></span></li><li><b>Events of one user must stay in order</b><span><a href="#keyed">one lane per key</a></span></li><li><b>Many tiny writes</b><span><a href="#batch">batcher</a> in front of the database</span></li><li><b>Quiet nights and wild Mondays</b><span><a href="#autoscale">growing pool</a></span></li><li><b>Some jobs are more urgent</b><span>two channels, see below</span></li><li><b>Jobs may fail and must not get lost</b><span>the <a href="#jobqueue">job queue</a> at the end of this page</span></li></ul><h3 class="sub">Urgent jobs first</h3><p class="lead">A <code>select</code> with two ready channels picks at random, so it cannot express "urgent first". Ask twice instead: first only for urgent jobs, then for any.</p><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// next prefers urgent jobs, but never sits idle</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">next</i>(urgent, normal &lt;-<i class="k">chan</i> Job) Job {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> j := &lt;-urgent: <i class="c">// look here first</i>
+</span><span class="ln">    <i class="k">return</i> j
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">select</i> { <i class="c">// nothing urgent: take what comes</i>
+</span><span class="ln">  <i class="k">case</i> j := &lt;-urgent:
+</span><span class="ln">    <i class="k">return</i> j
+</span><span class="ln">  <i class="k">case</i> j := &lt;-normal:
+</span><span class="ln">    <i class="k">return</i> j
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div><p class="tip">If urgent jobs never stop coming, normal ones never get a turn. Give a small share of the workers to normal jobs only, and that cannot happen.</p></section><header class="chap"><h2 class="ct">When it goes wrong</h2><p>The classic bugs, what they look like from inside, and how to find them.</p></header><section class="topic" id="deadlock"><div class="hd"><h2>Deadlock: each waits for the other</h2><p class="lead">Two goroutines hold one lock each and want the one the other has. Nobody can move.</p></div>
+<div class="grid"><div class="player" data-scene="deadlock"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Account <i class="k">struct</i> {
+</span><span class="ln">  mu  sync.Mutex
+</span><span class="ln">  bal <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">transfer</i>(from, to *Account, amt <i class="y">int</i>) {
+</span><span class="ln">  from.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> from.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  to.mu.<i class="f">Lock</i>() <i class="c">// may wait forever</i>
+</span><span class="ln">  <i class="k">defer</i> to.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  from.bal -= amt
+</span><span class="ln">  to.bal += amt
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// go transfer(a, b, 10) locks a, then b</i>
+</span><span class="ln"><i class="c">// go transfer(b, a, 20) locks b, then a</i>
+</span></pre></div></div></div>
+<div class="more wide"><ul class="pts"><li>It needs unlucky timing, so it can pass every test and then freeze production under load.</li><li>If you cannot fix the order, protect both with one bigger lock. Simple and slower is better than stuck.</li></ul><div class="sd"><h3>A deadlock needs all four of these</h3><ol class="ord"><li><b>Exclusive use</b><span>only one goroutine can hold the lock.</span></li><li><b>Hold and wait</b><span>keep one lock while asking for another.</span></li><li><b>No taking away</b><span>nobody can force a lock to be released.</span></li><li><b>A circle</b><span>G1 waits for G2, and G2 waits for G1.</span></li></ol><p class="note">Break any single one and the deadlock is impossible. A fixed lock order breaks the circle.</p></div></div></section><section class="topic" id="asleep"><div class="hd"><h2>The deadlock Go can see, and the one it can’t</h2><p class="lead">The runtime stops your program if every goroutine is blocked. It does not notice when only some are.</p></div>
+<div class="grid"><div class="player" data-scene="asleep"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">main</i>() {
+</span><span class="ln">  ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  ch &lt;- <i class="n">1</i> <i class="c">// nobody can ever receive</i>
+</span><span class="ln">  fmt.<i class="f">Println</i>(&lt;-ch)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// fatal error: all goroutines are asleep</i>
+</span><span class="ln"><i class="c">//   - deadlock!</i>
+</span><span class="ln"><i class="c">// goroutine 1 [chan send]:</i>
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>Usual causes:</b> sending with no receiver, <code>range</code> over a channel nobody closes, <code>wg.Wait</code> with a missing Done.</li><li>For a hanging service, open <code>/debug/pprof/goroutine?debug=2</code> or send SIGQUIT. Many goroutines on the same line, waiting for minutes, is your answer.</li></ul></div></section><section class="topic" id="leak"><div class="hd"><h2>Goroutines that never go home</h2><p class="lead">A goroutine that waits for something that will never come stays in memory until the process ends.</p></div>
+<div class="grid"><div class="player" data-scene="leak"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">search</i>(ctx context.Context) (<i class="y">string</i>, <i class="y">error</i>) {
+</span><span class="ln">  ch := <i class="y">make</i>(<i class="k">chan</i> <i class="y">string</i>) <i class="c">// bug: use 1</i>
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">    ch &lt;- <i class="f">slowQuery</i>() <i class="c">// stuck forever if</i>
+</span><span class="ln">  }() <i class="c">//                   we already left</i>
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> r := &lt;-ch:
+</span><span class="ln">    <i class="k">return</i> r, <i class="y">nil</i>
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> <i class="s">""</i>, ctx.<i class="f">Err</i>() <i class="c">// nobody reads ch</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li><b>Before you write <code>go</code>, know how it will end.</b> That one habit prevents most leaks.</li><li><b>New in Go 1.27:</b> the <code>goroutineleak</code> profile, at <code>/debug/pprof/goroutineleak</code>. It uses the garbage collector to find goroutines blocked on something nobody can reach any more.</li><li>Watch <code>runtime.NumGoroutine()</code> on a dashboard. A line that only climbs is a leak.</li></ul></div></section><section class="topic" id="livelock"><div class="hd"><h2>Livelock: busy, but going nowhere</h2><p class="lead">Unlike a deadlock, everyone is active. They keep reacting to each other and no one finishes.</p></div>
+<div class="grid"><div class="player" data-scene="livelock"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">polite</i>(mine, other *sync.Mutex) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    mine.<i class="f">Lock</i>()
+</span><span class="ln">    <i class="k">if</i> other.<i class="f">TryLock</i>() {
+</span><span class="ln">      <i class="k">break</i> <i class="c">// got both</i>
+</span><span class="ln">    }
+</span><span class="ln">    mine.<i class="f">Unlock</i>() <i class="c">// step back, retry</i>
+</span><span class="ln">    time.<i class="f">Sleep</i>(time.Millisecond)
+</span><span class="ln">    <i class="c">// both retry in lockstep. Fix: sleep</i>
+</span><span class="ln">    <i class="c">// a random time, or lock in order</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">work</i>()
+</span><span class="ln">  other.<i class="f">Unlock</i>()
+</span><span class="ln">  mine.<i class="f">Unlock</i>()
+</span><span class="ln">}
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>You see the same thing between services: clients that all retry after exactly one second hit the server in waves. Random jitter fixes both.</li><li>It is harder to spot than a deadlock, because CPU use looks normal or high.</li></ul></div></section><section class="topic" id="starvation"><div class="hd"><h2>Starvation: always the next in line</h2><p class="lead">One goroutine never gets its turn, because others keep getting there first. Go’s mutex has a built-in defence.</p></div>
+<div class="grid"><div class="player" data-scene="starvation"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">go</i> <i class="k">func</i>() { <i class="c">// greedy</i>
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    mu.<i class="f">Lock</i>()
+</span><span class="ln">    <i class="f">longWork</i>()
+</span><span class="ln">    mu.<i class="f">Unlock</i>() <i class="c">// and grabs it right back</i>
+</span><span class="ln">  }
+</span><span class="ln">}()
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">go</i> <i class="k">func</i>() { <i class="c">// patient</i>
+</span><span class="ln">  mu.<i class="f">Lock</i>() <i class="c">// waits over 1 ms:</i>
+</span><span class="ln">  <i class="c">// mutex enters starvation mode and</i>
+</span><span class="ln">  <i class="c">// hands the lock straight to it</i>
+</span><span class="ln">  mu.<i class="f">Unlock</i>()
+</span><span class="ln">}()
+</span></pre></div></div></div>
+<div class="more"><ul class="pts"><li>The 1 ms limit comes straight from Go’s source (<code>starvationThresholdNs = 1e6</code>).</li><li>The best fix is still in your code: hold locks for a short time, and do the slow work outside.</li></ul></div></section><section class="topic plain" id="tools"><h2>Tools that find these bugs for you</h2><ul class="hb tools"><li><b><code>go test -race ./...</code></b><span>Finds data races. Run it in CI. The program gets several times slower and uses more memory, so it is for tests, not production.</span></li><li><b><code>go vet ./...</code></b><span>Finds copied locks, a lost <code>cancel</code> and wrong WaitGroup use, without running anything.</span></li><li><b><code>/debug/pprof/goroutine?debug=2</code></b><span>Every goroutine with its state and how long it has waited. First stop for a hanging service.</span></li><li><b><code>/debug/pprof/goroutineleak</code></b><span>Only the leaked ones. Go 1.27 and later.</span></li><li><b><code>go tool trace</code></b><span>A timeline of Ps and goroutines. Like the animations here, but of your own program.</span></li><li><b><code>GODEBUG=schedtrace=1000</code></b><span>Prints queue lengths, idle Ps and thread counts every second.</span></li><li><b><code>testing/synctest</code></b><span>Tests concurrent code with a fake clock, so a 30-second timeout is tested instantly. Go 1.25 and later.</span></li></ul></section><header class="chap"><h2 class="ct">Classic examples</h2><p>Small programs that interviewers like to ask for. Each one is built from the parts you already know.</p></header><section class="topic" id="lru"><div class="hd"><h2>LRU cache: throw out what was unused the longest</h2><p class="lead">LRU means least recently used. The cache has a fixed size, and when it is full, the entry nobody has touched for the longest time goes.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A small kitchen shelf with room for a few spice jars. Whatever you use goes back to the front. New jars also go to the front, and everything else moves back. When the shelf is full, the jar at the very back has to go. You did not use it for ages.</p><h3>What really happens</h3><p>The shelf is a linked list: front means used last. To avoid searching the shelf, a map stores for every key where its entry is. <code>Get</code> looks in the map and moves the entry to the front. <code>Put</code> adds at the front and, if the cache is full, removes the last entry from the list <b>and</b> the map.</p><h3>Why it matters</h3><p>Memory is limited, and people mostly ask for the same few things again. Databases, browsers and CPUs use this idea or a close relative. It is also one of the most asked interview problems (LeetCode 146).</p></div><figure class="fig"><div class="dia" data-dia="lru"></div><figcaption>Neither part can do the job alone.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Eviction</dt><dd>Removing an entry to make room for a new one.</dd></div><div><dt>Doubly linked list</dt><dd>Every entry knows the one before and the one after it, so it can be taken out without searching.</dd></div><div><dt>O(1)</dt><dd>Takes the same time, however many entries there are.</dd></div><div><dt>Hit and miss</dt><dd>The key was in the cache, or it was not.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lru"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> entry[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  key K
+</span><span class="ln">  val V
+</span><span class="ln">}
+</span><span class="ln"><i class="k">type</i> LRU[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  <i class="y">cap</i>   <i class="y">int</i>
+</span><span class="ln">  order *list.List <i class="c">// front = used last</i>
+</span><span class="ln">  items <i class="k">map</i>[K]*list.Element
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Get</i>(k K) (v V, ok <i class="y">bool</i>) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  e, ok := c.items[k]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> v, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.order.<i class="f">MoveToFront</i>(e)
+</span><span class="ln">  <i class="k">return</i> e.Value.(*entry[K, V]).val, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Put</i>(k K, v V) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> e, ok := c.items[k]; ok {
+</span><span class="ln">    e.Value.(*entry[K, V]).val = v
+</span><span class="ln">    c.order.<i class="f">MoveToFront</i>(e)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> c.order.<i class="f">Len</i>() == c.<i class="y">cap</i> { <i class="c">// full: drop the last</i>
+</span><span class="ln">    old := c.order.<i class="f">Remove</i>(c.order.<i class="f">Back</i>())
+</span><span class="ln">    <i class="f">delete</i>(c.items, old.(*entry[K, V]).key)
+</span><span class="ln">  }
+</span><span class="ln">  c.items[k] = c.order.<i class="f">PushFront</i>(&amp;entry[K, V]{k, v})
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The trap:</b> <code>Get</code> needs the full <code>Lock</code>, not <code>RLock</code>. It moves the entry, so it writes.</li><li>Why does the entry store its key as well? When the last entry is removed from the list, you need the key to delete it from the map too.</li><li>A cache that expires entries by age as well (TTL) stores a time with each entry and treats an old one as a miss.</li><li>If many goroutines miss the same key at once, put <a href="#singleflight">singleflight</a> in front of the database call.</li></ul></div></section><section class="topic plain" id="lrulist"><h2>The same cache without container/list</h2><p class="lead">Interviewers often ask you to build the list yourself. This version passes the example of LeetCode 146.</p><div style="margin-top:20px"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> node <i class="k">struct</i> {
+</span><span class="ln">  key, val   <i class="y">int</i>
+</span><span class="ln">  prev, next *node
+</span><span class="ln">}
+</span><span class="ln"><i class="k">type</i> LRU <i class="k">struct</i> {
+</span><span class="ln">  <i class="y">cap</i>        <i class="y">int</i>
+</span><span class="ln">  items      <i class="k">map</i>[<i class="y">int</i>]*node
+</span><span class="ln">  head, tail *node <i class="c">// two dummies, never removed</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">New</i>(<i class="y">cap</i> <i class="y">int</i>) *LRU {
+</span><span class="ln">  h, t := &amp;node{}, &amp;node{}
+</span><span class="ln">  h.next, t.prev = t, h
+</span><span class="ln">  <i class="k">return</i> &amp;LRU{<i class="y">cap</i>, <i class="k">map</i>[<i class="y">int</i>]*node{}, h, t}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">unlink</i>(n *node) {
+</span><span class="ln">  n.prev.next, n.next.prev = n.next, n.prev
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU) <i class="f">toFront</i>(n *node) {
+</span><span class="ln">  n.prev, n.next = c.head, c.head.next
+</span><span class="ln">  n.prev.next, n.next.prev = n, n
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU) <i class="f">Get</i>(k <i class="y">int</i>) <i class="y">int</i> {
+</span><span class="ln">  n, ok := c.items[k]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> -<i class="n">1</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">unlink</i>(n)
+</span><span class="ln">  c.<i class="f">toFront</i>(n)
+</span><span class="ln">  <i class="k">return</i> n.val
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU) <i class="f">Put</i>(k, v <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">if</i> n, ok := c.items[k]; ok {
+</span><span class="ln">    n.val = v
+</span><span class="ln">    <i class="f">unlink</i>(n)
+</span><span class="ln">    c.<i class="f">toFront</i>(n)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(c.items) == c.<i class="y">cap</i> {
+</span><span class="ln">    old := c.tail.prev
+</span><span class="ln">    <i class="f">unlink</i>(old)
+</span><span class="ln">    <i class="y">delete</i>(c.items, old.key)
+</span><span class="ln">  }
+</span><span class="ln">  n := &amp;node{key: k, val: v}
+</span><span class="ln">  c.items[k] = n
+</span><span class="ln">  c.<i class="f">toFront</i>(n)
+</span><span class="ln">}
+</span></pre></div></div><ul class="hb"><li><b>Two dummy nodes</b><span><code>head</code> and <code>tail</code> are always there. So every real node has a neighbour on both sides, and there is no special case for the first or the last one.</span></li><li><b>unlink and toFront</b><span>All of the pointer work is in these two small functions. Write them first, and the rest is easy.</span></li><li><b>Not safe for goroutines</b><span>This version has no lock. Say so in the interview, then add the mutex as in the version above.</span></li></ul></section><section class="topic" id="shardmap"><div class="hd"><h2>Split the map, split the waiting</h2><p class="lead">One lock around one big map means one goroutine at a time. Cut the map into parts with a lock each, and most of them never meet.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A supermarket with one open checkout: everybody stands in the same line, even with a single bottle of water. Open four checkouts and the line is four times shorter. The cashiers do not work any faster. There is just less waiting.</p><h3>What really happens</h3><p>Each checkout is a shard: a small map with its own lock. A hash of the key says which one to use, so a key can always be found again. Two goroutines only wait for each other if their keys are in the same shard.</p><h3>Why it matters</h3><p>On a server with many cores, a single busy lock can become the slowest part of the whole program. Caches and in-memory stores commonly solve it like this.</p></div><figure class="fig"><div class="dia" data-dia="shardmap"></div><figcaption>Eight customers in both pictures.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Shard</dt><dd>One part of data that was split up.</dd></div><div><dt>Lock contention</dt><dd>Goroutines waiting because they want the same lock.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="shardmap"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">const</i> shards = <i class="n">16</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> shard[V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  mu sync.RWMutex
+</span><span class="ln">  m  <i class="k">map</i>[<i class="y">string</i>]V
+</span><span class="ln">}
+</span><span class="ln"><i class="k">type</i> Map[V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  seed maphash.Seed
+</span><span class="ln">  s    [shards]shard[V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> NewMap[V <i class="y">any</i>]() *Map[V] {
+</span><span class="ln">  m := &amp;Map[V]{seed: maphash.<i class="f">MakeSeed</i>()}
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> m.s {
+</span><span class="ln">    m.s[i].m = <i class="k">map</i>[<i class="y">string</i>]V{}
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> m
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (m *Map[V]) <i class="f">at</i>(k <i class="y">string</i>) *shard[V] {
+</span><span class="ln">  <i class="k">return</i> &amp;m.s[maphash.<i class="f">String</i>(m.seed, k)%shards]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (m *Map[V]) <i class="f">Set</i>(k <i class="y">string</i>, v V) {
+</span><span class="ln">  s := m.<i class="f">at</i>(k)
+</span><span class="ln">  s.mu.<i class="f">Lock</i>() <i class="c">// locks 1 shard of 16</i>
+</span><span class="ln">  s.m[k] = v
+</span><span class="ln">  s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>In a small write test for this page, one lock took about 330 ns per write and 16 shards about 110 ns. That was on only 2 cores, and the runs varied a lot.</li><li>Return the shard as a <b>pointer</b>. A copy would copy the lock, and then it protects nothing. <code>go vet</code> finds this.</li><li>Try the simple map with a mutex first. Also look at <code>sync.Map</code>, which since Go 1.24 is itself built from many small parts.</li></ul></div></section><section class="topic" id="pubsub"><div class="hd"><h2>One message, many listeners</h2><p class="lead">A worker pool gives each job to one worker. A broker gives each event to everyone who asked for it.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A newspaper. The printer does not know the readers. Everyone who has a subscription gets their own copy in their own letterbox. If your letterbox is full because you are on holiday, today’s paper does not fit. The neighbours still get theirs.</p><h3>What really happens</h3><p>Each subscriber gets its own channel, the letterbox. <code>Publish</code> goes through all channels and puts a copy into each. If one is full, <code>default</code> skips it. To unsubscribe, the channel is removed and closed under the lock.</p><h3>Why it matters</h3><p>An order comes in, and mail, search and reports all want to know. With a broker, the order code does not have to change when a fourth listener is added. Chat rooms and live updates over WebSocket work the same way.</p></div><figure class="fig"><div class="dia" data-dia="pubsub"></div><figcaption>The arrows look alike. What travels along them does not.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Publish / subscribe</dt><dd>Senders and receivers do not know each other, only the broker.</dd></div><div><dt>Broker</dt><dd>The part in the middle that passes messages on.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="pubsub"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Broker[T <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  mu   sync.RWMutex
+</span><span class="ln">  subs <i class="k">map</i>[<i class="k">chan</i> T]<i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *Broker[T]) <i class="f">Subscribe</i>(buf <i class="y">int</i>) (&lt;-<i class="k">chan</i> T, <i class="k">func</i>()) {
+</span><span class="ln">  ch := <i class="y">make</i>(<i class="k">chan</i> T, buf)
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  b.subs[ch] = <i class="y">true</i>
+</span><span class="ln">  b.mu.<i class="f">Unlock</i>()
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">return</i> ch, sync.<i class="f">OnceFunc</i>(<i class="k">func</i>() {
+</span><span class="ln">    b.mu.<i class="f">Lock</i>() <i class="c">// no Publish is running now</i>
+</span><span class="ln">    <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="f">delete</i>(b.subs, ch)
+</span><span class="ln">    <i class="y">close</i>(ch) <i class="c">// ends the reader's range</i>
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *Broker[T]) <i class="f">Publish</i>(v T) {
+</span><span class="ln">  b.mu.<i class="f">RLock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">RUnlock</i>()
+</span><span class="ln">  <i class="k">for</i> ch := <i class="k">range</i> b.subs {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> ch &lt;- v:
+</span><span class="ln">    <i class="k">default</i>: <i class="c">// buffer full: it misses v</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>Closing a channel while someone sends to it panics. Here it cannot happen: sending needs the read lock, closing needs the write lock.</li><li>Decide what a slow subscriber means for you: skip messages as here, or disconnect it, as many chat servers do.</li><li>This works inside one process. Between servers you need Redis, NATS or Kafka.</li></ul></div></section><section class="topic" id="turns"><div class="hd"><h2>Goroutines that take turns</h2><p class="lead">"Print odd and even numbers from two goroutines, in order." A favourite warm-up question, and it works for any number of goroutines.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Children in a circle play a counting game with a ball. Only the child holding the ball may speak. It says its number and passes the ball to the next one. Nobody has to be told when it is their turn: they see it when the ball arrives.</p><h3>What really happens</h3><p>The ball is the number, and between every two neighbours there is a channel. A goroutine waits on its own channel, prints, adds one, and sends to the next. There is only one number, so only one goroutine can be active.</p><h3>Why it matters</h3><p>The puzzle checks whether you can control order without <code>time.Sleep</code>. In real code the same idea passes on ownership: whoever holds the value may work with it.</p></div><figure class="fig"><div class="dia" data-dia="turns"></div><figcaption>Read it from left to right: the yellow block jumps from lane to lane.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Unbuffered channel</dt><dd>A send waits until the other side receives. It works like handing something over.</dd></div><div><dt>Ownership</dt><dd>Only the goroutine that holds a value may use it.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="turns"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// waits for its turn, prints, passes the number on</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">player</i>(id, max <i class="y">int</i>,
+</span><span class="ln">  in &lt;-<i class="k">chan</i> <i class="y">int</i>, out <i class="k">chan</i>&lt;- <i class="y">int</i>) {
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">defer</i> <i class="y">close</i>(out) <i class="c">// tells the next one to stop</i>
+</span><span class="ln">  <i class="k">for</i> n := <i class="k">range</i> in {
+</span><span class="ln">    fmt.<i class="f">Printf</i>(<i class="s">"G%d prints %d\n"</i>, id, n)
+</span><span class="ln">    <i class="k">if</i> n == max {
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">    out &lt;- n + <i class="n">1</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">play</i>(players, max <i class="y">int</i>) {
+</span><span class="ln">  ring := <i class="y">make</i>([]<i class="k">chan</i> <i class="y">int</i>, players)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> ring {
+</span><span class="ln">    ring[i] = <i class="y">make</i>(<i class="k">chan</i> <i class="y">int</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> ring {
+</span><span class="ln">    next := ring[(i+<i class="n">1</i>)%players]
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { <i class="f">player</i>(i+<i class="n">1</i>, max, ring[i], next) })
+</span><span class="ln">  }
+</span><span class="ln">  ring[<i class="n">0</i>] &lt;- <i class="n">1</i> <i class="c">// the first turn</i>
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>Half of the question is the <b>end</b>. Many answers print correctly and then deadlock. Closing the next channel lets the stop travel round the ring.</li><li>A mutex alone does not solve it. It guarantees that one runs at a time, not which one.</li><li>With only one active at a time, this is slower than a simple loop. It is an exercise in order, not in speed.</li></ul></div></section><section class="topic" id="breaker"><div class="hd"><h2>Stop calling a service that is down</h2><p class="lead">A retry helps with a short hiccup. If a service is really down, more calls only make it worse for both sides.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>The fuse box at home. When something is wrong with a machine, the fuse cuts the power before the cable burns. You wait, switch it on again and watch. If it stays on, all is well. If it trips again, you wait longer.</p><h3>What really happens</h3><p>The breaker sits in front of the call and counts failures in a row. At the limit it opens and answers with an error at once, without calling. After a cool-down it lets one call through as a test. Success closes it, failure opens it again.</p><h3>Why it matters</h3><p>Without one, every request waits for a timeout of several seconds. Goroutines pile up, and one broken service pulls down the healthy ones in front of it.</p></div><figure class="fig"><div class="dia" data-dia="breaker"></div><figcaption>Calls 4 and 5 do not have to find out for themselves.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Closed</dt><dd>The normal state. As with electricity: a closed circuit lets current through.</dd></div><div><dt>Open</dt><dd>Calls are refused at once.</dd></div><div><dt>Half-open</dt><dd>One test call is allowed, to see if things are better.</dd></div><div><dt>Fail fast</dt><dd>Say no at once instead of after a long wait.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="breaker"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Breaker <i class="k">struct</i> {
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  fails <i class="y">int</i>
+</span><span class="ln">  until time.Time <i class="c">// open until then</i>
+</span><span class="ln">  limit <i class="y">int</i>
+</span><span class="ln">  cool  time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *Breaker) <i class="f">Do</i>(call <i class="k">func</i>() <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">if</i> b.fails &gt;= b.limit { <i class="c">// open</i>
+</span><span class="ln">    <i class="k">if</i> time.<i class="f">Now</i>().<i class="f">Before</i>(b.until) {
+</span><span class="ln">      b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">return</i> ErrOpen <i class="c">// fail fast, no call</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="c">// half-open: I test, the others keep waiting</i>
+</span><span class="ln">    b.until = time.<i class="f">Now</i>().<i class="f">Add</i>(b.cool)
+</span><span class="ln">  }
+</span><span class="ln">  b.mu.<i class="f">Unlock</i>()
+</span><span class="ln"> 
+</span><span class="ln">  err := <i class="f">call</i>() <i class="c">// never hold the lock here</i>
+</span><span class="ln"> 
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> err == <i class="y">nil</i> {
+</span><span class="ln">    b.fails = <i class="n">0</i> <i class="c">// closed again</i>
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  b.fails++
+</span><span class="ln">  <i class="k">if</i> b.fails &gt;= b.limit {
+</span><span class="ln">    b.until = time.<i class="f">Now</i>().<i class="f">Add</i>(b.cool)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>The lock is <b>not</b> held during the call. Otherwise the breaker itself would make all calls wait in line.</li><li>Combine it with something to show instead: yesterday’s prices from the cache, or a page without recommendations.</li><li>Do not count the caller’s own mistakes, such as a <code>400</code>, as failures of the service.</li><li>For production, look at <code>sony/gobreaker</code> before you write your own.</li></ul></div></section><section class="topic plain" id="practice"><h2>Eight more to build yourself</h2><p class="lead">No solutions here, only the parts you need. For each one, first write down how every goroutine ends.</p><ul class="hb"><li><b>Web crawler</b><span>visit each page once, at most 10 at a time. <b>You need:</b> a pool, a set with a mutex, a counter of open pages</span></li><li><b>Dining philosophers</b><span>five people, five forks, nobody starves. <b>You need:</b> a fixed <a href="#deadlock">lock order</a></span></li><li><b>Bounded blocking queue</b><span>Put waits when full, Get waits when empty. <b>You need:</b> a buffered channel, then once more with <a href="#cond">Cond</a></span></li><li><b>Cache with expiry</b><span>entries disappear after 5 minutes. <b>You need:</b> map, mutex, a time per entry, a cleaner that can be stopped</span></li><li><b>Download manager</b><span>progress, cancel, 3 files at once. <b>You need:</b> <a href="#semaphore">semaphore</a>, <a href="#context">context</a>, a progress channel</span></li><li><b>Fastest of three</b><span>ask three servers, use the first answer, cancel the rest. <b>You need:</b> a channel with room for 3, so that the slow ones do not <a href="#leak">leak</a></span></li><li><b>Scheduler</b><span>run a job at a given time, in the right order. <b>You need:</b> a heap and one timer for the next job</span></li><li><b>Merge sorted streams</b><span>k sorted channels in, one sorted channel out. <b>You need:</b> a heap and one value held from each</span></li></ul></section><header class="chap"><h2 class="ct">A full problem: the job queue</h2><p>Everything comes together: a pool, a limited queue, retries, a failed list and a clean stop.</p></header><section class="topic plain" id="problem"><h2>The task: build a job queue in Go</h2><p class="lead">Give yourself 45 minutes before you scroll on. It has to do all ten of these:</p><ol class="ord"><li><b>A fixed number of workers</b><span>five, started once</span></li><li><b>A queue with a limit</b><span>ten places</span></li><li><b>Queue full: reject</b><span>the producer never waits</span></li><li><b>Failed jobs are tried again</b><span>with a longer wait each time</span></li><li><b>At most 3 retries</b><span>so 4 tries in total</span></li><li><b>Failed for good: store it separately</b><span>with the reason</span></li><li><b>The producer keeps going</b><span>a new job every 300 ms</span></li><li><b>Workers run until they are told to stop</b><span>not one goroutine per job</span></li><li><b>No goroutine leaks</b><span>every goroutine has an end</span></li><li><b>Clean shutdown on Ctrl+C</b><span>using context, and <b>no accepted job is lost</b></span></li></ol><details><summary>Hint 1: which goroutines are there?</summary><p>One producer, five workers, and one short goroutine per sleeping retry. Write down for each one how it ends.</p></details><details><summary>Hint 2: how do you know that everything is finished?</summary><p>An empty queue is not enough. A job can be at a worker or asleep. Count jobs from "accepted" to "settled".</p></details><details><summary>Hint 3: who may close the queue?</summary><p>Whoever knows that no one will send again. With retries, that is not the producer.</p></details></section><header class="chap"><h2 class="ct">The solution</h2><p>First how it works, then the complete program, a review of a first attempt, tests and follow-up questions.</p></header><section class="topic" id="jobqueue"><div class="hd"><h2>One job queue, from Submit to done</h2><p class="lead">Follow job 2. It fails four times, and still nobody loses sight of it.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A repair shop for phones. The counter takes a phone only if there is space on the shelf. Five people repair. If a repair fails, the phone goes into a drawer with a note "try again later", and the repairer takes the next one. After four tries it goes into a box for the boss. In the evening, every ticket must match a phone: repaired, or in the box.</p><h3>What really happens</h3><p>The shelf is the queue, the drawer is a goroutine that sleeps, and the box is the failed list. The ticket book is a WaitGroup called <code>pending</code>: plus one when a job is accepted, minus one when it is done or has failed for good. There is only one function that takes one off: <code>settle</code>.</p><h3>Why it matters</h3><p>Sending e-mails, creating invoices, resizing uploads, calling a partner’s API: most backends have something like this. And "design a job queue" is a popular interview question, because every requirement hides a trap.</p></div><figure class="fig"><div class="dia" data-dia="jobqueue"></div><figcaption>If you can draw this, you can write the code.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Accepted</dt><dd>Submit returned nil. From now on you are responsible for the job.</dd></div><div><dt>Settled</dt><dd>The job is done or has failed for good. Nothing more will happen to it.</dd></div><div><dt>Invariant</dt><dd>Something that must be true at all times. Here: accepted = done + failed + still inside.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="jobqueue"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">Submit</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> p.closed {
+</span><span class="ln">    <i class="k">return</i> ErrClosed
+</span><span class="ln">  }
+</span><span class="ln">  p.pending.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> p.queue &lt;- j:
+</span><span class="ln">    p.stats.Accepted++
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">    p.pending.<i class="f">Done</i>()
+</span><span class="ln">    p.stats.Rejected++
+</span><span class="ln">    <i class="k">return</i> ErrFull
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">worker</i>() {
+</span><span class="ln">  <i class="c">// this loop ends when the queue is closed</i>
+</span><span class="ln">  <i class="k">for</i> job := <i class="k">range</i> p.queue {
+</span><span class="ln">    job.Attempt++
+</span><span class="ln">    err := p.<i class="f">try</i>(job)
+</span><span class="ln">    <i class="k">switch</i> {
+</span><span class="ln">    <i class="k">case</i> err == <i class="y">nil</i>:
+</span><span class="ln">      p.<i class="f">settle</i>(job, <i class="y">nil</i>)
+</span><span class="ln">    <i class="k">case</i> job.Attempt &gt; p.maxRetry, p.ctx.<i class="f">Err</i>() != <i class="y">nil</i>:
+</span><span class="ln">      p.<i class="f">settle</i>(job, err)
+</span><span class="ln">    <i class="k">default</i>:
+</span><span class="ln">      <i class="c">// not here: the worker stays free</i>
+</span><span class="ln">      <i class="k">go</i> p.<i class="f">retryLater</i>(job, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>The waiting happens <b>outside</b> the worker. If workers slept between tries, five failing jobs would stop the whole pool.</li><li>A retry that finds the queue full waits for a place. It was accepted before, so it must not be thrown away now.</li><li><code>try</code> in the full program turns a panic into an error. Without it, one bad job ends the whole program.</li></ul></div></section><section class="topic" id="jobload"><div class="hd"><h2>How many workers does it need?</h2><p class="lead">A simulation with the numbers from the program. Change workers and failures, and watch the queue.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A bath with the tap open and the plug out. If more flows in than can flow out, it will run over. A bigger bath only makes it take longer. Retries are water that is poured back in from below.</p><h3>What really happens</h3><p>Jobs flow in at 3.3 per second. Each needs 0.7 seconds of a worker, and with failures more than once. Multiply the three numbers and you know how many workers are busy all the time. If you have fewer, the queue grows until it is full.</p><h3>Why it matters</h3><p>The day when a partner service is slow and returns errors is the day when your pool needs <b>more</b> workers for the <b>same</b> number of jobs. Many outages start this way.</p></div><figure class="fig"><div class="dia" data-dia="jobload"></div><figcaption>Three numbers you can measure, one answer.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Little’s law</dt><dd>Things in progress = arrivals per second × time each one takes.</dd></div><div><dt>Utilisation</dt><dd>The share of time in which workers are busy. Close to 100% means long queues.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="jobload"></div><div class="rt"><h3>Workers kept busy</h3><div class="scroll"><table class=""><thead><tr><th>Failures</th><th>Tries per job</th><th>Workers needed</th></tr></thead><tbody><tr><th scope="row">0%</th><td>1.0</td><td>2.3</td></tr><tr><th scope="row">10%</th><td>1.1</td><td>2.6</td></tr><tr><th scope="row">40%</th><td>1.6</td><td>3.8</td></tr><tr><th scope="row">70%</th><td>2.5</td><td>5.9</td></tr></tbody></table></div><p class="note">For a new job every 0.3 s, 0.7 s of work and up to 4 tries. With failure rate f, tries per job = 1 + f + f² + f³.</p><h3 class="sub">So the rule is</h3><ol class="ord"><li><b>Jobs per second</b><span>count them at the busiest hour</span></li><li><b>× tries per job</b><span>more than 1 as soon as things fail</span></li><li><b>× seconds per try</b><span>use the average, and look at the slowest too</span></li><li><b>= busy workers</b><span>add some, so that bursts do not fill the queue</span></li></ol></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li>The jobs in the simulation fail by a fixed random pattern, so you see the same run each time. The three colours are the same as everywhere on this page.</li><li>Three workers are enough without failures and too few at 40%. Nothing else changed.</li><li>More workers help only if the service behind them can take the load. If it is already struggling, use a <a href="#breaker">circuit breaker</a>.</li></ul></div></section><section class="topic" id="jobstop"><div class="hd"><h2>Ctrl+C: where do the jobs go?</h2><p class="lead">Two versions of the same program get the same signal at the same moment. Switch between them.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Closing a post office. Bad: lock the door, switch off the light, go home, with a bag of letters still behind the counter. Good: lock the door for new customers, deal with every letter that was already handed in, and only then switch off the light.</p><h3>What really happens</h3><p>Senders stop first, receivers last. Three kinds of code can send into the queue: the producer, <code>Submit</code> and sleeping retries. Only when all of them are finished is it safe to close the channel. <code>pending</code> knows when that is.</p><h3>Why it matters</h3><p>Your customer got the answer "accepted". If a deploy at 3 pm loses the job, nobody sees an error. You find out a week later, when someone asks where the invoice is.</p></div><figure class="fig"><div class="dia" data-dia="jobstop"></div><figcaption>Step 3 is the one that is usually forgotten.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>SIGINT / SIGTERM</dt><dd>Signals that ask a program to stop. Ctrl+C sends the first, Kubernetes the second.</dd></div><div><dt>Grace</dt><dd>The time limit for finishing. After that the context is cancelled.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="jobstop"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">Shutdown</i>(grace time.Duration) (Stats, []Failed) {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  first := !p.closed
+</span><span class="ln">  p.closed = <i class="y">true</i> <i class="c">// 1. no new jobs</i>
+</span><span class="ln">  p.mu.<i class="f">Unlock</i>()
+</span><span class="ln"> 
+</span><span class="ln">  timer := time.<i class="f">AfterFunc</i>(grace, p.cancel) <i class="c">// 2. time limit</i>
+</span><span class="ln">  <i class="k">defer</i> timer.<i class="f">Stop</i>()
+</span><span class="ln">  p.pending.<i class="f">Wait</i>() <i class="c">// 3. every job is settled</i>
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">if</i> first {
+</span><span class="ln">    <i class="y">close</i>(p.queue) <i class="c">// 4. nobody can send any more</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.workers.<i class="f">Wait</i>() <i class="c">// 5. workers have gone home</i>
+</span><span class="ln">  p.<i class="f">cancel</i>()
+</span><span class="ln"> 
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> p.stats, p.failed
+</span><span class="ln">}
+</span></pre></div><p class="note">This is the fixed version. The first version calls <code>cancel()</code>, then <code>wg.Wait()</code>, and leaves.</p></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><code>closed</code> and <code>pending.Add(1)</code> are under the same mutex. So once the door is closed, the counter can only go down.</li><li>After the grace period the loop is the same. Jobs now fail quickly because their context is cancelled, and they are stored with that reason.</li><li>Kubernetes waits 30 seconds by default. Keep your own limit below that.</li></ul></div></section><section class="topic plain" id="fullcode"><h2>The complete program</h2><p class="lead">Only the standard library. You can copy it and run it as it is.</p><div style="margin-top:20px"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// A job queue with a fixed team, retries and a clean stop.</i>
+</span><span class="ln"><i class="k">package</i> main
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"math/rand/v2"</i>
+</span><span class="ln">  <i class="s">"os/signal"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"syscall"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Job <i class="k">struct</i> {
+</span><span class="ln">  ID      <i class="y">int</i>
+</span><span class="ln">  Payload <i class="y">string</i>
+</span><span class="ln">  Attempt <i class="y">int</i> <i class="c">// how often it has been tried</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Failed <i class="k">struct</i> {
+</span><span class="ln">  Job Job
+</span><span class="ln">  Err <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrFull   = errors.<i class="f">New</i>(<i class="s">"queue full"</i>)
+</span><span class="ln">  ErrClosed = errors.<i class="f">New</i>(<i class="s">"pool is shutting down"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Stats <i class="k">struct</i>{ Accepted, Rejected, Done, Failed <i class="y">int</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Pool <i class="k">struct</i> {
+</span><span class="ln">  queue    <i class="k">chan</i> Job
+</span><span class="ln">  do       <i class="k">func</i>(context.Context, Job) <i class="y">error</i>
+</span><span class="ln">  maxRetry <i class="y">int</i>
+</span><span class="ln">  base     time.Duration <i class="c">// first retry delay</i>
+</span><span class="ln"> 
+</span><span class="ln">  ctx     context.Context <i class="c">// cancelled = stop now</i>
+</span><span class="ln">  cancel  context.CancelFunc
+</span><span class="ln">  workers sync.WaitGroup
+</span><span class="ln">  pending sync.WaitGroup <i class="c">// accepted, not settled yet</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex <i class="c">// protects everything below</i>
+</span><span class="ln">  closed <i class="y">bool</i>
+</span><span class="ln">  failed []Failed
+</span><span class="ln">  stats  Stats
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewPool</i>(workers, queue, maxRetry <i class="y">int</i>, base time.Duration,
+</span><span class="ln">  do <i class="k">func</i>(context.Context, Job) <i class="y">error</i>) *Pool {
+</span><span class="ln"> 
+</span><span class="ln">  ctx, cancel := context.<i class="f">WithCancel</i>(context.<i class="f">Background</i>())
+</span><span class="ln">  p := &amp;Pool{queue: <i class="y">make</i>(<i class="k">chan</i> Job, queue), do: do,
+</span><span class="ln">    maxRetry: maxRetry, base: base, ctx: ctx, cancel: cancel}
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> workers {
+</span><span class="ln">    p.workers.<i class="f">Go</i>(p.worker)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> p
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Submit never waits. It says yes, "full" or "closed".</i>
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">Submit</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> p.closed {
+</span><span class="ln">    <i class="k">return</i> ErrClosed
+</span><span class="ln">  }
+</span><span class="ln">  p.pending.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> p.queue &lt;- j:
+</span><span class="ln">    p.stats.Accepted++
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">    p.pending.<i class="f">Done</i>()
+</span><span class="ln">    p.stats.Rejected++
+</span><span class="ln">    <i class="k">return</i> ErrFull
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">worker</i>() {
+</span><span class="ln">  <i class="c">// this loop ends when the queue is closed</i>
+</span><span class="ln">  <i class="k">for</i> job := <i class="k">range</i> p.queue {
+</span><span class="ln">    job.Attempt++
+</span><span class="ln">    err := p.<i class="f">try</i>(job)
+</span><span class="ln">    <i class="k">switch</i> {
+</span><span class="ln">    <i class="k">case</i> err == <i class="y">nil</i>:
+</span><span class="ln">      p.<i class="f">settle</i>(job, <i class="y">nil</i>)
+</span><span class="ln">    <i class="k">case</i> job.Attempt &gt; p.maxRetry, p.ctx.<i class="f">Err</i>() != <i class="y">nil</i>:
+</span><span class="ln">      p.<i class="f">settle</i>(job, err)
+</span><span class="ln">    <i class="k">default</i>:
+</span><span class="ln">      <i class="c">// not here: the worker stays free</i>
+</span><span class="ln">      <i class="k">go</i> p.<i class="f">retryLater</i>(job, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// try turns a panic into an error, so one bad job</i>
+</span><span class="ln"><i class="c">// cannot take the whole program down.</i>
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">try</i>(job Job) (err <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">defer</i> <i class="k">func</i>() {
+</span><span class="ln">    <i class="k">if</i> r := <i class="y">recover</i>(); r != <i class="y">nil</i> {
+</span><span class="ln">      err = fmt.<i class="f">Errorf</i>(<i class="s">"panic: %v"</i>, r)
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> p.<i class="f">do</i>(p.ctx, job)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">retryLater</i>(job Job, err <i class="y">error</i>) {
+</span><span class="ln">  d := p.base &lt;&lt; (job.Attempt - <i class="n">1</i>) <i class="c">// 1x, 2x, 4x</i>
+</span><span class="ln">  d = d/<i class="n">2</i> + rand.<i class="f">N</i>(d/<i class="n">2</i>)            <i class="c">// jitter</i>
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> &lt;-time.<i class="f">After</i>(d):
+</span><span class="ln">  <i class="k">case</i> &lt;-p.ctx.<i class="f">Done</i>():
+</span><span class="ln">    p.<i class="f">settle</i>(job, err)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> p.queue &lt;- job: <i class="c">// full? wait here, never drop</i>
+</span><span class="ln">  <i class="k">case</i> &lt;-p.ctx.<i class="f">Done</i>():
+</span><span class="ln">    p.<i class="f">settle</i>(job, err)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// settle is the only way out. Every accepted job</i>
+</span><span class="ln"><i class="c">// passes here exactly once.</i>
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">settle</i>(job Job, err <i class="y">error</i>) {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">if</i> err == <i class="y">nil</i> {
+</span><span class="ln">    p.stats.Done++
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    p.stats.Failed++
+</span><span class="ln">    p.failed = <i class="y">append</i>(p.failed, Failed{job, err})
+</span><span class="ln">  }
+</span><span class="ln">  p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  p.pending.<i class="f">Done</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Shutdown finishes accepted jobs, for at most grace.</i>
+</span><span class="ln"><i class="k">func</i> (p *Pool) <i class="f">Shutdown</i>(grace time.Duration) (Stats, []Failed) {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  first := !p.closed
+</span><span class="ln">  p.closed = <i class="y">true</i> <i class="c">// 1. no new jobs</i>
+</span><span class="ln">  p.mu.<i class="f">Unlock</i>()
+</span><span class="ln"> 
+</span><span class="ln">  timer := time.<i class="f">AfterFunc</i>(grace, p.cancel) <i class="c">// 2. time limit</i>
+</span><span class="ln">  <i class="k">defer</i> timer.<i class="f">Stop</i>()
+</span><span class="ln">  p.pending.<i class="f">Wait</i>() <i class="c">// 3. every job is settled</i>
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">if</i> first {
+</span><span class="ln">    <i class="y">close</i>(p.queue) <i class="c">// 4. nobody can send any more</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.workers.<i class="f">Wait</i>() <i class="c">// 5. workers have gone home</i>
+</span><span class="ln">  p.<i class="f">cancel</i>()
+</span><span class="ln"> 
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> p.stats, p.failed
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// call stands in for real work: 700 ms, fails 40% of the time.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">call</i>(ctx context.Context, j Job) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> &lt;-time.<i class="f">After</i>(<i class="n">700</i> * time.Millisecond):
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> rand.<i class="f">IntN</i>(<i class="n">100</i>) &lt; <i class="n">40</i> {
+</span><span class="ln">    <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"processing failed"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">main</i>() {
+</span><span class="ln">  ctx, stop := signal.<i class="f">NotifyContext</i>(context.<i class="f">Background</i>(),
+</span><span class="ln">    syscall.SIGINT, syscall.SIGTERM)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln"> 
+</span><span class="ln">  pool := <i class="f">NewPool</i>(<i class="n">5</i>, <i class="n">10</i>, <i class="n">3</i>, time.Second, call)
+</span><span class="ln"> 
+</span><span class="ln">  tick := time.<i class="f">NewTicker</i>(<i class="n">300</i> * time.Millisecond)
+</span><span class="ln">  <i class="k">defer</i> tick.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> id := <i class="n">1</i>; ctx.<i class="f">Err</i>() == <i class="y">nil</i>; {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>(): <i class="c">// Ctrl+C: leave the loop</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-tick.C:
+</span><span class="ln">      j := Job{ID: id, Payload: fmt.<i class="f">Sprintf</i>(<i class="s">"payload-%d"</i>, id)}
+</span><span class="ln">      <i class="k">if</i> err := pool.<i class="f">Submit</i>(j); err != <i class="y">nil</i> {
+</span><span class="ln">        fmt.<i class="f">Printf</i>(<i class="s">"job %d rejected: %v\n"</i>, id, err)
+</span><span class="ln">      }
+</span><span class="ln">      id++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">stop</i>() <i class="c">// a second Ctrl+C now kills the program</i>
+</span><span class="ln"> 
+</span><span class="ln">  fmt.<i class="f">Println</i>(<i class="s">"stopping, finishing accepted jobs ..."</i>)
+</span><span class="ln">  stats, failed := pool.<i class="f">Shutdown</i>(<i class="n">10</i> * time.Second)
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> failed {
+</span><span class="ln">    fmt.<i class="f">Printf</i>(<i class="s">"failed: job %d after %d tries: %v\n"</i>,
+</span><span class="ln">      f.Job.ID, f.Job.Attempt, f.Err)
+</span><span class="ln">  }
+</span><span class="ln">  fmt.<i class="f">Printf</i>(<i class="s">"%+v\n"</i>, stats)
+</span><span class="ln">}
+</span></pre></div></div><p class="tip">Save it as <code>main.go</code>, run <code>go run main.go</code>, wait a few seconds and press Ctrl+C. It finishes what it has accepted and then prints the sums. Needs Go 1.25 or later because of <code>WaitGroup.Go</code>.</p></section><section class="topic plain" id="review"><h2>What was wrong with the first version?</h2><p class="lead">The first version is the program this chapter started from. It looks finished, and it runs. These problems show only when you count the jobs.</p><ol class="ord"><li><b>Jobs are lost on Ctrl+C</b><span>Jobs in the queue and sleeping retries are simply dropped. In 60 test runs of about 15 to 23 seconds it happened 60 times, with 4 of about 63 accepted jobs lost on average, and up to 10. <b>Fix:</b> count accepted jobs and wait for them.</span></li><li><b>Goroutines do leak</b><span>The retry goroutine uses <code>time.Sleep</code>, which does not listen to the context, and nobody waits for it. On average 3 were still asleep when the program ended. <b>Fix:</b> <code>select</code> on <code>time.After</code> and <code>ctx.Done()</code>.</span></li><li><b>The backoff is not exponential</b><span><code>job.Retry * time.Second</code> gives 1, 2, 3 seconds. That is linear. <b>Fix:</b> <code>base &lt;&lt; (n - 1)</code> gives 1, 2, 4, plus jitter.</span></li><li><b>Failed jobs are printed, not stored</b><span>And the goroutine that prints them stops on the same signal, so the last ones may not even be printed. <b>Fix:</b> a list with the reason, returned by <code>Shutdown</code>.</span></li><li><b>A full queue ends a retry early</b><span>If there is no room when a retry wakes up, the job goes to the failed queue, although it has tries left. <b>Fix:</b> let the retry wait for a place.</span></li><li><b>Work cannot be interrupted</b><span><code>process(job)</code> gets no context. A job that hangs blocks the shutdown for ever. <b>Fix:</b> pass <code>ctx</code>, and cancel it when the grace period is over.</span></li><li><b>Workers may start new jobs after the stop</b><span>When both <code>select</code> cases are ready, Go picks one at random. Stopping took 1.0 seconds on average for jobs of 0.7 seconds.</span></li><li><b><code>rand.Seed</code> is out of date</b><span>Since Go 1.20 the generator is seeded by itself, and <code>rand.Seed</code> is deprecated.</span></li></ol><h3 class="sub">What it already does well</h3><ul class="hb"><li><b>Rejecting without waiting</b><span><code>select</code> with <code>default</code> is the right tool.</span></li><li><b>Retries outside the worker</b><span>A failing job does not keep a worker busy while it waits.</span></li><li><b>Small things</b><span><code>wg.Add</code> before <code>go</code>, <code>defer ticker.Stop()</code>, and a signal channel with room for one value.</span></li></ul></section><section class="topic plain" id="jobtest"><h2>Testing the long waits in milliseconds</h2><p class="lead"><code>testing/synctest</code> is part of the standard library since Go 1.25. It is made for code like this.</p><div style="margin-top:20px"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">TestGivesUpAfterThreeRetries</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) { <i class="c">// fake clock</i>
+</span><span class="ln">    tries := <i class="n">0</i>
+</span><span class="ln">    p := <i class="f">NewPool</i>(<i class="n">1</i>, <i class="n">10</i>, <i class="n">3</i>, time.Second,
+</span><span class="ln">      <i class="k">func</i>(context.Context, Job) <i class="y">error</i> {
+</span><span class="ln">        tries++
+</span><span class="ln">        <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"503"</i>)
+</span><span class="ln">      })
+</span><span class="ln">    p.<i class="f">Submit</i>(Job{ID: <i class="n">1</i>})
+</span><span class="ln">    st, failed := p.<i class="f">Shutdown</i>(time.Minute)
+</span><span class="ln"> 
+</span><span class="ln">    <i class="k">if</i> tries != <i class="n">4</i> || st.Failed != <i class="n">1</i> || <i class="y">len</i>(failed) != <i class="n">1</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(tries, st, failed)
+</span><span class="ln">    }
+</span><span class="ln">  }) <i class="c">// also fails if any goroutine is still alive</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestStopsWhenGraceIsOver</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    p := <i class="f">NewPool</i>(<i class="n">2</i>, <i class="n">10</i>, <i class="n">3</i>, time.Second,
+</span><span class="ln">      <i class="k">func</i>(ctx context.Context, _ Job) <i class="y">error</i> {
+</span><span class="ln">        &lt;-ctx.<i class="f">Done</i>() <i class="c">// a job that hangs</i>
+</span><span class="ln">        <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">      })
+</span><span class="ln">    <i class="k">for</i> id := <i class="k">range</i> <i class="n">5</i> {
+</span><span class="ln">      p.<i class="f">Submit</i>(Job{ID: id})
+</span><span class="ln">    }
+</span><span class="ln">    start := time.<i class="f">Now</i>()
+</span><span class="ln">    st, _ := p.<i class="f">Shutdown</i>(<i class="n">10</i> * time.Second)
+</span><span class="ln">    <i class="k">if</i> st.Failed != <i class="n">5</i> || time.<i class="f">Since</i>(start) != <i class="n">10</i>*time.Second {
+</span><span class="ln">      t.<i class="f">Fatal</i>(st, time.<i class="f">Since</i>(start))
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span></pre></div></div><ul class="hb"><li><b>A fake clock</b><span>Inside <code>synctest.Test</code>, time jumps forward as soon as every goroutine is waiting. The retry waits and the 10 seconds of grace take no real time.</span></li><li><b>A leak check for free</b><span>If a goroutine is still blocked at the end, the test fails.</span></li><li><b>Run it like this</b><span><code>go test -race -count=100 .</code> For this page both tests ran 300 times under the race detector without a failure.</span></li></ul></section><section class="topic plain" id="followups"><h2>What the interviewer asks next</h2><details><summary>The server loses power. What happens to the jobs?</summary><p>They are gone, because the queue is only in memory. If that is not acceptable, store the job first, in a database table or in Kafka, SQS or Redis, and only then answer "accepted". Mark it as done after the work.</p></details><details><summary>Then can a job run twice?</summary><p>Yes. The program can crash after the work and before the mark. So a job must be safe to repeat, for example by storing its ID together with the result and checking it first.</p></details><details><summary>Is there a limit on sleeping retries?</summary><p>Not in this version. If a service is down for long, accepted jobs collect there. Add a limit for all accepted jobs, for example a semaphore taken in <code>Submit</code>, or stop calling with a circuit breaker. <a href="#breaker">See it again</a></p></details><details><summary>How would you run it on three servers?</summary><p>Move the queue out of the process. Each server runs the same worker code and takes jobs from the shared queue. The retry time is then stored with the job instead of sleeping in memory.</p></details><details><summary>What would you put on the dashboard?</summary><p>Queue length, age of the oldest job, jobs per second by result (done, failed, rejected), and how long a job takes. The age of the oldest job is the best single alarm.</p></details><details><summary>Why a WaitGroup and not just len(queue) == 0?</summary><p>An empty queue says nothing about jobs that are at a worker or asleep before the next try. Those would be lost. <a href="#jobstop">See it again</a></p></details></section><header class="chap"><h2 class="ct">Look it up</h2><p>A quick guide for choosing, and sixteen questions to check that it stuck.</p></header><section class="topic plain" id="choose"><h2>Which one do I need?</h2><ul class="hb"><li><b>Hand data to another goroutine</b><span>channel</span></li><li><b>Protect a map or a struct</b><span>Mutex, or RWMutex if reads dominate and take a while</span></li><li><b>Count or flip one value</b><span>atomic</span></li><li><b>Wait for several goroutines</b><span>WaitGroup, or errgroup if they can fail</span></li><li><b>Process a long list with limited concurrency</b><span>worker pool, or errgroup with SetLimit</span></li><li><b>Limit use of one resource</b><span>semaphore</span></li><li><b>Limit requests per second</b><span>rate limiter</span></li><li><b>Stop work that is no longer needed</b><span>context</span></li><li><b>Many callers want the same result</b><span>singleflight plus a cache</span></li><li><b>Keep events of one user in order</b><span>one lane per key</span></li><li><b>Write many small rows</b><span>batcher with size and time limit</span></li><li><b>Keep only the most used entries in memory</b><span>LRU cache</span></li><li><b>Tell several parts about one event</b><span>pub/sub broker</span></li><li><b>Call a service that is down again and again</b><span>retry with backoff, plus a circuit breaker</span></li><li><b>Set something up once</b><span>sync.OnceValue</span></li></ul><p class="tip">Start with the simplest version: no goroutines at all. Add concurrency when you have measured that waiting is the problem.</p></section><section class="topic plain" id="quiz"><h2>Can you answer these without scrolling up?</h2><p class="lead">Say the answer out loud first, then open it.</p><details><summary>Why does Go need P? Would G and M not be enough?</summary><p>Early Go had only G and M with one global queue behind one lock, and that lock became the bottleneck. P gives each running thread its own queue and memory cache. It can also be passed on when a thread gets stuck in a system call. <a href="#gmp">See it again</a></p></details><details><summary>A goroutine blocks on a file read. Another blocks on a socket read. What is different?</summary><p>The file read blocks the thread, so the P is handed to another thread. The socket read parks only the goroutine in the network poller, and the thread carries on. <a href="#syscall">See it again</a></p></details><details><summary>GOMAXPROCS is 4. Can the process have 20 threads?</summary><p>Yes. GOMAXPROCS limits threads running Go code. Threads inside system calls or cgo do not count, and neither do idle spares or sysmon. <a href="#gmp">See it again</a></p></details><details><summary>What makes a goroutine switch faster than a thread switch?</summary><p>No kernel entry, only a few registers to save because it happens at a function call, and the same memory map and mostly the same caches. <a href="#gswitch">See it again</a></p></details><details><summary>What happens when you receive from a closed channel? And send?</summary><p>Receiving first gives any buffered values, then zero values with <code>ok == false</code>, without blocking. Sending panics. <a href="#chanrules">See it again</a></p></details><details><summary>Two cases of a select are ready. Which one runs?</summary><p>One picked at random, so no channel can starve another. <a href="#select">See it again</a></p></details><details><summary>Many goroutines run count++ and main waits with a WaitGroup. Why is that still a race?</summary><p>The WaitGroup only orders the goroutines against <code>main</code>. Among themselves they are still unordered, so increments can be lost. <a href="#race">See it again</a></p></details><details><summary>The Go runtime detects deadlocks. Why did your service hang without an error?</summary><p>It only checks whether <em class="n">all</em> goroutines are blocked. An HTTP server is always waiting for connections, so that condition is never met. <a href="#asleep">See it again</a></p></details><details><summary>How would you stop a goroutine from outside?</summary><p>You cannot kill it. You ask: cancel its context or close a done channel, and the goroutine must check and return. <a href="#context">See it again</a></p></details><details><summary>How do you choose the number of workers in a pool?</summary><p>CPU-bound: about the number of cores. I/O-bound: as many as the downstream system handles well. Then measure. <a href="#workerpool">See it again</a></p></details><details><summary>The queue of a worker pool is full. What are your options?</summary><p>Wait, reject, or drop something. Waiting slows the producer down, rejecting tells the caller at once, dropping the oldest keeps the data fresh. A bigger queue only delays the question. <a href="#backpressure">See it again</a></p></details><details><summary>Why does an LRU cache need a map <em class="n">and</em> a list?</summary><p>The map finds an entry at once but knows nothing about order. The list knows the order but would have to be searched. Together, Get and Put both take constant time. <a href="#lru">See it again</a></p></details><details><summary>Can Get in an LRU cache use RLock?</summary><p>No. Get moves the entry to the front of the list, so it writes. Two readers doing that at once would be a data race. <a href="#lru">See it again</a></p></details><details><summary>Two events of the same user must not overtake each other, but you want ten workers. How?</summary><p>Give each worker its own queue and pick the queue with a hash of the user ID. Same user, same worker, same order. <a href="#keyed">See it again</a></p></details><details><summary>In a job queue with retries, when is it safe to close the queue channel?</summary><p>Only when no one can send any more. That includes sleeping retries, not just the producer. Count accepted jobs and close after the count reaches zero. <a href="#jobstop">See it again</a></p></details><details><summary>A job arrives every 0.3 s and takes 0.7 s. 40% of the tries fail and there are up to 3 retries. How many workers?</summary><p>About 1.6 tries per job, so 3.3 × 1.6 × 0.7 = 3.8 busy workers. Four is the bare minimum, five leaves some room. <a href="#jobload">See it again</a></p></details></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="questions-viewer.html?t=golang">Go questions</a><a href="quiz.html?id=go">Go quiz</a><a href="golang-fill-blanks.html">Go syntax drills</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>Checked against the Go 1.27.5 runtime source. Every code sample was compiled, vetted and run with that version. The animations are simplified and slowed down: real switches take well under a microsecond. The job load simulation plays at real speed.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js"></script>
+<script src="assets/visual/go.js"></script>
+</body>
+</html>

@@ -61,7 +61,7 @@
     done: (files) => { const heads = files.map((f) => f + ':'); return Object.keys(data.q).filter((k) => heads.some((h) => k.startsWith(h))).length; },
     review: () => Object.keys(data.q).filter((k) => data.q[k] !== 'k'),
     any: () => Object.keys(data.q).length > 0,
-    reset() { ['cm:progress', 'go_blanks_progress', 'dsa-marks', 'dsa-random'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to clear */ } }); location.reload(); },
+    reset() { [...Object.keys(localStorage).filter((k) => k.startsWith('guide-') || k === 'goconc-seen'), 'cm:progress', 'go_blanks_progress', 'dsa-marks', 'dsa-random'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to clear */ } }); location.reload(); },
   };
   const GRADES = { k: 'Knew it', p: 'Partly', m: 'Missed it' };
 
@@ -139,6 +139,7 @@
     <button class="btn line" data-g="m">Missed it</button><button class="btn line" data-g="p">Partly</button><button class="btn" data-g="k">Knew it</button></div>`;
 
   // ── Topic table, used on the home page and in the question viewer ─
+  const visuals = (list) => list.map((v) => `<a class="item" href="${v.href}"><b>${esc(v.name)}</b><span>${esc(v.about)}<br>${v.n} animations</span></a>`).join('');
   const practiceUrl = (id) => `questions-viewer.html?t=${id}`;
   function topicRows(list) {
     return list.map((t) => {
@@ -173,5 +174,5 @@
       .map(([id, ref, title]) => ({ title, where: id === 'dsa' ? 'DSA' : topic(id).name, href: (id === 'dsa' ? `dsa-questions-viewer.html?t=${ref.slice(4).split(':')[0]}` : practiceUrl(id)) + '&q=' + encodeURIComponent(ref) }));
   }
 
-  window.CM = { store, esc, inline, shuffle, $, $$, num, plural, get, typing, header, footer, progress, GRADES, topic, questions, quiz, md, highlight, enhance, front, back, gradeButtons, topicTable, gauges, search, practiceUrl };
+  window.CM = { store, esc, inline, shuffle, $, $$, num, plural, get, typing, header, footer, progress, GRADES, topic, questions, quiz, md, highlight, enhance, front, back, gradeButtons, topicTable, gauges, search, practiceUrl, visuals };
 })();

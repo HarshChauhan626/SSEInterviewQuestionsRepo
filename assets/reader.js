@@ -3,7 +3,7 @@
   'use strict';
   const { $, $$, esc, md, enhance } = CM, app = $('#app'), params = new URLSearchParams(location.search), file = params.get('file'), G = CATALOG.guides;
   const groups = [['Guides', 'Learning guides'], ['Notes', 'Topic notes'], ['DSA', 'DSA notes']], links = (g) => G.filter((x) => x.group === g).map((x) => `<a href="?file=${encodeURIComponent(x.file)}"${x.file === file ? ' aria-current="page"' : ''}>${esc(x.name)}</a>`).join('');
-  if (!file) { app.innerHTML = `<div class="wrap sec"><h1>Guides and notes</h1><p style="margin-top:14px;font-size:18px">Read a topic end to end, then practise its questions.</p>${groups.map(([g, l]) => `<h2 style="margin:44px 0 6px;font-size:24px">${l}</h2><div class="three" style="gap:0 40px">${G.filter((x) => x.group === g).map((x) => `<a class="item" href="?file=${encodeURIComponent(x.file)}"><b>${esc(x.name)}</b></a>`).join('')}</div>`).join('')}</div>`; return; }
+  if (!file) { app.innerHTML = `<div class="wrap sec"><h1>Guides and notes</h1><p style="margin-top:14px;font-size:18px">Read a topic end to end, then practise its questions.</p><h2 style="margin:44px 0 6px;font-size:24px">Visual guides</h2><p class="mute" style="margin-bottom:14px">Each idea has a short animation you can play or step through.</p><div class="three" style="gap:0 40px">${CM.visuals(CATALOG.visual)}<a class="item" href="dsa-pattern-map.html"><b>DSA pattern map</b><span>98 patterns, each played on one example</span></a></div>${groups.map(([g, l]) => `<h2 style="margin:44px 0 6px;font-size:24px">${l}</h2><div class="three" style="gap:0 40px">${G.filter((x) => x.group === g).map((x) => `<a class="item" href="?file=${encodeURIComponent(x.file)}"><b>${esc(x.name)}</b></a>`).join('')}</div>`).join('')}</div>`; return; }
   const guide = G.find((x) => x.file === file);
   if (!guide) { app.innerHTML = '<div class="wrap empty"><h1>We could not find that guide</h1><p>The link may be old.</p><a class="btn" href="markdownreader.html">See all guides</a></div>'; return; }
   document.title = `${guide.name} - Code Monsoon`;
@@ -22,6 +22,8 @@
   $('#toc').innerHTML = use.map((h) => `<a class="${h.tagName === 'H3' ? 'l3' : ''}" href="#${esc(h.id)}">${esc(h.textContent)}</a>`).join('');
   $$('img', doc).forEach((i) => { i.loading = 'lazy'; });
   const t = CATALOG.topics.find((x) => x.qa && x.guides.some(([, to]) => to.endsWith('=' + guide.file))) || CATALOG.topics.find((x) => x.files.includes(file.replace('.md', ''))), d = CATALOG.dsa.find((x) => x.id === file.replace('.md', ''));
+  const seeAlso = t ? CATALOG.visual.filter((v) => v.topics.includes(t.id)) : [];
+  if (seeAlso.length) doc.insertAdjacentHTML('afterend', `<div style="margin-top:28px"><h2 style="font-size:22px">Watch it, step by step</h2>${CM.visuals(seeAlso)}</div>`);
   if (t || d) doc.insertAdjacentHTML('afterend', `<div class="note row between" style="margin-top:44px"><b>Ready to practise ${esc((t || d).name)}?</b><a class="btn sm" href="${t ? CM.practiceUrl(t.id) : `dsa-questions-viewer.html?t=${d.id}`}">${CM.plural(t ? t.qa : d.n, t ? 'question' : 'problem')}</a></div>`);
   enhance(doc);
   const jump = () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }; jump();

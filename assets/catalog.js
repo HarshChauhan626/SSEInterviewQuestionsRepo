@@ -673,5 +673,109 @@ window.CATALOG = {
    "name": "WebSocket notes",
    "group": "Notes"
   }
+ ],
+ "visual": [
+  {
+   "href": "visual-kafka.html",
+   "name": "Kafka",
+   "about": "The log, producers, consumer groups, scaling",
+   "topics": [
+    "kafka"
+   ],
+   "n": 46
+  },
+  {
+   "href": "visual-go-concurrency.html",
+   "name": "Go concurrency",
+   "about": "Scheduler, channels, mutexes, a job queue",
+   "topics": [
+    "golang"
+   ],
+   "n": 50
+  },
+  {
+   "href": "visual-nodejs.html",
+   "name": "Node.js",
+   "about": "Event loop, microtasks, streams, workers",
+   "topics": [
+    "nodejs"
+   ],
+   "n": 31
+  },
+  {
+   "href": "visual-postgresql.html",
+   "name": "PostgreSQL",
+   "about": "Indexes, MVCC, locks, plans, SQL drills",
+   "topics": [
+    "postgresql"
+   ],
+   "n": 27
+  },
+  {
+   "href": "visual-kubernetes.html",
+   "name": "Kubernetes",
+   "about": "Pods, rollouts, probes, autoscaling",
+   "topics": [
+    "kubernetes"
+   ],
+   "n": 19
+  },
+  {
+   "href": "visual-eks.html",
+   "name": "Amazon EKS",
+   "about": "Networking, load balancers, mesh, GitOps",
+   "topics": [
+    "aws"
+   ],
+   "n": 20
+  },
+  {
+   "href": "visual-patterns-1.html",
+   "name": "Patterns inside the code",
+   "about": "SOLID, dependency injection, strategy, observer",
+   "topics": [
+    "architecture"
+   ],
+   "n": 35
+  },
+  {
+   "href": "visual-patterns-2.html",
+   "name": "Patterns for whole systems",
+   "about": "Outbox, saga, CQRS, gateways",
+   "topics": [
+    "architecture",
+    "system-design",
+    "distributed-systems"
+   ],
+   "n": 31
+  },
+  {
+   "href": "visual-datadog.html",
+   "name": "Datadog",
+   "about": "Agent, RUM, traces, logs, monitors",
+   "topics": [
+    "observability"
+   ],
+   "n": 27
+  },
+  {
+   "href": "visual-grafana.html",
+   "name": "Grafana stack",
+   "about": "Faro, Alloy, Loki, Tempo, Mimir",
+   "topics": [
+    "observability"
+   ],
+   "n": 26
+  },
+  {
+   "href": "visual-ai.html",
+   "name": "How AI works",
+   "about": "Tokens, attention, training, RAG, agents",
+   "topics": [
+    "agentic-ai",
+    "a2a-rag"
+   ],
+   "n": 21
+  }
  ]
 };
