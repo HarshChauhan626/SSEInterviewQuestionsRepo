@@ -777,5 +777,34 @@ window.CATALOG = {
    ],
    "n": 21
   }
+ ],
+ "lld": [
+  {
+   "href": "lld-lru-cache.html",
+   "name": "LRU cache",
+   "about": "Then LFU, locks, expiry and shards",
+   "topics": [
+    "architecture"
+   ],
+   "n": 10
+  },
+  {
+   "href": "lld-rate-limiter.html",
+   "name": "Rate limiter",
+   "about": "Four algorithms, races, Redis",
+   "topics": [
+    "architecture"
+   ],
+   "n": 9
+  },
+  {
+   "href": "lld-parking-lot.html",
+   "name": "Parking lot",
+   "about": "Types, nearest spot, many gates, payment",
+   "topics": [
+    "architecture"
+   ],
+   "n": 9
+  }
  ]
 };

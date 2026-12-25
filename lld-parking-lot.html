@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking lot: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a parking lot in an interview: the types, the nearest spot, many gates and safe payment, with Go code and follow-up questions.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Parking lot</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">From words to types</a></li><li><a href="#lot">The owner</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#fit" data-t="1">Which spot fits</a></li><li><a href="#heap" data-t="1">The nearest spot</a></li><li><a href="#enter" data-t="1">Driving in</a></li><li><a href="#gates" data-t="1">Two gates, one spot</a></li><li><a href="#exit" data-t="1">Driving out</a></li><li><a href="#twice" data-t="1">Paying twice</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#price" data-t="1">Price rules</a></li><li><a href="#wishes">Where other wishes would go</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Parking lot</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">From words to types</a></li><li><a href="#lot">The owner</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#fit" data-t="1">Which spot fits</a></li><li><a href="#heap" data-t="1">The nearest spot</a></li><li><a href="#enter" data-t="1">Driving in</a></li><li><a href="#gates" data-t="1">Two gates, one spot</a></li><li><a href="#exit" data-t="1">Driving out</a></li><li><a href="#twice" data-t="1">Paying twice</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#price" data-t="1">Price rules</a></li><li><a href="#wishes">Where other wishes would go</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a parking lot</h1><p class="lead">“Please design a parking lot with several floors, different vehicle types, tickets and payment.” The best-known design question, and the one with the most ways to get lost. This page walks through the interview: what to ask, which types to make, what to say and what to write in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Happening</b> right now</span></li><li><i style="background:var(--ready)"></i><span><b>Waiting</b> or free</span></li><li><i style="background:var(--done)"></i><span><b>Parked</b> or finished</span></li><li><i style="background:var(--block)"></i><span><b>Special case</b>, such as a larger spot</span></li><li><i style="background:var(--err)"></i><span><b>Refused</b>, or something went wrong</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>There is no difficult algorithm here. The question is whether you can cut a vague task into a few clear parts, name them well and write code that others can extend.</p>
+<h3>What they write down about you</h3><p>Did you limit the task? Are the types sensible, or is there a class for each noun? What happens with two gates? Is the payment safe? Can a new price rule be added without touching the rest?</p>
+<h3>Where people fail</h3><p>They spend 30 minutes on a class diagram and write no code. Or they build everything at once: charging stations, bookings, cameras. Choose a small core that works, then extend it.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the Go code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. This question is vague on purpose.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">Two minutes of questions save ten minutes of rewriting.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a parking lot.</span></p><p class="me"><b>You</b><span>That can be small or very large, so let me find out which part matters to you. I have a few questions.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Which vehicles, and do they need different spots?</th><td>Motorcycle, car, truck. Three sizes.</td><td>A size with an order: small, medium, large.</td></tr><tr><th scope="row">May a car use a truck spot when the lot is full?</th><td>Yes.</td><td>The search goes upwards. If no, it is only one lookup.</td></tr><tr><th scope="row">Which spot should a vehicle get?</th><td>The nearest to the entrance.</td><td><em>This one decides the data structure.</em> Nearest: a heap. Any: a simple stack.</td></tr><tr><th scope="row">How is the price calculated?</th><td>Per hour, but it may change.</td><td>An interface for the price from the beginning.</td></tr><tr><th scope="row">How many entrances and exits?</th><td>Several.</td><td>Several goroutines, so you need a lock.</td></tr><tr><th scope="row">Is payment part of it?</th><td>Yes, at the exit. The payment system exists.</td><td>An interface with one method. Do not build the payment itself.</td></tr><tr><th scope="row">One lot or a chain of lots?</th><td>One.</td><td>No database and no search across cities for now.</td></tr></tbody></table></div><p class="tip"><b>Then say what you leave out:</b> “No booking, no charging spots and no number plate cameras for now. I will show where they would go.”</p></section><section class="topic plain" id="board"><h2>Three methods are the whole outside</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>From the outside the lot needs three methods: enter, exit, and the number of free spots for the board. Let me write them down with the rules we agreed on.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Enter</i>(vehicle) (Ticket, <i class="y">error</i>)
+</span><span class="ln"><i class="f">Exit</i>(ticketID) (fee, <i class="y">error</i>)
+</span><span class="ln"><i class="f">Free</i>() <i class="c">// free spots per size, for the board</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// sizes: motorcycle, car, truck</i>
+</span><span class="ln"><i class="c">// a vehicle may use a larger spot</i>
+</span><span class="ln"><i class="c">// nearest free spot first</i>
+</span><span class="ln"><i class="c">// price per started hour</i>
+</span><span class="ln"><i class="c">// many gates at the same time</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// daily maximum, booking, charging spots</i>
+</span></pre></div><p class="tip">Start with the methods and not with the classes. They show what the system must do. The types follow from that.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 13. Few types, each with a reason.</p></header><section class="topic" id="model"><div class="hd"><h2>Not every noun deserves a class</h2><p class="lead">Find the data, find the owner, find what may change.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Which classes do you need?</span></p><p class="me"><b>You</b><span>Three plain data types: vehicle, spot and ticket. One type that owns everything and guards the rules: the lot. And three interfaces for the parts that may change: how a spot is chosen, what it costs, and how one pays.</span></p><p class="iv"><b>Interviewer</b><span>No subclasses for car and truck?</span></p><p class="me"><b>You</b><span>Not here. They behave the same, only the size differs. If trucks later need a different process, I would add a type then.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You move into a new flat and label the boxes. “Kitchen” and “books” make sense, because you handle them differently. Nobody writes separate labels for blue plates and white plates. They go into the same cupboard.</p><h3>What really happens</h3><p>Nouns from the question are candidates, not results. Something that only carries data becomes a struct. Something that may work differently tomorrow goes behind an interface. Everything else is a field or a number.</p><h3>Why it matters</h3><p>Here they check your object design. Many candidates draw 15 classes in the first five minutes and then have no time for code. A small model with reasons is stronger.</p></div><figure class="fig"><div class="dia" data-dia="model"></div><figcaption>Bike, car and truck do the same things here. Only their size is different.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Entity</dt><dd>A thing in the system with data of its own.</dd></div><div><dt>Interface</dt><dd>A list of methods. Any type that has them fits.</dd></div><div><dt>Composition</dt><dd>A type contains others, instead of inheriting from them.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="model"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Size <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Vehicle is data, not a class per type: a bike and a</i>
+</span><span class="ln"><i class="c">// car behave the same here, only their size differs.</i>
+</span><span class="ln"><i class="k">type</i> Vehicle <i class="k">struct</i> {
+</span><span class="ln">  Plate <i class="y">string</i>
+</span><span class="ln">  Size  Size
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Spot <i class="k">struct</i> {
+</span><span class="ln">  Floor, Number <i class="y">int</i>
+</span><span class="ln">  Size          Size
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Ticket <i class="k">struct</i> {
+</span><span class="ln">  ID      <i class="y">string</i>
+</span><span class="ln">  Vehicle Vehicle
+</span><span class="ln">  Spot    Spot
+</span><span class="ln">  Entered time.Time
+</span><span class="ln">  State   State
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Allocator decides which spot a vehicle gets.</i>
+</span><span class="ln"><i class="k">type</i> Allocator <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Take</i>(size Size) (Spot, <i class="y">bool</i>)
+</span><span class="ln">  <i class="f">Release</i>(spot Spot)
+</span><span class="ln">  <i class="f">Free</i>() <i class="k">map</i>[Size]<i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Pricing decides what a stay costs, in paise.</i>
+</span><span class="ln"><i class="k">type</i> Pricing <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Payer takes the money. key stops double charging:</i>
+</span><span class="ln"><i class="c">// the same key is charged at most once.</i>
+</span><span class="ln"><i class="k">type</i> Payer <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Charge</i>(ctx context.Context, key <i class="y">string</i>, paise <i class="y">int64</i>) <i class="y">error</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Go has no inheritance,</b> and here you do not miss it. Say so if the interviewer expects a class tree.</li><li><b>Where is the floor?</b> It is a number in the spot. A type Floor would be right if a floor had rules of its own, for example “floor 3 is closed at night”.</li><li><b>Small interfaces:</b> each has one to three methods. That makes a fake for the tests a matter of minutes.</li></ul></div></section><section class="topic plain" id="lot"><h2>All state in one place, under one lock</h2><p class="lead">The order of the fields carries meaning.</p><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Lot <i class="k">struct</i> {
+</span><span class="ln">  pricing Pricing
+</span><span class="ln">  payer   Payer
+</span><span class="ln">  now     <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.Mutex <i class="c">// guards everything below</i>
+</span><span class="ln">  alloc   Allocator
+</span><span class="ln">  tickets <i class="k">map</i>[<i class="y">string</i>]*Ticket <i class="c">// by ticket id</i>
+</span><span class="ln">  inside  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>    <i class="c">// by plate</i>
+</span><span class="ln">  nextID  <i class="y">int</i>
+</span><span class="ln">}
+</span></pre></div><ul class="pts one"><li><b>Above the lock:</b> things that never change after the start. They can be read without the lock.</li><li><b>Below the lock:</b> everything that does change. The comment says so, and the next reader will thank you.</li><li><b>Not a singleton.</b> Many solutions make the lot a global single object. Pass it in instead. Then tests can create a fresh one, and a second lot is no problem.</li></ul></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 13 to 30. From the inside out: spot, entry, exit.</p></header><section class="topic" id="fit"><div class="hd"><h2>Start at your own size and go up</h2><p class="lead">Three vehicle types and three sizes, in one short loop.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>The sizes have an order, so I use numbers. A vehicle starts at its own size and tries the next larger one when that is full. It never looks at smaller ones.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Shoes in a shop. If size 8 is sold out, you may try a 9 with thick socks. A 7 is no use at all. So you start at your size and only ever look upwards.</p><h3>What really happens</h3><p>The sizes are numbers in order: small 0, medium 1, large 2. The search starts at the size of the vehicle and goes up until it finds something. One loop covers all vehicles and all sizes.</p><h3>Why it matters</h3><p>It replaces a long chain of “if it is a car and the spot is medium or large”. If a new size comes, you add one constant and the loop still works.</p></div><figure class="fig"><div class="dia" data-dia="fit"></div><figcaption>The whole table is one comparison in the code.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Enum</dt><dd>A fixed set of named values. In Go: constants with iota.</dd></div><div><dt>Best fit</dt><dd>Take the smallest spot that is large enough.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="fit"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (n *Nearest) <i class="f">Take</i>(size Size) (Spot, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> s := size; s &lt;= Large; s++ {
+</span><span class="ln">    <i class="k">if</i> n.free[s].<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> heap.<i class="f">Pop</i>(n.free[s]).(Spot), <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> Spot{}, <i class="y">false</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Say the drawback yourself:</b> cars can fill the truck spots. A simple answer is to keep some large spots for trucks only. That is another allocator, not a change in the lot.</li><li><b>And a truck on three car spots?</b> That is a different problem, because the spots must be next to each other. Offer it as an extension.</li></ul></div></section><section class="topic" id="heap"><div class="hd"><h2>A heap always knows the nearest free spot</h2><p class="lead">No walking through all the spots at each entry.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you find the nearest free spot quickly?</span></p><p class="me"><b>You</b><span>I keep one heap of free spots per size, ordered by floor and number. The nearest is on top. Taking one and giving one back are both O(log n).</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>The token desk of a clinic, but sorted by distance: the next free chair near the door always lies on top of the pile. When someone gets up, the chair goes back to the right place in the pile, not to the bottom.</p><h3>What really happens</h3><p>Each size has its own heap of free spots, ordered by floor and then by number. Taking a spot removes the top. Giving one back puts it in at the right height. Both need only a few steps, even with thousands of spots.</p><h3>Why it matters</h3><p>The question “how do you find the nearest free spot fast?” comes almost every time. A heap is the expected answer, and Go has it ready in <code>container/heap</code>.</p></div><figure class="fig"><div class="dia" data-dia="heap"></div><figcaption>The heap is right only because the nearest spot is wanted.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Heap</dt><dd>A tree that always has the smallest value on top.</dd></div><div><dt>O(log n)</dt><dd>Ten steps for 1,000 entries, twenty for a million.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="heap"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Nearest gives the free spot closest to the entrance:</i>
+</span><span class="ln"><i class="c">// lowest floor first, then lowest number. A vehicle may</i>
+</span><span class="ln"><i class="c">// use a larger spot when its own size is full.</i>
+</span><span class="ln"><i class="k">type</i> Nearest <i class="k">struct</i> {
+</span><span class="ln">  free <i class="k">map</i>[Size]*spotHeap
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (n *Nearest) <i class="f">Release</i>(s Spot) {
+</span><span class="ln">  heap.<i class="f">Push</i>(n.free[s.Size], s)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// spotHeap keeps the nearest free spot on top.</i>
+</span><span class="ln"><i class="k">type</i> spotHeap []Spot
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h spotHeap) <i class="f">Less</i>(i, j <i class="y">int</i>) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> cmp.<i class="f">Or</i>(
+</span><span class="ln">    cmp.<i class="f">Compare</i>(h[i].Floor, h[j].Floor),
+</span><span class="ln">    cmp.<i class="f">Compare</i>(h[i].Number, h[j].Number),
+</span><span class="ln">  ) &lt; <i class="n">0</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Only free spots are in the heap.</b> A spot that is taken lives on its ticket.</li><li><b>Several entrances?</b> “Nearest” then depends on the gate. Use one heap per gate and mark spots that were already taken elsewhere, or agree with the interviewer that floor and number are close enough.</li><li><b>Free spots per size</b> are simply the lengths of the heaps.</li></ul></div></section><section class="topic" id="enter"><div class="hd"><h2>Enter: check everything, then change</h2><p class="lead">Three small jobs in the right order.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>Enter first checks whether this vehicle is already inside. Then it asks for a spot. Only when both are fine does it write the ticket. So an error never leaves something half done.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Checking into a hotel. First they look whether you already have a room. Then whether one is free. Only then do they write your name into the book and hand you the key. If there is no room, the book stays clean.</p><h3>What really happens</h3><p>Enter first asks all the questions that can fail. Only when everything is clear does it change anything. The ticket, the list of plates and the free spots change together, under one lock.</p><h3>Why it matters</h3><p>A good order makes error handling simple. If you write the ticket first and then find no spot, you have to undo things, and undo code is where bugs live.</p></div><figure class="fig"><div class="dia" data-dia="enter"></div><figcaption>If one of the three is wrong, a spot is lost or given away twice.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Invariant</dt><dd>Something that must always be true. Here: a spot is either free or on one open ticket.</dd></div><div><dt>Sentinel error</dt><dd>A fixed error value such as ErrFull that the caller can check for.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="enter"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Enter gives the vehicle a spot and a ticket.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Enter</i>(v Vehicle) (Ticket, <i class="y">error</i>) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> l.inside[v.Plate] {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrInside
+</span><span class="ln">  }
+</span><span class="ln">  spot, ok := l.alloc.<i class="f">Take</i>(v.Size)
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrFull
+</span><span class="ln">  }
+</span><span class="ln">  l.nextID++
+</span><span class="ln">  t := &amp;Ticket{
+</span><span class="ln">    ID:      fmt.<i class="f">Sprintf</i>(<i class="s">"T%d"</i>, l.nextID),
+</span><span class="ln">    Vehicle: v, Spot: spot, Entered: l.<i class="f">now</i>(),
+</span><span class="ln">  }
+</span><span class="ln">  l.tickets[t.ID] = t
+</span><span class="ln">  l.inside[v.Plate] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> *t, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Named errors:</b> the gate can show “lot is full” for <code>ErrFull</code> and call a person for <code>ErrInside</code>.</li><li><b>A copy goes out.</b> If you returned the pointer, a caller could change the ticket without the lock.</li></ul></div></section><section class="topic" id="gates"><div class="hd"><h2>Two gates must not sell the same spot</h2><p class="lead">Search and take belong together.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Two cars arrive at two gates at the same time, and one spot is left. What happens?</span></p><p class="me"><b>You</b><span>Enter runs under one lock, so the second gate waits for a moment and then sees that the lot is full. Without the lock, both could get the same spot.</span></p><p class="iv"><b>Interviewer</b><span>Is one lock not too slow?</span></p><p class="me"><b>You</b><span>The lock is held for about a microsecond, and a gate needs seconds to open. If you had thousands of lots in one service, each lot would have a lock of its own.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two clerks sell seats for the same cinema by phone. Each looks at the plan and sees seat C7 free. Both say “C7 is yours”. If there is only one pen to mark a seat, and you must hold it while you look and while you mark, this cannot happen.</p><h3>What really happens</h3><p>Looking for a spot and taking it are two steps. A lock around both makes them one. All gates share this lock, because they share the same free spots.</p><h3>Why it matters</h3><p>With this question the interviewer moves from classes to concurrency. The same bug appears in cinema seats, hotel rooms and stock. If you can explain it here, you can explain it there.</p></div><figure class="fig"><div class="dia" data-dia="gates"></div><figcaption>Compare the times before you make the lock more complicated.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Race</dt><dd>The result depends on who is faster.</dd></div><div><dt>Mutex</dt><dd>A lock that only one goroutine can hold.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="gates"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Enter gives the vehicle a spot and a ticket.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Enter</i>(v Vehicle) (Ticket, <i class="y">error</i>) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> l.inside[v.Plate] {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrInside
+</span><span class="ln">  }
+</span><span class="ln">  spot, ok := l.alloc.<i class="f">Take</i>(v.Size)
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrFull
+</span><span class="ln">  }
+</span><span class="ln">  l.nextID++
+</span><span class="ln">  t := &amp;Ticket{
+</span><span class="ln">    ID:      fmt.<i class="f">Sprintf</i>(<i class="s">"T%d"</i>, l.nextID),
+</span><span class="ln">    Vehicle: v, Spot: spot, Entered: l.<i class="f">now</i>(),
+</span><span class="ln">  }
+</span><span class="ln">  l.tickets[t.ID] = t
+</span><span class="ln">  l.inside[v.Plate] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> *t, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more wide"><ul class="pts"><li><b>Prove it with a test:</b> 300 cars, 100 spots, all at once. Exactly 200 are sent away, and no spot is given twice.</li><li><b>If you need more speed later:</b> one lock per size. But a car may move on to large spots, so always lock from small to large.</li></ul><div class="sd"><h3>Measured</h3><dl class="nums"><div><dt>1.5 µs</dt><dd>one entry and one exit together, with 1,000 spots and a payment that answers at once</dd></div></dl><p class="note">Average on a small cloud machine with Go 1.27. The benchmark is in the test file.</p></div></div></section><section class="topic" id="exit"><div class="hd"><h2>Never hold the lock while the bank thinks</h2><p class="lead">The point where a good design becomes a very good one.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Walk me through the exit.</span></p><p class="me"><b>You</b><span>First I mark the ticket as being paid and work out the fee, under the lock. Then I let go of the lock and ask the bank, because that can take seconds. When it answers, I take the lock again, close the ticket and free the spot.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>At the till of a small shop a customer’s card needs a long time. A bad cashier holds the door shut until the bank answers. A good one puts the bag aside with a note “being paid” and serves the next person.</p><h3>What really happens</h3><p>The note is the state “paying”. The lock is held twice, for a moment each time: before the payment to write the note, and after it to finish. In between, the note protects the ticket, not the lock.</p><h3>Why it matters</h3><p>This is the best point of the whole design. A slow call under a lock is a very common mistake in real systems. Point it out yourself, before you are asked.</p></div><figure class="fig"><div class="dia" data-dia="exit"></div><figcaption>Lock, let go, lock again. The state keeps the ticket safe in the middle.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Payment gateway</dt><dd>The service that talks to the bank.</dd></div><div><dt>State</dt><dd>Where a thing is in its life: active, paying or closed.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="exit"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Exit takes the fee, then frees the spot. The lock is</i>
+</span><span class="ln"><i class="c">// not held while the payment runs.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Exit</i>(ctx context.Context, id <i class="y">string</i>) (<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  t, fee, err := l.<i class="f">startPaying</i>(id)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  payErr := l.payer.<i class="f">Charge</i>(ctx, id, fee)
+</span><span class="ln"> 
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> payErr != <i class="y">nil</i> {
+</span><span class="ln">    t.State = Active <i class="c">// may try again</i>
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, payErr
+</span><span class="ln">  }
+</span><span class="ln">  t.State = Closed
+</span><span class="ln">  l.alloc.<i class="f">Release</i>(t.Spot)
+</span><span class="ln">  <i class="f">delete</i>(l.inside, t.Vehicle.Plate)
+</span><span class="ln">  <i class="k">return</i> fee, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Free the spot only after the payment.</b> Otherwise the next car is sent to a spot where a car still stands.</li><li><b>Context:</b> the call to the bank takes one, so that you can set a time limit.</li><li><b>In a real lot</b> the driver often pays at a machine and has 15 minutes to leave. That is one more state: paid.</li></ul></div></section><section class="topic" id="twice"><div class="hd"><h2>States stop a double payment</h2><p class="lead">Active, paying, closed. Each step is allowed only once.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What if the driver presses Pay twice?</span></p><p class="me"><b>You</b><span>The first press moves the ticket from active to paying. The second finds it is no longer active and gets an error.</span></p><p class="iv"><b>Interviewer</b><span>And if the bank took the money, but the answer got lost?</span></p><p class="me"><b>You</b><span>Then we try again with the same key, the ticket number. A payment provider that supports such keys charges the same key only once.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A lift button. People press it five times, and the lift still comes once. The button does not count presses. It only knows “called” or “not called”.</p><h3>What really happens</h3><p>Each ticket has a state, and each change is allowed only from one certain state. Payment starts only from “active”. A second press finds “paying” and is refused. If the payment fails, the ticket goes back to “active”.</p><h3>Why it matters</h3><p>Paying twice is the worst bug a parking lot can have. The interviewer will ask about it. Answer with states and with a key for the bank.</p></div><figure class="fig"><div class="dia" data-dia="twice"></div><figcaption>Three layers. The first is comfort, the other two are correctness.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>State machine</dt><dd>A fixed set of states and the allowed ways between them.</dd></div><div><dt>Idempotency key</dt><dd>A key sent with a payment. The same key is charged only once.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="twice"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> State <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// startPaying lets only one caller through per ticket.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">startPaying</i>(id <i class="y">string</i>) (*Ticket, <i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  t, ok := l.tickets[id]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, <i class="n">0</i>, ErrNoTicket
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> t.State != Active {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, <i class="n">0</i>, ErrBusy
+</span><span class="ln">  }
+</span><span class="ln">  t.State = Paying
+</span><span class="ln">  stay := l.<i class="f">now</i>().<i class="f">Sub</i>(t.Entered)
+</span><span class="ln">  <i class="k">return</i> t, l.pricing.<i class="f">Fee</i>(t.Vehicle.Size, stay), <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>If the server stops in the middle,</b> the ticket stays in “paying”. A real system saves the state and asks the bank for the result after the restart.</li><li><b>The state pattern</b> with one class per state would be too much for three states. Say that you know it and why you leave it out.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>One medium spot, one car</h2><p class="lead">Three hours have started after 2 h 1 min, so it is 3 × 50.</p><div class="scroll"><table class=""><thead><tr><th>Call</th><th>Result</th><th>Free medium spots</th></tr></thead><tbody><tr><th scope="row">Enter(DL1)</th><td>ticket T1, spot 1-1</td><td>0</td></tr><tr><th scope="row">Enter(DL2)</th><td><em>ErrFull</em></td><td>0</td></tr><tr><th scope="row">Exit(T1), the bank is down</th><td><em>error</em></td><td>0, the car is still there</td></tr><tr><th scope="row">Exit(T1), 2 h 1 min after entry</th><td>150 rupees</td><td>1</td></tr><tr><th scope="row">Exit(T1) again</th><td><em>ErrBusy</em></td><td>1</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>Nearest first</b><span>Floor 1 before floor 2, low numbers before high ones.</span></li><li><b>A larger spot, but never a smaller one</b><span>A car takes a large spot when medium is full.</span></li><li><b>A failed payment changes nothing</b><span>The spot stays taken and the driver can try again.</span></li><li><b>The limits of the price</b><span>10 minutes, 11 minutes, exactly one hour, one hour and a bit.</span></li><li><b>Many gates at once</b><span>Count how many got in, and check that no spot appears twice.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 30 to 42. New wishes, old code untouched.</p></header><section class="topic" id="price"><div class="hd"><h2>Price rules that wrap each other</h2><p class="lead">A daily maximum, weekend prices, a discount: each is one small type.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now there should be a daily maximum. And next month a weekend price.</span></p><p class="me"><b>You</b><span>The price is behind an interface. The daily maximum is a rule that wraps another rule and lowers the result. A weekend price would be one more. The lot does not change at all.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Wrapping a present. First the paper, then the ribbon, then the card. Each layer goes around what is there and does not need to know what is inside. If you do not want a ribbon, leave it out.</p><h3>What really happens</h3><p>All price rules have the same method: Fee. The daily maximum contains another rule, asks it for the price and lowers the result if needed. So rules can be combined freely.</p><h3>Why it matters</h3><p>New price rules are the most certain change in this system. If they need a change in the lot itself, your design has missed the point.</p></div><figure class="fig"><div class="dia" data-dia="price"></div><figcaption>These numbers were calculated with the code on this page.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Strategy</dt><dd>A rule that can be swapped, behind an interface.</dd></div><div><dt>Decorator</dt><dd>A rule that wraps another rule and adds something.</dd></div><div><dt>Paise</dt><dd>Money as whole numbers. Floats make rounding errors.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="price"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Hourly charges per started hour. The first minutes</i>
+</span><span class="ln"><i class="c">// can be free. Money is in paise, never in floats.</i>
+</span><span class="ln"><i class="k">type</i> Hourly <i class="k">struct</i> {
+</span><span class="ln">  Rate     <i class="k">map</i>[Size]<i class="y">int64</i>
+</span><span class="ln">  FreeTime time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p Hourly) <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">if</i> stay &lt;= p.FreeTime {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  hours := <i class="y">int64</i>((stay + time.Hour - <i class="n">1</i>) / time.Hour)
+</span><span class="ln">  <i class="k">return</i> hours * p.Rate[size]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// DailyCap wraps another price rule and never charges</i>
+</span><span class="ln"><i class="c">// more than Max for each 24 hours.</i>
+</span><span class="ln"><i class="k">type</i> DailyCap <i class="k">struct</i> {
+</span><span class="ln">  Next Pricing
+</span><span class="ln">  Max  <i class="k">map</i>[Size]<i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p DailyCap) <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">const</i> day = <i class="n">24</i> * time.Hour
+</span><span class="ln">  days := <i class="y">int64</i>(stay / day)
+</span><span class="ln">  rest := p.Next.<i class="f">Fee</i>(size, stay%day)
+</span><span class="ln">  <i class="k">return</i> days*p.Max[size] + <i class="f">min</i>(rest, p.Max[size])
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Rounding up:</b> <code>(stay + time.Hour - 1) / time.Hour</code> is the usual trick with whole numbers.</li><li><b>Weekend prices need more than a duration.</b> They need the start and the end time. Admit it: you would change <code>Fee</code> to take both.</li><li><b>Which price applies if it changes while a car is inside?</b> Ask. Usually the price at the time of entry, so save it on the ticket.</li></ul></div></section><section class="topic plain" id="wishes"><h2>You do not have to build them. Say where they fit.</h2><div class="scroll"><table class=""><thead><tr><th>Wish</th><th>What you add</th><th>What stays</th></tr></thead><tbody><tr><th scope="row">Charging spots for electric cars</th><td>A field on the spot, and a price rule that adds the energy</td><td>Enter and Exit</td></tr><tr><th scope="row">Spots for people with disabilities</th><td>A field, and an allocator that gives them only to those who may use them</td><td>Everything else</td></tr><tr><th scope="row">Booking in advance</th><td>A new state “reserved” with an end time. An allocator that keeps the spot until then</td><td>The price rules</td></tr><tr><th scope="row">A display on each floor</th><td>The lot sends an event after each change, outside the lock. Displays listen to it</td><td>Enter and Exit, apart from one line</td></tr><tr><th scope="row">Monthly passes</th><td>A price rule that returns 0 for these plates</td><td>The lot</td></tr><tr><th scope="row">A lost ticket</th><td>Search by plate, and a price rule for lost tickets</td><td>The states</td></tr></tbody></table></div><p class="note">A wish that fits in one row of this table proves that your design is good. Use that as your argument.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Vehicle types</th><td>One struct with a size</td><td>They differ in data and not in behaviour.</td></tr><tr><th scope="row">Floors</th><td>A number in the spot</td><td>A floor has no rules of its own.</td></tr><tr><th scope="row">Finding a spot</th><td>One heap per size</td><td>The nearest is always on top.</td></tr><tr><th scope="row">Fit</th><td>Start at your size, go up</td><td>One loop for all cases.</td></tr><tr><th scope="row">Lock</th><td>One per lot</td><td>Held for about a microsecond, and easy to get right.</td></tr><tr><th scope="row">Payment</th><td>Outside the lock, protected by a state</td><td>A slow bank must not stop the gates.</td></tr><tr><th scope="row">Double payment</th><td>States, and a key for the bank</td><td>Each closes a different gap.</td></tr><tr><th scope="row">Price</th><td>Interface, rules wrap each other</td><td>It will change most often.</td></tr><tr><th scope="row">Money</th><td>Whole numbers in paise</td><td>No rounding errors.</td></tr><tr><th scope="row">Creating the lot</th><td>A normal constructor, no singleton</td><td>Easy to test, and a second lot is possible.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Which design patterns did you use?</summary><p>Strategy for the choice of the spot and for the price. Decorator for the daily maximum. A small state machine for the ticket. Name them only after you have explained the problem they solve. <a href="#price">See it again</a></p></details><details><summary>Why no singleton for the lot?</summary><p>It is a hidden global variable. Tests would share one lot and disturb each other, and a second lot would be impossible. Creating it once in <code>main</code> and passing it in gives you “only one” without the drawbacks. <a href="#model">See it again</a></p></details><details><summary>The program restarts. All tickets are gone. What now?</summary><p>Save them in a database. A table for spots and one for tickets. Enter becomes one transaction: take a free spot and write the ticket. The lock is then the lock of the database row.</p></details><details><summary>How would you take a spot safely in SQL?</summary><p><code>SELECT … FOR UPDATE SKIP LOCKED LIMIT 1</code> on the free spots, ordered by floor and number. Two gates then get different rows without waiting for each other. A unique index on open tickets per spot is the safety net. <a href="#gates">See it again</a></p></details><details><summary>One service for 500 lots. Does the design still work?</summary><p>Yes. Each lot is separate, so each has its own data and its own lock. Keep a map from lot id to lot, or divide the lots over several servers by their id. <a href="#gates">See it again</a></p></details><details><summary>A truck needs three car spots next to each other.</summary><p>A heap of single spots is no longer enough. Keep the free runs of each row, or a bitmap per row, and search for three neighbours. Freeing has to join neighbours again. Ask whether this is really needed, because it changes the allocator completely. <a href="#fit">See it again</a></p></details><details><summary>Drivers should be sent to the emptiest floor and not to the nearest spot.</summary><p>Another allocator with the same three methods. It keeps a count per floor and chooses the floor with the most free spots. The lot does not notice the difference. <a href="#heap">See it again</a></p></details><details><summary>A car stands on a different spot from the one on the ticket.</summary><p>It happens every day. Software alone cannot see it. A sensor or a guard reports the real spot. Then the ticket gets the new spot, and the allocator must be able to take one particular spot and not only the nearest.</p></details><details><summary>How does the display get the number of free spots?</summary><p>Simple: it asks <code>Free()</code> every few seconds. If it must be immediate, the lot sends an event after each change. Send it after letting go of the lock, so that a slow display cannot block a gate. <a href="#exit">See it again</a></p></details><details><summary>What if the clock is changed, or a car is inside during the switch to summer time?</summary><p>Save times in UTC and calculate with the difference. In Go, <code>time.Now()</code> also contains a clock that never jumps, so <code>Sub</code> is right while the program is running. After loading from a database only the wall clock is left. <a href="#price">See it again</a></p></details><details><summary>The same plate tries to enter twice.</summary><p>The map <code>inside</code> notices it and returns <code>ErrInside</code>. In practice this is a camera error or a copied plate. So let a person decide and do not simply keep the gate closed. <a href="#enter">See it again</a></p></details><details><summary>The payment worked, but the server stopped before the spot was freed.</summary><p>After the restart, look for tickets in the state “paying” and ask the bank for the result with the same key. Then close them or set them back. This is why the state must be saved before the payment starts. <a href="#twice">See it again</a></p></details><details><summary>How would you test Exit without a bank?</summary><p><code>Payer</code> is an interface. The test uses a fake that can also fail on demand. The clock is a field as well, so the test moves the time forward by two hours. <a href="#exit">See it again</a></p></details><details><summary>Would you put the number plate recognition into the lot?</summary><p>No. It is an input, like the button at the gate. It calls <code>Enter</code> with a plate. The lot does not have to know how the plate was read. <a href="#model">See it again</a></p></details><details><summary>What if the lot should earn as much as possible?</summary><p>Then the price depends on how full it is. The price rule needs the number of free spots at entry. Fix the price on the ticket when the car enters, so that nobody is surprised at the exit. <a href="#price">See it again</a></p></details><details><summary>What would you measure when it is running?</summary><p>How full it is per size, how many vehicles are sent away and why, how long payments take, and tickets that stay in “paying” for more than a few minutes. The last one finds problems with the bank before customers call.</p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>A class for every noun</b><span>Ask: does it have data or behaviour of its own? If not, it is a field.</span></li><li><b>Drawing for 30 minutes</b><span>Stop the model after eight minutes. Real code shows more than the tenth box.</span></li><li><b>Building everything they might want</b><span>Small core first. For the rest, show the place where it would go.</span></li><li><b>Going through all spots to find a free one</b><span>Say “heap” and why.</span></li><li><b>Paying while holding the lock</b><span>Mark it, let go, pay, finish.</span></li><li><b>Money as float</b><span>Whole numbers in the smallest unit.</span></li><li><b>Naming patterns first</b><span>First the problem, then the solution, then its name.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for the types, Take, Enter and Exit.</p><div class="full"><details open><summary>parking.go: types, entry and exit</summary><div class="code"><div class="cb"><span>Go · parking.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package parking is a parking lot with floors, vehicle types, a spot rule and</i>
+</span><span class="ln"><i class="c">// a price rule that can both be swapped, and payment. Safe for many gates.</i>
+</span><span class="ln"><i class="k">package</i> parking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrFull     = errors.<i class="f">New</i>(<i class="s">"parking: no spot fits this vehicle"</i>)
+</span><span class="ln">  ErrInside   = errors.<i class="f">New</i>(<i class="s">"parking: this vehicle is already inside"</i>)
+</span><span class="ln">  ErrNoTicket = errors.<i class="f">New</i>(<i class="s">"parking: unknown ticket"</i>)
+</span><span class="ln">  ErrBusy     = errors.<i class="f">New</i>(<i class="s">"parking: ticket is being paid or is closed"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Size <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Small  Size = iota <i class="c">// motorcycle</i>
+</span><span class="ln">  Medium             <i class="c">// car</i>
+</span><span class="ln">  Large              <i class="c">// truck</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Vehicle is data, not a class per type: a bike and a</i>
+</span><span class="ln"><i class="c">// car behave the same here, only their size differs.</i>
+</span><span class="ln"><i class="k">type</i> Vehicle <i class="k">struct</i> {
+</span><span class="ln">  Plate <i class="y">string</i>
+</span><span class="ln">  Size  Size
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Spot <i class="k">struct</i> {
+</span><span class="ln">  Floor, Number <i class="y">int</i>
+</span><span class="ln">  Size          Size
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> State <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Active State = iota <i class="c">// parked</i>
+</span><span class="ln">  Paying              <i class="c">// payment is running</i>
+</span><span class="ln">  Closed              <i class="c">// paid, the spot is free</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Ticket <i class="k">struct</i> {
+</span><span class="ln">  ID      <i class="y">string</i>
+</span><span class="ln">  Vehicle Vehicle
+</span><span class="ln">  Spot    Spot
+</span><span class="ln">  Entered time.Time
+</span><span class="ln">  State   State
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Allocator decides which spot a vehicle gets.</i>
+</span><span class="ln"><i class="k">type</i> Allocator <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Take</i>(size Size) (Spot, <i class="y">bool</i>)
+</span><span class="ln">  <i class="f">Release</i>(spot Spot)
+</span><span class="ln">  <i class="f">Free</i>() <i class="k">map</i>[Size]<i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Pricing decides what a stay costs, in paise.</i>
+</span><span class="ln"><i class="k">type</i> Pricing <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Payer takes the money. key stops double charging:</i>
+</span><span class="ln"><i class="c">// the same key is charged at most once.</i>
+</span><span class="ln"><i class="k">type</i> Payer <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Charge</i>(ctx context.Context, key <i class="y">string</i>, paise <i class="y">int64</i>) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Lot <i class="k">struct</i> {
+</span><span class="ln">  pricing Pricing
+</span><span class="ln">  payer   Payer
+</span><span class="ln">  now     <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.Mutex <i class="c">// guards everything below</i>
+</span><span class="ln">  alloc   Allocator
+</span><span class="ln">  tickets <i class="k">map</i>[<i class="y">string</i>]*Ticket <i class="c">// by ticket id</i>
+</span><span class="ln">  inside  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>    <i class="c">// by plate</i>
+</span><span class="ln">  nextID  <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewLot</i>(a Allocator, p Pricing, pay Payer) *Lot {
+</span><span class="ln">  <i class="k">return</i> &amp;Lot{
+</span><span class="ln">    pricing: p, payer: pay, now: time.Now, alloc: a,
+</span><span class="ln">    tickets: <i class="k">map</i>[<i class="y">string</i>]*Ticket{},
+</span><span class="ln">    inside:  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Enter gives the vehicle a spot and a ticket.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Enter</i>(v Vehicle) (Ticket, <i class="y">error</i>) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> l.inside[v.Plate] {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrInside
+</span><span class="ln">  }
+</span><span class="ln">  spot, ok := l.alloc.<i class="f">Take</i>(v.Size)
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> Ticket{}, ErrFull
+</span><span class="ln">  }
+</span><span class="ln">  l.nextID++
+</span><span class="ln">  t := &amp;Ticket{
+</span><span class="ln">    ID:      fmt.<i class="f">Sprintf</i>(<i class="s">"T%d"</i>, l.nextID),
+</span><span class="ln">    Vehicle: v, Spot: spot, Entered: l.<i class="f">now</i>(),
+</span><span class="ln">  }
+</span><span class="ln">  l.tickets[t.ID] = t
+</span><span class="ln">  l.inside[v.Plate] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> *t, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Exit takes the fee, then frees the spot. The lock is</i>
+</span><span class="ln"><i class="c">// not held while the payment runs.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Exit</i>(ctx context.Context, id <i class="y">string</i>) (<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  t, fee, err := l.<i class="f">startPaying</i>(id)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  payErr := l.payer.<i class="f">Charge</i>(ctx, id, fee)
+</span><span class="ln"> 
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> payErr != <i class="y">nil</i> {
+</span><span class="ln">    t.State = Active <i class="c">// may try again</i>
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, payErr
+</span><span class="ln">  }
+</span><span class="ln">  t.State = Closed
+</span><span class="ln">  l.alloc.<i class="f">Release</i>(t.Spot)
+</span><span class="ln">  <i class="f">delete</i>(l.inside, t.Vehicle.Plate)
+</span><span class="ln">  <i class="k">return</i> fee, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// startPaying lets only one caller through per ticket.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">startPaying</i>(id <i class="y">string</i>) (*Ticket, <i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  t, ok := l.tickets[id]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, <i class="n">0</i>, ErrNoTicket
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> t.State != Active {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, <i class="n">0</i>, ErrBusy
+</span><span class="ln">  }
+</span><span class="ln">  t.State = Paying
+</span><span class="ln">  stay := l.<i class="f">now</i>().<i class="f">Sub</i>(t.Entered)
+</span><span class="ln">  <i class="k">return</i> t, l.pricing.<i class="f">Fee</i>(t.Vehicle.Size, stay), <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Free is what the board at the entrance shows.</i>
+</span><span class="ln"><i class="k">func</i> (l *Lot) <i class="f">Free</i>() <i class="k">map</i>[Size]<i class="y">int</i> {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> l.alloc.<i class="f">Free</i>()
+</span><span class="ln">}
+</span></pre></div></details><details><summary>spots.go: the nearest free spot</summary><div class="code"><div class="cb"><span>Go · spots.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> parking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"cmp"</i>
+</span><span class="ln">  <i class="s">"container/heap"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Nearest gives the free spot closest to the entrance:</i>
+</span><span class="ln"><i class="c">// lowest floor first, then lowest number. A vehicle may</i>
+</span><span class="ln"><i class="c">// use a larger spot when its own size is full.</i>
+</span><span class="ln"><i class="k">type</i> Nearest <i class="k">struct</i> {
+</span><span class="ln">  free <i class="k">map</i>[Size]*spotHeap
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewNearest</i>(spots []Spot) *Nearest {
+</span><span class="ln">  n := &amp;Nearest{free: <i class="k">map</i>[Size]*spotHeap{}}
+</span><span class="ln">  <i class="k">for</i> s := Small; s &lt;= Large; s++ {
+</span><span class="ln">    n.free[s] = &amp;spotHeap{}
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, s := <i class="k">range</i> spots {
+</span><span class="ln">    heap.<i class="f">Push</i>(n.free[s.Size], s)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (n *Nearest) <i class="f">Take</i>(size Size) (Spot, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> s := size; s &lt;= Large; s++ {
+</span><span class="ln">    <i class="k">if</i> n.free[s].<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> heap.<i class="f">Pop</i>(n.free[s]).(Spot), <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> Spot{}, <i class="y">false</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (n *Nearest) <i class="f">Release</i>(s Spot) {
+</span><span class="ln">  heap.<i class="f">Push</i>(n.free[s.Size], s)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (n *Nearest) <i class="f">Free</i>() <i class="k">map</i>[Size]<i class="y">int</i> {
+</span><span class="ln">  out := <i class="k">map</i>[Size]<i class="y">int</i>{}
+</span><span class="ln">  <i class="k">for</i> size, h := <i class="k">range</i> n.free {
+</span><span class="ln">    out[size] = h.<i class="f">Len</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// spotHeap keeps the nearest free spot on top.</i>
+</span><span class="ln"><i class="k">type</i> spotHeap []Spot
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h spotHeap) <i class="f">Len</i>() <i class="y">int</i> { <i class="k">return</i> <i class="y">len</i>(h) }
+</span><span class="ln"><i class="k">func</i> (h spotHeap) <i class="f">Less</i>(i, j <i class="y">int</i>) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> cmp.<i class="f">Or</i>(
+</span><span class="ln">    cmp.<i class="f">Compare</i>(h[i].Floor, h[j].Floor),
+</span><span class="ln">    cmp.<i class="f">Compare</i>(h[i].Number, h[j].Number),
+</span><span class="ln">  ) &lt; <i class="n">0</i>
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> (h spotHeap) <i class="f">Swap</i>(i, j <i class="y">int</i>) { h[i], h[j] = h[j], h[i] }
+</span><span class="ln"><i class="k">func</i> (h *spotHeap) <i class="f">Push</i>(x <i class="y">any</i>)   { *h = <i class="y">append</i>(*h, x.(Spot)) }
+</span><span class="ln"><i class="k">func</i> (h *spotHeap) <i class="f">Pop</i>() <i class="y">any</i> {
+</span><span class="ln">  old := *h
+</span><span class="ln">  last := old[<i class="y">len</i>(old)-<i class="n">1</i>]
+</span><span class="ln">  *h = old[:<i class="y">len</i>(old)-<i class="n">1</i>]
+</span><span class="ln">  <i class="k">return</i> last
+</span><span class="ln">}
+</span></pre></div></details><details><summary>pricing.go: per hour and daily maximum</summary><div class="code"><div class="cb"><span>Go · pricing.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> parking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"time"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Hourly charges per started hour. The first minutes</i>
+</span><span class="ln"><i class="c">// can be free. Money is in paise, never in floats.</i>
+</span><span class="ln"><i class="k">type</i> Hourly <i class="k">struct</i> {
+</span><span class="ln">  Rate     <i class="k">map</i>[Size]<i class="y">int64</i>
+</span><span class="ln">  FreeTime time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p Hourly) <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">if</i> stay &lt;= p.FreeTime {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  hours := <i class="y">int64</i>((stay + time.Hour - <i class="n">1</i>) / time.Hour)
+</span><span class="ln">  <i class="k">return</i> hours * p.Rate[size]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// DailyCap wraps another price rule and never charges</i>
+</span><span class="ln"><i class="c">// more than Max for each 24 hours.</i>
+</span><span class="ln"><i class="k">type</i> DailyCap <i class="k">struct</i> {
+</span><span class="ln">  Next Pricing
+</span><span class="ln">  Max  <i class="k">map</i>[Size]<i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p DailyCap) <i class="f">Fee</i>(size Size, stay time.Duration) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">const</i> day = <i class="n">24</i> * time.Hour
+</span><span class="ln">  days := <i class="y">int64</i>(stay / day)
+</span><span class="ln">  rest := p.Next.<i class="f">Fee</i>(size, stay%day)
+</span><span class="ln">  <i class="k">return</i> days*p.Max[size] + <i class="f">min</i>(rest, p.Max[size])
+</span><span class="ln">}
+</span></pre></div></details><details><summary>parking_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · parking_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> parking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"sync/atomic"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> fakePayer <i class="k">struct</i> {
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  charged <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">  fail    <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *fakePayer) <i class="f">Charge</i>(_ context.Context, key <i class="y">string</i>, paise <i class="y">int64</i>) <i class="y">error</i> {
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> p.fail != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> p.fail
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, done := p.charged[key]; !done {
+</span><span class="ln">    p.charged[key] = paise
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> rates = Hourly{Rate: <i class="k">map</i>[Size]<i class="y">int64</i>{Small: <i class="n">2000</i>, Medium: <i class="n">5000</i>, Large: <i class="n">10000</i>}, FreeTime: <i class="n">10</i> * time.Minute}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">newLot</i>(spots ...Spot) (*Lot, *fakePayer, *time.Time) {
+</span><span class="ln">  p, now := &amp;fakePayer{charged: <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}}, time.<i class="f">Unix</i>(<i class="n">0</i>, <i class="n">0</i>)
+</span><span class="ln">  l := <i class="f">NewLot</i>(<i class="f">NewNearest</i>(spots), rates, p)
+</span><span class="ln">  l.now = <i class="k">func</i>() time.Time { <i class="k">return</i> now }
+</span><span class="ln">  <i class="k">return</i> l, p, &amp;now
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestNearestAndFit</i>(t *testing.T) {
+</span><span class="ln">  l, _, _ := <i class="f">newLot</i>(Spot{<i class="n">2</i>, <i class="n">1</i>, Medium}, Spot{<i class="n">1</i>, <i class="n">7</i>, Medium}, Spot{<i class="n">1</i>, <i class="n">3</i>, Medium}, Spot{<i class="n">1</i>, <i class="n">9</i>, Large}, Spot{<i class="n">1</i>, <i class="n">1</i>, Small})
+</span><span class="ln">  <i class="k">for</i> i, want := <i class="k">range</i> []Spot{{<i class="n">1</i>, <i class="n">3</i>, Medium}, {<i class="n">1</i>, <i class="n">7</i>, Medium}, {<i class="n">2</i>, <i class="n">1</i>, Medium}, {<i class="n">1</i>, <i class="n">9</i>, Large}} {
+</span><span class="ln">    got, err := l.<i class="f">Enter</i>(Vehicle{fmt.<i class="f">Sprint</i>(<i class="s">"car"</i>, i), Medium})
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> || got.Spot != want {
+</span><span class="ln">      t.<i class="f">Fatalf</i>(<i class="s">"car %d: got %v, %v, want %v"</i>, i, got.Spot, err, want)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Enter</i>(Vehicle{<i class="s">"late"</i>, Medium}); err != ErrFull {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err) <i class="c">// the small spot is free but too small</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Enter</i>(Vehicle{<i class="s">"car0"</i>, Medium}); err != ErrInside {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestExit</i>(t *testing.T) {
+</span><span class="ln">  l, p, now := <i class="f">newLot</i>(Spot{<i class="n">1</i>, <i class="n">1</i>, Medium})
+</span><span class="ln">  tk, _ := l.<i class="f">Enter</i>(Vehicle{<i class="s">"DL1"</i>, Medium})
+</span><span class="ln">  *now = now.<i class="f">Add</i>(<i class="n">2</i>*time.Hour + time.Minute) <i class="c">// third hour has started</i>
+</span><span class="ln"> 
+</span><span class="ln">  p.fail = errors.<i class="f">New</i>(<i class="s">"bank is down"</i>)
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), tk.ID); err == <i class="y">nil</i> || l.<i class="f">Free</i>()[Medium] != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"a failed payment must keep the spot taken"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  p.fail = <i class="y">nil</i>
+</span><span class="ln">  <i class="k">if</i> fee, err := l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), tk.ID); err != <i class="y">nil</i> || fee != <i class="n">15000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(fee, err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), tk.ID); err != ErrBusy {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), <i class="s">"T99"</i>); err != ErrNoTicket {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> l.<i class="f">Free</i>()[Medium] != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"spot was not freed"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := l.<i class="f">Enter</i>(Vehicle{<i class="s">"DL1"</i>, Medium}); err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPricing</i>(t *testing.T) {
+</span><span class="ln">  p := DailyCap{Next: rates, Max: <i class="k">map</i>[Size]<i class="y">int64</i>{Medium: <i class="n">30000</i>}}
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    stay time.Duration
+</span><span class="ln">    want <i class="y">int64</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="n">10</i> * time.Minute, <i class="n">0</i>},
+</span><span class="ln">    {<i class="n">11</i> * time.Minute, <i class="n">5000</i>},
+</span><span class="ln">    {time.Hour, <i class="n">5000</i>},
+</span><span class="ln">    {time.Hour + <i class="n">1</i>, <i class="n">10000</i>},
+</span><span class="ln">    {<i class="n">9</i> * time.Hour, <i class="n">30000</i>},
+</span><span class="ln">    {<i class="n">24</i> * time.Hour, <i class="n">30000</i>},
+</span><span class="ln">    {<i class="n">26</i> * time.Hour, <i class="n">40000</i>},
+</span><span class="ln">  } {
+</span><span class="ln">    <i class="k">if</i> got := p.<i class="f">Fee</i>(Medium, c.stay); got != c.want {
+</span><span class="ln">      t.<i class="f">Errorf</i>(<i class="s">"%v: got %d, want %d"</i>, c.stay, got, c.want)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestManyGates</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">var</i> spots []Spot
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">100</i> {
+</span><span class="ln">    spots = <i class="y">append</i>(spots, Spot{i/<i class="n">50</i> + <i class="n">1</i>, i % <i class="n">50</i>, Medium})
+</span><span class="ln">  }
+</span><span class="ln">  l, p, now := <i class="f">newLot</i>(spots...)
+</span><span class="ln">  <i class="k">var</i> taken sync.Map
+</span><span class="ln">  <i class="k">var</i> full atomic.Int64
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  tickets := <i class="y">make</i>(<i class="k">chan</i> <i class="y">string</i>, <i class="n">100</i>)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">300</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      tk, err := l.<i class="f">Enter</i>(Vehicle{fmt.<i class="f">Sprint</i>(i), Medium})
+</span><span class="ln">      <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">        full.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">        <i class="k">return</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> _, twice := taken.<i class="f">LoadOrStore</i>(tk.Spot, i); twice {
+</span><span class="ln">        t.<i class="f">Errorf</i>(<i class="s">"spot %v given twice"</i>, tk.Spot)
+</span><span class="ln">      }
+</span><span class="ln">      tickets &lt;- tk.ID
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> full.<i class="f">Load</i>() != <i class="n">200</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"%d were refused"</i>, full.<i class="f">Load</i>())
+</span><span class="ln">  }
+</span><span class="ln">  <i class="y">close</i>(tickets)
+</span><span class="ln">  *now = now.<i class="f">Add</i>(time.Hour)
+</span><span class="ln">  <i class="k">var</i> ok atomic.Int64
+</span><span class="ln">  <i class="k">for</i> id := <i class="k">range</i> tickets {
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> <i class="n">2</i> { <i class="c">// the driver presses Pay twice</i>
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">        <i class="k">if</i> _, err := l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), id); err == <i class="y">nil</i> {
+</span><span class="ln">          ok.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">        }
+</span><span class="ln">      })
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> ok.<i class="f">Load</i>() != <i class="n">100</i> || <i class="y">len</i>(p.charged) != <i class="n">100</i> || l.<i class="f">Free</i>()[Medium] != <i class="n">100</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(ok.<i class="f">Load</i>(), <i class="y">len</i>(p.charged), l.<i class="f">Free</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// How long does a gate hold the lock? One entry and one exit, 1,000 spots.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkEnterExit</i>(b *testing.B) {
+</span><span class="ln">  <i class="k">var</i> spots []Spot
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">1000</i> {
+</span><span class="ln">    spots = <i class="y">append</i>(spots, Spot{i/<i class="n">100</i> + <i class="n">1</i>, i % <i class="n">100</i>, Medium})
+</span><span class="ln">  }
+</span><span class="ln">  l := <i class="f">NewLot</i>(<i class="f">NewNearest</i>(spots), rates, &amp;fakePayer{charged: <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}})
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    tk, _ := l.<i class="f">Enter</i>(Vehicle{<i class="s">"DL1"</i>, Medium})
+</span><span class="ln">    l.<i class="f">Exit</i>(context.<i class="f">Background</i>(), tk.ID)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./parking</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a parking lot with three sizes and any number of floors. It finds the nearest spot in O(log n) and is safe with many gates. A slow payment does not block anyone, and nobody pays twice. The choice of the spot and the price can be swapped. The next step would be to save the tickets, so that a restart loses nothing.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-lru-cache.html">LRU cache</a><a href="visual-patterns-1.html">Design patterns, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The prices are examples. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=9089f1dd"></script>
+<script src="assets/visual/parking.js?v=6dae96a6"></script>
+</body>
+</html>

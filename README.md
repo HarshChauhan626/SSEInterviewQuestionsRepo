@@ -18,6 +18,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `questions-viewer.html`, `dsa-questions-viewer.html` | Practice view for questions and DSA problems (`assets/practice.js`) |
 | `dsa-pattern-map.html` | 98 DSA patterns with step-through diagrams (`assets/pattern-map.js`, `assets/pattern-map.css`) |
 | `visual-*.html` | Animated guides. Each has its own script in `assets/visual/`; they share `assets/visual-guide.css` |
+| `lld-*.html` | Low-level design interview questions, one per page. The Go code they show is in `lld/`, with tests: `cd lld && go test -race ./...` |
 | `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |
 | `codechecker.html`, `golang-fill-blanks.html` | Code from memory, Go drills |
 | `login.html`, `account.html` | Working login for one user (`assets/account.js`). Change it with `node scripts/set-login.mjs <username>`. No page is locked behind it |

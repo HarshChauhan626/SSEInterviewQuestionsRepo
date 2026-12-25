@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LRU cache: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design an LRU cache in an interview: what to ask, how to decide, the Go code, and the follow-ups on locks, LFU, expiry and shards.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>LRU cache</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: decide</h3><ul><li><a href="#choice" data-t="1">Choosing the data structure</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#links" data-t="1">The two helpers</a></li><li><a href="#get" data-t="1">Get</a></li><li><a href="#put" data-t="1">Put</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#lock" data-t="1">Many goroutines</a></li><li><a href="#policy" data-t="1">Any eviction rule</a></li><li><a href="#lrupolicy">LRU as a policy</a></li><li><a href="#lfu" data-t="1">LFU in O(1)</a></li><li><a href="#ttl" data-t="1">Expiry</a></li><li><a href="#shards" data-t="1">Less waiting for the lock</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>LRU cache</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: decide</h3><ul><li><a href="#choice" data-t="1">Choosing the data structure</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#links" data-t="1">The two helpers</a></li><li><a href="#get" data-t="1">Get</a></li><li><a href="#put" data-t="1">Put</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#lock" data-t="1">Many goroutines</a></li><li><a href="#policy" data-t="1">Any eviction rule</a></li><li><a href="#lrupolicy">LRU as a policy</a></li><li><a href="#lfu" data-t="1">LFU in O(1)</a></li><li><a href="#ttl" data-t="1">Expiry</a></li><li><a href="#shards" data-t="1">Less waiting for the lock</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design an LRU cache</h1><p class="lead">“Please design an in-memory cache with a fixed size. When it is full, remove the entry that was not used for the longest time.” This page walks through the interview from this sentence to the last follow-up: what to ask, how to decide, what to say and what to write in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Being used</b> right now</span></li><li><i style="background:var(--ready)"></i><span><b>In the cache</b></span></li><li><i style="background:var(--block)"></i><span><b>Marked</b>: changed or next to go</span></li><li><i style="background:var(--err)"></i><span><b>Removed</b> or a miss</span></li><li><i style="background:var(--done)"></i><span><b>Finished</b> correctly</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>On the surface: two methods, Get and Put. Below it: can you choose data structures with a reason, write clean code while talking, and change your design when the question changes?</p>
+<h3>What they write down about you</h3><p>Did you ask before you started? Did you give a reason for each choice? Does the code work? Is it easy to extend? Do you know what breaks with many goroutines?</p>
+<h3>How to use the time</h3><p>Aim to have working code at about minute 27. The follow-ups are where a senior is told apart from a junior, so do not arrive there with five minutes left.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the Go code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Do not write code yet.</p></header><section class="topic plain" id="ask"><h2>Six questions, and what each answer decides</h2><p class="lead">Two minutes of questions save ten minutes of rewriting.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design an LRU cache.</span></p><p class="me"><b>You</b><span>Sure. Before I start, I would like to ask a few short questions, so that I build the right thing.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Is the size counted in entries or in bytes?</th><td>Entries. You get the number at the start.</td><td>A simple length check is enough. Bytes would need a size per entry.</td></tr><tr><th scope="row">Does reading count as a use?</th><td>Yes.</td><td>Get must change the order. This decides the lock later.</td></tr><tr><th scope="row">Does updating an existing key count too?</th><td>Yes, and nobody is evicted.</td><td>Put has to handle “exists” before “full”.</td></tr><tr><th scope="row">What should Get return for a missing key?</th><td>You decide.</td><td>Value and a bool, as Go maps do. A special value like −1 could be real data.</td></tr><tr><th scope="row">Which types are the keys and values?</th><td>Make it general.</td><td>Generics. Keys must be comparable, because a map needs that.</td></tr><tr><th scope="row">One goroutine or many?</th><td>Start with one. We will come to that.</td><td>Write it without a lock first, and say so.</td></tr></tbody></table></div><p class="tip"><b>If they say “you decide”</b>, decide at once and give one reason. Do not ask the same thing twice.</p></section><section class="topic plain" id="board"><h2>Fix the scope in ten lines</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>Let me write down what I will build now, and what comes later. Please stop me if you want it differently.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Get</i>(key) (value, found) <i class="c">// counts as a use</i>
+</span><span class="ln"><i class="f">Put</i>(key, value)         <i class="c">// full? the oldest leaves</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// fixed capacity, set at the start</i>
+</span><span class="ln"><i class="c">// Get and Put in O(1)</i>
+</span><span class="ln"><i class="c">// first: one goroutine</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// locks, LFU, expiry, shards</i>
+</span></pre></div><p class="tip">Now the interviewer has agreed to your scope. If they ask for more later, it is an extension and not something you forgot.</p></section><header class="chap"><h2 class="ct">Part 2: decide</h2><p>Minutes 5 to 12. Think out loud.</p></header><section class="topic" id="choice"><div class="hd"><h2>Two needs, so two structures</h2><p class="lead">Start with the weak ideas and say why they fail. The right one then follows by itself.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Which data structure would you use?</span></p><p class="me"><b>You</b><span>I need two things in O(1): find a key, and find the oldest one. A map gives me the first but has no order. A slice has order, but each use moves up to n entries. A doubly linked list moves an entry with a few pointers. So I combine a map with a doubly linked list.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You run a small library desk with room for a few books. Two questions come all day: “where is this book?” and “which book was not touched for longest?”. A list of titles answers the first. A pile answers the second. No single tool answers both.</p><h3>What really happens</h3><p>So use two structures that point at the same entries. The map answers “where is it?”. The doubly linked list keeps the order of use. The map does not hold the value, it holds a pointer to the list node.</p><h3>Why it matters</h3><p>This is the heart of the whole question. The interviewer wants to hear why you combine two structures, not that you remember the answer. Walk through the weak ideas first, then arrive at this one.</p></div><figure class="fig"><div class="dia" data-dia="choice"></div><figcaption>n is the number of keys. Each red cell is the reason why that design loses.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>O(1)</dt><dd>Takes the same time for 10 keys and for 10 million.</dd></div><div><dt>O(n)</dt><dd>Takes twice as long when there are twice as many keys.</dd></div><div><dt>Doubly linked list</dt><dd>Each node knows the next node and the one before it.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="choice"></div><div class="rt"><h3>Measured with 10,000 keys</h3><dl class="nums"><div><dt>1,650 ns</dt><dd>move to the front of a slice, with the search for the key</dd></div><div><dt>19 ns</dt><dd>the same with map and linked list</dd></div></dl><p class="note">Average per use on a small cloud machine with Go 1.27. The benchmark is in the test file below. The gap grows with the number of keys.</p><h3>Why doubly linked?</h3><p>To take a node out, you need the one before it. In a singly linked list you would have to walk there from the start, and that is O(n) again.</p></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Mention the ready-made part:</b> Go has <code>container/list</code>, and other languages have an ordered map. Ask if you may use it. Most interviewers want to see your own list.</li><li><b>Small caches:</b> with 20 entries a slice may even be faster, because its data lies close together. Saying this shows judgement.</li><li><b>A heap ordered by time</b> also works, but each use costs O(log n).</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 12 to 27. Small functions, and keep talking.</p></header><section class="topic" id="links"><div class="hd"><h2>Write the two helpers first</h2><p class="lead">unlink and pushFront hold all the pointer work. After that, Get and Put read like plain sentences.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>I will start with two small helpers and put an empty node at both ends. That way I have no special cases for the first or the last entry.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Children in a row holding hands. One steps out: the two beside them take each other’s hands. Now put a teacher at each end of the row. Then every child has someone on both sides, and nobody has to ask “am I the last one?”.</p><h3>What really happens</h3><p>The two teachers are empty nodes called sentinels: head and tail. They hold no data and never leave. Because of them, unlink and pushFront work for the first, the last and the only node, without a single “if”.</p><h3>Why it matters</h3><p>Pointer code is where candidates lose ten minutes. Two short helper functions and two sentinels take away nearly all special cases, and Get and Put become easy to read.</p></div><figure class="fig"><div class="dia" data-dia="links"></div><figcaption>Draw head and tail on the board first. The code follows from the picture.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Sentinel</dt><dd>An empty node at the end of a list that saves special cases.</dd></div><div><dt>Pointer</dt><dd>A value that says where something is in memory.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="links"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// node is one entry. It keeps its key, so that</i>
+</span><span class="ln"><i class="c">// eviction knows what to delete from the map.</i>
+</span><span class="ln"><i class="k">type</i> node[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  key        K
+</span><span class="ln">  value      V
+</span><span class="ln">  prev, next *node[K, V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// unlink takes a node out of the list.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">unlink</i>(n *node[K, V]) {
+</span><span class="ln">  n.prev.next = n.next
+</span><span class="ln">  n.next.prev = n.prev
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pushFront puts a node right after head.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">pushFront</i>(n *node[K, V]) {
+</span><span class="ln">  n.prev, n.next = c.head, c.head.next
+</span><span class="ln">  c.head.next.prev = n
+</span><span class="ln">  c.head.next = n
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Order matters:</b> set the pointers of the new node first. If you change <code>head.next</code> first, you lose the old first node.</li><li><b>If you get lost,</b> draw three boxes and four arrows. It takes 20 seconds, and the interviewer can follow you.</li></ul></div></section><section class="topic" id="get"><div class="hd"><h2>Get finds the node and moves it to the front</h2><p class="lead">Three lines of real work, all O(1).</p></div>
+<div class="talk"><p class="me"><b>You</b><span>Get looks in the map. If the key is there, I move the node to the front, because reading counts as a use. If not, I return the zero value and false.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Files on your desk. You pull one out of the pile, use it and put it back on top. You never sort the pile. Still, after a week, the files you need are on top and the forgotten ones are at the bottom.</p><h3>What really happens</h3><p>“Get” does exactly that. The map finds the node, two pointer changes take it out of the list, and four put it right behind the start. The bottom of the list is always the entry that was not used for longest.</p><h3>Why it matters</h3><p>The most common bug is to forget the move. Then Get returns correct values and all simple tests pass, but the cache throws out the wrong things.</p></div><figure class="fig"><div class="dia" data-dia="get"></div><figcaption>Only one file moved. The rest kept their order by themselves.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Hit</dt><dd>The key was in the cache.</dd></div><div><dt>Miss</dt><dd>It was not, so the caller must fetch it.</dd></div><div><dt>Zero value</dt><dd>What Go gives when there is nothing: 0, an empty string or nil.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="get"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Get returns the value and marks it as just used.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  n, ok := c.items[key]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">var</i> zero V
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.<i class="f">unlink</i>(n)
+</span><span class="ln">  c.<i class="f">pushFront</i>(n)
+</span><span class="ln">  <i class="k">return</i> n.value, <i class="y">true</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why return a bool?</b> A stored 0 or an empty string is a real value. The caller must be able to tell it from a miss.</li><li><b>Say the cost:</b> one map lookup and six pointer changes, so O(1).</li></ul></div></section><section class="topic" id="put"><div class="hd"><h2>Put has three endings</h2><p class="lead">Update, evict and add, or just add.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>Put has three cases. If the key exists, I update it and move it. If the cache is full, I evict first and then add. Otherwise I only add. I check “exists” first, because an update must never evict anything.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shelf with room for three jars. A new jar arrives. If you already have that spice, you refill the jar. If the shelf is full, the jar at the far end goes first. And you also cross it off the list on the door.</p><h3>What really happens</h3><p>Put has three endings: the key exists, the cache is full, or there is room. Treat “exists” first. In the full case remove the old entry from the list and from the map. Only then add the new one.</p><h3>Why it matters</h3><p>Forgetting the map is the classic memory leak: the list stays small while the map grows for ever. Say this out loud while you write the line. It shows that you know the trap.</p></div><figure class="fig"><div class="dia" data-dia="put"></div><figcaption>Three endings, so three tests. Draw this small tree before you write the code.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Evict</dt><dd>Remove an entry to make room.</dd></div><div><dt>Capacity</dt><dd>The most entries the cache may hold.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="put"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Put adds or replaces a value. When the cache is</i>
+</span><span class="ln"><i class="c">// full, the least recently used entry goes.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  <i class="k">if</i> n, ok := c.items[key]; ok {
+</span><span class="ln">    n.value = value
+</span><span class="ln">    c.<i class="f">unlink</i>(n)
+</span><span class="ln">    c.<i class="f">pushFront</i>(n)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(c.items) == c.capacity {
+</span><span class="ln">    oldest := c.tail.prev
+</span><span class="ln">    c.<i class="f">unlink</i>(oldest)
+</span><span class="ln">    <i class="f">delete</i>(c.items, oldest.key)
+</span><span class="ln">  }
+</span><span class="ln">  n := &amp;node[K, V]{key: key, value: value}
+</span><span class="ln">  c.items[key] = n
+</span><span class="ln">  c.<i class="f">pushFront</i>(n)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The trap:</b> remove the old key from the list <b>and</b> from the map.</li><li><b>Capacity 0:</b> <code>NewLRU</code> refuses it with an error. Otherwise Put would try to evict the empty node <code>tail.prev</code>, which is <code>head</code>.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>Four short tests that find most bugs</h2><p class="lead">Never say “I think it works”. Show it.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>How do you know that it works?</span></p><p class="me"><b>You</b><span>Let me walk through one example with capacity 2, and then name the tests I would write.</span></p></div><div class="scroll"><table class=""><thead><tr><th>Call</th><th>List, newest first</th><th>Result</th></tr></thead><tbody><tr><th scope="row">Put(a, 1)</th><td>a</td><td></td></tr><tr><th scope="row">Put(b, 2)</th><td>b a</td><td></td></tr><tr><th scope="row">Get(a)</th><td>a b</td><td>1, true</td></tr><tr><th scope="row">Put(c, 3)</th><td>c a</td><td>b is evicted</td></tr><tr><th scope="row">Get(b)</th><td>c a</td><td><em>miss</em></td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>Get protects from eviction</b><span>The table above. It fails if you forget the move in Get.</span></li><li><b>An update does not evict</b><span>Put an existing key into a full cache. The length stays the same.</span></li><li><b>Capacity 1</b><span>Finds mistakes in the pointer code quickly.</span></li><li><b>Against a slow model</b><span>Run thousands of random calls against a simple slice version and compare. This is how the package here is tested.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 27 to 42. The question changes, and your design has to keep up.</p></header><section class="topic" id="lock"><div class="hd"><h2>Here, even a read needs the full lock</h2><p class="lead">The most asked follow-up, and the one with the best-known trap.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now many goroutines use the cache. What do you change?</span></p><p class="me"><b>You</b><span>I add one mutex around Get and Put.</span></p><p class="iv"><b>Interviewer</b><span>There are far more reads than writes. Why not a read-write lock?</span></p><p class="me"><b>You</b><span>Because Get moves the node to the front, so it changes the list. With a read lock, two Gets could change the pointers at the same time. It needs the full lock.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A kitchen shelf in a shared flat. Taking a jar to read the label sounds harmless. But the house rule says: whoever touches a jar puts it in front. So two people who are “only looking” still bump into each other.</p><h3>What really happens</h3><p>Get changes the list, so every operation is a write. One plain mutex around Get and Put is right. The policy has no lock of its own, because it is only called while the cache holds the lock.</p><h3>Why it matters</h3><p>This is a favourite trap. Many people say “reads are more frequent, so I use RWMutex”. The interviewer waits for exactly that. Explain why it is wrong here, and you have won this part.</p></div><figure class="fig"><div class="dia" data-dia="lock"></div><figcaption>With a normal map, Get only reads. Here it also reorders the list.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Mutex</dt><dd>A lock that only one goroutine can hold.</dd></div><div><dt>RWMutex</dt><dd>Many readers together, or one writer alone.</dd></div><div><dt>Race</dt><dd>Two goroutines touch the same data and at least one writes.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lock"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  e, ok := c.items[key]
+</span><span class="ln">  <i class="k">if</i> ok &amp;&amp; c.<i class="f">expired</i>(e) {
+</span><span class="ln">    c.<i class="f">remove</i>(key)
+</span><span class="ln">    ok = <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">var</i> zero V
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.policy.<i class="f">Touch</i>(key)
+</span><span class="ln">  <i class="k">return</i> e.value, <i class="y">true</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Prove it:</b> run the tests with <code>go test -race</code>. It reports two goroutines that touch the same memory.</li><li><b>Do not call slow code under the lock.</b> Loading from the database happens outside.</li><li><b>Why not channels?</b> One goroutine that owns the cache also works, but each call then costs two channel operations. A mutex is simpler and faster here.</li></ul></div></section><section class="topic" id="policy"><div class="hd"><h2>Put the changing rule behind an interface</h2><p class="lead">The follow-up that decides about “good design”.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now I also want LFU. And maybe other rules later.</span></p><p class="me"><b>You</b><span>What stays the same is the map, the lock and the expiry. What changes is only who has to leave. So I put that behind a small interface and pass it to the constructor.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A flat with a full cupboard. The cupboard stays the same, but the family may change the rule for what goes out: the oldest, the least used, or whatever is out of date. The rule is a note on the door, not part of the wood.</p><h3>What really happens</h3><p>The cache does storage, locking and expiry. The policy only knows keys and answers one question: who has to leave? Three small methods are enough. LRU and LFU are two types that have these methods.</p><h3>Why it matters</h3><p>This is where low-level design is judged. The interviewer asks for a second rule to see whether you copy the class, fill it with ifs, or separate the part that changes.</p></div><figure class="fig"><div class="dia" data-dia="policy"></div><figcaption>Left: every new rule touches tested code. Right: it does not.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Strategy pattern</dt><dd>Put the changing rule behind an interface and pass it in.</dd></div><div><dt>Interface</dt><dd>In Go: a list of methods that a type must have.</dd></div><div><dt>Open/closed</dt><dd>Open for new behaviour, closed for edits of old code.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="policy"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Policy decides who has to leave. It only knows</i>
+</span><span class="ln"><i class="c">// keys. The cache keeps the values.</i>
+</span><span class="ln"><i class="k">type</i> Policy[K comparable] <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Touch</i>(key K)      <i class="c">// the key was read or written</i>
+</span><span class="ln">  <i class="f">Evict</i>() (K, <i class="y">bool</i>) <i class="c">// pick a victim and forget it</i>
+</span><span class="ln">  <i class="f">Remove</i>(key K)     <i class="c">// the key expired or was deleted</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  _, exists := c.items[key]
+</span><span class="ln">  <i class="k">if</i> !exists &amp;&amp; <i class="y">len</i>(c.items) == c.cfg.Capacity {
+</span><span class="ln">    <i class="k">if</i> victim, ok := c.policy.<i class="f">Evict</i>(); ok {
+</span><span class="ln">      <i class="f">delete</i>(c.items, victim)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  e := entry[V]{value: value}
+</span><span class="ln">  <i class="k">if</i> c.cfg.TTL &gt; <i class="n">0</i> {
+</span><span class="ln">    e.expires = c.cfg.<i class="f">Now</i>().<i class="f">Add</i>(c.cfg.TTL)
+</span><span class="ln">  }
+</span><span class="ln">  c.items[key] = e
+</span><span class="ln">  c.policy.<i class="f">Touch</i>(key)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Keep it small.</b> Three methods, and only keys. The policy never sees values, so it cannot break them.</li><li><b>Who owns the lock?</b> The cache. The comment on the type says so. A policy with its own lock would only cost time.</li><li><b>Cost of the split:</b> each key now sits in two maps, one in the cache and one in the policy. That is the price for flexibility. Say it before they do.</li></ul></div></section><section class="topic plain" id="lrupolicy"><h2>The first version, moved behind the interface</h2><div class="full"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// LRUPolicy evicts the key that was not touched for</i>
+</span><span class="ln"><i class="c">// the longest time.</i>
+</span><span class="ln"><i class="k">type</i> LRUPolicy[K comparable] <i class="k">struct</i> {
+</span><span class="ln">  order *list.List <i class="c">// front = newest</i>
+</span><span class="ln">  where <i class="k">map</i>[K]*list.Element
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Touch</i>(key K) {
+</span><span class="ln">  <i class="k">if</i> e, ok := p.where[key]; ok {
+</span><span class="ln">    p.order.<i class="f">MoveToFront</i>(e)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.where[key] = p.order.<i class="f">PushFront</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Evict</i>() (K, <i class="y">bool</i>) {
+</span><span class="ln">  e := p.order.<i class="f">Back</i>()
+</span><span class="ln">  <i class="k">if</i> e == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">var</i> zero K
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  key := e.Value.(K)
+</span><span class="ln">  p.<i class="f">Remove</i>(key)
+</span><span class="ln">  <i class="k">return</i> key, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Remove</i>(key K) {
+</span><span class="ln">  <i class="k">if</i> e, ok := p.where[key]; ok {
+</span><span class="ln">    p.order.<i class="f">Remove</i>(e)
+</span><span class="ln">    <i class="f">delete</i>(p.where, key)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div><p class="note">Here it uses <code>container/list</code> from the standard library, because you have already shown that you can write the list yourself.</p></section><section class="topic" id="lfu"><div class="hd"><h2>LFU: buckets instead of sorting</h2><p class="lead">Remove the key with the fewest uses, still in O(1).</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Can you make LFU O(1) as well?</span></p><p class="me"><b>You</b><span>Yes. A count only ever goes up by one. So I keep one list per count, and a use moves the key to the next list. I also remember the smallest count, so I find the victim at once.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A tea stall owner knows the regulars by how often they come. On a full day, the stool goes to someone who comes daily, not to someone who came once. Between two people who both came once, the earlier one gives up the seat.</p><h3>What really happens</h3><p>Keys sit in buckets by number of uses. A use moves a key one bucket up. The variable min always points at the lowest bucket in use, so the victim is found at once. New keys start in bucket 1, so min goes back to 1.</p><h3>Why it matters</h3><p>LFU in O(1) is the usual “hard” follow-up. The key insight is that a count only ever grows by one, so the next bucket is always the neighbour. You never need to sort.</p></div><figure class="fig"><div class="dia" data-dia="lfu"></div><figcaption>Same history, different victim. Neither rule is always better.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Frequency</dt><dd>How often a key was used since it came in.</dd></div><div><dt>Bucket</dt><dd>All keys with the same number of uses, in order of use.</dd></div><div><dt>Aging</dt><dd>Letting old counts shrink, so past favourites can leave.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lfu"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// LFUPolicy evicts the key with the fewest uses.</i>
+</span><span class="ln"><i class="c">// Among equals, the one not used for longest goes.</i>
+</span><span class="ln"><i class="k">type</i> LFUPolicy[K comparable] <i class="k">struct</i> {
+</span><span class="ln">  uses    <i class="k">map</i>[K]<i class="y">int</i>           <i class="c">// key -&gt; how often</i>
+</span><span class="ln">  where   <i class="k">map</i>[K]*list.Element <i class="c">// key -&gt; its place</i>
+</span><span class="ln">  buckets <i class="k">map</i>[<i class="y">int</i>]*list.List  <i class="c">// count -&gt; keys</i>
+</span><span class="ln">  min     <i class="y">int</i>                 <i class="c">// smallest count</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">Touch</i>(key K) {
+</span><span class="ln">  n := p.uses[key] <i class="c">// 0 for a new key</i>
+</span><span class="ln">  <i class="k">if</i> n &gt; <i class="n">0</i> {
+</span><span class="ln">    p.<i class="f">leave</i>(key, n)
+</span><span class="ln">    <i class="k">if</i> n == p.min &amp;&amp; p.buckets[n] == <i class="y">nil</i> {
+</span><span class="ln">      p.min = n + <i class="n">1</i>
+</span><span class="ln">    }
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    p.min = <i class="n">1</i> <i class="c">// a new key has the fewest uses</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.<i class="f">join</i>(key, n+<i class="n">1</i>)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Ties:</b> among keys with the same count, the one not used for longest leaves. Ask if that is what they want.</li><li><b>The weakness of LFU:</b> yesterday’s favourite has a high count and never leaves. Real caches let counts shrink over time.</li><li><b>The weakness of LRU:</b> one big scan over many keys pushes out everything useful.</li></ul></div></section><section class="topic" id="ttl"><div class="hd"><h2>Expiry: check when reading, sweep now and then</h2><p class="lead">Entries should disappear after some time, without one timer per key.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Entries should be valid for ten minutes only.</span></p><p class="me"><b>You</b><span>I store an end time in each entry. Get treats an expired entry as a miss and removes it. For keys that nobody reads again, a background job sweeps every minute or so.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Milk in the fridge. Nobody sits beside the carton and waits for the date. You look at the date when you take it out. And once a week someone clears the shelf, because some cartons are never touched again.</p><h3>What really happens</h3><p>Each entry stores its end time. Get compares it with the clock and treats an old entry as a miss. A background job sweeps from time to time. The clock is passed in, so a test can jump one hour ahead without waiting.</p><h3>Why it matters</h3><p>The interviewer listens for two things: that you do not start a timer for every key, and that you can test time without sleeping.</p></div><figure class="fig"><div class="dia" data-dia="ttl"></div><figcaption>One keeps the answers correct, the other keeps the memory small.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>TTL</dt><dd>Time to live: how long an entry counts.</dd></div><div><dt>Lazy</dt><dd>Done only when someone needs it.</dd></div><div><dt>Fake clock</dt><dd>A function used in tests instead of time.Now.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="ttl"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> entry[V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  value   V
+</span><span class="ln">  expires time.Time <i class="c">// zero means never</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">expired</i>(e entry[V]) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">if</i> e.expires.<i class="f">IsZero</i>() {
+</span><span class="ln">    <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> !c.cfg.<i class="f">Now</i>().<i class="f">Before</i>(e.expires)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep removes everything that has expired.</i>
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Sweep</i>() {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, e := <i class="k">range</i> c.items {
+</span><span class="ln">    <i class="k">if</i> c.<i class="f">expired</i>(e) {
+</span><span class="ln">      c.<i class="f">remove</i>(key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The sweep holds the lock</b> while it looks at every entry. With millions of entries, sweep one part at a time, or keep a heap ordered by end time.</li><li><b>Stop the job:</b> it takes a <code>context</code>, so that it ends when the cache is no longer needed. Otherwise you leak a goroutine.</li><li><b>One small flaw to admit:</b> a full cache may evict a good entry while an expired one is still inside. A heap by end time would fix it, for more code.</li></ul></div></section><section class="topic" id="shards"><div class="hd"><h2>Shards: many small locks instead of one</h2><p class="lead">When one lock is really too slow, split the data and not the logic.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>You have 64 cores and the lock is the bottleneck. What now?</span></p><p class="me"><b>You</b><span>First I would measure that it really is the lock. Then I split the cache into shards, each with its own lock, and pick one by the hash of the key. The price is that the order of use is only correct inside each shard.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A bank with one counter and a long queue. Open four counters, and let the first letter of the name decide who goes where. Four queues move at once. But if everyone is called Sharma, it does not help.</p><h3>What really happens</h3><p>Cut the cache into several small caches, each with its own lock. A hash of the key picks one. Goroutines only wait when they hit the same shard. All shards together hold the capacity.</p><h3>Why it matters</h3><p>It is the standard answer to “what if this lock is too slow?”. Say the price too: the order is now kept per shard, and one very popular key still hits one lock.</p></div><figure class="fig"><div class="dia" data-dia="shards"></div><figcaption>Do not jump to step 2 without a reason. That is a decision they want to hear.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Shard</dt><dd>One part of the data with its own lock.</dd></div><div><dt>Contention</dt><dd>Goroutines waiting for the same lock.</dd></div><div><dt>Hot key</dt><dd>A key that gets far more requests than others.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="shards"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Sharded spreads the keys over several caches, each</i>
+</span><span class="ln"><i class="c">// with its own lock.</i>
+</span><span class="ln"><i class="k">type</i> Sharded[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  seed   maphash.Seed
+</span><span class="ln">  shards []*Cache[K, V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">shard</i>(key K) *Cache[K, V] {
+</span><span class="ln">  h := maphash.<i class="f">Comparable</i>(s.seed, key)
+</span><span class="ln">  <i class="k">return</i> s.shards[h%<i class="f">uint64</i>(<i class="y">len</i>(s.shards))]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">return</i> s.<i class="f">shard</i>(key).<i class="f">Get</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  s.<i class="f">shard</i>(key).<i class="f">Put</i>(key, value)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>How many?</b> A few times the number of cores is a common start. Then measure.</li><li><b>A hot key still hurts:</b> it always lands on the same shard. A tiny cache in front, or copies of that key, can help.</li><li><b>Other ways:</b> collect the “was used” notes in a buffer and apply them in batches. Fast libraries do this, because then Get needs no full lock.</li></ul></div></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Data structure</th><td>Map and doubly linked list</td><td>It is the simplest pair where find, move and evict are all O(1).</td></tr><tr><th scope="row">Ends of the list</th><td>Two empty nodes</td><td>No special cases, fewer bugs.</td></tr><tr><th scope="row">Result of a miss</th><td>Zero value and false</td><td>A stored zero stays different from “not there”.</td></tr><tr><th scope="row">Lock</th><td>One plain mutex</td><td>Get also writes.</td></tr><tr><th scope="row">Eviction rule</th><td>Interface with three methods</td><td>A new rule is a new file, not an edit.</td></tr><tr><th scope="row">Expiry</th><td>Check on read, plus a sweep</td><td>Correct answers and small memory, without a timer per key.</td></tr><tr><th scope="row">Time</th><td>A function in the config</td><td>Tests can move the clock.</td></tr><tr><th scope="row">Very many cores</th><td>Shards</td><td>Only after measuring, because the order becomes approximate.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>The size is limited in megabytes, not in entries. What changes?</summary><p>The caller passes a size with each entry, or a function that measures it. Keep a running total. In Put, evict in a loop until the new entry fits, because one large entry may push out several small ones. Refuse an entry that is larger than the whole cache. <a href="#put">See it again</a></p></details><details><summary>A thousand requests miss the same key at once. What happens?</summary><p>All of them ask the database. This is called a cache stampede. Let only the first one load and make the others wait for its result. In Go, the package <code>golang.org/x/sync/singleflight</code> does this. Some caches also refresh popular keys shortly before they expire.</p></details><details><summary>Add a method that loads missing values by itself.</summary><p><code>GetOrLoad(key, load)</code>. Check under the lock, release it, load, then Put. Never hold the lock during the load. Combine it with singleflight. Decide what happens with errors: usually do not store them, or only for a few seconds. <a href="#lock">See it again</a></p></details><details><summary>The caller wants to know when something is evicted.</summary><p>Take an <code>onEvict(key, value)</code> function in the config. Call it after the lock is released. If the function used the cache while the lock is held, it would wait for ever. <a href="#lock">See it again</a></p></details><details><summary>How would you add metrics?</summary><p>Count hits, misses and evictions with atomic counters, and offer a <code>Stats()</code> method. The hit rate is the number to watch: if it is low, the cache is too small or the keys are too different.</p></details><details><summary>The cache should survive a restart. How?</summary><p>Write a snapshot from time to time and load it at the start. Keep the order and the end times. Or accept an empty start and warm up the most popular keys. For many teams that is enough, because a cache is allowed to be empty.</p></details><details><summary>Ten servers each have their own cache. A value changes. Now what?</summary><p>The copies are old until they expire. Options: a short lifetime, a message to all servers that says “forget this key”, or one shared cache such as Redis. Say which delay the business can accept. <a href="#ttl">See it again</a></p></details><details><summary>When would you use Redis instead of this?</summary><p>When several servers must see the same data, when it must survive a restart of your program, or when it does not fit into one process. Your own cache is faster, because there is no network. Many systems use both: a small local one in front of Redis.</p></details><details><summary>How would you share the keys over several cache servers?</summary><p>With consistent hashing, so that adding a server moves only a few keys. Simple <code>hash % n</code> would move nearly all of them. <a href="#shards">See it again</a></p></details><details><summary>A nightly report reads a million keys once. What does it do to LRU?</summary><p>It pushes out everything useful, although none of these keys is needed again. Answers: let the report skip the cache, or use a rule that only lets a key into the main part after its second use, such as LRU-2 or segmented LRU. <a href="#lfu">See it again</a></p></details><details><summary>Is container/list good enough for production?</summary><p>Yes, for most cases. It stores values as <code>any</code>, so there is an extra memory allocation and a type check. The own generic list avoids both. Measure before you care.</p></details><details><summary>What does this cost in memory?</summary><p>Each entry has a node with two pointers and the key, plus the key and a pointer in the map. For small values this overhead is larger than the value itself. That also gives the garbage collector more pointers to follow.</p></details><details><summary>How would you add Delete and Clear?</summary><p>Delete: remove it from the map and the list, the same two steps as eviction. Clear: make a new map and connect <code>head</code> and <code>tail</code> again. Both are short because the helpers exist. <a href="#links">See it again</a></p></details><details><summary>Could Get be made read-only, so that a read lock is enough?</summary><p>Yes, if you give up the exact order. For example, store the time of last use with an atomic write and look at a few random entries when you must evict. Redis does it in a similar way: its LRU is approximate. <a href="#lock">See it again</a></p></details><details><summary>Why is the clock passed in?</summary><p>A test for a ten-minute lifetime would have to wait ten minutes. With a function in the config, the test sets the time forward and checks at once. <a href="#ttl">See it again</a></p></details><details><summary>Where could two locks deadlock here?</summary><p>Nowhere, because each call takes one lock only. It becomes possible if an operation needs two shards, such as “rename key”. Then always lock the shard with the lower number first. <a href="#shards">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Starting to code at once</b><span>Ask for two minutes. Even one good question changes the impression.</span></li><li><b>Forgetting the map when evicting</b><span>Say “out of the list, out of the map” each time you remove something.</span></li><li><b>Using RWMutex for Get</b><span>Remember: a read changes the order.</span></li><li><b>One huge Put function</b><span>Two helpers first. Then Put fits on one screen.</span></li><li><b>Building everything at the start</b><span>First the simple version that works. Then the locks, the interface and the rest.</span></li><li><b>Going silent</b><span>If you need to think, say: “Give me a moment, I am checking the case where the cache is full.”</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview you write the first file. The others show where the follow-ups lead.</p><div class="full"><details open><summary>lru.go: the version to write first</summary><div class="code"><div class="cb"><span>Go · lru.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package cache holds in-memory caches with a fixed size.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// lru.go is the version to write first in an interview. cache.go is the version</i>
+</span><span class="ln"><i class="c">// after the follow-ups: any eviction policy, expiry and safe for many goroutines.</i>
+</span><span class="ln"><i class="k">package</i> cache
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"errors"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> ErrCapacity = errors.<i class="f">New</i>(<i class="s">"cache: capacity must be at least 1"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// node is one entry. It keeps its key, so that</i>
+</span><span class="ln"><i class="c">// eviction knows what to delete from the map.</i>
+</span><span class="ln"><i class="k">type</i> node[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  key        K
+</span><span class="ln">  value      V
+</span><span class="ln">  prev, next *node[K, V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// LRU evicts the entry that was not used for the</i>
+</span><span class="ln"><i class="c">// longest time. Not safe for concurrent use.</i>
+</span><span class="ln"><i class="k">type</i> LRU[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  capacity <i class="y">int</i>
+</span><span class="ln">  items    <i class="k">map</i>[K]*node[K, V]
+</span><span class="ln">  <i class="c">// Two empty end nodes. Real entries sit between</i>
+</span><span class="ln">  <i class="c">// them: head.next is newest, tail.prev is oldest.</i>
+</span><span class="ln">  head, tail *node[K, V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> NewLRU[K comparable, V <i class="y">any</i>](capacity <i class="y">int</i>) (*LRU[K, V], <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> capacity &lt; <i class="n">1</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrCapacity
+</span><span class="ln">  }
+</span><span class="ln">  c := &amp;LRU[K, V]{
+</span><span class="ln">    capacity: capacity,
+</span><span class="ln">    items:    <i class="y">make</i>(<i class="k">map</i>[K]*node[K, V], capacity),
+</span><span class="ln">    head:     &amp;node[K, V]{},
+</span><span class="ln">    tail:     &amp;node[K, V]{},
+</span><span class="ln">  }
+</span><span class="ln">  c.head.next, c.tail.prev = c.tail, c.head
+</span><span class="ln">  <i class="k">return</i> c, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Get returns the value and marks it as just used.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  n, ok := c.items[key]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">var</i> zero V
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.<i class="f">unlink</i>(n)
+</span><span class="ln">  c.<i class="f">pushFront</i>(n)
+</span><span class="ln">  <i class="k">return</i> n.value, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Put adds or replaces a value. When the cache is</i>
+</span><span class="ln"><i class="c">// full, the least recently used entry goes.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  <i class="k">if</i> n, ok := c.items[key]; ok {
+</span><span class="ln">    n.value = value
+</span><span class="ln">    c.<i class="f">unlink</i>(n)
+</span><span class="ln">    c.<i class="f">pushFront</i>(n)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(c.items) == c.capacity {
+</span><span class="ln">    oldest := c.tail.prev
+</span><span class="ln">    c.<i class="f">unlink</i>(oldest)
+</span><span class="ln">    <i class="f">delete</i>(c.items, oldest.key)
+</span><span class="ln">  }
+</span><span class="ln">  n := &amp;node[K, V]{key: key, value: value}
+</span><span class="ln">  c.items[key] = n
+</span><span class="ln">  c.<i class="f">pushFront</i>(n)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">Len</i>() <i class="y">int</i> { <i class="k">return</i> <i class="y">len</i>(c.items) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// unlink takes a node out of the list.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">unlink</i>(n *node[K, V]) {
+</span><span class="ln">  n.prev.next = n.next
+</span><span class="ln">  n.next.prev = n.prev
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pushFront puts a node right after head.</i>
+</span><span class="ln"><i class="k">func</i> (c *LRU[K, V]) <i class="f">pushFront</i>(n *node[K, V]) {
+</span><span class="ln">  n.prev, n.next = c.head, c.head.next
+</span><span class="ln">  c.head.next.prev = n
+</span><span class="ln">  c.head.next = n
+</span><span class="ln">}
+</span></pre></div></details><details><summary>policy.go: the interface, LRU and LFU</summary><div class="code"><div class="cb"><span>Go · policy.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> cache
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"container/list"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Policy decides who has to leave. It only knows</i>
+</span><span class="ln"><i class="c">// keys. The cache keeps the values.</i>
+</span><span class="ln"><i class="k">type</i> Policy[K comparable] <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Touch</i>(key K)      <i class="c">// the key was read or written</i>
+</span><span class="ln">  <i class="f">Evict</i>() (K, <i class="y">bool</i>) <i class="c">// pick a victim and forget it</i>
+</span><span class="ln">  <i class="f">Remove</i>(key K)     <i class="c">// the key expired or was deleted</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// LRUPolicy evicts the key that was not touched for</i>
+</span><span class="ln"><i class="c">// the longest time.</i>
+</span><span class="ln"><i class="k">type</i> LRUPolicy[K comparable] <i class="k">struct</i> {
+</span><span class="ln">  order *list.List <i class="c">// front = newest</i>
+</span><span class="ln">  where <i class="k">map</i>[K]*list.Element
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> NewLRUPolicy[K comparable]() *LRUPolicy[K] {
+</span><span class="ln">  <i class="k">return</i> &amp;LRUPolicy[K]{order: list.<i class="f">New</i>(), where: <i class="k">map</i>[K]*list.Element{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Touch</i>(key K) {
+</span><span class="ln">  <i class="k">if</i> e, ok := p.where[key]; ok {
+</span><span class="ln">    p.order.<i class="f">MoveToFront</i>(e)
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.where[key] = p.order.<i class="f">PushFront</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Evict</i>() (K, <i class="y">bool</i>) {
+</span><span class="ln">  e := p.order.<i class="f">Back</i>()
+</span><span class="ln">  <i class="k">if</i> e == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">var</i> zero K
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  key := e.Value.(K)
+</span><span class="ln">  p.<i class="f">Remove</i>(key)
+</span><span class="ln">  <i class="k">return</i> key, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LRUPolicy[K]) <i class="f">Remove</i>(key K) {
+</span><span class="ln">  <i class="k">if</i> e, ok := p.where[key]; ok {
+</span><span class="ln">    p.order.<i class="f">Remove</i>(e)
+</span><span class="ln">    <i class="f">delete</i>(p.where, key)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// LFUPolicy evicts the key with the fewest uses.</i>
+</span><span class="ln"><i class="c">// Among equals, the one not used for longest goes.</i>
+</span><span class="ln"><i class="k">type</i> LFUPolicy[K comparable] <i class="k">struct</i> {
+</span><span class="ln">  uses    <i class="k">map</i>[K]<i class="y">int</i>           <i class="c">// key -&gt; how often</i>
+</span><span class="ln">  where   <i class="k">map</i>[K]*list.Element <i class="c">// key -&gt; its place</i>
+</span><span class="ln">  buckets <i class="k">map</i>[<i class="y">int</i>]*list.List  <i class="c">// count -&gt; keys</i>
+</span><span class="ln">  min     <i class="y">int</i>                 <i class="c">// smallest count</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> NewLFUPolicy[K comparable]() *LFUPolicy[K] {
+</span><span class="ln">  <i class="k">return</i> &amp;LFUPolicy[K]{
+</span><span class="ln">    uses:    <i class="k">map</i>[K]<i class="y">int</i>{},
+</span><span class="ln">    where:   <i class="k">map</i>[K]*list.Element{},
+</span><span class="ln">    buckets: <i class="k">map</i>[<i class="y">int</i>]*list.List{},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">Touch</i>(key K) {
+</span><span class="ln">  n := p.uses[key] <i class="c">// 0 for a new key</i>
+</span><span class="ln">  <i class="k">if</i> n &gt; <i class="n">0</i> {
+</span><span class="ln">    p.<i class="f">leave</i>(key, n)
+</span><span class="ln">    <i class="k">if</i> n == p.min &amp;&amp; p.buckets[n] == <i class="y">nil</i> {
+</span><span class="ln">      p.min = n + <i class="n">1</i>
+</span><span class="ln">    }
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    p.min = <i class="n">1</i> <i class="c">// a new key has the fewest uses</i>
+</span><span class="ln">  }
+</span><span class="ln">  p.<i class="f">join</i>(key, n+<i class="n">1</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">Evict</i>() (K, <i class="y">bool</i>) {
+</span><span class="ln">  b := p.buckets[p.min]
+</span><span class="ln">  <i class="k">if</i> b == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">var</i> zero K
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  key := b.<i class="f">Back</i>().Value.(K)
+</span><span class="ln">  p.<i class="f">Remove</i>(key)
+</span><span class="ln">  <i class="k">return</i> key, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Remove may leave min pointing at an empty bucket.</i>
+</span><span class="ln"><i class="c">// That is fine: the cache only evicts when it is full,</i>
+</span><span class="ln"><i class="c">// and to get full again it must add a key, which sets</i>
+</span><span class="ln"><i class="c">// min to 1.</i>
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">Remove</i>(key K) {
+</span><span class="ln">  <i class="k">if</i> n := p.uses[key]; n &gt; <i class="n">0</i> {
+</span><span class="ln">    p.<i class="f">leave</i>(key, n)
+</span><span class="ln">    <i class="f">delete</i>(p.uses, key)
+</span><span class="ln">    <i class="f">delete</i>(p.where, key)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">join</i>(key K, n <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">if</i> p.buckets[n] == <i class="y">nil</i> {
+</span><span class="ln">    p.buckets[n] = list.<i class="f">New</i>()
+</span><span class="ln">  }
+</span><span class="ln">  p.uses[key] = n
+</span><span class="ln">  p.where[key] = p.buckets[n].<i class="f">PushFront</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *LFUPolicy[K]) <i class="f">leave</i>(key K, n <i class="y">int</i>) {
+</span><span class="ln">  b := p.buckets[n]
+</span><span class="ln">  b.<i class="f">Remove</i>(p.where[key])
+</span><span class="ln">  <i class="k">if</i> b.<i class="f">Len</i>() == <i class="n">0</i> {
+</span><span class="ln">    <i class="f">delete</i>(p.buckets, n)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>cache.go: lock, expiry, sweep and shards</summary><div class="code"><div class="cb"><span>Go · cache.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> cache
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"hash/maphash"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Config <i class="k">struct</i> {
+</span><span class="ln">  Capacity <i class="y">int</i>
+</span><span class="ln">  TTL      time.Duration    <i class="c">// 0 means: never expires</i>
+</span><span class="ln">  Now      <i class="k">func</i>() time.Time <i class="c">// for tests, default time.Now</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> entry[V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  value   V
+</span><span class="ln">  expires time.Time <i class="c">// zero means never</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Cache is safe for many goroutines. The policy is</i>
+</span><span class="ln"><i class="c">// only called while the lock is held, so a policy</i>
+</span><span class="ln"><i class="c">// does not need a lock of its own.</i>
+</span><span class="ln"><i class="k">type</i> Cache[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  cfg    Config
+</span><span class="ln">  items  <i class="k">map</i>[K]entry[V]
+</span><span class="ln">  policy Policy[K]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> New[K comparable, V <i class="y">any</i>](cfg Config, policy Policy[K]) (*Cache[K, V], <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> cfg.Capacity &lt; <i class="n">1</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrCapacity
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> cfg.Now == <i class="y">nil</i> {
+</span><span class="ln">    cfg.Now = time.Now
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> &amp;Cache[K, V]{cfg: cfg, items: <i class="y">make</i>(<i class="k">map</i>[K]entry[V], cfg.Capacity), policy: policy}, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  e, ok := c.items[key]
+</span><span class="ln">  <i class="k">if</i> ok &amp;&amp; c.<i class="f">expired</i>(e) {
+</span><span class="ln">    c.<i class="f">remove</i>(key)
+</span><span class="ln">    ok = <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">var</i> zero V
+</span><span class="ln">    <i class="k">return</i> zero, <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.policy.<i class="f">Touch</i>(key)
+</span><span class="ln">  <i class="k">return</i> e.value, <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  _, exists := c.items[key]
+</span><span class="ln">  <i class="k">if</i> !exists &amp;&amp; <i class="y">len</i>(c.items) == c.cfg.Capacity {
+</span><span class="ln">    <i class="k">if</i> victim, ok := c.policy.<i class="f">Evict</i>(); ok {
+</span><span class="ln">      <i class="f">delete</i>(c.items, victim)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  e := entry[V]{value: value}
+</span><span class="ln">  <i class="k">if</i> c.cfg.TTL &gt; <i class="n">0</i> {
+</span><span class="ln">    e.expires = c.cfg.<i class="f">Now</i>().<i class="f">Add</i>(c.cfg.TTL)
+</span><span class="ln">  }
+</span><span class="ln">  c.items[key] = e
+</span><span class="ln">  c.policy.<i class="f">Touch</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Delete</i>(key K) {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  c.<i class="f">remove</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Len</i>() <i class="y">int</i> {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> <i class="y">len</i>(c.items)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep removes everything that has expired.</i>
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Sweep</i>() {
+</span><span class="ln">  c.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> c.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, e := <i class="k">range</i> c.items {
+</span><span class="ln">    <i class="k">if</i> c.<i class="f">expired</i>(e) {
+</span><span class="ln">      c.<i class="f">remove</i>(key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run sweeps from time to time until ctx is done.</i>
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">Run</i>(ctx context.Context, every time.Duration) {
+</span><span class="ln">  t := time.<i class="f">NewTicker</i>(every)
+</span><span class="ln">  <i class="k">defer</i> t.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-t.C:
+</span><span class="ln">      c.<i class="f">Sweep</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">expired</i>(e entry[V]) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">if</i> e.expires.<i class="f">IsZero</i>() {
+</span><span class="ln">    <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> !c.cfg.<i class="f">Now</i>().<i class="f">Before</i>(e.expires)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *Cache[K, V]) <i class="f">remove</i>(key K) {
+</span><span class="ln">  <i class="f">delete</i>(c.items, key)
+</span><span class="ln">  c.policy.<i class="f">Remove</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sharded spreads the keys over several caches, each</i>
+</span><span class="ln"><i class="c">// with its own lock.</i>
+</span><span class="ln"><i class="k">type</i> Sharded[K comparable, V <i class="y">any</i>] <i class="k">struct</i> {
+</span><span class="ln">  seed   maphash.Seed
+</span><span class="ln">  shards []*Cache[K, V]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> NewSharded[K comparable, V <i class="y">any</i>](
+</span><span class="ln">  n <i class="y">int</i>, cfg Config, policy <i class="k">func</i>() Policy[K],
+</span><span class="ln">) (*Sharded[K, V], <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> n &lt; <i class="n">1</i> || cfg.Capacity &lt; n {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrCapacity
+</span><span class="ln">  }
+</span><span class="ln">  s := &amp;Sharded[K, V]{seed: maphash.<i class="f">MakeSeed</i>()}
+</span><span class="ln">  cfg.Capacity = (cfg.Capacity + n - <i class="n">1</i>) / n
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> n {
+</span><span class="ln">    c, err := New[K, V](cfg, <i class="f">policy</i>())
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">    }
+</span><span class="ln">    s.shards = <i class="y">append</i>(s.shards, c)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">shard</i>(key K) *Cache[K, V] {
+</span><span class="ln">  h := maphash.<i class="f">Comparable</i>(s.seed, key)
+</span><span class="ln">  <i class="k">return</i> s.shards[h%<i class="f">uint64</i>(<i class="y">len</i>(s.shards))]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">Get</i>(key K) (V, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">return</i> s.<i class="f">shard</i>(key).<i class="f">Get</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Sharded[K, V]) <i class="f">Put</i>(key K, value V) {
+</span><span class="ln">  s.<i class="f">shard</i>(key).<i class="f">Put</i>(key, value)
+</span><span class="ln">}
+</span></pre></div></details><details><summary>cache_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · cache_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> cache
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"math/rand"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLRUEvictsTheOldest</i>(t *testing.T) {
+</span><span class="ln">  c, _ := NewLRU[<i class="y">string</i>, <i class="y">int</i>](<i class="n">2</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"a"</i>, <i class="n">1</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"b"</i>, <i class="n">2</i>)
+</span><span class="ln">  c.<i class="f">Get</i>(<i class="s">"a"</i>)    <i class="c">// a is now newer than b</i>
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"c"</i>, <i class="n">3</i>) <i class="c">// so b has to go</i>
+</span><span class="ln"> 
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"b"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"b should be gone"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> v, ok := c.<i class="f">Get</i>(<i class="s">"a"</i>); !ok || v != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"a = %v, %v"</i>, v, ok)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLRUUpdateDoesNotEvict</i>(t *testing.T) {
+</span><span class="ln">  c, _ := NewLRU[<i class="y">string</i>, <i class="y">int</i>](<i class="n">2</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"a"</i>, <i class="n">1</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"b"</i>, <i class="n">2</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"a"</i>, <i class="n">9</i>)
+</span><span class="ln">  <i class="k">if</i> v, _ := c.<i class="f">Get</i>(<i class="s">"a"</i>); v != <i class="n">9</i> || c.<i class="f">Len</i>() != <i class="n">2</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"a = %d, len = %d"</i>, v, c.<i class="f">Len</i>())
+</span><span class="ln">  }
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"c"</i>, <i class="n">3</i>)
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"b"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the update should have made a newer than b"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestCapacity</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">if</i> _, err := NewLRU[<i class="y">int</i>, <i class="y">int</i>](<i class="n">0</i>); err != ErrCapacity {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  c, _ := NewLRU[<i class="y">int</i>, <i class="y">int</i>](<i class="n">1</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="n">1</i>, <i class="n">1</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="n">2</i>, <i class="n">2</i>)
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="n">1</i>); ok || c.<i class="f">Len</i>() != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"capacity 1 must keep only the last key"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLFU</i>(t *testing.T) {
+</span><span class="ln">  c, _ := New[<i class="y">string</i>, <i class="y">int</i>](Config{Capacity: <i class="n">2</i>}, NewLFUPolicy[<i class="y">string</i>]())
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"a"</i>, <i class="n">1</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"b"</i>, <i class="n">2</i>)
+</span><span class="ln">  c.<i class="f">Get</i>(<i class="s">"a"</i>)
+</span><span class="ln">  c.<i class="f">Get</i>(<i class="s">"a"</i>)
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"c"</i>, <i class="n">3</i>) <i class="c">// b has 1 use, a has 3</i>
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"b"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"b should be gone"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"a"</i>); !ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"a should stay"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestExpiry</i>(t *testing.T) {
+</span><span class="ln">  now := time.<i class="f">Unix</i>(<i class="n">0</i>, <i class="n">0</i>)
+</span><span class="ln">  cfg := Config{Capacity: <i class="n">2</i>, TTL: time.Minute, Now: <i class="k">func</i>() time.Time { <i class="k">return</i> now }}
+</span><span class="ln">  c, _ := New[<i class="y">string</i>, <i class="y">int</i>](cfg, NewLRUPolicy[<i class="y">string</i>]())
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"a"</i>, <i class="n">1</i>)
+</span><span class="ln">  now = now.<i class="f">Add</i>(<i class="n">59</i> * time.Second)
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"a"</i>); !ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"too early"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  now = now.<i class="f">Add</i>(time.Second)
+</span><span class="ln">  <i class="k">if</i> _, ok := c.<i class="f">Get</i>(<i class="s">"a"</i>); ok || c.<i class="f">Len</i>() != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"should have expired and been removed"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  c.<i class="f">Put</i>(<i class="s">"b"</i>, <i class="n">1</i>)
+</span><span class="ln">  now = now.<i class="f">Add</i>(time.Hour)
+</span><span class="ln">  c.<i class="f">Sweep</i>()
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">Len</i>() != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"sweep left something"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// A slow, obviously correct model. Every fast version must agree with it.</i>
+</span><span class="ln"><i class="k">type</i> model <i class="k">struct</i> {
+</span><span class="ln">  lfu  <i class="y">bool</i>
+</span><span class="ln">  <i class="y">cap</i>  <i class="y">int</i>
+</span><span class="ln">  keys []<i class="y">int</i> <i class="c">// oldest use first</i>
+</span><span class="ln">  uses <i class="k">map</i>[<i class="y">int</i>]<i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (m *model) <i class="f">has</i>(k <i class="y">int</i>) <i class="y">bool</i> { <i class="k">return</i> slices.<i class="f">Contains</i>(m.keys, k) }
+</span><span class="ln"><i class="k">func</i> (m *model) <i class="f">touch</i>(k <i class="y">int</i>) {
+</span><span class="ln">  m.keys = <i class="y">append</i>(slices.<i class="f">DeleteFunc</i>(m.keys, <i class="k">func</i>(x <i class="y">int</i>) <i class="y">bool</i> { <i class="k">return</i> x == k }), k)
+</span><span class="ln">  m.uses[k]++
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> (m *model) <i class="f">drop</i>(k <i class="y">int</i>) {
+</span><span class="ln">  m.keys = slices.<i class="f">DeleteFunc</i>(m.keys, <i class="k">func</i>(x <i class="y">int</i>) <i class="y">bool</i> { <i class="k">return</i> x == k })
+</span><span class="ln">  <i class="f">delete</i>(m.uses, k)
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> (m *model) <i class="f">put</i>(k <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">if</i> !m.<i class="f">has</i>(k) &amp;&amp; <i class="y">len</i>(m.keys) == m.<i class="y">cap</i> {
+</span><span class="ln">    v := m.keys[<i class="n">0</i>]
+</span><span class="ln">    <i class="k">if</i> m.lfu {
+</span><span class="ln">      <i class="k">for</i> _, x := <i class="k">range</i> m.keys {
+</span><span class="ln">        <i class="k">if</i> m.uses[x] &lt; m.uses[v] {
+</span><span class="ln">          v = x
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    m.<i class="f">drop</i>(v)
+</span><span class="ln">  }
+</span><span class="ln">  m.<i class="f">touch</i>(k)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestAgainstModel</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">for</i> _, lfu := <i class="k">range</i> []<i class="y">bool</i>{<i class="y">false</i>, <i class="y">true</i>} {
+</span><span class="ln">    <i class="k">for</i> capacity := <i class="n">1</i>; capacity &lt;= <i class="n">6</i>; capacity++ {
+</span><span class="ln">      r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="y">int64</i>(capacity)))
+</span><span class="ln">      m := &amp;model{lfu: lfu, <i class="y">cap</i>: capacity, uses: <i class="k">map</i>[<i class="y">int</i>]<i class="y">int</i>{}}
+</span><span class="ln">      <i class="k">var</i> p Policy[<i class="y">int</i>] = NewLRUPolicy[<i class="y">int</i>]()
+</span><span class="ln">      <i class="k">if</i> lfu {
+</span><span class="ln">        p = NewLFUPolicy[<i class="y">int</i>]()
+</span><span class="ln">      }
+</span><span class="ln">      c, _ := New[<i class="y">int</i>, <i class="y">int</i>](Config{Capacity: capacity}, p)
+</span><span class="ln">      plain, _ := NewLRU[<i class="y">int</i>, <i class="y">int</i>](capacity)
+</span><span class="ln">      <i class="k">for</i> step := <i class="k">range</i> <i class="n">50000</i> {
+</span><span class="ln">        k := r.<i class="f">Intn</i>(<i class="n">10</i>)
+</span><span class="ln">        <i class="k">switch</i> r.<i class="f">Intn</i>(<i class="n">5</i>) {
+</span><span class="ln">        <i class="k">case</i> <i class="n">0</i>, <i class="n">1</i>:
+</span><span class="ln">          m.<i class="f">put</i>(k)
+</span><span class="ln">          c.<i class="f">Put</i>(k, k)
+</span><span class="ln">          plain.<i class="f">Put</i>(k, k)
+</span><span class="ln">        <i class="k">case</i> <i class="n">2</i>, <i class="n">3</i>:
+</span><span class="ln">          want := m.<i class="f">has</i>(k)
+</span><span class="ln">          <i class="k">if</i> want {
+</span><span class="ln">            m.<i class="f">touch</i>(k)
+</span><span class="ln">          }
+</span><span class="ln">          <i class="k">if</i> _, ok := c.<i class="f">Get</i>(k); ok != want {
+</span><span class="ln">            t.<i class="f">Fatalf</i>(<i class="s">"lfu=%v cap=%d step=%d key=%d got %v want %v"</i>, lfu, capacity, step, k, ok, want)
+</span><span class="ln">          }
+</span><span class="ln">          <i class="k">if</i> _, ok := plain.<i class="f">Get</i>(k); !lfu &amp;&amp; ok != want {
+</span><span class="ln">            t.<i class="f">Fatalf</i>(<i class="s">"plain cap=%d step=%d key=%d"</i>, capacity, step, k)
+</span><span class="ln">          }
+</span><span class="ln">        <i class="k">case</i> <i class="n">4</i>:
+</span><span class="ln">          <i class="k">if</i> lfu {
+</span><span class="ln">            m.<i class="f">drop</i>(k)
+</span><span class="ln">            c.<i class="f">Delete</i>(k)
+</span><span class="ln">          }
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestManyGoroutines</i>(t *testing.T) {
+</span><span class="ln">  c, _ := New[<i class="y">int</i>, <i class="y">int</i>](Config{Capacity: <i class="n">50</i>}, NewLFUPolicy[<i class="y">int</i>]())
+</span><span class="ln">  s, _ := NewSharded[<i class="y">int</i>, <i class="y">int</i>](<i class="n">8</i>, Config{Capacity: <i class="n">64</i>}, <i class="k">func</i>() Policy[<i class="y">int</i>] { <i class="k">return</i> NewLRUPolicy[<i class="y">int</i>]() })
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> g := <i class="k">range</i> <i class="n">16</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> i := <i class="k">range</i> <i class="n">2000</i> {
+</span><span class="ln">        k := (g*<i class="n">31</i> + i) % <i class="n">100</i>
+</span><span class="ln">        c.<i class="f">Put</i>(k, i)
+</span><span class="ln">        c.<i class="f">Get</i>(k + <i class="n">1</i>)
+</span><span class="ln">        s.<i class="f">Put</i>(k, i)
+</span><span class="ln">        <i class="k">if</i> v, ok := s.<i class="f">Get</i>(k); ok &amp;&amp; v &lt; <i class="n">0</i> {
+</span><span class="ln">          t.<i class="f">Error</i>(<i class="s">"impossible value"</i>)
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">Len</i>() &gt; <i class="n">50</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"grew to %d"</i>, c.<i class="f">Len</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Why not a slice? The cost of "move to the front" with 10,000 keys.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkMoveSlice</i>(b *testing.B) {
+</span><span class="ln">  keys := <i class="y">make</i>([]<i class="y">int</i>, <i class="n">10000</i>)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> keys {
+</span><span class="ln">    keys[i] = i
+</span><span class="ln">  }
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">1</i>))
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    k := r.<i class="f">Intn</i>(<i class="y">len</i>(keys))
+</span><span class="ln">    i := slices.<i class="f">Index</i>(keys, k)
+</span><span class="ln">    <i class="f">copy</i>(keys[<i class="n">1</i>:i+<i class="n">1</i>], keys[:i])
+</span><span class="ln">    keys[<i class="n">0</i>] = k
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkMoveList</i>(b *testing.B) {
+</span><span class="ln">  c, _ := NewLRU[<i class="y">int</i>, <i class="y">int</i>](<i class="n">10000</i>)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">10000</i> {
+</span><span class="ln">    c.<i class="f">Put</i>(i, i)
+</span><span class="ln">  }
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">1</i>))
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    c.<i class="f">Get</i>(r.<i class="f">Intn</i>(<i class="n">10000</i>))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./cache</code>. The random test compares every version with a slow, simple model.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a cache with O(1) Get and Put, safe for many goroutines. The eviction rule can be swapped, and entries can expire. If this went live, I would first add metrics for the hit rate and protect the database from many misses at once. I would only add shards after measuring that the lock is the problem.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-rate-limiter.html">Next: rate limiter</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The two timings were measured on one small machine. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=9089f1dd"></script>
+<script src="assets/visual/lru.js?v=29170674"></script>
+</body>
+</html>

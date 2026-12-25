@@ -45,6 +45,9 @@
 </section>
 
 <section style="background:var(--soft)" id="read"><div class="wrap sec">
+  <h2>Low-level design</h2>
+  <p class="mute" style="margin:10px 0 20px">One interview question per page: what to ask, how to decide, the Go code and the follow-ups.</p>
+  <div class="three" id="lld" style="gap:0 40px;margin-bottom:56px"></div>
   <h2>Visual guides</h2>
   <p class="mute" style="margin:10px 0 20px">Short animations you can play or step through, one idea at a time.</p>
   <div class="three" id="visual" style="gap:0 40px;margin-bottom:56px"></div>
@@ -61,7 +64,7 @@
 </div></section>
 </main>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=13f925c1"></script>
+<script src="assets/catalog.js?v=9089f1dd"></script>
 <script src="assets/vendor/marked.js?v=d7931d1c"></script>
 <script src="assets/vendor/purify.js?v=89e1fa76"></script>
 <script src="assets/vendor/highlight.js?v=57fc8222"></script>
@@ -158,6 +161,7 @@ $('#search').addEventListener('input', async (e) => {
 drawTable();
 
 $('#gauges').innerHTML = CM.gauges();
+$('#lld').innerHTML = CM.visuals(CATALOG.lld);
 $('#visual').innerHTML = CM.visuals(CATALOG.visual);
 $('#dsanote').textContent = `${totals.dsa} problems in ${dsa.length} sets. Each gauge fills as you go.`;
 $('#testnote').textContent = `Mix ${num(totals.mcq)} multiple-choice questions with open questions and DSA problems. You get a score and a list of what to fix.`;

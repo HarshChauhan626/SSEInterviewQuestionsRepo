@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate limiter: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a rate limiter in an interview: four algorithms compared, the token bucket in Go, and the follow-ups on races, memory and Redis.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Rate limiter</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: compare and choose</h3><ul><li><a href="#edge" data-t="1">Fixed window</a></li><li><a href="#log" data-t="1">Sliding log</a></li><li><a href="#counter" data-t="1">Sliding counter</a></li><li><a href="#pick">Make the choice</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#refill" data-t="1">Token bucket</a></li><li><a href="#users" data-t="1">One bucket per user</a></li><li><a href="#race" data-t="1">The race</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#sweep" data-t="1">Forgetting quiet users</a></li><li><a href="#redis" data-t="1">Several servers</a></li><li><a href="#http">What the client sees</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Rate limiter</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: compare and choose</h3><ul><li><a href="#edge" data-t="1">Fixed window</a></li><li><a href="#log" data-t="1">Sliding log</a></li><li><a href="#counter" data-t="1">Sliding counter</a></li><li><a href="#pick">Make the choice</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#refill" data-t="1">Token bucket</a></li><li><a href="#users" data-t="1">One bucket per user</a></li><li><a href="#race" data-t="1">The race</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#sweep" data-t="1">Forgetting quiet users</a></li><li><a href="#redis" data-t="1">Several servers</a></li><li><a href="#http">What the client sees</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a rate limiter</h1><p class="lead">“Please build a component that decides whether a user may send another request.” It sounds like a counter, but it is a question about time, fairness and many requests at once. This page walks through the interview: what to ask, how to choose, what to say and what to write in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>In use</b> right now, or tokens in the bucket</span></li><li><i style="background:var(--ready)"></i><span><b>Arriving</b>, or stored</span></li><li><i style="background:var(--done)"></i><span><b>Passed</b></span></li><li><i style="background:var(--err)"></i><span><b>Refused</b>, or something went wrong</span></li><li><i style="background:var(--block)"></i><span><b>Careful</b>: this value may be out of date</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>One method: may this request pass? Below it: do you know more than one algorithm, can you choose for a reason, and is your code right when a hundred requests come at the same time?</p>
+<h3>What they write down about you</h3><p>Did you ask who is limited and whether bursts are fine? Did you compare before you chose? Is the algorithm easy to swap? Did you see the race?</p>
+<h3>Where people fail</h3><p>They write the first algorithm they remember, and start a timer for each user. Or they give a talk about Redis and never write code. This round is about code.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the Go code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Do not write code yet.</p></header><section class="topic plain" id="ask"><h2>Six questions, and what each answer decides</h2><p class="lead">Two minutes of questions save ten minutes of rewriting.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a rate limiter.</span></p><p class="me"><b>You</b><span>Happy to. A few questions first, because the right algorithm depends on them.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Who is limited: a user, an API key or an IP address?</th><td>A user.</td><td>The key of the map. Take a string, then all three work.</td></tr><tr><th scope="row">What does the limit look like?</th><td>About 5 requests per second.</td><td>Two numbers: the rate and the size.</td></tr><tr><th scope="row">Are short bursts all right?</th><td>Yes, a page loads several things at once.</td><td><em>This one decides the algorithm.</em> Bursts allowed: token bucket. A strict count: sliding window.</td></tr><tr><th scope="row">What happens to a refused request?</th><td>It gets an error at once.</td><td>Return “no” and how long to wait. Do not queue it.</td></tr><tr><th scope="row">One server or several?</th><td>One for now.</td><td>Keep it in memory, but behind an interface.</td></tr><tr><th scope="row">Do all users have the same limit?</th><td>Start with yes.</td><td>Later, a paid plan gets another rule.</td></tr></tbody></table></div><p class="tip"><b>The question about bursts is the most important one.</b> If you ask only one thing, ask this.</p></section><section class="topic plain" id="board"><h2>Fix the scope in ten lines</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>I will build one method, Allow. It returns yes or no, and how long to wait. Several servers come later. Is that all right?</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Allow</i>(user) (ok, wait)
+</span><span class="ln"><i class="c">// ok:   may this request pass?</i>
+</span><span class="ln"><i class="c">// wait: if not, when to try again</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// each user has a budget of their own</i>
+</span><span class="ln"><i class="c">// short bursts are fine, up to a limit</i>
+</span><span class="ln"><i class="c">// the algorithm can be swapped</i>
+</span><span class="ln"><i class="c">// safe for many goroutines</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// idle users, several servers, HTTP 429</i>
+</span></pre></div><p class="tip">Returning the wait time costs you two lines and shows that you think of the person who calls your code.</p></section><header class="chap"><h2 class="ct">Part 2: compare and choose</h2><p>Minutes 5 to 14. Two minutes per algorithm, then a decision.</p></header><section class="topic" id="edge"><div class="hd"><h2>Fixed window: simple, with a hole at the border</h2><p class="lead">Count per minute and start again at zero.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Which algorithms do you know?</span></p><p class="me"><b>You</b><span>The simplest is a fixed window: a counter that goes back to zero every minute. It needs one number per user. Its weak point is the border between two minutes, where a client can send twice the limit in a moment.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A buffet allows five plates per hour, and the waiter starts a new count at every full hour. You take five plates at five minutes to two and five more at two o’clock. No rule was broken, and still you ate ten plates in ten minutes.</p><h3>What really happens</h3><p>A fixed window keeps one number per user. When the clock reaches the next minute, the number goes back to zero. Around that moment a client can use two budgets directly after each other.</p><h3>Why it matters</h3><p>It is the first idea everyone has, and it is fine for rough limits. Name its weakness yourself. Then the interviewer sees that you compare ideas and do not just collect them.</p></div><figure class="fig"><div class="dia" data-dia="edge"></div><figcaption>Each minute holds its limit. The user still gets twice the limit at the border.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Window</dt><dd>The stretch of time in which requests are counted.</dd></div><div><dt>Burst</dt><dd>Many requests within a very short time.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="edge"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// FixedWindow counts requests per clock window.</i>
+</span><span class="ln"><i class="k">type</i> FixedWindow <i class="k">struct</i> {
+</span><span class="ln">  limit  <i class="y">int</i>
+</span><span class="ln">  window time.Duration
+</span><span class="ln">  start  time.Time
+</span><span class="ln">  count  <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *FixedWindow) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  <i class="k">if</i> s := now.<i class="f">Truncate</i>(f.window); s.<i class="f">After</i>(f.start) {
+</span><span class="ln">    f.start, f.count = s, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> f.count &lt; f.limit {
+</span><span class="ln">    f.count++
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, f.start.<i class="f">Add</i>(f.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Good for:</b> daily quotas and rough protection, where a double burst does no harm.</li><li><b>A side effect:</b> everyone who was refused comes back at the full minute, all at once.</li></ul></div></section><section class="topic" id="log"><div class="hd"><h2>Sliding log: exact, but it remembers everything</h2><p class="lead">Store the time of every request and count the recent ones.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>To be exact, I can store the time of each request and count only those of the last 60 seconds. There is no border any more. But the memory grows with the limit.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A doorman with a notebook. He writes down the time of every guest. When someone comes, he crosses out everything older than one hour and counts the rest. Always right, but the notebook gets thick.</p><h3>What really happens</h3><p>Store the time of each request that passed. On a new request, throw away the times that are too old and count what is left. The window moves with the clock, so there is no border to abuse.</p><h3>Why it matters</h3><p>Choose it when the rule must be exact and the limit is small, for example five password attempts in 15 minutes. For 10,000 requests per minute it costs too much memory.</p></div><figure class="fig"><div class="dia" data-dia="log"></div><figcaption>One line per request. With large limits this adds up quickly.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Sliding window</dt><dd>A window that always ends now.</dd></div><div><dt>Log</dt><dd>Here: the list of stored times.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="log"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// SlidingLog remembers the time of every request.</i>
+</span><span class="ln"><i class="c">// Exact, but it stores up to limit times per user.</i>
+</span><span class="ln"><i class="k">type</i> SlidingLog <i class="k">struct</i> {
+</span><span class="ln">  limit  <i class="y">int</i>
+</span><span class="ln">  window time.Duration
+</span><span class="ln">  times  []time.Time <i class="c">// oldest first</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *SlidingLog) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  old := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> old &lt; <i class="y">len</i>(l.times) &amp;&amp; now.<i class="f">Sub</i>(l.times[old]) &gt;= l.window {
+</span><span class="ln">    old++
+</span><span class="ln">  }
+</span><span class="ln">  l.times = l.times[old:]
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(l.times) &lt; l.limit {
+</span><span class="ln">    l.times = <i class="y">append</i>(l.times, now)
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, l.times[<i class="n">0</i>].<i class="f">Add</i>(l.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Good for:</b> small limits that must be strict, such as login attempts.</li><li><b>Decide:</b> do refused requests count too? Here they do not. If they did, a client that keeps trying would never get in again.</li></ul></div></section><section class="topic" id="counter"><div class="hd"><h2>Sliding counter: two numbers instead of a list</h2><p class="lead">Estimate the last 60 seconds from the old minute and the new one.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>There is a middle way. I keep the count of the last minute and of this minute, and weigh the old one by how much of it still lies in the window. It is an estimate, but it costs only two numbers.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to know how many cars passed in the last 60 minutes, but you only have a count for each full hour. It is half past two. So you take all cars since two o’clock, plus half of the cars from the hour before.</p><h3>What really happens</h3><p>Keep the number of the previous window and of the current one. The part of the old window that still counts is known from the clock. Multiply, add, compare with the limit.</p><h3>Why it matters</h3><p>It is nearly as good as the log and needs only two numbers. This makes it a favourite for limits like “1,000 per hour” with very many users.</p></div><figure class="fig"><div class="dia" data-dia="counter"></div><figcaption>The estimate assumes an even spread. If all came at the start, it is a little too strict.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Estimate</dt><dd>A good guess that is cheap to calculate.</dd></div><div><dt>Weight</dt><dd>How much of the old window still counts, from 1 down to 0.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="counter"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// SlidingCounter estimates the sliding window from two</i>
+</span><span class="ln"><i class="c">// numbers: this window and the one before.</i>
+</span><span class="ln"><i class="k">type</i> SlidingCounter <i class="k">struct</i> {
+</span><span class="ln">  limit     <i class="y">int</i>
+</span><span class="ln">  window    time.Duration
+</span><span class="ln">  start     time.Time
+</span><span class="ln">  prev, cur <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *SlidingCounter) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  <i class="k">if</i> s := now.<i class="f">Truncate</i>(c.window); s.<i class="f">After</i>(c.start) {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Sub</i>(c.start) == c.window {
+</span><span class="ln">      c.prev = c.cur
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      c.prev = <i class="n">0</i> <i class="c">// more than one window ago</i>
+</span><span class="ln">    }
+</span><span class="ln">    c.start, c.cur = s, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="c">// How much of the previous window still counts?</i>
+</span><span class="ln">  left := <i class="n">1</i> - <i class="y">float64</i>(now.<i class="f">Sub</i>(c.start))/<i class="y">float64</i>(c.window)
+</span><span class="ln">  used := <i class="y">float64</i>(c.prev)*left + <i class="y">float64</i>(c.cur)
+</span><span class="ln">  <i class="k">if</i> used+<i class="n">1</i> &lt;= <i class="y">float64</i>(c.limit) {
+</span><span class="ln">    c.cur++
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, c.start.<i class="f">Add</i>(c.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Good for:</b> large limits and very many users.</li><li><b>Say the assumption aloud:</b> the old requests were spread evenly. That is what makes it an estimate.</li></ul></div></section><section class="topic plain" id="pick"><h2>Four algorithms, one table, one sentence</h2><p class="lead">The moment they have been waiting for.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>So which one do you take?</span></p><p class="me"><b>You</b><span>You said that short bursts are fine and the average matters. That is exactly what a token bucket does: the size is the burst, the rate is the average. It needs two values per user. So I take the token bucket, and I put it behind an interface so that we can change it.</span></p></div><div class="scroll"><table class=""><thead><tr><th>Algorithm</th><th>Memory per user</th><th>Exact?</th><th>Bursts</th><th>Take it when</th></tr></thead><tbody><tr><th scope="row">Fixed window</th><td>1 number</td><td><em>double at the border</em></td><td>uncontrolled</td><td>a rough limit is enough</td></tr><tr><th scope="row">Sliding log</th><td><em>up to limit times</em></td><td>yes</td><td>up to the limit</td><td>the limit is small and strict</td></tr><tr><th scope="row">Sliding counter</th><td>2 numbers</td><td>nearly</td><td>up to the limit</td><td>the limits are large</td></tr><tr><th scope="row"><b>Token bucket</b></th><td>2 values</td><td>yes, for its own rule</td><td><b>you choose the size</b></td><td>bursts are fine: most APIs</td></tr></tbody></table></div><h3>The interface that keeps the choice open</h3><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Rule is the budget of ONE user. It returns whether</i>
+</span><span class="ln"><i class="c">// the request may pass and, if not, how long to wait.</i>
+</span><span class="ln"><i class="c">// The time comes from outside, which makes it testable.</i>
+</span><span class="ln"><i class="k">type</i> Rule <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Allow</i>(now time.Time) (ok <i class="y">bool</i>, wait time.Duration)
+</span><span class="ln">}
+</span></pre></div><p class="note">There is also the leaky bucket. It lets requests out at a constant pace and makes the others wait. That fits when a slow system behind you needs an even flow.</p></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 14 to 28. The bucket first, then the map around it.</p></header><section class="topic" id="refill"><div class="hd"><h2>Calculate the tokens when someone asks</h2><p class="lead">No timers and no background work. Just the time that has passed.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do the tokens get into the bucket?</span></p><p class="me"><b>You</b><span>I do not use a timer. I store the number of tokens and the time of the last update. When a request comes, I calculate how many have dripped in since then, and never more than the size.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A child gets ten rupees of pocket money each day, but asks for it only when there is something to buy. Nobody has to come every morning with a coin. You ask “when did I last pay you?”, count the days, and pay. But never more than fits in the piggy bank.</p><h3>What really happens</h3><p>The bucket stores how many tokens it had and when. A request calculates what has dripped in since then, limits it to the size of the bucket and takes one token. No background work, no timers.</p><h3>Why it matters</h3><p>This small trick is the core of the code. It also makes testing easy, because the time is only a parameter.</p></div><figure class="fig"><div class="dia" data-dia="refill"></div><figcaption>Left: work for every user, all the time. Right: work only when a request comes.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Token</dt><dd>The right to send one request.</dd></div><div><dt>Refill rate</dt><dd>New tokens per second. This is the limit in the long run.</dd></div><div><dt>Bucket size</dt><dd>The most tokens saved up. This is the largest burst.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="refill"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// TokenBucket allows short bursts up to its size, and</i>
+</span><span class="ln"><i class="c">// a steady rate over time.</i>
+</span><span class="ln"><i class="k">type</i> TokenBucket <i class="k">struct</i> {
+</span><span class="ln">  size   <i class="y">float64</i> <i class="c">// most tokens it can hold</i>
+</span><span class="ln">  perSec <i class="y">float64</i> <i class="c">// tokens added per second</i>
+</span><span class="ln">  tokens <i class="y">float64</i>
+</span><span class="ln">  last   time.Time <i class="c">// when tokens was last correct</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *TokenBucket) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  b.<i class="f">refill</i>(now)
+</span><span class="ln">  <i class="k">if</i> b.tokens &gt;= <i class="n">1</i> {
+</span><span class="ln">    b.tokens--
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  missing := <i class="n">1</i> - b.tokens
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, <i class="f">seconds</i>(missing / b.perSec)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// refill adds what has dripped in since last time.</i>
+</span><span class="ln"><i class="k">func</i> (b *TokenBucket) <i class="f">refill</i>(now time.Time) {
+</span><span class="ln">  <i class="k">if</i> b.last.<i class="f">IsZero</i>() {
+</span><span class="ln">    b.last = now
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> passed := now.<i class="f">Sub</i>(b.last).<i class="f">Seconds</i>(); passed &gt; <i class="n">0</i> {
+</span><span class="ln">    b.tokens = <i class="f">min</i>(b.size, b.tokens+passed*b.perSec)
+</span><span class="ln">    b.last = now
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why float?</b> With 1 token per second, half a token exists after half a second. With whole numbers you would lose it at each request.</li><li><b>The clock can jump back</b> by a little. The check <code>passed &gt; 0</code> makes sure that this never adds or removes tokens.</li><li><b>The time is a parameter.</b> A test can check ten hours in a microsecond.</li></ul></div></section><section class="topic" id="users"><div class="hd"><h2>One budget per user, two small locks</h2><p class="lead">A map finds the bucket. Each bucket has a lock of its own.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>Now the part around it: a map from user to bucket. One lock protects the map and is held only for the lookup. Each user has their own lock for the calculation, so users do not wait for each other.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A housing society with a letterbox for each flat. The guard at the gate only shows you the way, which takes a second. Opening the box takes longer, but only the people of that flat have to wait for each other.</p><h3>What really happens</h3><p>One lock protects the map and is held only for the lookup. Each user has a lock of their own for the calculation. So two users never wait for each other’s calculation.</p><h3>Why it matters</h3><p>The first version with one lock for everything is correct too, and you may start with it. Then explain why you split it. That is the kind of step they want to see.</p></div><figure class="fig"><div class="dia" data-dia="users"></div><figcaption>All three are correct. They differ in who has to wait.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Key</dt><dd>Whom the budget belongs to: an account, an API key, an IP address.</dd></div><div><dt>Critical section</dt><dd>The code between lock and unlock.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="users"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Limiter keeps one Rule per key: a user, an API key</i>
+</span><span class="ln"><i class="c">// or an IP address. Safe for many goroutines.</i>
+</span><span class="ln"><i class="k">type</i> Limiter <i class="k">struct</i> {
+</span><span class="ln">  newRule <i class="k">func</i>() Rule
+</span><span class="ln">  now     <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex <i class="c">// guards the map and seen</i>
+</span><span class="ln">  users <i class="k">map</i>[<i class="y">string</i>]*user
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> user <i class="k">struct</i> {
+</span><span class="ln">  seen time.Time <i class="c">// last request, for Sweep</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu   sync.Mutex <i class="c">// guards rule</i>
+</span><span class="ln">  rule Rule
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// find is short: a map lookup, nothing slow.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">find</i>(key <i class="y">string</i>) *user {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  u, ok := l.users[key]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    u = &amp;user{rule: l.<i class="f">newRule</i>()}
+</span><span class="ln">    l.users[key] = u
+</span><span class="ln">  }
+</span><span class="ln">  u.seen = l.<i class="f">now</i>()
+</span><span class="ln">  <i class="k">return</i> u
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>newRule is a function,</b> because each user needs a fresh bucket. If you passed in one bucket, all users would share it. That is a common bug.</li><li><b>Different plans?</b> Give <code>newRule</code> the user as a parameter and let it return a larger bucket for paying customers.</li></ul></div></section><section class="topic" id="race"><div class="hd"><h2>Check and take must be one step</h2><p class="lead">With many requests at once, the check alone is not enough.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What happens when two requests of the same user come at the same moment?</span></p><p class="me"><b>You</b><span>Without a lock both could see the last token and both would pass. So the lock covers the check and the subtraction together.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people look at the last seat in a shared auto from both sides. Both see it is free and both sit down. The mistake is not in looking. The mistake is that something happened between looking and sitting.</p><h3>What really happens</h3><p>“Is there a token?” and “take it” are two steps. If another request comes in between, both use the same token. A lock around both steps makes them one.</p><h3>Why it matters</h3><p>This pattern is called check-then-act. You find the same bug in seat booking, stock and wallets. Name it, and the interviewer knows that you will recognise it elsewhere.</p></div><figure class="fig"><div class="dia" data-dia="race"></div><figcaption>Without a lock the steps overlap. With a lock they come one after the other.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Race condition</dt><dd>The result depends on who happens to be faster.</dd></div><div><dt>Atomic</dt><dd>Seen from outside, it happens in one step.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="race"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Allow</i>(key <i class="y">string</i>) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  u := l.<i class="f">find</i>(key)
+</span><span class="ln">  u.mu.<i class="f">Lock</i>() <i class="c">// only this user waits here</i>
+</span><span class="ln">  <i class="k">defer</i> u.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> u.rule.<i class="f">Allow</i>(l.<i class="f">now</i>())
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *TokenBucket) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  b.<i class="f">refill</i>(now)
+</span><span class="ln">  <i class="k">if</i> b.tokens &gt;= <i class="n">1</i> {
+</span><span class="ln">    b.tokens--
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  missing := <i class="n">1</i> - b.tokens
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, <i class="f">seconds</i>(missing / b.perSec)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Show it with a test:</b> 1,000 calls from 50 goroutines on a bucket of 100, while the clock stands still. Exactly 100 must pass. This test is in the package.</li><li><b>Could you use atomics?</b> Yes, with compare-and-swap on one packed value. It is harder to read, so do it only if the lock shows up in a measurement.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>Size 5, one token per second</h2><p class="lead">Use the numbers from the table in your dry run. They come from the real tests.</p><div class="scroll"><table class=""><thead><tr><th>Time</th><th>What happens</th><th>Tokens after</th><th>Result</th></tr></thead><tbody><tr><th scope="row">0 s</th><td>8 requests at once</td><td>0</td><td>5 pass, 3 are refused</td></tr><tr><th scope="row">0.25 s</th><td>1 request</td><td>0.25</td><td><em>refused, wait 0.75 s</em></td></tr><tr><th scope="row">3 s</th><td>8 requests at once</td><td>0</td><td>3 pass</td></tr><tr><th scope="row">1,000 s</th><td>99 requests at once</td><td>0</td><td>5 pass, not 997</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>The burst</b><span>A full bucket lets exactly its size through.</span></li><li><b>The wait time is right</b><span>Ask again after the time you were told, and it passes.</span></li><li><b>Never more than the size</b><span>After a long pause there is still only one full bucket.</span></li><li><b>Two users</b><span>One user’s requests do not change the budget of the other.</span></li><li><b>Many goroutines</b><span>The number that passes is exact, not roughly right.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. From one process to the real world.</p></header><section class="topic" id="sweep"><div class="hd"><h2>Forget users who were quiet long enough</h2><p class="lead">Otherwise the map only ever grows.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Your map keeps every user for ever. Is that a problem?</span></p><p class="me"><b>You</b><span>Yes. An attacker could even fill the memory with invented names. A bucket that is full again is the same as a new one. So I delete users who were quiet for at least size divided by rate.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A coat check that never throws away old tags. After a year the drawer is full, although nobody has a coat there any more. Once a coat is back, its tag tells you nothing.</p><h3>What really happens</h3><p>A bucket is full again after size divided by rate seconds. From then on it equals a new one, so it can be deleted without any change for the user. Each user stores the time of the last request for this check.</p><h3>Why it matters</h3><p>The limiter is there to protect you. If it can be filled with invented names until the memory is gone, it has become the target itself.</p></div><figure class="fig"><div class="dia" data-dia="sweep"></div><figcaption>Only the third user may be forgotten. The other two would get tokens as a present.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Memory leak</dt><dd>Memory that is held although nobody needs it.</dd></div><div><dt>Idle</dt><dd>No request for some time.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="sweep"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Sweep forgets users that were quiet for idle. Choose</i>
+</span><span class="ln"><i class="c">// idle so long that their budget is full again.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Sweep</i>(idle time.Duration) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, u := <i class="k">range</i> l.users {
+</span><span class="ln">    <i class="k">if</i> l.<i class="f">now</i>().<i class="f">Sub</i>(u.seen) &gt;= idle {
+</span><span class="ln">      <i class="f">delete</i>(l.users, key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run sweeps from time to time until ctx is done.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Run</i>(ctx context.Context, every, idle time.Duration) {
+</span><span class="ln">  t := time.<i class="f">NewTicker</i>(every)
+</span><span class="ln">  <i class="k">defer</i> t.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-t.C:
+</span><span class="ln">      l.<i class="f">Sweep</i>(idle)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Choose the time with care:</b> if you delete too early, a user gets a full bucket as a present.</li><li><b>An LRU cache as the map</b> gives a hard upper limit for the memory. The risk: an attacker can push out real users.</li><li><b>Do not forget to stop the job.</b> It ends with the <code>context</code>.</li></ul></div></section><section class="topic" id="redis"><div class="hd"><h2>Several servers need one shared bucket</h2><p class="lead">The numbers move to Redis, and the whole step runs as one script.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>We have ten servers. Does this still work?</span></p><p class="me"><b>You</b><span>Not as it is: each server would allow the full limit. I would keep the bucket in Redis and run refill, check and take as one Lua script, so that nothing can come in between. I also have to decide what happens when Redis is down.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A family with three wallets and the rule “500 rupees a day”. If each wallet keeps its own count, the family spends 1,500. So they write everything in one notebook on the kitchen table. And only one person may hold the pen at a time.</p><h3>What really happens</h3><p>The bucket moves to Redis, where all servers see it. The whole calculation runs as one script inside Redis. Redis runs scripts one after the other, so no other request can come in between.</p><h3>Why it matters</h3><p>Sooner or later the question comes: “and with ten servers?”. Mention the script, the extra network trip of each request, and what happens when Redis is not there.</p></div><figure class="fig"><div class="dia" data-dia="redis"></div><figcaption>Rough limits far out, exact limits close to the service.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Lua script</dt><dd>A small program that Redis runs in one go.</dd></div><div><dt>Fail open</dt><dd>If the check is broken, let requests pass.</dd></div><div><dt>Fail closed</dt><dd>If the check is broken, refuse.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="redis"></div><div class="rt"><div class="code"><div class="cb"><span>Lua, runs inside Redis</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Lua, runs inside Redis code"><span class="ln"><i class="c">-- KEYS[1] user   ARGV: size, tokens per second</i>
+</span><span class="ln"><i class="k">local</i> size  = <i class="y">tonumber</i>(ARGV[<i class="n">1</i>])
+</span><span class="ln"><i class="k">local</i> rate  = <i class="y">tonumber</i>(ARGV[<i class="n">2</i>])
+</span><span class="ln"><i class="k">local</i> t     = redis.<i class="f">call</i>(<i class="s">'TIME'</i>)
+</span><span class="ln"><i class="k">local</i> now   = t[<i class="n">1</i>] + t[<i class="n">2</i>] / <i class="n">1000000</i>
+</span><span class="ln"><i class="k">local</i> b     = redis.<i class="f">call</i>(<i class="s">'HMGET'</i>, KEYS[<i class="n">1</i>], <i class="s">'n'</i>, <i class="s">'at'</i>)
+</span><span class="ln"><i class="k">local</i> n     = <i class="y">tonumber</i>(b[<i class="n">1</i>]) or size
+</span><span class="ln"><i class="k">local</i> at    = <i class="y">tonumber</i>(b[<i class="n">2</i>]) or now
+</span><span class="ln"> 
+</span><span class="ln">n = math.<i class="f">min</i>(size, n + math.<i class="f">max</i>(<i class="n">0</i>, now - at) * rate)
+</span><span class="ln"><i class="k">local</i> ok = <i class="n">0</i>
+</span><span class="ln"><i class="k">if</i> n &gt;= <i class="n">1</i> <i class="k">then</i> n = n - <i class="n">1</i>; ok = <i class="n">1</i> <i class="k">end</i>
+</span><span class="ln"> 
+</span><span class="ln">redis.<i class="f">call</i>(<i class="s">'HSET'</i>, KEYS[<i class="n">1</i>], <i class="s">'n'</i>, <i class="y">tostring</i>(n),
+</span><span class="ln">           <i class="s">'at'</i>, string.<i class="f">format</i>(<i class="s">'%.6f'</i>, now))
+</span><span class="ln">redis.<i class="f">call</i>(<i class="s">'EXPIRE'</i>, KEYS[<i class="n">1</i>],
+</span><span class="ln">           math.<i class="f">ceil</i>(size / rate) + <i class="n">1</i>)
+</span><span class="ln"><i class="k">return</i> ok
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The clock:</b> the script uses the time of Redis. The clocks of ten servers are never exactly equal.</li><li><b>EXPIRE does the sweep:</b> Redis forgets quiet users by itself.</li><li><b>The price:</b> one network trip per request. If that is too slow, let each server fetch tokens in small packets, for example ten at a time. It is less exact, but much faster.</li><li><b>The simple way out:</b> give each of ten servers a tenth of the limit. It needs no Redis, but it is unfair when the load balancer does not spread evenly.</li></ul></div></section><section class="topic plain" id="http"><h2>Status 429 and when to come back</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>How do you use it in an HTTP service?</span></p><p class="me"><b>You</b><span>As a middleware in front of the handlers. A refused request gets status 429, and the header Retry-After with the seconds to wait.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Middleware answers 429 when the budget is used up.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Middleware</i>(
+</span><span class="ln">  key <i class="k">func</i>(*http.Request) <i class="y">string</i>, next http.Handler,
+</span><span class="ln">) http.Handler {
+</span><span class="ln">  <i class="k">return</i> http.<i class="f">HandlerFunc</i>(<i class="k">func</i>(w http.ResponseWriter, r *http.Request) {
+</span><span class="ln">    ok, wait := l.<i class="f">Allow</i>(<i class="f">key</i>(r))
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      s := <i class="y">int</i>(math.<i class="f">Ceil</i>(wait.<i class="f">Seconds</i>()))
+</span><span class="ln">      w.<i class="f">Header</i>().<i class="f">Set</i>(<i class="s">"Retry-After"</i>, strconv.<i class="f">Itoa</i>(s))
+</span><span class="ln">      http.<i class="f">Error</i>(w, <i class="s">"too many requests"</i>, http.StatusTooManyRequests)
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">    next.<i class="f">ServeHTTP</i>(w, r)
+</span><span class="ln">  })
+</span><span class="ln">}
+</span></pre></div><ul class="pts one"><li><b>Tell the client before it is too late:</b> many APIs also send how much of the budget is left.</li><li><b>Ask clients to add a random delay.</b> Otherwise all of them come back at the same second.</li><li><b>Careful with IP addresses:</b> behind a proxy the address you see is that of the proxy. And a whole office may share one address.</li></ul></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Algorithm</th><td>Token bucket</td><td>Bursts are fine, and two values per user are enough.</td></tr><tr><th scope="row">Refill</th><td>Calculated on request</td><td>No timers, no background work.</td></tr><tr><th scope="row">Result</th><td>Yes or no, and the wait time</td><td>The caller can give a useful answer.</td></tr><tr><th scope="row">Time</th><td>A parameter</td><td>Tests do not have to wait.</td></tr><tr><th scope="row">Locks</th><td>One for the map, one per user</td><td>Different users do not slow each other down.</td></tr><tr><th scope="row">Changing the algorithm</th><td>Interface <code>Rule</code> with one method</td><td>The four algorithms fit behind it, as the package shows.</td></tr><tr><th scope="row">Memory</th><td>Sweep quiet users</td><td>A full bucket holds no information.</td></tr><tr><th scope="row">Several servers</th><td>Redis with one script</td><td>One shared budget, and no race over the network.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Two limits at once: 10 per second and 1,000 per day.</summary><p>Use two rules for each user. A request passes only if both agree. The trap: do not take a token from the first if the second refuses. So check both first, under one lock, and then take from both. With this interface you would split Allow into “check” and “take”. <a href="#race">See it again</a></p></details><details><summary>Some requests are more expensive than others.</summary><p>Let the call say how many tokens it needs: <code>AllowN(key, 5)</code>. A search may cost 5 and a simple read 1. The wait time becomes “missing tokens divided by rate”. Refuse a request that costs more than the bucket can ever hold. <a href="#refill">See it again</a></p></details><details><summary>The limit changes while the program is running.</summary><p>Read the numbers from a config that can change. For a user with a bucket: refill with the old rate up to now, then set the new rate and size, and cut the tokens to the new size. Do it under the lock of the user. <a href="#refill">See it again</a></p></details><details><summary>Paying users should get more.</summary><p>The rule is made per user, so <code>newRule(user)</code> can look at the plan. When someone changes the plan, replace their entry in the map. <a href="#users">See it again</a></p></details><details><summary>Should a refused request wait instead?</summary><p>Sometimes. For a background job, waiting is fine: sleep for the wait time and try again, with a limit for the total. For a web request it is dangerous, because waiting requests hold memory and connections while the system is already under pressure.</p></details><details><summary>Why not sync.Map?</summary><p>It is made for keys that are written once and read often. That can fit here. But the sweep and the time of the last request need care, because there is no common lock any more. Start with a normal map and a mutex, and measure. <a href="#users">See it again</a></p></details><details><summary>The one lock on the map is too slow. What now?</summary><p>Split the map into shards by the hash of the user, each with its own lock. The rest of the code stays the same. <a href="#users">See it again</a></p></details><details><summary>How do you test the parts that depend on time?</summary><p>The rule gets the time as a parameter, and the limiter has a function for “now”. The test sets the time forward. No test sleeps, so all of them finish in milliseconds. <a href="#refill">See it again</a></p></details><details><summary>Why does the script use the time of Redis?</summary><p>Each server has its own clock, and they differ by some milliseconds or more. If a server with a fast clock and one with a slow clock share a bucket, tokens would be added twice or lost. <a href="#redis">See it again</a></p></details><details><summary>What if Redis is slow and not down?</summary><p>Set a short timeout, for example a few milliseconds more than usual. After that use your plan for “down”. Without a timeout the limiter makes every request slow, and that is worse than having no limiter. <a href="#redis">See it again</a></p></details><details><summary>Fail open or fail closed?</summary><p>It depends on what you protect. For a normal API: open, because a broken limiter should not take the service down. For login attempts or codes sent by SMS: closed or a strict local limit, because letting everything pass costs money or security. <a href="#redis">See it again</a></p></details><details><summary>An attacker uses thousands of IP addresses.</summary><p>A limit per address does not stop that. Add a limit for the thing under attack, for example per account name at login, and one for the whole service. Large attacks belong at the edge, in front of your servers.</p></details><details><summary>How is this different from a circuit breaker?</summary><p>A rate limiter protects you from your callers. A circuit breaker protects you from a system that you call and that is failing. Many services need both.</p></details><details><summary>Where should the limiter live: gateway or service?</summary><p>Both have a place. The gateway stops rough abuse early and cheaply. The service knows the user, the plan and the cost of a request, so exact rules live there. <a href="#redis">See it again</a></p></details><details><summary>What would you measure?</summary><p>Passed and refused requests per rule, the number of users in the map, and the time a check takes. A sudden rise in refusals is either an attack or a limit that is too low. Look at who is refused before you change anything.</p></details><details><summary>Is there a ready-made package in Go?</summary><p>Yes, <code>golang.org/x/time/rate</code> is a well-tested token bucket for one budget. You still need the map of users and the sweep around it. In real work I would use it. In the interview, say so and then write your own. <a href="#refill">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Naming one algorithm and starting to code</b><span>Compare two or three in one sentence each. Then choose with a reason.</span></li><li><b>A timer or goroutine per user</b><span>Calculate from the time that has passed.</span></li><li><b>One bucket shared by all users</b><span>Pass a function that makes a new one.</span></li><li><b>Checking without a lock</b><span>Say “check and take must be one step”.</span></li><li><b>Using <code>time.Now()</code> deep inside the algorithm</b><span>Pass the time in. The interviewer will ask how you test it.</span></li><li><b>Talking about Redis for 20 minutes</b><span>First working code for one server. Then the extension.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview you write the token bucket and the limiter. The rest shows where the follow-ups lead.</p><div class="full"><details open><summary>rules.go: the interface and four algorithms</summary><div class="code"><div class="cb"><span>Go · rules.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package ratelimit decides whether a request may pass.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// rules.go has the four classic algorithms, each for one user.</i>
+</span><span class="ln"><i class="c">// limiter.go keeps one rule per user and makes it safe for many goroutines.</i>
+</span><span class="ln"><i class="k">package</i> ratelimit
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"time"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rule is the budget of ONE user. It returns whether</i>
+</span><span class="ln"><i class="c">// the request may pass and, if not, how long to wait.</i>
+</span><span class="ln"><i class="c">// The time comes from outside, which makes it testable.</i>
+</span><span class="ln"><i class="k">type</i> Rule <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Allow</i>(now time.Time) (ok <i class="y">bool</i>, wait time.Duration)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// TokenBucket allows short bursts up to its size, and</i>
+</span><span class="ln"><i class="c">// a steady rate over time.</i>
+</span><span class="ln"><i class="k">type</i> TokenBucket <i class="k">struct</i> {
+</span><span class="ln">  size   <i class="y">float64</i> <i class="c">// most tokens it can hold</i>
+</span><span class="ln">  perSec <i class="y">float64</i> <i class="c">// tokens added per second</i>
+</span><span class="ln">  tokens <i class="y">float64</i>
+</span><span class="ln">  last   time.Time <i class="c">// when tokens was last correct</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewTokenBucket</i>(size, perSec <i class="y">float64</i>) *TokenBucket {
+</span><span class="ln">  <i class="k">return</i> &amp;TokenBucket{size: size, perSec: perSec, tokens: size}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *TokenBucket) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  b.<i class="f">refill</i>(now)
+</span><span class="ln">  <i class="k">if</i> b.tokens &gt;= <i class="n">1</i> {
+</span><span class="ln">    b.tokens--
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  missing := <i class="n">1</i> - b.tokens
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, <i class="f">seconds</i>(missing / b.perSec)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// refill adds what has dripped in since last time.</i>
+</span><span class="ln"><i class="k">func</i> (b *TokenBucket) <i class="f">refill</i>(now time.Time) {
+</span><span class="ln">  <i class="k">if</i> b.last.<i class="f">IsZero</i>() {
+</span><span class="ln">    b.last = now
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> passed := now.<i class="f">Sub</i>(b.last).<i class="f">Seconds</i>(); passed &gt; <i class="n">0</i> {
+</span><span class="ln">    b.tokens = <i class="f">min</i>(b.size, b.tokens+passed*b.perSec)
+</span><span class="ln">    b.last = now
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// FixedWindow counts requests per clock window.</i>
+</span><span class="ln"><i class="k">type</i> FixedWindow <i class="k">struct</i> {
+</span><span class="ln">  limit  <i class="y">int</i>
+</span><span class="ln">  window time.Duration
+</span><span class="ln">  start  time.Time
+</span><span class="ln">  count  <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewFixedWindow</i>(limit <i class="y">int</i>, window time.Duration) *FixedWindow {
+</span><span class="ln">  <i class="k">return</i> &amp;FixedWindow{limit: limit, window: window}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *FixedWindow) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  <i class="k">if</i> s := now.<i class="f">Truncate</i>(f.window); s.<i class="f">After</i>(f.start) {
+</span><span class="ln">    f.start, f.count = s, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> f.count &lt; f.limit {
+</span><span class="ln">    f.count++
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, f.start.<i class="f">Add</i>(f.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// SlidingLog remembers the time of every request.</i>
+</span><span class="ln"><i class="c">// Exact, but it stores up to limit times per user.</i>
+</span><span class="ln"><i class="k">type</i> SlidingLog <i class="k">struct</i> {
+</span><span class="ln">  limit  <i class="y">int</i>
+</span><span class="ln">  window time.Duration
+</span><span class="ln">  times  []time.Time <i class="c">// oldest first</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewSlidingLog</i>(limit <i class="y">int</i>, window time.Duration) *SlidingLog {
+</span><span class="ln">  <i class="k">return</i> &amp;SlidingLog{limit: limit, window: window}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *SlidingLog) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  old := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> old &lt; <i class="y">len</i>(l.times) &amp;&amp; now.<i class="f">Sub</i>(l.times[old]) &gt;= l.window {
+</span><span class="ln">    old++
+</span><span class="ln">  }
+</span><span class="ln">  l.times = l.times[old:]
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(l.times) &lt; l.limit {
+</span><span class="ln">    l.times = <i class="y">append</i>(l.times, now)
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, l.times[<i class="n">0</i>].<i class="f">Add</i>(l.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// SlidingCounter estimates the sliding window from two</i>
+</span><span class="ln"><i class="c">// numbers: this window and the one before.</i>
+</span><span class="ln"><i class="k">type</i> SlidingCounter <i class="k">struct</i> {
+</span><span class="ln">  limit     <i class="y">int</i>
+</span><span class="ln">  window    time.Duration
+</span><span class="ln">  start     time.Time
+</span><span class="ln">  prev, cur <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewSlidingCounter</i>(limit <i class="y">int</i>, window time.Duration) *SlidingCounter {
+</span><span class="ln">  <i class="k">return</i> &amp;SlidingCounter{limit: limit, window: window}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (c *SlidingCounter) <i class="f">Allow</i>(now time.Time) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  <i class="k">if</i> s := now.<i class="f">Truncate</i>(c.window); s.<i class="f">After</i>(c.start) {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Sub</i>(c.start) == c.window {
+</span><span class="ln">      c.prev = c.cur
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      c.prev = <i class="n">0</i> <i class="c">// more than one window ago</i>
+</span><span class="ln">    }
+</span><span class="ln">    c.start, c.cur = s, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="c">// How much of the previous window still counts?</i>
+</span><span class="ln">  left := <i class="n">1</i> - <i class="y">float64</i>(now.<i class="f">Sub</i>(c.start))/<i class="y">float64</i>(c.window)
+</span><span class="ln">  used := <i class="y">float64</i>(c.prev)*left + <i class="y">float64</i>(c.cur)
+</span><span class="ln">  <i class="k">if</i> used+<i class="n">1</i> &lt;= <i class="y">float64</i>(c.limit) {
+</span><span class="ln">    c.cur++
+</span><span class="ln">    <i class="k">return</i> <i class="y">true</i>, <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>, c.start.<i class="f">Add</i>(c.window).<i class="f">Sub</i>(now)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">seconds</i>(s <i class="y">float64</i>) time.Duration {
+</span><span class="ln">  <i class="k">return</i> time.<i class="f">Duration</i>(s * <i class="y">float64</i>(time.Second))
+</span><span class="ln">}
+</span></pre></div></details><details><summary>limiter.go: users, locks and the sweep</summary><div class="code"><div class="cb"><span>Go · limiter.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> ratelimit
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Limiter keeps one Rule per key: a user, an API key</i>
+</span><span class="ln"><i class="c">// or an IP address. Safe for many goroutines.</i>
+</span><span class="ln"><i class="k">type</i> Limiter <i class="k">struct</i> {
+</span><span class="ln">  newRule <i class="k">func</i>() Rule
+</span><span class="ln">  now     <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex <i class="c">// guards the map and seen</i>
+</span><span class="ln">  users <i class="k">map</i>[<i class="y">string</i>]*user
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> user <i class="k">struct</i> {
+</span><span class="ln">  seen time.Time <i class="c">// last request, for Sweep</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu   sync.Mutex <i class="c">// guards rule</i>
+</span><span class="ln">  rule Rule
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">New</i>(newRule <i class="k">func</i>() Rule) *Limiter {
+</span><span class="ln">  <i class="k">return</i> &amp;Limiter{
+</span><span class="ln">    newRule: newRule,
+</span><span class="ln">    now:     time.Now,
+</span><span class="ln">    users:   <i class="k">map</i>[<i class="y">string</i>]*user{},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Allow</i>(key <i class="y">string</i>) (<i class="y">bool</i>, time.Duration) {
+</span><span class="ln">  u := l.<i class="f">find</i>(key)
+</span><span class="ln">  u.mu.<i class="f">Lock</i>() <i class="c">// only this user waits here</i>
+</span><span class="ln">  <i class="k">defer</i> u.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> u.rule.<i class="f">Allow</i>(l.<i class="f">now</i>())
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// find is short: a map lookup, nothing slow.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">find</i>(key <i class="y">string</i>) *user {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  u, ok := l.users[key]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    u = &amp;user{rule: l.<i class="f">newRule</i>()}
+</span><span class="ln">    l.users[key] = u
+</span><span class="ln">  }
+</span><span class="ln">  u.seen = l.<i class="f">now</i>()
+</span><span class="ln">  <i class="k">return</i> u
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep forgets users that were quiet for idle. Choose</i>
+</span><span class="ln"><i class="c">// idle so long that their budget is full again.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Sweep</i>(idle time.Duration) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, u := <i class="k">range</i> l.users {
+</span><span class="ln">    <i class="k">if</i> l.<i class="f">now</i>().<i class="f">Sub</i>(u.seen) &gt;= idle {
+</span><span class="ln">      <i class="f">delete</i>(l.users, key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run sweeps from time to time until ctx is done.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Run</i>(ctx context.Context, every, idle time.Duration) {
+</span><span class="ln">  t := time.<i class="f">NewTicker</i>(every)
+</span><span class="ln">  <i class="k">defer</i> t.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-t.C:
+</span><span class="ln">      l.<i class="f">Sweep</i>(idle)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>http.go: the middleware</summary><div class="code"><div class="cb"><span>Go · http.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> ratelimit
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"math"</i>
+</span><span class="ln">  <i class="s">"net/http"</i>
+</span><span class="ln">  <i class="s">"strconv"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Middleware answers 429 when the budget is used up.</i>
+</span><span class="ln"><i class="k">func</i> (l *Limiter) <i class="f">Middleware</i>(
+</span><span class="ln">  key <i class="k">func</i>(*http.Request) <i class="y">string</i>, next http.Handler,
+</span><span class="ln">) http.Handler {
+</span><span class="ln">  <i class="k">return</i> http.<i class="f">HandlerFunc</i>(<i class="k">func</i>(w http.ResponseWriter, r *http.Request) {
+</span><span class="ln">    ok, wait := l.<i class="f">Allow</i>(<i class="f">key</i>(r))
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      s := <i class="y">int</i>(math.<i class="f">Ceil</i>(wait.<i class="f">Seconds</i>()))
+</span><span class="ln">      w.<i class="f">Header</i>().<i class="f">Set</i>(<i class="s">"Retry-After"</i>, strconv.<i class="f">Itoa</i>(s))
+</span><span class="ln">      http.<i class="f">Error</i>(w, <i class="s">"too many requests"</i>, http.StatusTooManyRequests)
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">    next.<i class="f">ServeHTTP</i>(w, r)
+</span><span class="ln">  })
+</span><span class="ln">}
+</span></pre></div></details><details><summary>bucket.lua: the version for Redis</summary><div class="code"><div class="cb"><span>Lua, runs inside Redis · bucket.lua</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Lua, runs inside Redis code"><span class="ln"><i class="c">-- KEYS[1] user   ARGV: size, tokens per second</i>
+</span><span class="ln"><i class="k">local</i> size  = <i class="y">tonumber</i>(ARGV[<i class="n">1</i>])
+</span><span class="ln"><i class="k">local</i> rate  = <i class="y">tonumber</i>(ARGV[<i class="n">2</i>])
+</span><span class="ln"><i class="k">local</i> t     = redis.<i class="f">call</i>(<i class="s">'TIME'</i>)
+</span><span class="ln"><i class="k">local</i> now   = t[<i class="n">1</i>] + t[<i class="n">2</i>] / <i class="n">1000000</i>
+</span><span class="ln"><i class="k">local</i> b     = redis.<i class="f">call</i>(<i class="s">'HMGET'</i>, KEYS[<i class="n">1</i>], <i class="s">'n'</i>, <i class="s">'at'</i>)
+</span><span class="ln"><i class="k">local</i> n     = <i class="y">tonumber</i>(b[<i class="n">1</i>]) or size
+</span><span class="ln"><i class="k">local</i> at    = <i class="y">tonumber</i>(b[<i class="n">2</i>]) or now
+</span><span class="ln"> 
+</span><span class="ln">n = math.<i class="f">min</i>(size, n + math.<i class="f">max</i>(<i class="n">0</i>, now - at) * rate)
+</span><span class="ln"><i class="k">local</i> ok = <i class="n">0</i>
+</span><span class="ln"><i class="k">if</i> n &gt;= <i class="n">1</i> <i class="k">then</i> n = n - <i class="n">1</i>; ok = <i class="n">1</i> <i class="k">end</i>
+</span><span class="ln"> 
+</span><span class="ln">redis.<i class="f">call</i>(<i class="s">'HSET'</i>, KEYS[<i class="n">1</i>], <i class="s">'n'</i>, <i class="y">tostring</i>(n),
+</span><span class="ln">           <i class="s">'at'</i>, string.<i class="f">format</i>(<i class="s">'%.6f'</i>, now))
+</span><span class="ln">redis.<i class="f">call</i>(<i class="s">'EXPIRE'</i>, KEYS[<i class="n">1</i>],
+</span><span class="ln">           math.<i class="f">ceil</i>(size / rate) + <i class="n">1</i>)
+</span><span class="ln"><i class="k">return</i> ok
+</span></pre></div></details><details><summary>ratelimit_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · ratelimit_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> ratelimit
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"math/rand"</i>
+</span><span class="ln">  <i class="s">"net/http"</i>
+</span><span class="ln">  <i class="s">"net/http/httptest"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"sync/atomic"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> t0 = time.<i class="f">Date</i>(<i class="n">2026</i>, <i class="n">1</i>, <i class="n">1</i>, <i class="n">12</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, time.UTC)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">at</i>(sec <i class="y">float64</i>) time.Time { <i class="k">return</i> t0.<i class="f">Add</i>(time.<i class="f">Duration</i>(sec * <i class="y">float64</i>(time.Second))) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">count</i>(r Rule, n <i class="y">int</i>, sec <i class="y">float64</i>) (passed <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> n {
+</span><span class="ln">    <i class="k">if</i> ok, _ := r.<i class="f">Allow</i>(<i class="f">at</i>(sec)); ok {
+</span><span class="ln">      passed++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestTokenBucket</i>(t *testing.T) {
+</span><span class="ln">  b := <i class="f">NewTokenBucket</i>(<i class="n">5</i>, <i class="n">1</i>) <i class="c">// 5 at once, then 1 per second</i>
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(b, <i class="n">8</i>, <i class="n">0</i>); got != <i class="n">5</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"burst: %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> ok, wait := b.<i class="f">Allow</i>(<i class="f">at</i>(<i class="n">0.25</i>)); ok || wait != <i class="n">750</i>*time.Millisecond {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"wait = %v"</i>, wait)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(b, <i class="n">8</i>, <i class="n">3</i>); got != <i class="n">3</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"after 3 s: %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(b, <i class="n">99</i>, <i class="n">1000</i>); got != <i class="n">5</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"must never hold more than 5: %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestTokenBucketClockGoesBack</i>(t *testing.T) {
+</span><span class="ln">  b := <i class="f">NewTokenBucket</i>(<i class="n">1</i>, <i class="n">1</i>)
+</span><span class="ln">  <i class="f">count</i>(b, <i class="n">1</i>, <i class="n">10</i>)
+</span><span class="ln">  <i class="k">if</i> ok, _ := b.<i class="f">Allow</i>(<i class="f">at</i>(<i class="n">5</i>)); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"an older time must not add tokens"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// The known weakness: twice the limit around the edge of a window.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFixedWindowEdge</i>(t *testing.T) {
+</span><span class="ln">  f := <i class="f">NewFixedWindow</i>(<i class="n">5</i>, <i class="n">10</i>*time.Second)
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(f, <i class="n">5</i>, <i class="n">9.5</i>) + <i class="f">count</i>(f, <i class="n">5</i>, <i class="n">10.5</i>); got != <i class="n">10</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"expected the edge problem, got %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  l := <i class="f">NewSlidingLog</i>(<i class="n">5</i>, <i class="n">10</i>*time.Second)
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(l, <i class="n">5</i>, <i class="n">9.5</i>) + <i class="f">count</i>(l, <i class="n">5</i>, <i class="n">10.5</i>); got != <i class="n">5</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"the log must hold the limit, got %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  c := <i class="f">NewSlidingCounter</i>(<i class="n">5</i>, <i class="n">10</i>*time.Second)
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(c, <i class="n">5</i>, <i class="n">9.5</i>) + <i class="f">count</i>(c, <i class="n">5</i>, <i class="n">10.5</i>); got != <i class="n">5</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"the counter must hold the limit here, got %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSlidingCounterNumbers</i>(t *testing.T) {
+</span><span class="ln">  c := <i class="f">NewSlidingCounter</i>(<i class="n">10</i>, <i class="n">10</i>*time.Second)
+</span><span class="ln">  <i class="f">count</i>(c, <i class="n">8</i>, <i class="n">2</i>)                         <i class="c">// 8 in the first window</i>
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(c, <i class="n">20</i>, <i class="n">15</i>); got != <i class="n">6</i> { <i class="c">// 8 * 0.5 = 4 still count, so 6 are free</i>
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"got %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> got := <i class="f">count</i>(c, <i class="n">20</i>, <i class="n">95</i>); got != <i class="n">10</i> { <i class="c">// long pause: all free</i>
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"got %d"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Whatever happens, the log never lets more than limit through in any window.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSlidingLogIsExact</i>(t *testing.T) {
+</span><span class="ln">  l, r := <i class="f">NewSlidingLog</i>(<i class="n">4</i>, <i class="n">10</i>*time.Second), rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">1</i>))
+</span><span class="ln">  <i class="k">var</i> passed []<i class="y">float64</i>
+</span><span class="ln">  <i class="k">for</i> now := <i class="n">0.0</i>; now &lt; <i class="n">2000</i>; now += r.<i class="f">Float64</i>() * <i class="n">3</i> {
+</span><span class="ln">    <i class="k">if</i> ok, wait := l.<i class="f">Allow</i>(<i class="f">at</i>(now)); ok {
+</span><span class="ln">      passed = <i class="y">append</i>(passed, now)
+</span><span class="ln">    } <i class="k">else</i> <i class="k">if</i> ok, _ := <i class="f">NewSlidingLogFrom</i>(l).<i class="f">Allow</i>(<i class="f">at</i>(now + wait.<i class="f">Seconds</i>() + 1e-<i class="n">6</i>)); !ok {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"should pass after waiting as told"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> i := <i class="n">4</i>; i &lt; <i class="y">len</i>(passed); i++ {
+</span><span class="ln">    <i class="k">if</i> passed[i]-passed[i-<i class="n">4</i>] &lt; <i class="n">10</i>-1e-<i class="n">6</i> {
+</span><span class="ln">      t.<i class="f">Fatalf</i>(<i class="s">"5 requests within %v s"</i>, passed[i]-passed[i-<i class="n">4</i>])
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewSlidingLogFrom</i>(l *SlidingLog) *SlidingLog {
+</span><span class="ln">  <i class="k">return</i> &amp;SlidingLog{limit: l.limit, window: l.window, times: <i class="y">append</i>([]time.<i class="f">Time</i>(<i class="y">nil</i>), l.times...)}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLimiterManyGoroutines</i>(t *testing.T) {
+</span><span class="ln">  l := <i class="f">New</i>(<i class="k">func</i>() Rule { <i class="k">return</i> <i class="f">NewTokenBucket</i>(<i class="n">100</i>, <i class="n">1</i>) })
+</span><span class="ln">  l.now = <i class="k">func</i>() time.Time { <i class="k">return</i> t0 } <i class="c">// time stands still</i>
+</span><span class="ln">  <i class="k">var</i> passed atomic.Int64
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">50</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> <i class="k">range</i> <i class="n">20</i> {
+</span><span class="ln">        <i class="k">if</i> ok, _ := l.<i class="f">Allow</i>(<i class="s">"asha"</i>); ok {
+</span><span class="ln">          passed.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> passed.<i class="f">Load</i>() != <i class="n">100</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"1000 tries, 100 tokens, but %d passed"</i>, passed.<i class="f">Load</i>())
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> ok, _ := l.<i class="f">Allow</i>(<i class="s">"someone else"</i>); !ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"users must not share a budget"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSweep</i>(t *testing.T) {
+</span><span class="ln">  now := t0
+</span><span class="ln">  l := <i class="f">New</i>(<i class="k">func</i>() Rule { <i class="k">return</i> <i class="f">NewTokenBucket</i>(<i class="n">5</i>, <i class="n">1</i>) })
+</span><span class="ln">  l.now = <i class="k">func</i>() time.Time { <i class="k">return</i> now }
+</span><span class="ln">  l.<i class="f">Allow</i>(<i class="s">"old"</i>)
+</span><span class="ln">  now = now.<i class="f">Add</i>(time.Minute)
+</span><span class="ln">  l.<i class="f">Allow</i>(<i class="s">"new"</i>)
+</span><span class="ln">  l.<i class="f">Sweep</i>(<i class="n">30</i> * time.Second)
+</span><span class="ln">  <i class="k">if</i> _, ok := l.users[<i class="s">"old"</i>]; ok || <i class="y">len</i>(l.users) != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"%d users left"</i>, <i class="y">len</i>(l.users))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestMiddleware</i>(t *testing.T) {
+</span><span class="ln">  l := <i class="f">New</i>(<i class="k">func</i>() Rule { <i class="k">return</i> <i class="f">NewTokenBucket</i>(<i class="n">1</i>, <i class="n">0.1</i>) })
+</span><span class="ln">  l.now = <i class="k">func</i>() time.Time { <i class="k">return</i> t0 }
+</span><span class="ln">  h := l.<i class="f">Middleware</i>(<i class="k">func</i>(r *http.Request) <i class="y">string</i> { <i class="k">return</i> r.RemoteAddr }, http.<i class="f">NotFoundHandler</i>())
+</span><span class="ln">  <i class="k">var</i> last *httptest.ResponseRecorder
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">2</i> {
+</span><span class="ln">    last = httptest.<i class="f">NewRecorder</i>()
+</span><span class="ln">    h.<i class="f">ServeHTTP</i>(last, httptest.<i class="f">NewRequest</i>(<i class="s">"GET"</i>, <i class="s">"/"</i>, <i class="y">nil</i>))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> last.Code != <i class="n">429</i> || last.<i class="f">Header</i>().<i class="f">Get</i>(<i class="s">"Retry-After"</i>) != <i class="s">"10"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(last.Code, last.<i class="f">Header</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All Go tests pass, also with the race detector: <code>go test -race ./ratelimit</code>. The script was run on Redis 7.0 with four clients at once: 100 tries on a bucket of 5, and exactly 5 passed.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a limiter with one token bucket per user. It allows bursts, needs two values per user and is exact with many requests at once. The algorithm can be swapped, and quiet users are removed. For several servers, the bucket moves to Redis as one script. Before going live I would add metrics, and decide with the team what happens when Redis is down.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what still needs a decision.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-parking-lot.html">Next: parking lot</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The Lua script was tested on Redis 7.0. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=9089f1dd"></script>
+<script src="assets/visual/limiter.js?v=643f396f"></script>
+</body>
+</html>

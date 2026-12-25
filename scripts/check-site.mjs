@@ -28,8 +28,8 @@ for (const f of code) {
   if (f.endsWith('.html')) for (const a of s.matchAll(/href="#([\w-]+)"/g)) if (!s.includes(`id="${a[1]}"`)) problems.push(`${f}: #${a[1]} has no target`);
   if (f.endsWith('.html')) for (const [, page, id] of s.matchAll(/href="([\w-]+\.html)#([\w-]+)"/g)) if (fs.existsSync(path.join(root, page)) && !read(page).includes(`id="${id}"`)) problems.push(`${f}: ${page}#${id} has no target`);
 }
-for (const v of C.visual) check('catalog', v.href);
-for (const f of pages.filter((p) => p.startsWith('visual-'))) if (!C.visual.some((v) => v.href === f)) problems.push(`${f}: not listed in the catalog`);
+for (const v of [...C.visual, ...C.lld]) check('catalog', v.href);
+for (const f of pages.filter((p) => /^(visual|lld)-/.test(p))) if (![...C.visual, ...C.lld].some((v) => v.href === f)) problems.push(`${f}: not listed in the catalog`);
 for (const t of C.topics) for (const [, href] of t.guides) check('catalog', href);
 for (const f of ['assets/data/systems.js', 'assets/data/terms.js']) for (const [u] of read(f).matchAll(/images\/[^"]+/g)) check(f, u);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }

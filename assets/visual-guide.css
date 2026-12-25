@@ -108,3 +108,11 @@ a{text-underline-offset:4px}
   .wrap{grid-template-columns:calc(var(--edge) + 256px) minmax(0,1fr)}#side{padding-left:var(--edge);background:var(--bg)}
   .topic,.hero,.chap,.practise,.gfoot{padding-inline:44px var(--edge)}.topic>*,.hero>*,.chap>*,.chap p{margin-inline:0;max-width:none}
 }
+
+/* Low-level design pages: what the interviewer says and what you answer, and the full code in folds */
+.talk{display:grid;gap:10px;margin:22px 0 26px;max-width:820px}
+.talk p{margin:0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);line-height:1.6}
+.talk b{display:block;font-size:14px;margin-bottom:3px;color:var(--mute);font-weight:600}
+.talk .me{margin-left:clamp(0px,6vw,64px);background:var(--soft);border-color:transparent}
+.talk .iv{margin-right:clamp(0px,6vw,64px)}
+.full>details{margin:12px 0}.full .code{margin-top:10px}
