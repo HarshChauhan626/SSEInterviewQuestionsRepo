@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job scheduler: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a job scheduler like cron in an interview: one loop and a heap, plans, missed and overlapping runs, several machines, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Job scheduler</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#drift" data-t="1">Plans</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#loop" data-t="1">One loop</a></li><li><a href="#start">Start what is due</a></li><li><a href="#overlap" data-t="1">Never twice at once</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#missed" data-t="1">Missed runs</a></li><li><a href="#slots" data-t="1">Limit the load</a></li><li><a href="#remove" data-t="1">Removing a job</a></li><li><a href="#lease" data-t="1">Several machines</a></li><li><a href="#finish">Finishing with the token</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Job scheduler</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#drift" data-t="1">Plans</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#loop" data-t="1">One loop</a></li><li><a href="#start">Start what is due</a></li><li><a href="#overlap" data-t="1">Never twice at once</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#missed" data-t="1">Missed runs</a></li><li><a href="#slots" data-t="1">Limit the load</a></li><li><a href="#remove" data-t="1">Removing a job</a></li><li><a href="#lease" data-t="1">Several machines</a></li><li><a href="#finish">Finishing with the token</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a job scheduler</h1><p class="lead">“Please design something like cron. Jobs run once or again and again, at certain times.” The first version is a loop with a sleep. Then the questions come: what if a job is slow, what if the server was off, what if there are two servers? This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Running</b> now, or the next one</span></li><li><i style="background:var(--ready)"></i><span><b>Waiting</b> for its time or a place</span></li><li><i style="background:var(--done)"></i><span><b>On time</b>, finished</span></li><li><i style="background:var(--block)"></i><span><b>Late</b> or skipped</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b>, or running twice</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>A small program with one loop, some goroutines and one lock. The code is short. The difficult part is what should happen when things do not go as planned.</p>
+<h3>What they write down about you</h3><p>Does the loop sleep, or does it look around all the time? Can a job be removed? Do you ask about missed and overlapping runs before they do?</p>
+<h3>Where people fail</h3><p>They start one goroutine with a ticker for each job. That works until somebody asks how to stop one, how many run at once, and what is next.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Most of these questions are about bad days.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">First find out which kind of scheduler is meant.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a job scheduler.</span></p><p class="me"><b>You</b><span>Do you mean something like cron, which starts jobs at certain times? Or a system that spreads heavy work over many machines?</span></p><p class="iv"><b>Interviewer</b><span>Like cron. In one process first.</span></p><p class="me"><b>You</b><span>Good. Two questions decide the behaviour: what happens if a job is due while its last run is still going on? And if the server was off, should missed runs be made up for?</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Which plans are there?</th><td>Once, every N minutes, daily.</td><td>An interface with one method.</td></tr><tr><th scope="row">May the same job run twice at once?</th><td>No.</td><td><em>The state “running”</em> belongs to the job.</td></tr><tr><th scope="row">What about missed runs?</th><td>Run once, then go on.</td><td>Which time you ask the plan for.</td></tr><tr><th scope="row">How exact must the start be?</th><td>Within a second.</td><td>Sleep until the next time. No looking around.</td></tr><tr><th scope="row">How many jobs?</th><td>Thousands. Few at the same time.</td><td>A heap, and a limit for running ones.</td></tr><tr><th scope="row">Can jobs be removed?</th><td>Yes, also running ones.</td><td>An index in the heap, and a context.</td></tr><tr><th scope="row">One machine or several?</th><td>One. We talk about more later.</td><td>Memory now, a table later.</td></tr></tbody></table></div><p class="tip"><b>The two questions about overlapping and missed runs</b> are the best ones. Everybody who has been called at night because of a cron job asks them.</p></section><section class="topic plain" id="board"><h2>Three methods and one small interface</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>Three methods: Add, Remove and Run. The plan is an interface with one method that gives the next time. And these are the rules that I promise.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Add</i>(job) <i class="y">error</i>     <i class="c">// ID, plan, function</i>
+</span><span class="ln"><i class="f">Remove</i>(id) <i class="y">error</i>   <i class="c">// also stops it if it is running</i>
+</span><span class="ln"><i class="f">Run</i>(ctx)           <i class="c">// works until ctx ends</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Plan { Next(after) time }</i>
+</span><span class="ln"><i class="c">// once, every 10 minutes, daily at 9</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// a job never starts before its time</i>
+</span><span class="ln"><i class="c">// the same job never runs twice at once</i>
+</span><span class="ln"><i class="c">// a slow job does not delay the others</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// missed times, panics, several machines</i>
+</span></pre></div><p class="tip">The last rule looks harmless, but it decides that the loop may never wait for a job.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 12. Separate “when” from “what”.</p></header><section class="topic" id="drift"><div class="hd"><h2>A plan only answers: when is the next time?</h2><p class="lead">It counts from a fixed start, not from the last run.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you support different kinds of plans?</span></p><p class="me"><b>You</b><span>With an interface with one method: Next gets a time and returns the first planned time after it. Once, every ten minutes and daily are three small types. They know nothing about running, so I can test them alone.</span></p><p class="iv"><b>Interviewer</b><span>Every ten minutes, but the job needs three. When is the next run?</span></p><p class="me"><b>You</b><span>Ten minutes after the last planned start, not after the end. Otherwise all times move a little with every run.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A train leaves at every full hour. If it needs a little longer today, tomorrow’s train still leaves at the full hour. The timetable does not depend on how long the last trip took.</p><h3>What really happens</h3><p>A plan answers one question: what is the first time after now? <code>Every</code> counts from a fixed start. <code>Daily</code> uses the clock of a city. Neither of them knows whether the job has run.</p><h3>Why it matters</h3><p>With this one small method, all kinds of plans fit into the same scheduler. And they can be tested without a scheduler. Ask for new kinds, and you add a type and change nothing else.</p></div><figure class="fig"><div class="dia" data-dia="drift"></div><figcaption>Three plans, one method. Cron would be the fourth.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Drift</dt><dd>Small delays that add up.</dd></div><div><dt>Cron</dt><dd>A short text for plans, such as “0 9 * * 1” for Mondays at nine.</dd></div><div><dt>Pure function</dt><dd>The result depends only on the arguments.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="drift"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Plan gives the first time after t. The zero time means</i>
+</span><span class="ln"><i class="c">// never again.</i>
+</span><span class="ln"><i class="k">type</i> Plan <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Next</i>(t time.Time) time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// At is one single time.</i>
+</span><span class="ln"><i class="k">type</i> At time.Time
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (a At) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> time.<i class="f">Time</i>(a).<i class="f">After</i>(t) {
+</span><span class="ln">    <i class="k">return</i> time.<i class="f">Time</i>(a)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.Time{}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Every counts from Start, not from the last run. So a</i>
+</span><span class="ln"><i class="c">// slow job does not move all later times.</i>
+</span><span class="ln"><i class="k">type</i> Every <i class="k">struct</i> {
+</span><span class="ln">  Start time.Time
+</span><span class="ln">  Gap   time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e Every) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> t.<i class="f">Before</i>(e.Start) {
+</span><span class="ln">    <i class="k">return</i> e.Start
+</span><span class="ln">  }
+</span><span class="ln">  n := t.<i class="f">Sub</i>(e.Start)/e.Gap + <i class="n">1</i>
+</span><span class="ln">  <i class="k">return</i> e.Start.<i class="f">Add</i>(n * e.Gap)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Daily is a time on the clock of one place. A day can</i>
+</span><span class="ln"><i class="c">// have 23 or 25 hours there.</i>
+</span><span class="ln"><i class="k">type</i> Daily <i class="k">struct</i> {
+</span><span class="ln">  Hour, Minute <i class="y">int</i>
+</span><span class="ln">  Zone         *time.Location
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d Daily) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  t = t.<i class="f">In</i>(d.Zone)
+</span><span class="ln">  <i class="k">for</i> day := t.<i class="f">Day</i>(); ; day++ {
+</span><span class="ln">    next := time.<i class="f">Date</i>(t.<i class="f">Year</i>(), t.<i class="f">Month</i>(), day, d.Hour, d.Minute, <i class="n">0</i>, <i class="n">0</i>, d.Zone)
+</span><span class="ln">    <i class="k">if</i> next.<i class="f">After</i>(t) {
+</span><span class="ln">      <i class="k">return</i> next
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The zero time means “never again”.</b> Then one-time jobs need no special case in the loop.</li><li><b>Daily is not every 24 hours.</b> When the clocks change, a day has 23 or 25 hours. India does not change its clocks, but your users may live elsewhere.</li><li><b>A time that does not exist:</b> 2:30 at night, on the day when the clocks go forward. Go moves it to a time that does exist. Know that this happens, and do not plan jobs at that hour.</li><li><b>Cron texts?</b> A parser that returns a <code>Plan</code>. Say that you would use a library for it.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 12 to 28. One loop that is right.</p></header><section class="topic" id="loop"><div class="hd"><h2>Sleep until the first job is due</h2><p class="lead">A heap for the order, and a note that wakes the loop.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you know which job is next?</span></p><p class="me"><b>You</b><span>The jobs are in a heap, ordered by their next time. The loop starts everything that is due, then sleeps until the time of the top one. If somebody adds an earlier job, Add puts a note into a channel. The loop waits for both, the time and the note.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You have ten medicines with different times. You do not look at all ten boxes every minute. You put them in the order of time, set the alarm for the first one, and go on with your day.</p><h3>What really happens</h3><p>All jobs lie in a heap, with the earliest on top. One loop looks at the top, starts what is due and sleeps until the next time. A new job leaves a note that wakes the loop, because it may be earlier.</p><h3>Why it matters</h3><p>This is the core of the question. Many people write a loop that looks every second. It works, and then the interviewer asks about ten thousand jobs, or about a job that must start in 200 milliseconds.</p></div><figure class="fig"><div class="dia" data-dia="loop"></div><figcaption>One loop, three reasons to wake up.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Heap</dt><dd>A tree that always has the smallest value on top.</dd></div><div><dt>Polling</dt><dd>Looking again and again whether something has changed.</dd></div><div><dt>Buffered channel of size one</dt><dd>A box for one note. If one is already in it, that is enough.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="loop"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Scheduler <i class="k">struct</i> {
+</span><span class="ln">  slots <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// how many jobs may run at once</i>
+</span><span class="ln">  news  <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// the first time may have changed</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  jobs  <i class="k">map</i>[<i class="y">string</i>]*item
+</span><span class="ln">  queue byTime
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Add</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> s.jobs[j.ID] != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> ErrKnown
+</span><span class="ln">  }
+</span><span class="ln">  next := j.Plan.<i class="f">Next</i>(time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> next.<i class="f">IsZero</i>() {
+</span><span class="ln">    <i class="k">return</i> ErrNever
+</span><span class="ln">  }
+</span><span class="ln">  it := &amp;item{Job: j, next: next}
+</span><span class="ln">  s.jobs[j.ID] = it
+</span><span class="ln">  heap.<i class="f">Push</i>(&amp;s.queue, it)
+</span><span class="ln">  s.<i class="f">wake</i>()
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// wake leaves a note for the loop. One note is enough,</i>
+</span><span class="ln"><i class="c">// so a full box is fine.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">wake</i>() {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> s.news &lt;- <i class="k">struct</i>{}{}:
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run is one loop: start what is due, sleep until the</i>
+</span><span class="ln"><i class="c">// next time. It returns when ctx ends and all running</i>
+</span><span class="ln"><i class="c">// jobs have come back.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">defer</i> wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    sleep := s.<i class="f">startDue</i>(ctx, &amp;wg)
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(sleep):
+</span><span class="ln">    <i class="k">case</i> &lt;-s.news: <i class="c">// look again, there may be an earlier one</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why a channel of size one?</b> It is a note: “look again”. Ten notes say the same as one. So if the box is full, <code>wake</code> just goes on and never blocks.</li><li><b>In the <a href="lld-pub-sub.html#wait">pub/sub page</a></b> many readers wait, so a channel is closed there. Here only one loop waits, so a note is simpler.</li><li><b>Why not one ticker per job?</b> For ten jobs it is fine. But you cannot see what is next, cannot limit them together, and removing one needs a channel for each.</li></ul></div></section><section class="topic plain" id="start"><h2>The heart of the loop</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// startDue starts every job whose time has come and</i>
+</span><span class="ln"><i class="c">// returns how long it is until the next one.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">startDue</i>(ctx context.Context, wg *sync.WaitGroup) time.Duration {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := time.<i class="f">Now</i>()
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(s.queue) &gt; <i class="n">0</i> {
+</span><span class="ln">    it := s.queue[<i class="n">0</i>]
+</span><span class="ln">    <i class="k">if</i> it.next.<i class="f">After</i>(now) {
+</span><span class="ln">      <i class="k">return</i> it.next.<i class="f">Sub</i>(now)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="c">// Ask from now on, not from it.next. After a long</i>
+</span><span class="ln">    <i class="c">// sleep the job runs once and not a hundred times.</i>
+</span><span class="ln">    it.next = it.Plan.<i class="f">Next</i>(now)
+</span><span class="ln">    <i class="k">if</i> it.next.<i class="f">IsZero</i>() {
+</span><span class="ln">      heap.<i class="f">Pop</i>(&amp;s.queue)
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      heap.<i class="f">Fix</i>(&amp;s.queue, <i class="n">0</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> it.stop != <i class="y">nil</i> {
+</span><span class="ln">      it.stats.Skipped++
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    run, stop := context.<i class="f">WithCancel</i>(ctx)
+</span><span class="ln">    it.stop = stop
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { s.<i class="f">work</i>(run, it) })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.Hour
+</span><span class="ln">}
+</span></pre></div><p class="note">The next time is calculated before the job starts. So it does not depend on how the job ends.</p></section><section class="topic" id="overlap"><div class="hd"><h2>Skip a start while the job is still running</h2><p class="lead">And count how often that happens.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>A job is planned for every ten minutes, but today it needs 25.</span></p><p class="me"><b>You</b><span>Then it is due while it is still running. I skip this start and count it. Two runs at once could write the same data, and they would make a slow database even slower. The counter tells us that the job is too slow for its plan.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>The cleaner comes every hour. If she is still cleaning when the next hour begins, nobody sends a second cleaner into the same room.</p><h3>What really happens</h3><p>Each job knows whether it is running. If it is due while it is running, the start is skipped, and a counter goes up. The next time comes from the plan as usual.</p><h3>Why it matters</h3><p>This is how small problems become large ones: a slow database makes the job slow, so more of them run at once, so the database becomes slower. One <code>if</code> breaks this circle.</p></div><figure class="fig"><div class="dia" data-dia="overlap"></div><figcaption>The third answer is useful, too. Name it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Overlap</dt><dd>The same job runs twice at the same time.</dd></div><div><dt>Coalesce</dt><dd>Several missed starts become one.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="overlap"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Job <i class="k">struct</i> {
+</span><span class="ln">  ID    <i class="y">string</i>
+</span><span class="ln">  Plan  Plan
+</span><span class="ln">  Run   <i class="k">func</i>(context.Context) <i class="y">error</i>
+</span><span class="ln">  Limit time.Duration <i class="c">// longest run, 0 means no limit</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Stats is what you want to see at three in the morning.</i>
+</span><span class="ln"><i class="k">type</i> Stats <i class="k">struct</i> {
+</span><span class="ln">  Runs, Failed <i class="y">int</i>
+</span><span class="ln">  Skipped      <i class="y">int</i> <i class="c">// it was still running from last time</i>
+</span><span class="ln">  LastError    <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> item <i class="k">struct</i> {
+</span><span class="ln">  Job
+</span><span class="ln">  next  time.Time
+</span><span class="ln">  index <i class="y">int</i>                <i class="c">// place in the heap, -1: not in it</i>
+</span><span class="ln">  stop  context.CancelFunc <i class="c">// not nil: running</i>
+</span><span class="ln">  stats Stats
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// work waits for a free slot, runs the job, and writes</i>
+</span><span class="ln"><i class="c">// down how it went.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">work</i>(ctx context.Context, it *item) {
+</span><span class="ln">  err := s.<i class="f">once</i>(ctx, it)
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  it.<i class="f">stop</i>()
+</span><span class="ln">  it.stop = <i class="y">nil</i>
+</span><span class="ln">  it.stats.Runs++
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    it.stats.Failed++
+</span><span class="ln">    it.stats.LastError = err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.next.<i class="f">IsZero</i>() &amp;&amp; s.jobs[it.ID] == it {
+</span><span class="ln">    <i class="f">delete</i>(s.jobs, it.ID) <i class="c">// it will never run again</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Which state shows “running”?</b> The function that stops the run. If it is there, the job is running. One field for two purposes, but say it in a comment.</li><li><b>A time limit per job</b> is the second half. Without it, a job that hangs is skipped for ever, and nobody notices.</li><li><b>A job that panics</b> would stop the whole program. <code>recover</code> turns it into an error of this job.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>x needs 3 seconds, y needs 25, both every 10</h2><p class="lead">Use small whole numbers, and write down every start.</p><div class="scroll"><table class=""><thead><tr><th>Second</th><th>x</th><th>y</th><th>Skipped y</th></tr></thead><tbody><tr><th scope="row">10</th><td>starts</td><td>starts</td><td>0</td></tr><tr><th scope="row">20</th><td>starts</td><td>still running, <em>skip</em></td><td>1</td></tr><tr><th scope="row">30</th><td>starts</td><td><em>skip</em></td><td>2</td></tr><tr><th scope="row">35</th><td></td><td>finished</td><td>2</td></tr><tr><th scope="row">40</th><td>starts</td><td>starts</td><td>2</td></tr><tr><th scope="row">50, 60</th><td>starts</td><td><em>skip</em></td><td>4</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>Waking up</b><span>The loop sleeps until 300. At 20, a job for 30 is added. It runs at 30.</span></li><li><b>No drift</b><span>The job needs 3 seconds and still starts at 10, 20, 30.</span></li><li><b>No overlap</b><span>The table above, with the exact number of skipped starts.</span></li><li><b>A pause of an hour</b><span>One run at once, then on time again.</span></li><li><b>Places</b><span>Six jobs at the same second, two places: two at 1, two at 11, two at 21.</span></li><li><b>Removing</b><span>A waiting job never runs. A running one gets the signal to stop.</span></li></ol><p class="note">The tests use <code>testing/synctest</code>. Its clock jumps when everybody is waiting. An hour of plans takes a moment, and the seconds are exact.</p></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. The bad days.</p></header><section class="topic" id="missed"><div class="hd"><h2>After a pause, run once and go on</h2><p class="lead">Ask the plan from now on, not from the old time.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The server was down for an hour. The job runs every minute.</span></p><p class="me"><b>You</b><span>I run it once and then go on with the plan. The trick is one word: I ask the plan for the first time after now, not after the old time. Otherwise sixty runs would start in a row. But I would ask you what the job does. If it writes a bill for every hour, each run matters.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You were on holiday for two weeks. The paper boy does not bring you fourteen papers on the first morning. But the bank does want all the payments that you missed.</p><h3>What really happens</h3><p>After a pause, the time of the job lies in the past. It is started once. Then the plan is asked for the first time after now. All the times in between are gone.</p><h3>Why it matters</h3><p>Servers are restarted all the time. If sixty runs begin at the same second, the restart itself becomes the next problem. The interviewer wants to see that you ask which behaviour is right.</p></div><figure class="fig"><div class="dia" data-dia="missed"></div><figcaption>There is no right answer for all jobs, only a question to ask.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Catch up</dt><dd>Run what was missed.</dd></div><div><dt>Misfire</dt><dd>The usual name for a start that was missed.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="missed"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (e Every) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> t.<i class="f">Before</i>(e.Start) {
+</span><span class="ln">    <i class="k">return</i> e.Start
+</span><span class="ln">  }
+</span><span class="ln">  n := t.<i class="f">Sub</i>(e.Start)/e.Gap + <i class="n">1</i>
+</span><span class="ln">  <i class="k">return</i> e.Start.<i class="f">Add</i>(n * e.Gap)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>If each run matters,</b> give the job its planned time as an argument. “Write the bill for 14:00” can be made up for later. “Write the bill for the last hour” cannot.</li><li><b>Our version is in memory.</b> After a restart, it does not know what was missed. For that, the next time must be stored. See the last topic.</li><li><b>A laptop that sleeps</b> is the same case. The program was not stopped, but the time has jumped.</li></ul></div></section><section class="topic" id="slots"><div class="hd"><h2>The loop never waits, but the jobs may have to</h2><p class="lead">A goroutine for each job, and a few places for the work.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Fifty jobs are due at midnight.</span></p><p class="me"><b>You</b><span>The loop starts a goroutine for each and is free again at once. Before a job does its work, it needs one of, say, five places. That is a channel with a buffer of five. So the loop is always on time, and the database gets five jobs at a time and not fifty.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A hairdresser has three chairs. Fifty people may come in and wait, but only three heads are washed at a time. The person at the door is never blocked. She just says hello.</p><h3>What really happens</h3><p>The loop starts a goroutine for each job and goes on. The goroutine then needs a place in a channel with a fixed size. If all places are taken, it waits. The loop never does.</p><h3>Why it matters</h3><p>If the loop waits for one job, all others are late. So the loop must be free. But without a limit, midnight becomes a storm. You need both, and this shows that you know which part may wait.</p></div><figure class="fig"><div class="dia" data-dia="slots"></div><figcaption>There is at most one goroutine per job, so their number is limited anyway.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Semaphore</dt><dd>A fixed number of places. Whoever wants to work needs one.</dd></div><div><dt>Thundering herd</dt><dd>Many start at the same moment.</dd></div><div><dt>Jitter</dt><dd>A small shift that spreads them.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="slots"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">once</i>(ctx context.Context, it *item) (err <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> s.slots &lt;- <i class="k">struct</i>{}{}:
+</span><span class="ln">    <i class="k">defer</i> <i class="k">func</i>() { &lt;-s.slots }()
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.Limit &gt; <i class="n">0</i> {
+</span><span class="ln">    <i class="k">var</i> cancel context.CancelFunc
+</span><span class="ln">    ctx, cancel = context.<i class="f">WithTimeout</i>(ctx, it.Limit)
+</span><span class="ln">    <i class="k">defer</i> <i class="f">cancel</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">defer</i> <i class="k">func</i>() { <i class="c">// one bad job must not stop the others</i>
+</span><span class="ln">    <i class="k">if</i> p := <i class="f">recover</i>(); p != <i class="y">nil</i> {
+</span><span class="ln">      err = errors.<i class="f">New</i>(<i class="s">"sched: the job panicked"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> it.Job.<i class="f">Run</i>(ctx)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Can there be too many goroutines?</b> No. A job never runs twice at once, so there is at most one per job.</li><li><b>Important jobs first?</b> With a channel, the order among those who wait is not under your control. For that you need a second heap, ordered by importance.</li><li><b>Does the time limit count while waiting?</b> Here it does not. It starts when the job has a place. Both are possible, so decide it.</li></ul></div></section><section class="topic" id="remove"><div class="hd"><h2>A job knows its place in the heap</h2><p class="lead">A map finds the job, the job finds its place.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you cancel a job?</span></p><p class="me"><b>You</b><span>A map gives me the job by its ID. Each job stores its own index in the heap, and Swap keeps it up to date. So I can remove it in O(log n) without a search. If it is running, I cancel its context. The job has to look at the context, because in Go one cannot stop a goroutine from outside.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a library, a book is on the shelf by its subject. The catalogue tells you the exact place. Without the catalogue, you would have to walk along all the shelves to take one book out.</p><h3>What really happens</h3><p>A map finds the job by its ID. The job knows its place in the heap, because every swap writes the new number into it. So it can be taken out directly, without a search.</p><h3>Why it matters</h3><p>“Can I cancel a job?” comes in almost every interview. With a plain heap you are stuck. The index inside the job is the expected trick, and Go’s own timers did it in this way for years.</p></div><figure class="fig"><div class="dia" data-dia="remove"></div><figcaption>The same idea as in an LRU cache: two structures share the same entry.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Index</dt><dd>The place in the list of the heap.</dd></div><div><dt>Cancel</dt><dd>Ask a running function to stop, with a context.</dd></div><div><dt>Lazy deletion</dt><dd>Only mark it, and throw it away when it comes to the top.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="remove"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Remove forgets the job. If it is running, its context</i>
+</span><span class="ln"><i class="c">// ends.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Remove</i>(id <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  it := s.jobs[id]
+</span><span class="ln">  <i class="k">if</i> it == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> ErrNoJob
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(s.jobs, id)
+</span><span class="ln">  <i class="k">if</i> it.index &gt;= <i class="n">0</i> {
+</span><span class="ln">    heap.<i class="f">Remove</i>(&amp;s.queue, it.index)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.stop != <i class="y">nil</i> {
+</span><span class="ln">    it.<i class="f">stop</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// byTime is a heap: the job that is due first is on top.</i>
+</span><span class="ln"><i class="c">// Each item knows its place, so it can be removed.</i>
+</span><span class="ln"><i class="k">type</i> byTime []*item
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (q byTime) <i class="f">Swap</i>(i, j <i class="y">int</i>) {
+</span><span class="ln">  q[i], q[j] = q[j], q[i]
+</span><span class="ln">  q[i].index, q[j].index = i, j
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (q *byTime) <i class="f">Push</i>(x <i class="y">any</i>) {
+</span><span class="ln">  it := x.(*item)
+</span><span class="ln">  it.index = <i class="y">len</i>(*q)
+</span><span class="ln">  *q = <i class="y">append</i>(*q, it)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (q *byTime) <i class="f">Pop</i>() <i class="y">any</i> {
+</span><span class="ln">  it := (*q)[<i class="y">len</i>(*q)-<i class="n">1</i>]
+</span><span class="ln">  *q = (*q)[:<i class="y">len</i>(*q)-<i class="n">1</i>]
+</span><span class="ln">  it.index = -<i class="n">1</i>
+</span><span class="ln">  <i class="k">return</i> it
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The other way: only mark it.</b> The loop throws it away when it comes to the top. Less code, but a job for next year stays in memory until next year.</li><li><b>The same shape</b> as in the <a href="lld-lru-cache.html">LRU cache</a>: two structures that point to the same entry. If you know one, you know the other.</li><li><b>Changing the plan</b> is: remove and add. If it must be one step, do both under one lock.</li></ul></div></section><section class="topic" id="lease"><div class="hd"><h2>A lease with a number, not a lock</h2><p class="lead">A machine gets a job for one minute. Then the right to it ends.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now two machines run the scheduler, so that one can fail.</span></p><p class="me"><b>You</b><span>Then the state goes into a table. A machine claims a job for one minute. If it dies, the job is free again after that. Each claim gets a higher number. When a machine writes that it is finished, it must show its number. If somebody else has the job by now, the number is too old, and nothing is changed.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You borrow a book for two weeks. If you do not come back, the library may lend another copy of the right to read it. And if you return after a year, your old slip is no longer valid.</p><h3>What really happens</h3><p>A machine asks the database for a job and gets it for one minute, with a number. If it does not finish in time, another machine gets the job with a higher number. Whoever comes with the old number is refused.</p><h3>Why it matters</h3><p>As soon as there are two machines, the lock in your program is worth nothing. The step from lock to lease, and from lease to token, is what they want to hear from a senior engineer.</p></div><figure class="fig"><div class="dia" data-dia="lease"></div><figcaption>Each row solves the problem of the row above it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Lease</dt><dd>A lock with an end.</dd></div><div><dt>Fencing token</dt><dd>A number that grows with each lease.</dd></div><div><dt>Leader</dt><dd>Another way: only one machine runs the scheduler at all.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lease"></div><div class="rt"><div class="code"><div class="cb"><span>SQL</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- A machine asks for one job that is due. It gets the</i>
+</span><span class="ln"><i class="c">-- job for one minute only. The token grows each time.</i>
+</span><span class="ln"><i class="k">WITH</i> mine <i class="k">AS</i> MATERIALIZED (
+</span><span class="ln">    <i class="k">SELECT</i> id
+</span><span class="ln">    <i class="k">FROM</i>   jobs
+</span><span class="ln">    <i class="k">WHERE</i>  next_run &lt;= <i class="f">now</i>()
+</span><span class="ln">    <i class="k">AND</i>    (lease_until IS <i class="y">NULL</i> <i class="k">OR</i> lease_until &lt; <i class="f">now</i>())
+</span><span class="ln">    <i class="k">ORDER</i>  <i class="k">BY</i> next_run
+</span><span class="ln">    <i class="k">LIMIT</i>  <i class="n">1</i>
+</span><span class="ln">    <i class="k">FOR</i>    <i class="k">UPDATE</i> SKIP LOCKED
+</span><span class="ln">)
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    lease_until = <i class="f">now</i>() + interval <i class="s">'1 minute'</i>,
+</span><span class="ln">       token       = token + <i class="n">1</i>
+</span><span class="ln"><i class="k">FROM</i>   mine
+</span><span class="ln"><i class="k">WHERE</i>  jobs.id = mine.id
+</span><span class="ln">RETURNING jobs.id, token, next_run;
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>A job that needs longer than a minute</b> must extend its lease while it works, for example every 20 seconds, always with its token.</li><li><b>The database’s clock decides,</b> not those of the machines. They are never exactly equal.</li><li><b>The simpler way:</b> only one machine is the leader and runs the scheduler, and the other one waits. Good if one machine is strong enough.</li><li><b>What remains:</b> the work itself can happen twice, before the lease ends and after. So the job must be harmless when it is repeated.</li></ul></div></section><section class="topic plain" id="finish"><h2>The old owner changes nothing</h2><div class="code"><div class="cb"><span>SQL</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- $1 job, $2 token from the claim, $3 next time.</i>
+</span><span class="ln"><i class="c">-- If another machine has taken over in the meantime,</i>
+</span><span class="ln"><i class="c">-- the token is higher, and nothing is changed.</i>
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    next_run    = $<i class="n">3</i>,
+</span><span class="ln">       lease_until = <i class="y">NULL</i>
+</span><span class="ln"><i class="k">WHERE</i>  id = $<i class="n">1</i> <i class="k">AND</i> token = $<i class="n">2</i>;
+</span></pre></div><p>Tested on PostgreSQL 16. Eight clients asked 240 times for 200 jobs that were due. Each job was given out exactly once, and jobs for later were not touched. Then one lease ran out: the old token changed no row, and the new one finished the job.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Plan</th><td>An interface with <code>Next</code></td><td>New kinds of plans change nothing else.</td></tr><tr><th scope="row">Next time</th><td>From a fixed start</td><td>A slow job does not move the plan.</td></tr><tr><th scope="row">Who is next?</th><td>A heap, and one loop that sleeps</td><td>No looking around, and exact.</td></tr><tr><th scope="row">A new, earlier job</th><td>A note that wakes the loop</td><td>Otherwise it would be late.</td></tr><tr><th scope="row">Still running</th><td>Skip and count</td><td>Never twice at once.</td></tr><tr><th scope="row">Missed runs</th><td>Once, then go on</td><td>No storm after a restart.</td></tr><tr><th scope="row">Many at once</th><td>A fixed number of places</td><td>The loop is free, the database is safe.</td></tr><tr><th scope="row">Removing</th><td>Map, and index in the job</td><td>O(log n), no search.</td></tr><tr><th scope="row">Several machines</th><td>Lease and token in a table</td><td>Nobody blocks for ever, and old owners are refused.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>A job fails. Should it be tried again?</summary><p>Not by default: for a job that runs every minute, the next run is the second try. For a daily job, yes, a few times with longer and longer pauses. That is a plan around a plan: after an error it returns an earlier time. <a href="#overlap">See it again</a></p></details><details><summary>Job B may only run after job A.</summary><p>Then A starts B at its end. For two or three jobs, that is a line of code. For a whole graph, you need a workflow system: it stores which steps are finished and starts those whose predecessors are done. Say that this is a different product, such as Airflow or Temporal. <a href="#loop">See it again</a></p></details><details><summary>One million jobs.</summary><p>The heap needs 20 steps for a change, that is no problem. Memory is some hundred megabytes. If most of them are far in the future, keep them in the table and load only those of the next hour. <a href="#loop">See it again</a></p></details><details><summary>What is a timing wheel?</summary><p>A ring of boxes, one per tick, like the numbers of a clock. A job goes into the box of its time. Adding and removing are O(1). It is good for a huge number of short timeouts, such as in network servers. For a scheduler, a heap is simpler and exact. <a href="#loop">See it again</a></p></details><details><summary>The clock of the server is set back by an hour.</summary><p>Go measures sleeping with a clock that never jumps. But planned times use the normal clock. After a jump back, jobs wait longer. Look at the clock at least once in a while. That is why our loop never sleeps more than an hour when it has nothing to do. <a href="#drift">See it again</a></p></details><details><summary>How exact is the start?</summary><p>Within a few milliseconds if the machine is not busy. If all places are taken, the job waits. Measure the difference between the planned and the real start, because that is what the users of your scheduler feel. <a href="#slots">See it again</a></p></details><details><summary>How do you see what is going on?</summary><p>For each job: last start, how long it took, last error, number of skipped starts, next time. An alarm if a job has not been successful for longer than twice its gap. A job that silently does not run is the worst case. <a href="#overlap">See it again</a></p></details><details><summary>How do you stop the scheduler?</summary><p>Cancel the context. The loop ends, starts nothing new, and waits for the running jobs. They have the same context and can finish quickly. Set a limit from outside, because one job may not listen. <a href="#slots">See it again</a></p></details><details><summary>Start a job now, although it is not due.</summary><p>A method <code>RunNow</code> that sets the next time to now, corrects the heap and wakes the loop. All rules still hold: not twice at once, and only with a free place. <a href="#loop">See it again</a></p></details><details><summary>Users write their own jobs. Can you trust them?</summary><p>No. Not in the same process: a job could use all memory. Start it as a process or container of its own, with limits. The scheduler then only starts and watches. <a href="#overlap">See it again</a></p></details><details><summary>Should all daily jobs run at midnight?</summary><p>Better not. Give each a fixed shift that is calculated from its ID. It is always the same, so people know when it runs, but the load is spread. <a href="#slots">See it again</a></p></details><details><summary>One plan per user, in his time zone.</summary><p>The zone belongs to the plan, as in <code>Daily</code>. Do not turn 9 o’clock in Berlin into a time in UTC and store only that. It would be wrong after the next change of the clocks. Store the hour and the zone, and calculate the next time each time. <a href="#drift">See it again</a></p></details><details><summary>How do you guarantee that a job runs exactly once?</summary><p>You cannot, if a machine can fail at any moment. Either it may be missing, or it may come twice. Choose twice, and make the job harmless: “one bill per customer and month” as a unique key in the table. <a href="#lease">See it again</a></p></details><details><summary>How would Kubernetes do this?</summary><p>A CronJob has the same questions as settings: <code>concurrencyPolicy</code> for overlapping, <code>startingDeadlineSeconds</code> for missed starts, and a limit for old runs. If you have a cluster, use it. It is good to mention that your design has the same answers. <a href="#overlap">See it again</a></p></details><details><summary>Why is the job’s next time calculated before it runs?</summary><p>So that it does not depend on the end. If the job hangs or panics, its plan goes on. And while it runs, everyone can already see when it is due next. <a href="#missed">See it again</a></p></details><details><summary>Would you use Redis instead of a table?</summary><p>A sorted set with the time as score works like the heap: take the smallest. A small script takes and marks in one step. It is faster, but think about what is lost if Redis is restarted. For a few hundred jobs per second, the database you already have is enough. <a href="#lease">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>A loop that looks at all jobs every second</b><span>A heap, and sleep until the first one.</span></li><li><b>Run, then sleep for the gap</b><span>The next time comes from a fixed start.</span></li><li><b>The loop runs the jobs itself</b><span>A goroutine per run, and a limit for the work.</span></li><li><b>Forgetting that a new job can be earlier</b><span>A note that wakes the loop.</span></li><li><b>A lock without an end for several machines</b><span>A lease with a token.</span></li><li><b>“Exactly once”</b><span>At least once, and harmless when repeated.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for Plan with one type, Add, Run and startDue.</p><div class="full"><details open><summary>sched.go: the loop and the heap</summary><div class="code"><div class="cb"><span>Go · sched.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> sched
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"container/heap"</i>
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrKnown = errors.<i class="f">New</i>(<i class="s">"sched: a job with this ID exists"</i>)
+</span><span class="ln">  ErrNever = errors.<i class="f">New</i>(<i class="s">"sched: this plan has no next time"</i>)
+</span><span class="ln">  ErrNoJob = errors.<i class="f">New</i>(<i class="s">"sched: no such job"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Job <i class="k">struct</i> {
+</span><span class="ln">  ID    <i class="y">string</i>
+</span><span class="ln">  Plan  Plan
+</span><span class="ln">  Run   <i class="k">func</i>(context.Context) <i class="y">error</i>
+</span><span class="ln">  Limit time.Duration <i class="c">// longest run, 0 means no limit</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Stats is what you want to see at three in the morning.</i>
+</span><span class="ln"><i class="k">type</i> Stats <i class="k">struct</i> {
+</span><span class="ln">  Runs, Failed <i class="y">int</i>
+</span><span class="ln">  Skipped      <i class="y">int</i> <i class="c">// it was still running from last time</i>
+</span><span class="ln">  LastError    <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> item <i class="k">struct</i> {
+</span><span class="ln">  Job
+</span><span class="ln">  next  time.Time
+</span><span class="ln">  index <i class="y">int</i>                <i class="c">// place in the heap, -1: not in it</i>
+</span><span class="ln">  stop  context.CancelFunc <i class="c">// not nil: running</i>
+</span><span class="ln">  stats Stats
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Scheduler <i class="k">struct</i> {
+</span><span class="ln">  slots <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// how many jobs may run at once</i>
+</span><span class="ln">  news  <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// the first time may have changed</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  jobs  <i class="k">map</i>[<i class="y">string</i>]*item
+</span><span class="ln">  queue byTime
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">New</i>(workers <i class="y">int</i>) *Scheduler {
+</span><span class="ln">  <i class="k">return</i> &amp;Scheduler{
+</span><span class="ln">    slots: <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}, workers),
+</span><span class="ln">    news:  <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}, <i class="n">1</i>),
+</span><span class="ln">    jobs:  <i class="k">map</i>[<i class="y">string</i>]*item{},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Add</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> s.jobs[j.ID] != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> ErrKnown
+</span><span class="ln">  }
+</span><span class="ln">  next := j.Plan.<i class="f">Next</i>(time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> next.<i class="f">IsZero</i>() {
+</span><span class="ln">    <i class="k">return</i> ErrNever
+</span><span class="ln">  }
+</span><span class="ln">  it := &amp;item{Job: j, next: next}
+</span><span class="ln">  s.jobs[j.ID] = it
+</span><span class="ln">  heap.<i class="f">Push</i>(&amp;s.queue, it)
+</span><span class="ln">  s.<i class="f">wake</i>()
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// wake leaves a note for the loop. One note is enough,</i>
+</span><span class="ln"><i class="c">// so a full box is fine.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">wake</i>() {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> s.news &lt;- <i class="k">struct</i>{}{}:
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Remove forgets the job. If it is running, its context</i>
+</span><span class="ln"><i class="c">// ends.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Remove</i>(id <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  it := s.jobs[id]
+</span><span class="ln">  <i class="k">if</i> it == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> ErrNoJob
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(s.jobs, id)
+</span><span class="ln">  <i class="k">if</i> it.index &gt;= <i class="n">0</i> {
+</span><span class="ln">    heap.<i class="f">Remove</i>(&amp;s.queue, it.index)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.stop != <i class="y">nil</i> {
+</span><span class="ln">    it.<i class="f">stop</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run is one loop: start what is due, sleep until the</i>
+</span><span class="ln"><i class="c">// next time. It returns when ctx ends and all running</i>
+</span><span class="ln"><i class="c">// jobs have come back.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">defer</i> wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    sleep := s.<i class="f">startDue</i>(ctx, &amp;wg)
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(sleep):
+</span><span class="ln">    <i class="k">case</i> &lt;-s.news: <i class="c">// look again, there may be an earlier one</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// startDue starts every job whose time has come and</i>
+</span><span class="ln"><i class="c">// returns how long it is until the next one.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">startDue</i>(ctx context.Context, wg *sync.WaitGroup) time.Duration {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := time.<i class="f">Now</i>()
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(s.queue) &gt; <i class="n">0</i> {
+</span><span class="ln">    it := s.queue[<i class="n">0</i>]
+</span><span class="ln">    <i class="k">if</i> it.next.<i class="f">After</i>(now) {
+</span><span class="ln">      <i class="k">return</i> it.next.<i class="f">Sub</i>(now)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="c">// Ask from now on, not from it.next. After a long</i>
+</span><span class="ln">    <i class="c">// sleep the job runs once and not a hundred times.</i>
+</span><span class="ln">    it.next = it.Plan.<i class="f">Next</i>(now)
+</span><span class="ln">    <i class="k">if</i> it.next.<i class="f">IsZero</i>() {
+</span><span class="ln">      heap.<i class="f">Pop</i>(&amp;s.queue)
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      heap.<i class="f">Fix</i>(&amp;s.queue, <i class="n">0</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> it.stop != <i class="y">nil</i> {
+</span><span class="ln">      it.stats.Skipped++
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    run, stop := context.<i class="f">WithCancel</i>(ctx)
+</span><span class="ln">    it.stop = stop
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { s.<i class="f">work</i>(run, it) })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.Hour
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// work waits for a free slot, runs the job, and writes</i>
+</span><span class="ln"><i class="c">// down how it went.</i>
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">work</i>(ctx context.Context, it *item) {
+</span><span class="ln">  err := s.<i class="f">once</i>(ctx, it)
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  it.<i class="f">stop</i>()
+</span><span class="ln">  it.stop = <i class="y">nil</i>
+</span><span class="ln">  it.stats.Runs++
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    it.stats.Failed++
+</span><span class="ln">    it.stats.LastError = err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.next.<i class="f">IsZero</i>() &amp;&amp; s.jobs[it.ID] == it {
+</span><span class="ln">    <i class="f">delete</i>(s.jobs, it.ID) <i class="c">// it will never run again</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">once</i>(ctx context.Context, it *item) (err <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> s.slots &lt;- <i class="k">struct</i>{}{}:
+</span><span class="ln">    <i class="k">defer</i> <i class="k">func</i>() { &lt;-s.slots }()
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> it.Limit &gt; <i class="n">0</i> {
+</span><span class="ln">    <i class="k">var</i> cancel context.CancelFunc
+</span><span class="ln">    ctx, cancel = context.<i class="f">WithTimeout</i>(ctx, it.Limit)
+</span><span class="ln">    <i class="k">defer</i> <i class="f">cancel</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">defer</i> <i class="k">func</i>() { <i class="c">// one bad job must not stop the others</i>
+</span><span class="ln">    <i class="k">if</i> p := <i class="f">recover</i>(); p != <i class="y">nil</i> {
+</span><span class="ln">      err = errors.<i class="f">New</i>(<i class="s">"sched: the job panicked"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  }()
+</span><span class="ln">  <i class="k">return</i> it.Job.<i class="f">Run</i>(ctx)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Scheduler) <i class="f">Stats</i>(id <i class="y">string</i>) (Stats, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> it := s.jobs[id]; it != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> it.stats, <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> Stats{}, ErrNoJob
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// byTime is a heap: the job that is due first is on top.</i>
+</span><span class="ln"><i class="c">// Each item knows its place, so it can be removed.</i>
+</span><span class="ln"><i class="k">type</i> byTime []*item
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (q byTime) <i class="f">Len</i>() <i class="y">int</i>           { <i class="k">return</i> <i class="y">len</i>(q) }
+</span><span class="ln"><i class="k">func</i> (q byTime) <i class="f">Less</i>(i, j <i class="y">int</i>) <i class="y">bool</i> { <i class="k">return</i> q[i].next.<i class="f">Before</i>(q[j].next) }
+</span><span class="ln"><i class="k">func</i> (q byTime) <i class="f">Swap</i>(i, j <i class="y">int</i>) {
+</span><span class="ln">  q[i], q[j] = q[j], q[i]
+</span><span class="ln">  q[i].index, q[j].index = i, j
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> (q *byTime) <i class="f">Push</i>(x <i class="y">any</i>) {
+</span><span class="ln">  it := x.(*item)
+</span><span class="ln">  it.index = <i class="y">len</i>(*q)
+</span><span class="ln">  *q = <i class="y">append</i>(*q, it)
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> (q *byTime) <i class="f">Pop</i>() <i class="y">any</i> {
+</span><span class="ln">  it := (*q)[<i class="y">len</i>(*q)-<i class="n">1</i>]
+</span><span class="ln">  *q = (*q)[:<i class="y">len</i>(*q)-<i class="n">1</i>]
+</span><span class="ln">  it.index = -<i class="n">1</i>
+</span><span class="ln">  <i class="k">return</i> it
+</span><span class="ln">}
+</span></pre></div></details><details><summary>plan.go: once, every, daily</summary><div class="code"><div class="cb"><span>Go · plan.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package sched runs jobs at certain times.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// plan.go answers one question: when is the next time? sched.go waits for it and</i>
+</span><span class="ln"><i class="c">// starts the job. claim.sql and finish.sql are for several machines.</i>
+</span><span class="ln"><i class="k">package</i> sched
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"time"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Plan gives the first time after t. The zero time means</i>
+</span><span class="ln"><i class="c">// never again.</i>
+</span><span class="ln"><i class="k">type</i> Plan <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Next</i>(t time.Time) time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// At is one single time.</i>
+</span><span class="ln"><i class="k">type</i> At time.Time
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (a At) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> time.<i class="f">Time</i>(a).<i class="f">After</i>(t) {
+</span><span class="ln">    <i class="k">return</i> time.<i class="f">Time</i>(a)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.Time{}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Every counts from Start, not from the last run. So a</i>
+</span><span class="ln"><i class="c">// slow job does not move all later times.</i>
+</span><span class="ln"><i class="k">type</i> Every <i class="k">struct</i> {
+</span><span class="ln">  Start time.Time
+</span><span class="ln">  Gap   time.Duration
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e Every) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> t.<i class="f">Before</i>(e.Start) {
+</span><span class="ln">    <i class="k">return</i> e.Start
+</span><span class="ln">  }
+</span><span class="ln">  n := t.<i class="f">Sub</i>(e.Start)/e.Gap + <i class="n">1</i>
+</span><span class="ln">  <i class="k">return</i> e.Start.<i class="f">Add</i>(n * e.Gap)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Daily is a time on the clock of one place. A day can</i>
+</span><span class="ln"><i class="c">// have 23 or 25 hours there.</i>
+</span><span class="ln"><i class="k">type</i> Daily <i class="k">struct</i> {
+</span><span class="ln">  Hour, Minute <i class="y">int</i>
+</span><span class="ln">  Zone         *time.Location
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d Daily) <i class="f">Next</i>(t time.Time) time.Time {
+</span><span class="ln">  t = t.<i class="f">In</i>(d.Zone)
+</span><span class="ln">  <i class="k">for</i> day := t.<i class="f">Day</i>(); ; day++ {
+</span><span class="ln">    next := time.<i class="f">Date</i>(t.<i class="f">Year</i>(), t.<i class="f">Month</i>(), day, d.Hour, d.Minute, <i class="n">0</i>, <i class="n">0</i>, d.Zone)
+</span><span class="ln">    <i class="k">if</i> next.<i class="f">After</i>(t) {
+</span><span class="ln">      <i class="k">return</i> next
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>claim.sql: take a job</summary><div class="code"><div class="cb"><span>SQL · claim.sql</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- A machine asks for one job that is due. It gets the</i>
+</span><span class="ln"><i class="c">-- job for one minute only. The token grows each time.</i>
+</span><span class="ln"><i class="k">WITH</i> mine <i class="k">AS</i> MATERIALIZED (
+</span><span class="ln">    <i class="k">SELECT</i> id
+</span><span class="ln">    <i class="k">FROM</i>   jobs
+</span><span class="ln">    <i class="k">WHERE</i>  next_run &lt;= <i class="f">now</i>()
+</span><span class="ln">    <i class="k">AND</i>    (lease_until IS <i class="y">NULL</i> <i class="k">OR</i> lease_until &lt; <i class="f">now</i>())
+</span><span class="ln">    <i class="k">ORDER</i>  <i class="k">BY</i> next_run
+</span><span class="ln">    <i class="k">LIMIT</i>  <i class="n">1</i>
+</span><span class="ln">    <i class="k">FOR</i>    <i class="k">UPDATE</i> SKIP LOCKED
+</span><span class="ln">)
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    lease_until = <i class="f">now</i>() + interval <i class="s">'1 minute'</i>,
+</span><span class="ln">       token       = token + <i class="n">1</i>
+</span><span class="ln"><i class="k">FROM</i>   mine
+</span><span class="ln"><i class="k">WHERE</i>  jobs.id = mine.id
+</span><span class="ln">RETURNING jobs.id, token, next_run;
+</span></pre></div></details><details><summary>finish.sql: give it back</summary><div class="code"><div class="cb"><span>SQL · finish.sql</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- $1 job, $2 token from the claim, $3 next time.</i>
+</span><span class="ln"><i class="c">-- If another machine has taken over in the meantime,</i>
+</span><span class="ln"><i class="c">-- the token is higher, and nothing is changed.</i>
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    next_run    = $<i class="n">3</i>,
+</span><span class="ln">       lease_until = <i class="y">NULL</i>
+</span><span class="ln"><i class="k">WHERE</i>  id = $<i class="n">1</i> <i class="k">AND</i> token = $<i class="n">2</i>;
+</span></pre></div></details><details><summary>sched_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · sched_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> sched
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"math/rand/v2"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"testing/synctest"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">zone</i>(name <i class="y">string</i>) *time.Location {
+</span><span class="ln">  z, err := time.<i class="f">LoadLocation</i>(name)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="f">panic</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> z
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPlans</i>(t *testing.T) {
+</span><span class="ln">  delhi, berlin := <i class="f">zone</i>(<i class="s">"Asia/Kolkata"</i>), <i class="f">zone</i>(<i class="s">"Europe/Berlin"</i>)
+</span><span class="ln">  start := time.<i class="f">Date</i>(<i class="n">2026</i>, <i class="n">1</i>, <i class="n">31</i>, <i class="n">10</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, delhi)
+</span><span class="ln">  day := <i class="k">func</i>(m time.Month, d, h, min <i class="y">int</i>, z *time.Location) time.Time {
+</span><span class="ln">    <i class="k">return</i> time.<i class="f">Date</i>(<i class="n">2026</i>, m, d, h, min, <i class="n">0</i>, <i class="n">0</i>, z)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    name <i class="y">string</i>
+</span><span class="ln">    plan Plan
+</span><span class="ln">    now  time.Time
+</span><span class="ln">    want time.Time
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="s">"once"</i>, <i class="f">At</i>(start), start.<i class="f">Add</i>(-time.Hour), start},
+</span><span class="ln">    {<i class="s">"once, over"</i>, <i class="f">At</i>(start), start, time.Time{}},
+</span><span class="ln">    {<i class="s">"every, before the start"</i>, Every{start, time.Hour}, start.<i class="f">Add</i>(-time.Minute), start},
+</span><span class="ln">    {<i class="s">"every, exactly on time"</i>, Every{start, time.Hour}, start, start.<i class="f">Add</i>(time.Hour)},
+</span><span class="ln">    {<i class="s">"every, after a long pause"</i>, Every{start, time.Hour}, start.<i class="f">Add</i>(<i class="n">100</i>*time.Hour + time.Second), start.<i class="f">Add</i>(<i class="n">101</i> * time.Hour)},
+</span><span class="ln">    {<i class="s">"daily, today"</i>, Daily{<i class="n">18</i>, <i class="n">30</i>, delhi}, start, <i class="f">day</i>(<i class="n">1</i>, <i class="n">31</i>, <i class="n">18</i>, <i class="n">30</i>, delhi)},
+</span><span class="ln">    {<i class="s">"daily, next month"</i>, Daily{<i class="n">9</i>, <i class="n">0</i>, delhi}, start, <i class="f">day</i>(<i class="n">2</i>, <i class="n">1</i>, <i class="n">9</i>, <i class="n">0</i>, delhi)},
+</span><span class="ln">    {<i class="s">"daily, a day with 23 hours"</i>, Daily{<i class="n">9</i>, <i class="n">0</i>, berlin}, <i class="f">day</i>(<i class="n">3</i>, <i class="n">28</i>, <i class="n">9</i>, <i class="n">0</i>, berlin), <i class="f">day</i>(<i class="n">3</i>, <i class="n">28</i>, <i class="n">9</i>, <i class="n">0</i>, berlin).<i class="f">Add</i>(<i class="n">23</i> * time.Hour)},
+</span><span class="ln">    {<i class="s">"daily, a day with 25 hours"</i>, Daily{<i class="n">9</i>, <i class="n">0</i>, berlin}, <i class="f">day</i>(<i class="n">10</i>, <i class="n">24</i>, <i class="n">9</i>, <i class="n">0</i>, berlin), <i class="f">day</i>(<i class="n">10</i>, <i class="n">24</i>, <i class="n">9</i>, <i class="n">0</i>, berlin).<i class="f">Add</i>(<i class="n">25</i> * time.Hour)},
+</span><span class="ln">  } {
+</span><span class="ln">    <i class="k">if</i> got := c.plan.<i class="f">Next</i>(c.now); !got.<i class="f">Equal</i>(c.want) {
+</span><span class="ln">      t.<i class="f">Errorf</i>(<i class="s">"%s: %v, want %v"</i>, c.name, got, c.want)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// book writes down who ran and when, in seconds since the start.</i>
+</span><span class="ln"><i class="k">type</i> book <i class="k">struct</i> {
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  start time.Time
+</span><span class="ln">  lines []<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *book) <i class="f">job</i>(id <i class="y">string</i>, plan Plan, takes time.Duration) Job {
+</span><span class="ln">  <i class="k">return</i> Job{ID: id, Plan: plan, Run: <i class="k">func</i>(ctx context.Context) <i class="y">error</i> {
+</span><span class="ln">    b.mu.<i class="f">Lock</i>()
+</span><span class="ln">    b.lines = <i class="y">append</i>(b.lines, fmt.<i class="f">Sprintf</i>(<i class="s">"%s%d"</i>, id, <i class="y">int</i>(time.<i class="f">Since</i>(b.start).<i class="f">Seconds</i>())))
+</span><span class="ln">    b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(takes):
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (b *book) <i class="f">String</i>() <i class="y">string</i> { <i class="k">return</i> strings.<i class="f">Join</i>(b.lines, <i class="s">" "</i>) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// run lets the scheduler work for a while on the clock of the test.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">run</i>(t *testing.T, s *Scheduler, d time.Duration, during <i class="k">func</i>()) {
+</span><span class="ln">  ctx, stop := context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), d)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">  done := <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() { s.<i class="f">Run</i>(ctx); <i class="y">close</i>(done) }()
+</span><span class="ln">  <i class="k">if</i> during != <i class="y">nil</i> {
+</span><span class="ln">    <i class="f">during</i>()
+</span><span class="ln">  }
+</span><span class="ln">  &lt;-done
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestOrderAndWaking</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s, b := <i class="f">New</i>(<i class="n">4</i>), &amp;book{start: time.<i class="f">Now</i>()}
+</span><span class="ln">    in := <i class="k">func</i>(sec <i class="y">int</i>) At { <i class="k">return</i> <i class="f">At</i>(b.start.<i class="f">Add</i>(time.<i class="f">Duration</i>(sec) * time.Second)) }
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"c"</i>, <i class="f">in</i>(<i class="n">300</i>), <i class="n">0</i>))
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"a"</i>, <i class="f">in</i>(<i class="n">10</i>), <i class="n">0</i>))
+</span><span class="ln">    <i class="f">run</i>(t, s, time.Hour, <i class="k">func</i>() {
+</span><span class="ln">      time.<i class="f">Sleep</i>(<i class="n">20</i> * time.Second)
+</span><span class="ln">      s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"b"</i>, <i class="f">in</i>(<i class="n">30</i>), <i class="n">0</i>)) <i class="c">// the loop is sleeping until 300</i>
+</span><span class="ln">    })
+</span><span class="ln">    <i class="k">if</i> b.<i class="f">String</i>() != <i class="s">"a10 b30 c300"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(b)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"d"</i>, <i class="f">in</i>(<i class="n">1</i>), <i class="n">0</i>)) != ErrNever {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"it is in the past"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Stats</i>(<i class="s">"a"</i>); err != ErrNoJob {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"a will never run again"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestNoDriftNoOverlap</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s, b := <i class="f">New</i>(<i class="n">4</i>), &amp;book{start: time.<i class="f">Now</i>()}
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"x"</i>, Every{b.start, <i class="n">10</i> * time.Second}, <i class="n">3</i>*time.Second))  <i class="c">// still on 10, 20, 30</i>
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"y"</i>, Every{b.start, <i class="n">10</i> * time.Second}, <i class="n">25</i>*time.Second)) <i class="c">// too slow for its plan</i>
+</span><span class="ln">    <i class="f">run</i>(t, s, <i class="n">65</i>*time.Second, <i class="y">nil</i>)
+</span><span class="ln">    <i class="k">var</i> x, y []<i class="y">string</i>
+</span><span class="ln">    <i class="k">for</i> _, l := <i class="k">range</i> b.lines {
+</span><span class="ln">      <i class="k">if</i> l[<i class="n">0</i>] == <i class="s">'x'</i> {
+</span><span class="ln">        x = <i class="y">append</i>(x, l)
+</span><span class="ln">      } <i class="k">else</i> {
+</span><span class="ln">        y = <i class="y">append</i>(y, l)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> fmt.<i class="f">Sprint</i>(x) != <i class="s">"[x10 x20 x30 x40 x50 x60]"</i> || fmt.<i class="f">Sprint</i>(y) != <i class="s">"[y10 y40]"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(x, y)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> st, _ := s.<i class="f">Stats</i>(<i class="s">"y"</i>); st.Skipped != <i class="n">4</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(st)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestMissedTimes</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s, b := <i class="f">New</i>(<i class="n">1</i>), &amp;book{start: time.<i class="f">Now</i>()}
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"x"</i>, Every{b.start, time.Minute}, <i class="n">0</i>))
+</span><span class="ln">    time.<i class="f">Sleep</i>(time.Hour + time.Second) <i class="c">// the program was not running</i>
+</span><span class="ln">    <i class="f">run</i>(t, s, <i class="n">2</i>*time.Minute, <i class="y">nil</i>)
+</span><span class="ln">    <i class="k">if</i> b.<i class="f">String</i>() != <i class="s">"x3601 x3660 x3720"</i> { <i class="c">// once at once, then on time</i>
+</span><span class="ln">      t.<i class="f">Fatal</i>(b)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSlots</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s, b := <i class="f">New</i>(<i class="n">2</i>), &amp;book{start: time.<i class="f">Now</i>()}
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">6</i> {
+</span><span class="ln">      s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="y">string</i>(<i class="f">rune</i>(<i class="s">'a'</i>+i)), <i class="f">At</i>(b.start.<i class="f">Add</i>(time.Second)), <i class="n">10</i>*time.Second))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">run</i>(t, s, time.Hour, <i class="y">nil</i>)
+</span><span class="ln">    count := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{}
+</span><span class="ln">    <i class="k">for</i> _, l := <i class="k">range</i> b.lines {
+</span><span class="ln">      count[l[<i class="n">1</i>:]]++
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> fmt.<i class="f">Sprint</i>(count) != <i class="s">"map[1:2 11:2 21:2]"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(count)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRemoveLimitPanic</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s, b := <i class="f">New</i>(<i class="n">4</i>), &amp;book{start: time.<i class="f">Now</i>()}
+</span><span class="ln">    sec := <i class="k">func</i>(n <i class="y">int</i>) Every { <i class="k">return</i> Every{b.start, time.<i class="f">Duration</i>(n) * time.Second} }
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"a"</i>, <i class="f">sec</i>(<i class="n">10</i>), time.Hour)) <i class="c">// removed while it runs</i>
+</span><span class="ln">    s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"b"</i>, <i class="f">sec</i>(<i class="n">30</i>), <i class="n">0</i>))         <i class="c">// removed while it waits</i>
+</span><span class="ln">    slow := b.<i class="f">job</i>(<i class="s">"c"</i>, <i class="f">sec</i>(<i class="n">10</i>), time.Hour)
+</span><span class="ln">    slow.Limit = <i class="n">4</i> * time.Second
+</span><span class="ln">    s.<i class="f">Add</i>(slow)
+</span><span class="ln">    s.<i class="f">Add</i>(Job{ID: <i class="s">"p"</i>, Plan: <i class="f">sec</i>(<i class="n">10</i>), Run: <i class="k">func</i>(context.Context) <i class="y">error</i> { <i class="f">panic</i>(<i class="s">"oh"</i>) }})
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Add</i>(b.<i class="f">job</i>(<i class="s">"a"</i>, <i class="f">sec</i>(<i class="n">1</i>), <i class="n">0</i>)) != ErrKnown {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"same ID"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">run</i>(t, s, <i class="n">35</i>*time.Second, <i class="k">func</i>() {
+</span><span class="ln">      time.<i class="f">Sleep</i>(<i class="n">15</i> * time.Second)
+</span><span class="ln">      <i class="k">if</i> s.<i class="f">Remove</i>(<i class="s">"a"</i>) != <i class="y">nil</i> || s.<i class="f">Remove</i>(<i class="s">"b"</i>) != <i class="y">nil</i> || s.<i class="f">Remove</i>(<i class="s">"b"</i>) != ErrNoJob {
+</span><span class="ln">        t.<i class="f">Error</i>(<i class="s">"remove"</i>)
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">    <i class="k">if</i> strings.<i class="f">Contains</i>(b.<i class="f">String</i>(), <i class="s">"b"</i>) || strings.<i class="f">Count</i>(b.<i class="f">String</i>(), <i class="s">"a"</i>) != <i class="n">1</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(b)
+</span><span class="ln">    }
+</span><span class="ln">    c, _ := s.<i class="f">Stats</i>(<i class="s">"c"</i>)
+</span><span class="ln">    p, _ := s.<i class="f">Stats</i>(<i class="s">"p"</i>)
+</span><span class="ln">    <i class="k">if</i> c.Failed != <i class="n">3</i> || !errors.<i class="f">Is</i>(c.LastError, context.DeadlineExceeded) || p.Failed != <i class="n">3</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(c, p)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Many random jobs are added and removed. The heap must always give the smallest time.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestHeap</i>(t *testing.T) {
+</span><span class="ln">  s, start := <i class="f">New</i>(<i class="n">1</i>), time.<i class="f">Now</i>().<i class="f">Add</i>(time.Hour)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">2000</i> {
+</span><span class="ln">    s.<i class="f">Add</i>(Job{ID: fmt.<i class="f">Sprint</i>(i), Plan: <i class="f">At</i>(start.<i class="f">Add</i>(time.<i class="f">Duration</i>(rand.<i class="f">IntN</i>(1e6)) * time.Millisecond))})
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">1000</i> {
+</span><span class="ln">    <i class="k">if</i> err := s.<i class="f">Remove</i>(fmt.<i class="f">Sprint</i>(rand.<i class="f">IntN</i>(<i class="n">2</i>) + <i class="n">2</i>*i)); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  last := time.Time{}
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(s.queue) &gt; <i class="n">0</i> {
+</span><span class="ln">    it := s.queue[<i class="n">0</i>]
+</span><span class="ln">    <i class="k">if</i> it.index != <i class="n">0</i> || it.next.<i class="f">Before</i>(last) {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"order"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    last = it.next
+</span><span class="ln">    s.<i class="f">Remove</i>(it.ID)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(s.jobs) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="y">len</i>(s.jobs))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./sched</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have one loop that sleeps until the first job is due and wakes up when an earlier one comes. Plans do not drift, a job never runs twice at once, and a limit protects the database. After a pause, each job runs once and goes on. Next I would store the next times in a table, with a lease and a token, so that a second machine can take over.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-food-delivery.html">Next: food delivery</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The Go code was compiled and tested with Go 1.27, also with the race detector. The SQL was tested on PostgreSQL 16. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=667ad15e"></script>
+<script src="assets/visual/sched.js?v=55523e9d"></script>
+</body>
+</html>

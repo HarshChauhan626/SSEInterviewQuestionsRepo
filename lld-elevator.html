@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevator system: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design an elevator system in an interview: direction, stops, doors, choosing between several cars and a broken car, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Elevator system</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#clock" data-t="1">One step at a time</a></li><li><a href="#building">The loop outside</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#look" data-t="1">Keep the direction</a></li><li><a href="#buttons" data-t="1">Up and down</a></li><li><a href="#door" data-t="1">Doors</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#dispatch" data-t="1">Which car comes?</a></li><li><a href="#assign">Giving out a call</a></li><li><a href="#broken" data-t="1">A car stops working</a></li><li><a href="#rush">Morning and evening</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Elevator system</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#clock" data-t="1">One step at a time</a></li><li><a href="#building">The loop outside</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#look" data-t="1">Keep the direction</a></li><li><a href="#buttons" data-t="1">Up and down</a></li><li><a href="#door" data-t="1">Doors</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#dispatch" data-t="1">Which car comes?</a></li><li><a href="#assign">Giving out a call</a></li><li><a href="#broken" data-t="1">A car stops working</a></li><li><a href="#rush">Morning and evening</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design an elevator system</h1><p class="lead">“Please design the lifts of a building with several cars.” Everybody has used one, so everybody has an idea. The question is whether you can turn it into a few clear rules: when to stop, when to turn, and which car should come. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Moving</b>, or chosen</span></li><li><i style="background:var(--block)"></i><span>Somebody <b>waits</b> on a floor</span></li><li><i style="background:var(--ready)"></i><span>A <b>button</b> inside the car</span></li><li><i style="background:var(--done)"></i><span><b>Doors open</b>, somebody gets in or out</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b>, or out of order</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>Two decisions. Where does one car go next? And which of several cars takes a call? Everything else is there to support these two.</p>
+<h3>What they write down about you</h3><p>Is there a clear state, or a pile of <code>if</code>? Can the logic be tested without waiting? Can another way to choose a car be put in later?</p>
+<h3>Where people fail</h3><p>They draw classes for buttons, doors, displays and motors. After 25 minutes there is a large diagram, but no lift can decide where to go.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Everybody knows lifts, so agree on which kind.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">Name the two problems in your first sentence.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design an elevator system.</span></p><p class="me"><b>You</b><span>I see two problems: how one car decides where to go, and how a group of cars shares the calls. I would solve the first one completely and then the second. Are there up and down buttons on each floor, or do people enter their floor outside?</span></p><p class="iv"><b>Interviewer</b><span>Up and down buttons, the usual way.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">How many cars and floors?</th><td>A few cars, about 20 floors.</td><td>Small numbers. Simple loops are fast enough.</td></tr><tr><th scope="row">Which buttons are on a floor?</th><td>Up and down.</td><td><em>A call is a floor and a direction.</em> Not only a floor.</td></tr><tr><th scope="row">What is a good lift for you?</th><td>Short waiting time.</td><td>How to compare two cars. Saving power would be another answer.</td></tr><tr><th scope="row">Do we control motors and doors?</th><td>No, only the decisions.</td><td>No hardware. One tick is one floor.</td></tr><tr><th scope="row">Is there a weight limit?</th><td>Yes, later.</td><td>A full car does not stop for calls.</td></tr><tr><th scope="row">What if a car stops working?</th><td>The others take over.</td><td>Calls must be able to change the car.</td></tr><tr><th scope="row">Special cars, such as for goods?</th><td>Not now.</td><td>Leave it out, but say where it would go.</td></tr></tbody></table></div><p class="tip"><b>“What is a good lift for you?”</b> is the best question here. It sounds simple, and it shows that an algorithm needs a goal before you can judge it.</p></section><section class="topic plain" id="board"><h2>Three methods and four rules</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>From the outside there are two kinds of buttons and time. So I need three methods: Call for a button on a floor, Press for a button in a car, and Step for one tick. And these are the rules that must always hold.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Call</i>(floor, up or down) car <i class="c">// button on a floor</i>
+</span><span class="ln"><i class="f">Press</i>(car, floor)           <i class="c">// button inside a car</i>
+</span><span class="ln"><i class="f">Step</i>()                      <i class="c">// one tick for all cars</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// never move with open doors</i>
+</span><span class="ln"><i class="c">// go on in one direction while there is work</i>
+</span><span class="ln"><i class="c">// only stop for people who go our way</i>
+</span><span class="ln"><i class="c">// nobody is forgotten</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// a broken car, rush hour, weight, real time</i>
+</span></pre></div><p class="tip">Do not make types for buttons, displays and doors. A button is a call of a method. The door is one number.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 12. Decide how time comes into the program.</p></header><section class="topic" id="clock"><div class="hd"><h2>A lift does not run by itself, it is moved on step by step</h2><p class="lead">Keep time out of the logic.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you make the lifts move?</span></p><p class="me"><b>You</b><span>The car is only data, with a method Step that moves it on by one tick. It does not sleep and has no goroutine. One loop outside has a ticker and calls Step for all cars. So I can test an hour of traffic in a few milliseconds.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a board game, nothing happens until somebody says “next round”. You can play ten rounds in a minute or one round a day. The rules are the same.</p><h3>What really happens</h3><p>The car is plain data: floor, direction, doors, buttons. <code>Step</code> changes this data by one tick. It never sleeps and starts nothing. A small loop outside calls it every second or two.</p><h3>Why it matters</h3><p>Most people start with one goroutine per lift. Then they need locks everywhere and cannot test anything. If you say “I keep time out of the logic”, the whole interview becomes easier.</p></div><figure class="fig"><div class="dia" data-dia="clock"></div><figcaption>Everything interesting is in the inner box. It needs no lock.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Tick</dt><dd>One round. The smallest step of time in our program.</dd></div><div><dt>State machine</dt><dd>Data plus rules that say what may come next.</dd></div><div><dt>Ticker</dt><dd>A Go channel that gives a signal at regular times.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="clock"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Dir <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Call is a button on a floor. People press up or down,</i>
+</span><span class="ln"><i class="c">// they do not say where they want to go.</i>
+</span><span class="ln"><i class="k">type</i> Call <i class="k">struct</i> {
+</span><span class="ln">  Floor <i class="y">int</i>
+</span><span class="ln">  Dir   Dir
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Car is one lift. It has no lock and no clock: Step</i>
+</span><span class="ln"><i class="c">// moves it on by one tick.</i>
+</span><span class="ln"><i class="k">type</i> Car <i class="k">struct</i> {
+</span><span class="ln">  Floor <i class="y">int</i>
+</span><span class="ln">  Dir   Dir
+</span><span class="ln">  Open  <i class="y">int</i> <i class="c">// ticks until the doors are closed</i>
+</span><span class="ln"> 
+</span><span class="ln">  inside <i class="k">map</i>[<i class="y">int</i>]<i class="y">bool</i>  <i class="c">// buttons pressed in the car</i>
+</span><span class="ln">  calls  <i class="k">map</i>[Call]<i class="y">bool</i> <i class="c">// calls on floors, given to this car</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Step does one thing: wait at the doors, open them, or</i>
+</span><span class="ln"><i class="c">// move by one floor.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Step</i>() {
+</span><span class="ln">  <i class="k">if</i> c.Open &gt; <i class="n">0</i> {
+</span><span class="ln">    c.Open--
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Dir = c.<i class="f">choose</i>()
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">wanted</i>(c.Dir) {
+</span><span class="ln">    c.<i class="f">stop</i>()
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Floor += <i class="y">int</i>(c.Dir)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why is Dir a number?</b> Down is -1 and up is +1. So moving is one addition, and turning is a minus sign.</li><li><b>No lock in the car.</b> The building has one and holds it for the whole step.</li><li><b>One tick is one floor.</b> Real cars speed up and slow down. Say that you have made this simple, and that the decisions do not depend on it.</li></ul></div></section><section class="topic plain" id="building"><h2>The only place that knows real time</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Building owns the cars. All buttons come in here, and</i>
+</span><span class="ln"><i class="c">// one lock guards everything.</i>
+</span><span class="ln"><i class="k">type</i> Building <i class="k">struct</i> {
+</span><span class="ln">  top <i class="y">int</i> <i class="c">// floors are 0 to top</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  cars    []*Car
+</span><span class="ln">  working []<i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Step moves every working car by one tick.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Step</i>() {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">    <i class="k">if</i> b.working[i] {
+</span><span class="ln">      c.<i class="f">Step</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run is the only place that knows real time.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Run</i>(ctx context.Context, tick time.Duration) {
+</span><span class="ln">  t := time.<i class="f">NewTicker</i>(tick)
+</span><span class="ln">  <i class="k">defer</i> t.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-t.C:
+</span><span class="ln">      b.<i class="f">Step</i>()
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div><p class="note">One lock for all cars is enough. A step takes microseconds, and there are a few of them per second.</p></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 12 to 28. One car that behaves well.</p></header><section class="topic" id="look"><div class="hd"><h2>Go on while something is ahead, then turn</h2><p class="lead">A set of stops, not a list.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Three people press 7, 2 and 5. What does the car do?</span></p><p class="me"><b>You</b><span>It goes to 2, then 5, then 7. The order of the buttons does not matter. The car keeps its direction as long as there is a stop ahead, and only then it turns. This is called LOOK.</span></p><p class="iv"><b>Interviewer</b><span>Why not always the nearest stop?</span></p><p class="me"><b>You</b><span>Then somebody on the top floor could wait for ever, if there is always something to do further down.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A postman goes along a street and brings the letters in the order of the houses. He does not go in the order in which the letters were written.</p><h3>What really happens</h3><p>The car keeps a set of stops, not a list. It goes on in its direction as long as a stop is ahead. When nothing is ahead, it turns. When nothing is left, it stands still.</p><h3>Why it matters</h3><p>This is the algorithm of the question. It is short, and it has a name: LOOK. The interviewer will ask why not the nearest stop. The answer is that somebody on the top floor could wait for ever.</p></div><figure class="fig"><div class="dia" data-dia="look"></div><figcaption>The second row is the tempting one. It is fast on average and cruel to a few.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>LOOK</dt><dd>Go on until nothing is ahead, then turn.</dd></div><div><dt>Starvation</dt><dd>Someone never gets a turn.</dd></div><div><dt>Set</dt><dd>A collection without an order, where each thing is in it once.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="look"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// choose keeps the direction as long as there is work</i>
+</span><span class="ln"><i class="c">// ahead. Only then does the car turn.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">choose</i>() Dir {
+</span><span class="ln">  <i class="k">switch</i> {
+</span><span class="ln">  <i class="k">case</i> <i class="y">len</i>(c.inside)+<i class="y">len</i>(c.calls) == <i class="n">0</i>:
+</span><span class="ln">    <i class="k">return</i> Idle
+</span><span class="ln">  <i class="k">case</i> c.Dir == Idle:
+</span><span class="ln">    <i class="k">return</i> c.<i class="f">nearest</i>()
+</span><span class="ln">  <i class="k">case</i> c.<i class="f">wanted</i>(c.Dir) || c.<i class="f">ahead</i>(c.Dir):
+</span><span class="ln">    <i class="k">return</i> c.Dir
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> -c.Dir
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// ahead: is there any work further in this direction?</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">ahead</i>(d Dir) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">for</i> f := <i class="k">range</i> c.inside {
+</span><span class="ln">    <i class="k">if</i> (f-c.Floor)*<i class="y">int</i>(d) &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> call := <i class="k">range</i> c.calls {
+</span><span class="ln">    <i class="k">if</i> (call.Floor-c.Floor)*<i class="y">int</i>(d) &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The cost:</b> <code>ahead</code> looks at all stops. With 20 floors that is nothing. With thousands, keep them sorted.</li><li><b>A trick with the sign:</b> <code>(f - floor) * dir > 0</code> means “ahead”, for both directions. No second loop is needed.</li><li><b>How long can someone wait?</b> At most about two trips through the building. A test on this page checks it with 20,000 random situations.</li></ul></div></section><section class="topic" id="buttons"><div class="hd"><h2>Stop only for people who go our way</h2><p class="lead">A call has a direction, and the car must respect it.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The car goes up to 8. Somebody on floor 3 wants to go down. Does it stop?</span></p><p class="me"><b>You</b><span>No. She would have to go up to 8 first. The car passes, turns at the top and takes her on the way down. That is why I keep two sets: buttons in the car, which are only floors, and calls, which are a floor and a direction.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You stand at a bus stop and see your bus on the other side of the road, going the wrong way. It does not stop for you, and that is right. It will come back.</p><h3>What really happens</h3><p>A button on a floor means a floor and a direction. A button in the car means only a floor. The car stops for a call only if the direction fits. The exception is its last stop: there it turns, so it takes those who go back.</p><h3>Why it matters</h3><p>Many solutions have one list of floors. Then the car stops for people who cannot use it. If you separate the two kinds of buttons, you show that you have thought about real people.</p></div><figure class="fig"><div class="dia" data-dia="buttons"></div><figcaption>Left: any car can do it. Right: only this one.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Hall call</dt><dd>The usual name for a button on a floor.</dd></div><div><dt>Car call</dt><dd>The usual name for a button in the car.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="buttons"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// wanted: does somebody want to get out here, or get in</i>
+</span><span class="ln"><i class="c">// for this direction?</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">wanted</i>(d Dir) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> c.inside[c.Floor] || c.calls[Call{c.Floor, d}]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// stop opens the doors and marks the work as done.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">stop</i>() {
+</span><span class="ln">  <i class="f">delete</i>(c.inside, c.Floor)
+</span><span class="ln">  here := Call{c.Floor, c.Dir}
+</span><span class="ln">  <i class="k">if</i> !c.calls[here] &amp;&amp; !c.<i class="f">ahead</i>(c.Dir) {
+</span><span class="ln">    here.Dir = -c.Dir <i class="c">// the last stop: take those who go back</i>
+</span><span class="ln">    <i class="k">if</i> c.calls[here] {
+</span><span class="ln">      c.Dir = here.Dir
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(c.calls, here)
+</span><span class="ln">  c.Open = openTicks
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The turning point:</b> if nothing is ahead, the car also takes the call for the other direction. Without this, it would stand on floor 9 with a down call and never open.</li><li><b>Both buttons on one floor:</b> the car serves one direction, and the other call stays. It comes twice.</li><li><b>Getting out has no direction.</b> Whoever has pressed 3 gets out at 3, up or down.</li></ul></div></section><section class="topic" id="door"><div class="hd"><h2>Open doors mean that nothing else can happen</h2><p class="lead">Three states, and the forbidden step does not exist.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you make sure that the car never moves with open doors?</span></p><p class="me"><b>You</b><span>It is the first line of Step. If the doors are open, it counts down and returns. The line that moves the car is further down, so it cannot be reached. The button that holds the doors open only sets the counter again.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A washing machine does not open while it is turning. You cannot forget this rule, because the machine simply has no way to do it.</p><h3>What really happens</h3><p>Each tick does one of three things, in a fixed order: hold the doors open, open them, or move. While the doors are open, the function returns before it reaches the line that moves the car.</p><h3>Why it matters</h3><p>Safety is the first requirement of a lift. An interviewer likes it when a rule is not a check somewhere, but follows from the shape of the code.</p></div><figure class="fig"><div class="dia" data-dia="door"></div><figcaption>The order of these three lines is the safety rule.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Invariant</dt><dd>Something that is always true. Here: open doors, no movement.</dd></div><div><dt>Guard</dt><dd>A check at the beginning that ends the function.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="door"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Step does one thing: wait at the doors, open them, or</i>
+</span><span class="ln"><i class="c">// move by one floor.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Step</i>() {
+</span><span class="ln">  <i class="k">if</i> c.Open &gt; <i class="n">0</i> {
+</span><span class="ln">    c.Open--
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Dir = c.<i class="f">choose</i>()
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">wanted</i>(c.Dir) {
+</span><span class="ln">    c.<i class="f">stop</i>()
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Floor += <i class="y">int</i>(c.Dir)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Reopen is the button with the two arrows, or a foot in</i>
+</span><span class="ln"><i class="c">// the door.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Reopen</i>() {
+</span><span class="ln">  <i class="k">if</i> c.Open &gt; <i class="n">0</i> {
+</span><span class="ln">    c.Open = openTicks
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Do you need a type for each state?</b> With three states, a number and the order of the checks are clearer. If the states grow, for example opening, closing, blocked, alarm, write a table.</li><li><b>Somebody holds the doors for ever?</b> Count how often they were reopened. After a while, ring a bell and take the calls away from this car.</li><li><b>Too heavy:</b> the same place. If the weight is over the limit, do not count down.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>Going up to 8, a down call on 3</h2><p class="lead">Say the direction in every line. That is where the bugs are.</p><div class="scroll"><table class=""><thead><tr><th>Tick</th><th>Floor</th><th>Direction</th><th>What happens</th></tr></thead><tbody><tr><th scope="row">0</th><td>0</td><td>up</td><td>inside: 8, call: 3 down</td></tr><tr><th scope="row">3</th><td>3</td><td>up</td><td>the call does not fit, <em>go on</em></td></tr><tr><th scope="row">8</th><td>8</td><td>up</td><td>arrived</td></tr><tr><th scope="row">9</th><td>8</td><td>up</td><td>doors open, nothing is ahead</td></tr><tr><th scope="row">12</th><td>8</td><td>up</td><td>doors closed</td></tr><tr><th scope="row">13 to 17</th><td>7 to 3</td><td>down</td><td>turned</td></tr><tr><th scope="row">18</th><td>3</td><td>down</td><td>doors open, the call is done</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>A table of situations</b><span>Start, buttons, expected stops. For example: “up to 8, call 3 down” gives 8, 3.</span></li><li><b>Doors</b><span>While they are open, the floor does not change. Reopen starts again from three.</span></li><li><b>Nobody is forgotten</b><span>20,000 random situations. All stops are done after at most 200 steps, and the car never leaves the building.</span></li><li><b>Choosing</b><span>The near car that goes away must not get the call.</span></li><li><b>A car stops</b><span>Its calls are with another car afterwards. If there is none, they are kept.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. From one car to a group.</p></header><section class="topic" id="dispatch"><div class="hd"><h2>Ask each car when it could be there</h2><p class="lead">Let a copy of the car run ahead.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now there are three cars. Which one gets the call?</span></p><p class="me"><b>You</b><span>Not simply the nearest, because it may be going away. I want the one that is there first. I already have the function Step, so I make a copy of each car, give it the call and count the steps until it opens its doors. The smallest number wins.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You need a taxi. The nearest driver has a passenger and is going to the airport. Another one is farther away but free. You ask both: “When can you be here?” The answer counts, not the distance.</p><h3>What really happens</h3><p>For each car, make a copy, add the new call, and run the copy step by step until it opens its doors for it. The number of steps is the exact waiting time, if nobody presses another button.</p><h3>Why it matters</h3><p>Here others write long formulas with bonus and penalty points. You already have a function that knows the truth. Using it to look ahead is the most elegant minute of this interview.</p></div><figure class="fig"><div class="dia" data-dia="dispatch"></div><figcaption>In this test, “the nearest” is even worse than simply taking turns.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Dispatch</dt><dd>Decide who does a job.</dd></div><div><dt>Simulation</dt><dd>Let a copy run to see what would happen.</dd></div><div><dt>Estimate</dt><dd>Right for now. New buttons can change it.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="dispatch"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Wait answers: in how many ticks would this car open its</i>
+</span><span class="ln"><i class="c">// doors for the call? It asks a copy of the car.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Wait</i>(call Call) <i class="y">int</i> {
+</span><span class="ln">  copy := *c
+</span><span class="ln">  copy.inside, copy.calls = maps.<i class="f">Clone</i>(c.inside), maps.<i class="f">Clone</i>(c.calls)
+</span><span class="ln">  copy.calls[call] = <i class="y">true</i>
+</span><span class="ln">  n := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> ; copy.calls[call]; n++ {
+</span><span class="ln">    copy.<i class="f">Step</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The cost:</b> about 3 microseconds for one car here. A person presses a button now and then. This is no problem at all.</li><li><b>Copying a map in Go copies only the pointer.</b> So both sets are cloned. Otherwise the copy would delete the stops of the real car.</li><li><b>Another goal:</b> to save power, take the car that has to move the least. Only the comparison changes. Put it behind a function type if they want both.</li><li><b>The first car always has the smaller number when two are equal.</b> Then it works more than the others. Fine for an interview, but mention it.</li></ul></div></section><section class="topic plain" id="assign"><h2>And pressing the button twice</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Call is a button on a floor. It returns the car that</i>
+</span><span class="ln"><i class="c">// will come.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Call</i>(floor <i class="y">int</i>, dir Dir) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> floor &lt; <i class="n">0</i> || floor &gt; b.top || dir == Idle ||
+</span><span class="ln">    floor == <i class="n">0</i> &amp;&amp; dir == Down || floor == b.top &amp;&amp; dir == Up {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, ErrFloor
+</span><span class="ln">  }
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> b.<i class="f">assign</i>(Call{floor, dir})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// assign gives the call to the car that is there first.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">assign</i>(call Call) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  best, wait := -<i class="n">1</i>, <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">    <i class="k">if</i> !b.working[i] {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> c.calls[call] {
+</span><span class="ln">      <i class="k">return</i> i, <i class="y">nil</i> <i class="c">// somebody has pressed it already</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> w := c.<i class="f">Wait</i>(call); best &lt; <i class="n">0</i> || w &lt; wait {
+</span><span class="ln">      best, wait = i, w
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> best &lt; <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, ErrNone
+</span><span class="ln">  }
+</span><span class="ln">  b.cars[best].calls[call] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> best, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div><p>People press the button again when they are impatient. If a car already has this call, nothing changes.</p></section><section class="topic" id="broken"><div class="hd"><h2>Its calls go to the others</h2><p class="lead">People on the floors can be helped. People in the car need a person.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>A car gets stuck. What happens to the people who wait for it?</span></p><p class="me"><b>You</b><span>I mark the car as not working and give out its calls again, with the same function as for new calls. If no car is left, I keep them for the moment when one comes back. The buttons inside the car are something else: those people are stuck, so that is an alarm.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A waiter becomes ill in the middle of his shift. The head waiter takes his open tables and gives them to the others. The guests notice only that someone else comes.</p><h3>What really happens</h3><p>The car is marked as not working. Its calls are given out again with the same function as new ones. The buttons inside cannot be moved, because these people are in the car.</p><h3>Why it matters</h3><p>Failure is the last follow-up in many interviews. If a call belongs to a car for ever, you have a problem now. Because we have one function for giving out calls, it is a loop with three lines.</p></div><figure class="fig"><div class="dia" data-dia="broken"></div><figcaption>Two sets again, and two different answers.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Reassign</dt><dd>Give a job to somebody else.</dd></div><div><dt>Out of service</dt><dd>The car takes no calls and does not move.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="broken"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Stop takes a car out of service. Its calls go to the</i>
+</span><span class="ln"><i class="c">// others, so nobody waits for a car that never comes.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Stop</i>(car <i class="y">int</i>) <i class="y">error</i> {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> car &lt; <i class="n">0</i> || car &gt;= <i class="y">len</i>(b.cars) || !b.working[car] {
+</span><span class="ln">    <i class="k">return</i> ErrCar
+</span><span class="ln">  }
+</span><span class="ln">  b.working[car] = <i class="y">false</i>
+</span><span class="ln">  c := b.cars[car]
+</span><span class="ln">  calls := c.calls
+</span><span class="ln">  c.calls, c.inside = <i class="k">map</i>[Call]<i class="y">bool</i>{}, <i class="k">map</i>[<i class="y">int</i>]<i class="y">bool</i>{}
+</span><span class="ln">  <i class="k">var</i> err <i class="y">error</i>
+</span><span class="ln">  <i class="k">for</i> call := <i class="k">range</i> calls {
+</span><span class="ln">    <i class="k">if</i> _, e := b.<i class="f">assign</i>(call); e != <i class="y">nil</i> {
+</span><span class="ln">      err = e
+</span><span class="ln">      c.calls[call] = <i class="y">true</i> <i class="c">// keep it for later</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Start brings a car back.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Start</i>(car <i class="y">int</i>) <i class="y">error</i> {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> car &lt; <i class="n">0</i> || car &gt;= <i class="y">len</i>(b.cars) || b.working[car] {
+</span><span class="ln">    <i class="k">return</i> ErrCar
+</span><span class="ln">  }
+</span><span class="ln">  b.working[car] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>How do you notice it?</b> In real systems the car reports its floor. If it does not change for some time although it should move, it is stuck.</li><li><b>Fire alarm:</b> the opposite idea. All calls are deleted, all cars go to the ground floor, open the doors and stay there.</li><li><b>Give out calls again all the time?</b> You can do it every few seconds, as the situation changes. It saves waiting time. But displays that show “car A” must not change their mind too often.</li></ul></div></section><section class="topic plain" id="rush"><h2>When everybody wants the same thing</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>At nine in the morning, everyone stands on the ground floor. What do you change?</span></p><p class="me"><b>You</b><span>Then waiting is decided before anyone presses a button. Free cars should not stay where they are. In the morning they go back to the ground floor, in the evening they spread over the upper floors.</span></p></div><ol class="ord"><li><b>Parking</b><span>When a car becomes idle, give it a stop with low importance. A real call replaces it at once.</span></li><li><b>Zones</b><span>In high buildings, some cars serve only floors 0 to 20 and others only 20 to 40. Fewer stops for each.</span></li><li><b>Enter the floor outside</b><span>People type their floor before they get in, and the system puts those with the same goal together. This changes the interface: a call then has a destination.</span></li></ol><p class="note">Say one of them in detail and name the others. Parking is the easiest one to build into this code.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Time</th><td>Outside, in one loop</td><td>The logic can be tested without waiting.</td></tr><tr><th scope="row">Next stop</th><td>Keep the direction, then turn</td><td>Short way, and nobody is forgotten.</td></tr><tr><th scope="row">Stops</th><td>Two sets: floors, and floors with direction</td><td>The two kinds of buttons mean different things.</td></tr><tr><th scope="row">Doors</th><td>A counter, checked first</td><td>Moving with open doors cannot happen.</td></tr><tr><th scope="row">Which car</th><td>The first one there, by simulation</td><td>Exact, and no new rules are needed.</td></tr><tr><th scope="row">Lock</th><td>One for the building</td><td>Few buttons, short steps.</td></tr><tr><th scope="row">Broken car</th><td>Give out its calls again</td><td>The same function as for new calls.</td></tr><tr><th scope="row">Buttons, displays</th><td>No types</td><td>They have no behaviour of their own.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>The car is full. It still stops at every floor.</summary><p>Give the car a number of people or a weight. If it is full, <code>wanted</code> looks only at the buttons inside and not at the calls. In <code>assign</code>, a full car needs longer, because its copy also skips the call until someone gets out. If you cannot know when, add a fixed penalty. <a href="#dispatch">See it again</a></p></details><details><summary>Would you use the state pattern?</summary><p>Not for three states. One type per state with three methods each is more code than the function itself. If alarm, fire, maintenance and overload come, I would write a table of state and event first. <a href="#door">See it again</a></p></details><details><summary>Would you use the strategy pattern?</summary><p>For choosing the car, yes, if they want several ways. In Go that is a function type: it gets the cars and the call and returns an index. <code>Wait</code> is then one of the strategies. <a href="#dispatch">See it again</a></p></details><details><summary>Why no goroutine per car?</summary><p>It is possible: each car reads its buttons from a channel. But choosing a car needs the state of all of them at the same moment. Then you must ask each one and wait. With one lock and one loop, it is a simple for. <a href="#clock">See it again</a></p></details><details><summary>VIP floor: some people must not wait.</summary><p>Give their call an importance. The nearest car takes no other calls until it is there. Ask how often it happens. If it is all the time, a car of its own is better. <a href="#dispatch">See it again</a></p></details><details><summary>A floor may only be reached with a card.</summary><p>Check it where the button comes in, in <code>Press</code>. The car never hears of a button that is not allowed. The rest of the system does not change. <a href="#buttons">See it again</a></p></details><details><summary>Somebody has pressed a wrong floor. Can he take it back?</summary><p>A method <code>Unpress</code> that deletes the floor from the set. Because the car chooses again at each tick, nothing else has to be done. That is an advantage of not storing a plan. <a href="#look">See it again</a></p></details><details><summary>Children press all the buttons.</summary><p>If there are many buttons but the weight is small, delete them. Real lifts do this. Or delete the remaining buttons when nobody gets out at two stops in a row. <a href="#look">See it again</a></p></details><details><summary>The program is restarted. What is lost?</summary><p>All buttons. People press again, and that is acceptable. The floor comes from the sensors and not from memory. Never trust an old number for something that moves. <a href="#clock">See it again</a></p></details><details><summary>How would you show the waiting time on the floor?</summary><p><code>Wait</code> already gives it. Multiply the ticks by the seconds per tick. Say “about”, because new buttons change it, and never let the number go up in front of the people. <a href="#dispatch">See it again</a></p></details><details><summary>What if the calls come from many threads?</summary><p><code>Call</code> and <code>Press</code> take the lock of the building for a moment. They only write into a set. The next step sees it. No button can be lost between two steps. <a href="#clock">See it again</a></p></details><details><summary>How do you know that your algorithm is good?</summary><p>By a simulation with random people, always the same ones for each algorithm. I look at the average and at the longest wait. In my test, “first there” had an average of 6.7 ticks, against 9.8 for taking turns and 12.1 for the nearest car. <a href="#dispatch">See it again</a></p></details><details><summary>The average is good, but one person waited very long.</summary><p>Let the waiting time count more the longer somebody waits, for example by its square. Or: a call that is older than a minute gets the next free car, whatever it costs. Fairness always costs a little on average. <a href="#look">See it again</a></p></details><details><summary>Two cars arrive at the same floor for the same person.</summary><p>That happens if a call can belong to two cars. Here it belongs to one: <code>assign</code> first looks whether somebody has it. If a car stops at the floor by chance, because someone gets out, it should also take the call. Then delete the call from the other car. <a href="#buttons">See it again</a></p></details><details><summary>Cars with doors on two sides.</summary><p>A stop then has a floor and a side. The set contains both. The rest stays, because the direction only looks at the floor. <a href="#door">See it again</a></p></details><details><summary>Which classes would a textbook have?</summary><p>Building, Elevator, Door, Display, Button, FloorButton, CarButton, Request, Scheduler. I have three: Building, Car and Call. If someone asks, I explain that the others would only hold data that is already in the car. <a href="#clock">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>A list of requests, served in order</b><span>Two sets, and keep the direction.</span></li><li><b>A call is only a floor</b><span>A floor and a direction.</span></li><li><b><code>time.Sleep</code> in the movement</b><span>A step function, and one loop outside.</span></li><li><b>Always the nearest car</b><span>The one that is there first.</span></li><li><b>Ten classes before the first decision</b><span>Building, Car, Call. Then the algorithm.</span></li><li><b>Never saying what “good” means</b><span>Ask at the beginning: short wait, or little power?</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for Car with Step, choose and stop. Then explain Wait.</p><div class="full"><details open><summary>car.go: one lift</summary><div class="code"><div class="cb"><span>Go · car.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package elevator controls the lifts of a building.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// car.go is one lift: where it goes next, when it stops, what the doors do.</i>
+</span><span class="ln"><i class="c">// building.go has several lifts and decides which one answers a call.</i>
+</span><span class="ln"><i class="k">package</i> elevator
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"maps"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Dir <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Down Dir = -<i class="n">1</i>
+</span><span class="ln">  Idle Dir = <i class="n">0</i>
+</span><span class="ln">  Up   Dir = <i class="n">1</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Call is a button on a floor. People press up or down,</i>
+</span><span class="ln"><i class="c">// they do not say where they want to go.</i>
+</span><span class="ln"><i class="k">type</i> Call <i class="k">struct</i> {
+</span><span class="ln">  Floor <i class="y">int</i>
+</span><span class="ln">  Dir   Dir
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Car is one lift. It has no lock and no clock: Step</i>
+</span><span class="ln"><i class="c">// moves it on by one tick.</i>
+</span><span class="ln"><i class="k">type</i> Car <i class="k">struct</i> {
+</span><span class="ln">  Floor <i class="y">int</i>
+</span><span class="ln">  Dir   Dir
+</span><span class="ln">  Open  <i class="y">int</i> <i class="c">// ticks until the doors are closed</i>
+</span><span class="ln"> 
+</span><span class="ln">  inside <i class="k">map</i>[<i class="y">int</i>]<i class="y">bool</i>  <i class="c">// buttons pressed in the car</i>
+</span><span class="ln">  calls  <i class="k">map</i>[Call]<i class="y">bool</i> <i class="c">// calls on floors, given to this car</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> openTicks = <i class="n">3</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewCar</i>(floor <i class="y">int</i>) *Car {
+</span><span class="ln">  <i class="k">return</i> &amp;Car{Floor: floor, inside: <i class="k">map</i>[<i class="y">int</i>]<i class="y">bool</i>{}, calls: <i class="k">map</i>[Call]<i class="y">bool</i>{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Step does one thing: wait at the doors, open them, or</i>
+</span><span class="ln"><i class="c">// move by one floor.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Step</i>() {
+</span><span class="ln">  <i class="k">if</i> c.Open &gt; <i class="n">0</i> {
+</span><span class="ln">    c.Open--
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Dir = c.<i class="f">choose</i>()
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">wanted</i>(c.Dir) {
+</span><span class="ln">    c.<i class="f">stop</i>()
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  c.Floor += <i class="y">int</i>(c.Dir)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// choose keeps the direction as long as there is work</i>
+</span><span class="ln"><i class="c">// ahead. Only then does the car turn.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">choose</i>() Dir {
+</span><span class="ln">  <i class="k">switch</i> {
+</span><span class="ln">  <i class="k">case</i> <i class="y">len</i>(c.inside)+<i class="y">len</i>(c.calls) == <i class="n">0</i>:
+</span><span class="ln">    <i class="k">return</i> Idle
+</span><span class="ln">  <i class="k">case</i> c.Dir == Idle:
+</span><span class="ln">    <i class="k">return</i> c.<i class="f">nearest</i>()
+</span><span class="ln">  <i class="k">case</i> c.<i class="f">wanted</i>(c.Dir) || c.<i class="f">ahead</i>(c.Dir):
+</span><span class="ln">    <i class="k">return</i> c.Dir
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> -c.Dir
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// wanted: does somebody want to get out here, or get in</i>
+</span><span class="ln"><i class="c">// for this direction?</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">wanted</i>(d Dir) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> c.inside[c.Floor] || c.calls[Call{c.Floor, d}]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// ahead: is there any work further in this direction?</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">ahead</i>(d Dir) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">for</i> f := <i class="k">range</i> c.inside {
+</span><span class="ln">    <i class="k">if</i> (f-c.Floor)*<i class="y">int</i>(d) &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> call := <i class="k">range</i> c.calls {
+</span><span class="ln">    <i class="k">if</i> (call.Floor-c.Floor)*<i class="y">int</i>(d) &gt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// stop opens the doors and marks the work as done.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">stop</i>() {
+</span><span class="ln">  <i class="f">delete</i>(c.inside, c.Floor)
+</span><span class="ln">  here := Call{c.Floor, c.Dir}
+</span><span class="ln">  <i class="k">if</i> !c.calls[here] &amp;&amp; !c.<i class="f">ahead</i>(c.Dir) {
+</span><span class="ln">    here.Dir = -c.Dir <i class="c">// the last stop: take those who go back</i>
+</span><span class="ln">    <i class="k">if</i> c.calls[here] {
+</span><span class="ln">      c.Dir = here.Dir
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(c.calls, here)
+</span><span class="ln">  c.Open = openTicks
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Reopen is the button with the two arrows, or a foot in</i>
+</span><span class="ln"><i class="c">// the door.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Reopen</i>() {
+</span><span class="ln">  <i class="k">if</i> c.Open &gt; <i class="n">0</i> {
+</span><span class="ln">    c.Open = openTicks
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// nearest is the direction of the closest stop. It is</i>
+</span><span class="ln"><i class="c">// only used when the car stands still.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">nearest</i>() Dir {
+</span><span class="ln">  best, dir := <i class="n">1</i>&lt;&lt;<i class="n">30</i>, Up
+</span><span class="ln">  look := <i class="k">func</i>(floor <i class="y">int</i>, here Dir) {
+</span><span class="ln">    dist, d := floor-c.Floor, Up
+</span><span class="ln">    <i class="k">if</i> dist &lt; <i class="n">0</i> {
+</span><span class="ln">      dist, d = -dist, Down
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> dist == <i class="n">0</i> {
+</span><span class="ln">      d = here
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> dist &lt; best || dist == best &amp;&amp; d == Up {
+</span><span class="ln">      best, dir = dist, d
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> f := <i class="k">range</i> c.inside {
+</span><span class="ln">    <i class="f">look</i>(f, Up)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> call := <i class="k">range</i> c.calls {
+</span><span class="ln">    <i class="f">look</i>(call.Floor, call.Dir)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> dir
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Wait answers: in how many ticks would this car open its</i>
+</span><span class="ln"><i class="c">// doors for the call? It asks a copy of the car.</i>
+</span><span class="ln"><i class="k">func</i> (c *Car) <i class="f">Wait</i>(call Call) <i class="y">int</i> {
+</span><span class="ln">  copy := *c
+</span><span class="ln">  copy.inside, copy.calls = maps.<i class="f">Clone</i>(c.inside), maps.<i class="f">Clone</i>(c.calls)
+</span><span class="ln">  copy.calls[call] = <i class="y">true</i>
+</span><span class="ln">  n := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> ; copy.calls[call]; n++ {
+</span><span class="ln">    copy.<i class="f">Step</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n
+</span><span class="ln">}
+</span></pre></div></details><details><summary>building.go: several lifts</summary><div class="code"><div class="cb"><span>Go · building.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> elevator
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrFloor = errors.<i class="f">New</i>(<i class="s">"elevator: no such floor"</i>)
+</span><span class="ln">  ErrCar   = errors.<i class="f">New</i>(<i class="s">"elevator: no such car"</i>)
+</span><span class="ln">  ErrNone  = errors.<i class="f">New</i>(<i class="s">"elevator: no car is working"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Building owns the cars. All buttons come in here, and</i>
+</span><span class="ln"><i class="c">// one lock guards everything.</i>
+</span><span class="ln"><i class="k">type</i> Building <i class="k">struct</i> {
+</span><span class="ln">  top <i class="y">int</i> <i class="c">// floors are 0 to top</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  cars    []*Car
+</span><span class="ln">  working []<i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewBuilding</i>(top, cars <i class="y">int</i>) *Building {
+</span><span class="ln">  b := &amp;Building{top: top}
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> cars {
+</span><span class="ln">    b.cars = <i class="y">append</i>(b.cars, <i class="f">NewCar</i>(<i class="n">0</i>))
+</span><span class="ln">    b.working = <i class="y">append</i>(b.working, <i class="y">true</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> b
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Call is a button on a floor. It returns the car that</i>
+</span><span class="ln"><i class="c">// will come.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Call</i>(floor <i class="y">int</i>, dir Dir) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> floor &lt; <i class="n">0</i> || floor &gt; b.top || dir == Idle ||
+</span><span class="ln">    floor == <i class="n">0</i> &amp;&amp; dir == Down || floor == b.top &amp;&amp; dir == Up {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, ErrFloor
+</span><span class="ln">  }
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> b.<i class="f">assign</i>(Call{floor, dir})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// assign gives the call to the car that is there first.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">assign</i>(call Call) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  best, wait := -<i class="n">1</i>, <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">    <i class="k">if</i> !b.working[i] {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> c.calls[call] {
+</span><span class="ln">      <i class="k">return</i> i, <i class="y">nil</i> <i class="c">// somebody has pressed it already</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> w := c.<i class="f">Wait</i>(call); best &lt; <i class="n">0</i> || w &lt; wait {
+</span><span class="ln">      best, wait = i, w
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> best &lt; <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="n">0</i>, ErrNone
+</span><span class="ln">  }
+</span><span class="ln">  b.cars[best].calls[call] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> best, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Press is a button inside a car.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Press</i>(car, floor <i class="y">int</i>) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> floor &lt; <i class="n">0</i> || floor &gt; b.top {
+</span><span class="ln">    <i class="k">return</i> ErrFloor
+</span><span class="ln">  }
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> car &lt; <i class="n">0</i> || car &gt;= <i class="y">len</i>(b.cars) || !b.working[car] {
+</span><span class="ln">    <i class="k">return</i> ErrCar
+</span><span class="ln">  }
+</span><span class="ln">  b.cars[car].inside[floor] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Stop takes a car out of service. Its calls go to the</i>
+</span><span class="ln"><i class="c">// others, so nobody waits for a car that never comes.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Stop</i>(car <i class="y">int</i>) <i class="y">error</i> {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> car &lt; <i class="n">0</i> || car &gt;= <i class="y">len</i>(b.cars) || !b.working[car] {
+</span><span class="ln">    <i class="k">return</i> ErrCar
+</span><span class="ln">  }
+</span><span class="ln">  b.working[car] = <i class="y">false</i>
+</span><span class="ln">  c := b.cars[car]
+</span><span class="ln">  calls := c.calls
+</span><span class="ln">  c.calls, c.inside = <i class="k">map</i>[Call]<i class="y">bool</i>{}, <i class="k">map</i>[<i class="y">int</i>]<i class="y">bool</i>{}
+</span><span class="ln">  <i class="k">var</i> err <i class="y">error</i>
+</span><span class="ln">  <i class="k">for</i> call := <i class="k">range</i> calls {
+</span><span class="ln">    <i class="k">if</i> _, e := b.<i class="f">assign</i>(call); e != <i class="y">nil</i> {
+</span><span class="ln">      err = e
+</span><span class="ln">      c.calls[call] = <i class="y">true</i> <i class="c">// keep it for later</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Start brings a car back.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Start</i>(car <i class="y">int</i>) <i class="y">error</i> {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> car &lt; <i class="n">0</i> || car &gt;= <i class="y">len</i>(b.cars) || b.working[car] {
+</span><span class="ln">    <i class="k">return</i> ErrCar
+</span><span class="ln">  }
+</span><span class="ln">  b.working[car] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Step moves every working car by one tick.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Step</i>() {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">    <i class="k">if</i> b.working[i] {
+</span><span class="ln">      c.<i class="f">Step</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run is the only place that knows real time.</i>
+</span><span class="ln"><i class="k">func</i> (b *Building) <i class="f">Run</i>(ctx context.Context, tick time.Duration) {
+</span><span class="ln">  t := time.<i class="f">NewTicker</i>(tick)
+</span><span class="ln">  <i class="k">defer</i> t.<i class="f">Stop</i>()
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-t.C:
+</span><span class="ln">      b.<i class="f">Step</i>()
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>elevator_test.go: the tests and the comparison</summary><div class="code"><div class="cb"><span>Go · elevator_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> elevator
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"math/rand/v2"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"testing/synctest"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// stops steps a car until it is idle and lists the floors where it opened.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">stops</i>(c *Car) <i class="y">string</i> {
+</span><span class="ln">  <i class="k">var</i> out []<i class="y">string</i>
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">1000</i> {
+</span><span class="ln">    was := c.Open
+</span><span class="ln">    c.<i class="f">Step</i>()
+</span><span class="ln">    <i class="k">if</i> c.Open == openTicks &amp;&amp; was == <i class="n">0</i> {
+</span><span class="ln">      out = <i class="y">append</i>(out, fmt.<i class="f">Sprint</i>(c.Floor))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> c.Dir == Idle {
+</span><span class="ln">      <i class="k">break</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> strings.<i class="f">Join</i>(out, <i class="s">" "</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">car</i>(floor <i class="y">int</i>, dir Dir, inside []<i class="y">int</i>, calls ...Call) *Car {
+</span><span class="ln">  c := <i class="f">NewCar</i>(floor)
+</span><span class="ln">  c.Dir = dir
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> inside {
+</span><span class="ln">    c.inside[f] = <i class="y">true</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, call := <i class="k">range</i> calls {
+</span><span class="ln">    c.calls[call] = <i class="y">true</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> c
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestOneCar</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    name <i class="y">string</i>
+</span><span class="ln">    car  *Car
+</span><span class="ln">    want <i class="y">string</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="s">"in the order of the way, not of the buttons"</i>, <i class="f">car</i>(<i class="n">0</i>, Idle, []<i class="y">int</i>{<i class="n">7</i>, <i class="n">2</i>, <i class="n">5</i>}), <i class="s">"2 5 7"</i>},
+</span><span class="ln">    {<i class="s">"first up, then down"</i>, <i class="f">car</i>(<i class="n">4</i>, Up, []<i class="y">int</i>{<i class="n">6</i>, <i class="n">2</i>, <i class="n">9</i>, <i class="n">1</i>}), <i class="s">"6 9 2 1"</i>},
+</span><span class="ln">    {<i class="s">"a down call is skipped on the way up"</i>, <i class="f">car</i>(<i class="n">0</i>, Up, []<i class="y">int</i>{<i class="n">8</i>}, Call{<i class="n">3</i>, Down}), <i class="s">"8 3"</i>},
+</span><span class="ln">    {<i class="s">"an up call is taken along"</i>, <i class="f">car</i>(<i class="n">0</i>, Up, []<i class="y">int</i>{<i class="n">8</i>}, Call{<i class="n">3</i>, Up}), <i class="s">"3 8"</i>},
+</span><span class="ln">    {<i class="s">"the highest down call is where it turns"</i>, <i class="f">car</i>(<i class="n">0</i>, Idle, <i class="y">nil</i>, Call{<i class="n">5</i>, Down}, Call{<i class="n">9</i>, Down}, Call{<i class="n">7</i>, Down}), <i class="s">"9 7 5"</i>},
+</span><span class="ln">    {<i class="s">"both buttons on one floor"</i>, <i class="f">car</i>(<i class="n">0</i>, Up, []<i class="y">int</i>{<i class="n">8</i>}, Call{<i class="n">3</i>, Up}, Call{<i class="n">3</i>, Down}), <i class="s">"3 8 3"</i>},
+</span><span class="ln">    {<i class="s">"already here"</i>, <i class="f">car</i>(<i class="n">3</i>, Idle, <i class="y">nil</i>, Call{<i class="n">3</i>, Down}), <i class="s">"3"</i>},
+</span><span class="ln">    {<i class="s">"one stop for getting out and in"</i>, <i class="f">car</i>(<i class="n">0</i>, Up, []<i class="y">int</i>{<i class="n">4</i>}, Call{<i class="n">4</i>, Down}), <i class="s">"4"</i>},
+</span><span class="ln">    {<i class="s">"nothing to do"</i>, <i class="f">car</i>(<i class="n">3</i>, Idle, <i class="y">nil</i>), <i class="s">""</i>},
+</span><span class="ln">  } {
+</span><span class="ln">    <i class="k">if</i> got := <i class="f">stops</i>(c.car); got != c.want {
+</span><span class="ln">      t.<i class="f">Errorf</i>(<i class="s">"%s: %s, want %s"</i>, c.name, got, c.want)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// From any state, every stop is served, and within two trips through the building.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestNobodyIsForgotten</i>(t *testing.T) {
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewPCG</i>(<i class="n">1</i>, <i class="n">2</i>))
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">20000</i> {
+</span><span class="ln">    c := <i class="f">car</i>(r.<i class="f">IntN</i>(<i class="n">10</i>), <i class="f">Dir</i>(r.<i class="f">IntN</i>(<i class="n">3</i>)-<i class="n">1</i>), <i class="y">nil</i>)
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> r.<i class="f">IntN</i>(<i class="n">6</i>) {
+</span><span class="ln">      c.inside[r.<i class="f">IntN</i>(<i class="n">10</i>)] = <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> r.<i class="f">IntN</i>(<i class="n">6</i>) {
+</span><span class="ln">      c.calls[Call{r.<i class="f">IntN</i>(<i class="n">10</i>), []Dir{Up, Down}[r.<i class="f">IntN</i>(<i class="n">2</i>)]}] = <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">    n := <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> ; <i class="y">len</i>(c.inside)+<i class="y">len</i>(c.calls) &gt; <i class="n">0</i>; n++ {
+</span><span class="ln">      <i class="k">if</i> c.<i class="f">Step</i>(); n &gt; <i class="n">200</i> {
+</span><span class="ln">        t.<i class="f">Fatal</i>(<i class="s">"never finishes"</i>, c)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> c.Floor &lt; <i class="n">0</i> || c.Floor &gt; <i class="n">9</i> {
+</span><span class="ln">        t.<i class="f">Fatal</i>(<i class="s">"left the building"</i>, c)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestDoors</i>(t *testing.T) {
+</span><span class="ln">  c := <i class="f">car</i>(<i class="n">0</i>, Up, []<i class="y">int</i>{<i class="n">1</i>, <i class="n">3</i>})
+</span><span class="ln">  c.<i class="f">Reopen</i>() <i class="c">// does nothing while it moves</i>
+</span><span class="ln">  c.<i class="f">Step</i>()   <i class="c">// floor 1</i>
+</span><span class="ln">  c.<i class="f">Step</i>()   <i class="c">// doors open</i>
+</span><span class="ln">  <i class="k">if</i> c.Floor != <i class="n">1</i> || c.Open != openTicks {
+</span><span class="ln">    t.<i class="f">Fatal</i>(c)
+</span><span class="ln">  }
+</span><span class="ln">  c.<i class="f">Step</i>()
+</span><span class="ln">  c.<i class="f">Reopen</i>()
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> openTicks {
+</span><span class="ln">    <i class="k">if</i> c.<i class="f">Step</i>(); c.Floor != <i class="n">1</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"must not move with open doors"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> c.<i class="f">Step</i>(); c.Floor != <i class="n">2</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(c)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestDispatch</i>(t *testing.T) {
+</span><span class="ln">  b := <i class="f">NewBuilding</i>(<i class="n">9</i>, <i class="n">2</i>)
+</span><span class="ln">  b.cars[<i class="n">0</i>] = <i class="f">car</i>(<i class="n">6</i>, Up, []<i class="y">int</i>{<i class="n">9</i>}) <i class="c">// near, but going away</i>
+</span><span class="ln">  b.cars[<i class="n">1</i>] = <i class="f">car</i>(<i class="n">0</i>, Idle, <i class="y">nil</i>)    <i class="c">// far, but free</i>
+</span><span class="ln">  <i class="k">if</i> i, _ := b.<i class="f">Call</i>(<i class="n">5</i>, Down); i != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the near car comes back too late:"</i>, b.cars[<i class="n">0</i>].<i class="f">Wait</i>(Call{<i class="n">5</i>, Down}), b.cars[<i class="n">1</i>].<i class="f">Wait</i>(Call{<i class="n">5</i>, Down}))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> i, _ := b.<i class="f">Call</i>(<i class="n">7</i>, Up); i != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"this one is on its way"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> i, _ := b.<i class="f">Call</i>(<i class="n">5</i>, Down); i != <i class="n">1</i> || <i class="y">len</i>(b.cars[<i class="n">1</i>].calls) != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"pressed twice"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> b.<i class="f">Stop</i>(<i class="n">1</i>); !b.cars[<i class="n">0</i>].calls[Call{<i class="n">5</i>, Down}] {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the call must move to the other car"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> b.<i class="f">Press</i>(<i class="n">1</i>, <i class="n">3</i>) != ErrCar || b.<i class="f">Press</i>(<i class="n">0</i>, <i class="n">10</i>) != ErrFloor {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"wrong buttons"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> b.<i class="f">Stop</i>(<i class="n">0</i>) != ErrNone {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"nobody is left"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := b.<i class="f">Call</i>(<i class="n">3</i>, Up); err != ErrNone {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  b.<i class="f">Start</i>(<i class="n">0</i>) <i class="c">// it still knows the calls that nobody could take</i>
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(b.cars[<i class="n">0</i>].calls) != <i class="n">2</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(b.cars[<i class="n">0</i>].calls)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []Call{{-<i class="n">1</i>, Up}, {<i class="n">10</i>, Down}, {<i class="n">0</i>, Down}, {<i class="n">9</i>, Up}, {<i class="n">3</i>, Idle}} {
+</span><span class="ln">    <i class="k">if</i> _, err := b.<i class="f">Call</i>(c.Floor, c.Dir); err != ErrFloor {
+</span><span class="ln">      t.<i class="f">Fatal</i>(c)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRun</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    b := <i class="f">NewBuilding</i>(<i class="n">20</i>, <i class="n">3</i>)
+</span><span class="ln">    ctx, stop := context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), time.Hour)
+</span><span class="ln">    <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">    <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { b.<i class="f">Run</i>(ctx, time.Second) })
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">50</i> {
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">        time.<i class="f">Sleep</i>(time.<i class="f">Duration</i>(i) * time.Second)
+</span><span class="ln">        b.<i class="f">Call</i>(<i class="n">1</i>+i%<i class="n">19</i>, Up)
+</span><span class="ln">        b.<i class="f">Press</i>(i%<i class="n">3</i>, i%<i class="n">21</i>)
+</span><span class="ln">      })
+</span><span class="ln">    }
+</span><span class="ln">    wg.<i class="f">Wait</i>()
+</span><span class="ln">    <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">      <i class="k">if</i> c.Dir != Idle || <i class="y">len</i>(c.calls)+<i class="y">len</i>(c.inside) &gt; <i class="n">0</i> {
+</span><span class="ln">        t.<i class="f">Error</i>(<i class="s">"not finished"</i>, i, c)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// --- comparison: 3 cars, 20 floors, the same people for every way to choose ---</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> person <i class="k">struct</i>{ at, from, to <i class="y">int</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">people</i>(seed uint64) (out []person) {
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewPCG</i>(seed, <i class="n">1</i>))
+</span><span class="ln">  <i class="k">for</i> t := <i class="k">range</i> <i class="n">3600</i> {
+</span><span class="ln">    <i class="k">if</i> r.<i class="f">Float64</i>() &lt; .<i class="n">08</i> {
+</span><span class="ln">      p := person{t, r.<i class="f">IntN</i>(<i class="n">21</i>), r.<i class="f">IntN</i>(<i class="n">21</i>)}
+</span><span class="ln">      <i class="k">if</i> r.<i class="f">Float64</i>() &lt; .<i class="n">4</i> {
+</span><span class="ln">        p.from = <i class="n">0</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> p.from != p.to {
+</span><span class="ln">        out = <i class="y">append</i>(out, p)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// simulate returns the average and the longest wait in ticks.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">simulate</i>(ps []person, choose <i class="k">func</i>(b *Building, n <i class="y">int</i>, call Call) <i class="y">int</i>) (avg <i class="y">float64</i>, worst <i class="y">int</i>) {
+</span><span class="ln">  b := <i class="f">NewBuilding</i>(<i class="n">20</i>, <i class="n">3</i>)
+</span><span class="ln">  all, waiting, left, sum, n := <i class="y">len</i>(ps), []person{}, <i class="y">len</i>(ps), <i class="n">0</i>, <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> t := <i class="n">0</i>; left &gt; <i class="n">0</i>; t++ {
+</span><span class="ln">    <i class="k">for</i> <i class="y">len</i>(ps) &gt; <i class="n">0</i> &amp;&amp; ps[<i class="n">0</i>].at == t {
+</span><span class="ln">      waiting = <i class="y">append</i>(waiting, ps[<i class="n">0</i>])
+</span><span class="ln">      ps = ps[<i class="n">1</i>:]
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> _, p := <i class="k">range</i> waiting { <i class="c">// everybody who still waits looks at the button</i>
+</span><span class="ln">      call := Call{p.from, Up}
+</span><span class="ln">      <i class="k">if</i> p.to &lt; p.from {
+</span><span class="ln">        call.Dir = Down
+</span><span class="ln">      }
+</span><span class="ln">      known := <i class="y">false</i>
+</span><span class="ln">      <i class="k">for</i> _, c := <i class="k">range</i> b.cars {
+</span><span class="ln">        known = known || c.calls[call] || c.Open &gt; <i class="n">0</i> &amp;&amp; c.Floor == p.from
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> !known {
+</span><span class="ln">        b.cars[<i class="f">choose</i>(b, n, call)].calls[call] = <i class="y">true</i>
+</span><span class="ln">        n++
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    b.<i class="f">Step</i>()
+</span><span class="ln">    <i class="k">for</i> _, c := <i class="k">range</i> b.cars {
+</span><span class="ln">      <i class="k">if</i> c.Open != openTicks {
+</span><span class="ln">        <i class="k">continue</i>
+</span><span class="ln">      }
+</span><span class="ln">      keep := waiting[:<i class="n">0</i>:<i class="n">0</i>]
+</span><span class="ln">      <i class="k">for</i> _, p := <i class="k">range</i> waiting {
+</span><span class="ln">        <i class="k">if</i> p.from == c.Floor &amp;&amp; (p.to &gt; p.from) == (c.Dir == Up) {
+</span><span class="ln">          c.inside[p.to] = <i class="y">true</i>
+</span><span class="ln">          sum += t - p.at
+</span><span class="ln">          worst = <i class="f">max</i>(worst, t-p.at)
+</span><span class="ln">          left--
+</span><span class="ln">        } <i class="k">else</i> {
+</span><span class="ln">          keep = <i class="y">append</i>(keep, p)
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">      waiting = keep
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">float64</i>(sum) / <i class="y">float64</i>(all), worst
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestCompare</i>(t *testing.T) {
+</span><span class="ln">  ways := []<i class="k">struct</i> {
+</span><span class="ln">    name <i class="y">string</i>
+</span><span class="ln">    f    <i class="k">func</i>(b *Building, n <i class="y">int</i>, call Call) <i class="y">int</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="s">"in turn"</i>, <i class="k">func</i>(b *Building, n <i class="y">int</i>, _ Call) <i class="y">int</i> { <i class="k">return</i> n % <i class="n">3</i> }},
+</span><span class="ln">    {<i class="s">"nearest"</i>, <i class="k">func</i>(b *Building, _ <i class="y">int</i>, call Call) <i class="y">int</i> {
+</span><span class="ln">      best := <i class="n">0</i>
+</span><span class="ln">      <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">        <i class="k">if</i> <i class="f">abs</i>(c.Floor-call.Floor) &lt; <i class="f">abs</i>(b.cars[best].Floor-call.Floor) {
+</span><span class="ln">          best = i
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> best
+</span><span class="ln">    }},
+</span><span class="ln">    {<i class="s">"first there"</i>, <i class="k">func</i>(b *Building, _ <i class="y">int</i>, call Call) <i class="y">int</i> {
+</span><span class="ln">      best := <i class="n">0</i>
+</span><span class="ln">      <i class="k">for</i> i, c := <i class="k">range</i> b.cars {
+</span><span class="ln">        <i class="k">if</i> c.<i class="f">Wait</i>(call) &lt; b.cars[best].<i class="f">Wait</i>(call) {
+</span><span class="ln">          best = i
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> best
+</span><span class="ln">    }},
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> got [<i class="n">3</i>]<i class="y">float64</i>
+</span><span class="ln">  <i class="k">for</i> i, w := <i class="k">range</i> ways {
+</span><span class="ln">    worst, count := <i class="n">0</i>, <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> seed := <i class="k">range</i> <i class="f">uint64</i>(<i class="n">50</i>) {
+</span><span class="ln">      ps := <i class="f">people</i>(seed)
+</span><span class="ln">      count += <i class="y">len</i>(ps)
+</span><span class="ln">      a, m := <i class="f">simulate</i>(ps, w.f)
+</span><span class="ln">      got[i] += a / <i class="n">50</i>
+</span><span class="ln">      worst = <i class="f">max</i>(worst, m)
+</span><span class="ln">    }
+</span><span class="ln">    t.<i class="f">Logf</i>(<i class="s">"%-12s average wait %.1f ticks, longest %d (%d people)"</i>, w.name, got[i], worst, count)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> got[<i class="n">2</i>] &gt;= got[<i class="n">0</i>] || got[<i class="n">2</i>] &gt;= got[<i class="n">1</i>] {
+</span><span class="ln">    t.<i class="f">Fatal</i>(got)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">abs</i>(n <i class="y">int</i>) <i class="y">int</i> { <i class="k">return</i> <i class="f">max</i>(n, -n) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkWait</i>(b *testing.B) {
+</span><span class="ln">  c := <i class="f">car</i>(<i class="n">5</i>, Up, []<i class="y">int</i>{<i class="n">9</i>, <i class="n">12</i>, <i class="n">3</i>}, Call{<i class="n">7</i>, Down}, Call{<i class="n">15</i>, Down})
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    c.<i class="f">Wait</i>(Call{<i class="n">2</i>, Up})
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./elevator</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have cars that keep their direction, stop only for people who go the same way, and cannot move with open doors. A call goes to the car that is there first, which I find out by letting a copy run ahead. If a car stops working, its calls move to the others. Next I would add the weight limit and send free cars back to the ground floor in the morning.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-job-scheduler.html">Next: job scheduler</a><a href="visual-patterns-1.html">Design patterns, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The waiting times come from the simulation in the tests and are only for comparison. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=667ad15e"></script>
+<script src="assets/visual/elevator.js?v=cde5bc88"></script>
+</body>
+</html>

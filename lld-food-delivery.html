@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food delivery orders: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design the orders of a food delivery app (Swiggy, Zomato) in an interview: states, prices, refunds, time limits and riders, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Food delivery</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#price" data-t="1">Copy the price</a></li><li><a href="#states" data-t="1">States in a table</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#refund" data-t="1">Cancelling</a></li><li><a href="#do">One way in</a></li><li><a href="#late" data-t="1">Nobody answers</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#offer" data-t="1">Finding a rider</a></li><li><a href="#answer">Yes, no, too late</a></li><li><a href="#batch" data-t="1">Better matching</a></li><li><a href="#events" data-t="1">Telling the others</a></li><li><a href="#store">From memory to a database</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Food delivery</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#price" data-t="1">Copy the price</a></li><li><a href="#states" data-t="1">States in a table</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#refund" data-t="1">Cancelling</a></li><li><a href="#do">One way in</a></li><li><a href="#late" data-t="1">Nobody answers</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#offer" data-t="1">Finding a rider</a></li><li><a href="#answer">Yes, no, too late</a></li><li><a href="#batch" data-t="1">Better matching</a></li><li><a href="#events" data-t="1">Telling the others</a></li><li><a href="#store">From memory to a database</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a food delivery order system</h1><p class="lead">“Please design something like Swiggy or Zomato.” That is a company, not a question. If you choose the right part, it becomes a clear task: one order, three kinds of people, and a clock. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Happening</b> right now, or being asked</span></li><li><i style="background:var(--ready)"></i><span><b>Free</b>, or waiting to be read</span></li><li><i style="background:var(--done)"></i><span><b>Good</b>, finished, money back</span></li><li><i style="background:var(--block)"></i><span><b>Slow</b>, late or costs money</span></li><li><i style="background:var(--err)"></i><span><b>Cancelled</b>, or refused</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>The life of one order, from the button to the door. Search, menus, ratings and maps are other questions. Say so in the first minute.</p>
+<h3>What they write down about you</h3><p>Do you find the states and the people who may change them? Does a new price change old orders? Can two orders get the same rider? What happens when nobody answers?</p>
+<h3>Where people fail</h3><p>They write down User, Restaurant, Menu, MenuItem, Cart, Address, Payment, Review … and after 30 minutes there is still no order that can be cancelled.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Choose the part, then ask about people.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">Cut the task first. Then ask about people and time, not about fields.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design Swiggy.</span></p><p class="me"><b>You</b><span>That is a lot. I would take the life of an order: placing it, the answer of the restaurant, finding a rider, delivering and cancelling. I would leave out search, ratings and the payment itself. Is that the part you want to see?</span></p><p class="iv"><b>Interviewer</b><span>Yes, that is good.</span></p><p class="me"><b>You</b><span>Then my first question is: who may cancel, and until when?</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Which part do you want to see?</th><td>The order and the delivery.</td><td>You save 20 minutes.</td></tr><tr><th scope="row">Who may cancel, and until when?</th><td>Customer until the food is ready, but it may cost.</td><td><em>The states, and the people in the table.</em></td></tr><tr><th scope="row">What if the restaurant does not answer?</th><td>Cancel after a few minutes.</td><td>A time limit in the order.</td></tr><tr><th scope="row">Does a rider have to accept?</th><td>Yes, he can say no.</td><td>A state between free and busy.</td></tr><tr><th scope="row">One rider, several orders?</th><td>One at first.</td><td>A simple rule. Later: a route.</td></tr><tr><th scope="row">Is payment part of it?</th><td>Assume that it is paid.</td><td>We only calculate the refund.</td></tr><tr><th scope="row">One restaurant per order?</th><td>Yes.</td><td>One kitchen, one way.</td></tr></tbody></table></div><p class="tip"><b>“Who may do what, and when?”</b> Write these three words on the board: who, what, when. They are the columns of your table later.</p></section><section class="topic plain" id="board"><h2>Four methods and four rules</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>I need two parts that do not know each other. One is the shop with its orders: place, and do an action. The other one finds riders: offer, and answer. In between there is only the ID of the order.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln"><i class="f">Place</i>(id, customer, dishes, total) <i class="c">// total: seen on the screen</i>
+</span><span class="ln"><i class="f">Do</i>(order, action, role)            <i class="c">// accept, cook, cancel ...</i>
+</span><span class="ln"><i class="f">Offer</i>(order, kitchen) rider        <i class="c">// ask the nearest one</i>
+</span><span class="ln"><i class="f">Answer</i>(order, rider, yes or no)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// the price does not change after ordering</i>
+</span><span class="ln"><i class="c">// only allowed steps, by the right person</i>
+</span><span class="ln"><i class="c">// one rider, one order</i>
+</span><span class="ln"><i class="c">// nobody waits for ever for an answer</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// refunds, messages, better matching</i>
+</span></pre></div><p class="tip">Draw the states next to it, with arrows. From now on, you can point at the picture for every question.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 14. What an order knows, and what it may do.</p></header><section class="topic" id="price"><div class="hd"><h2>An order keeps the price that was agreed</h2><p class="lead">Copy what must not change. Link to what may.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What is in an order?</span></p><p class="me"><b>You</b><span>The lines with the dish, the count and a copy of the price. Not a link to the menu, because the price may change tomorrow, and the order must not. I also compare the total that the customer has seen with the real one. If they differ, I refuse and show the new price.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You buy a shirt and get a receipt. Next week the shirt is more expensive in the window. Nobody would think of changing your receipt.</p><h3>What really happens</h3><p>When the order is placed, name and price of each dish are copied into it. After that, the menu and the order have nothing to do with each other. And the total that the customer has seen on his screen is compared with the real one.</p><h3>Why it matters</h3><p>This is the first small trap of the question. With a link to the menu, the bills of last month change with the price of today. A good interviewer waits to see whether you notice it by yourself.</p></div><figure class="fig"><div class="dia" data-dia="price"></div><figcaption>The question at the bottom decides, for every single field.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Snapshot</dt><dd>A copy of how things are at one moment.</dd></div><div><dt>Reference</dt><dd>A link to something that may change.</dd></div><div><dt>Stale</dt><dd>Old. The screen shows something that is no longer true.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="price"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Line is a copy from the menu. If the price changes</i>
+</span><span class="ln"><i class="c">// tomorrow, this order stays as it was.</i>
+</span><span class="ln"><i class="k">type</i> Line <i class="k">struct</i> {
+</span><span class="ln">  Dish  <i class="y">string</i>
+</span><span class="ln">  Price <i class="y">int64</i> <i class="c">// paise, for one</i>
+</span><span class="ln">  Count <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Order <i class="k">struct</i> {
+</span><span class="ln">  ID       <i class="y">string</i> <i class="c">// chosen by the app of the customer</i>
+</span><span class="ln">  Customer <i class="y">string</i>
+</span><span class="ln">  Lines    []Line
+</span><span class="ln">  Delivery <i class="y">int64</i> <i class="c">// fee in paise</i>
+</span><span class="ln">  State    State
+</span><span class="ln">  AnswerBy time.Time <i class="c">// the kitchen must accept before</i>
+</span><span class="ln">  Refund   <i class="y">int64</i>
+</span><span class="ln">  History  []Event
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Place takes an order. seen is the total on the screen</i>
+</span><span class="ln"><i class="c">// of the customer. He must not pay a different one.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Place</i>(id, customer <i class="y">string</i>, want <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>, seen <i class="y">int64</i>) (Order, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> o := s.orders[id]; o != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i> <i class="c">// the app has asked twice</i>
+</span><span class="ln">  }
+</span><span class="ln">  o := &amp;Order{ID: id, Customer: customer, Delivery: s.Delivery}
+</span><span class="ln">  <i class="k">for</i> dish, count := <i class="k">range</i> want {
+</span><span class="ln">    price, ok := s.menu[dish]
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      <i class="k">return</i> Order{}, ErrDish
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> count &lt;= <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> Order{}, ErrCount
+</span><span class="ln">    }
+</span><span class="ln">    o.Lines = <i class="y">append</i>(o.Lines, Line{dish, price, count})
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(o.Lines) == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrCount
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> o.<i class="f">Total</i>() != seen {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrPrice
+</span><span class="ln">  }
+</span><span class="ln">  now := time.<i class="f">Now</i>()
+</span><span class="ln">  o.State = Placed
+</span><span class="ln">  o.AnswerBy = now.<i class="f">Add</i>(s.Answer)
+</span><span class="ln">  s.orders[id] = o
+</span><span class="ln">  o.History = []Event{{id, now, <i class="s">"place"</i>, Customer, Placed}}
+</span><span class="ln">  s.events = <i class="y">append</i>(s.events, o.History...)
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The ID comes from the app.</b> If the network fails and the app asks again, it is the same order. The same idea as in <a href="lld-expense-splitting.html#retry">expense splitting</a>.</li><li><b>Money is a whole number of paise.</b> Never a number with a decimal point.</li><li><b>And the address?</b> Also a copy. If asha moves next month, the old order was still delivered to the old address.</li></ul></div></section><section class="topic" id="states"><div class="hd"><h2>What is not in the table cannot happen</h2><p class="lead">State, action, person: three words decide.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you make sure that nobody cancels a delivered order?</span></p><p class="me"><b>You</b><span>With a table. Each line has a state, an action and a role, and the new state. There is one function that changes an order, and it looks into this table. For delivered, there is no line at all. So nothing can happen, and I did not have to think of this case.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a board game, the rules say which moves are allowed from which field. You cannot jump from the start to the end, and you cannot move the pieces of someone else.</p><h3>What really happens</h3><p>The order has one field, its state. A table has a line for each allowed step: old state, action, person, new state. One function looks into the table. If the line is missing, nothing changes.</p><h3>Why it matters</h3><p>This is the heart of the question. With flags, every method needs its own checks, and one will be forgotten. With a table, you can show all the rules on one screen, and discuss them with the interviewer.</p></div><figure class="fig"><div class="dia" data-dia="states"></div><figcaption>Draw this picture on the board before you write code. It is worth two minutes.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>State machine</dt><dd>States, and rules for how to get from one to another.</dd></div><div><dt>Transition</dt><dd>One step from a state to the next.</dd></div><div><dt>Role</dt><dd>As what somebody acts: customer, kitchen, rider.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="states"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> move <i class="k">struct</i> {
+</span><span class="ln">  from State
+</span><span class="ln">  do   Action
+</span><span class="ln">  by   Role
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// moves is the whole life of an order. What is not in</i>
+</span><span class="ln"><i class="c">// this table cannot happen.</i>
+</span><span class="ln"><i class="k">var</i> moves = <i class="k">map</i>[move]State{
+</span><span class="ln">  {Placed, Accept, Kitchen}:  Accepted,
+</span><span class="ln">  {Accepted, Cook, Kitchen}:  Ready,
+</span><span class="ln">  {Ready, PickUp, Rider}:     PickedUp,
+</span><span class="ln">  {PickedUp, Deliver, Rider}: Delivered,
+</span><span class="ln"> 
+</span><span class="ln">  {Placed, Cancel, Customer}:   Cancelled,
+</span><span class="ln">  {Placed, Cancel, Kitchen}:    Cancelled,
+</span><span class="ln">  {Placed, Cancel, Clock}:      Cancelled,
+</span><span class="ln">  {Accepted, Cancel, Customer}: Cancelled, <i class="c">// costs money</i>
+</span><span class="ln">  {Accepted, Cancel, Kitchen}:  Cancelled,
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// change is the only place that writes State.</i>
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">change</i>(do Action, by Role, now time.Time) (Event, <i class="y">error</i>) {
+</span><span class="ln">  to, ok := moves[move{o.State, do, by}]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> Event{}, ErrNotNow
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> to == Cancelled {
+</span><span class="ln">    o.Refund = o.<i class="f">refund</i>(by)
+</span><span class="ln">  }
+</span><span class="ln">  o.State = to
+</span><span class="ln">  e := Event{o.ID, now, do, by, to}
+</span><span class="ln">  o.History = <i class="y">append</i>(o.History, e)
+</span><span class="ln">  <i class="k">return</i> e, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why not the state pattern?</b> Six types with five methods each, and most of them only return an error. The table has nine lines and shows the same.</li><li><b>Test all combinations.</b> Six states, five actions, four roles: 120 cases in three loops. Exactly nine may work.</li><li><b>A new step,</b> for example “rider has arrived”: one state, two lines. Nothing else is touched.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 14 to 27. Money and time.</p></header><section class="topic" id="refund"><div class="hd"><h2>The refund depends on who cancels, and when</h2><p class="lead">The order already knows both.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The customer wants to cancel.</span></p><p class="me"><b>You</b><span>When? Before the kitchen has accepted, everything comes back. While they cook, he may cancel, but pays for the food. Once the food is ready, not at all. If the kitchen cancels, everything comes back in any case. I calculate the sum when the state changes, and store it.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You order a cake with a name on it. If you cancel at once, you pay nothing. If it is already baked, nobody else will buy a cake that says “Happy birthday Asha”.</p><h3>What really happens</h3><p>The refund depends on two things that the order already knows: the state, and who cancels. The sum is calculated at the moment of cancelling and stored in the order.</p><h3>Why it matters</h3><p>Interviewers ask “can the customer cancel?” to see whether you ask back: when? The rules are for the business to decide. Your job is to find the cases, and to put them into one place.</p></div><figure class="fig"><div class="dia" data-dia="refund"></div><figcaption>Six cases on one small board.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Refund</dt><dd>Money that goes back.</dd></div><div><dt>Policy</dt><dd>A rule that the business may change.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="refund"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// refund: who changes his mind late pays for the food.</i>
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">refund</i>(by Role) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">if</i> by == Customer &amp;&amp; o.State == Accepted {
+</span><span class="ln">    <i class="k">return</i> o.Delivery <i class="c">// the kitchen has started</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">Total</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">Food</i>() (sum <i class="y">int64</i>) {
+</span><span class="ln">  <i class="k">for</i> _, l := <i class="k">range</i> o.Lines {
+</span><span class="ln">    sum += l.Price * <i class="y">int64</i>(l.Count)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> sum
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">Total</i>() <i class="y">int64</i> { <i class="k">return</i> o.<i class="f">Food</i>() + o.Delivery }
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Only the sum is calculated here.</b> Sending the money is slow and can fail. An event “cancelled” starts it, and it is repeated until it works.</li><li><b>Rules that change often</b> can go behind a function: order and role in, sum out. Do it when they say that every city has its own rules.</li><li><b>Say what you decided for them:</b> “I assumed that the delivery fee comes back. Is that right?”</li></ul></div></section><section class="topic plain" id="do"><h2>Every change goes through the same method</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Do changes an order, if the table allows it.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Do</i>(id <i class="y">string</i>, do Action, by Role) (Order, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  o := s.orders[id]
+</span><span class="ln">  <i class="k">if</i> o == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrOrder
+</span><span class="ln">  }
+</span><span class="ln">  s.<i class="f">expire</i>(o, time.<i class="f">Now</i>())
+</span><span class="ln">  e, err := o.<i class="f">change</i>(do, by, time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> o.<i class="f">copy</i>(), err
+</span><span class="ln">  }
+</span><span class="ln">  s.events = <i class="y">append</i>(s.events, e)
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div><p class="note">One lock for the restaurant. With a database, lock the row of the order, or change it with the condition <code>WHERE state = …</code>. If no row was changed, somebody else was faster.</p></section><section class="topic" id="late"><div class="hd"><h2>Every wait needs an end</h2><p class="lead">The time limit is part of the order.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The restaurant does not react.</span></p><p class="me"><b>You</b><span>Each order has a time by which it must be accepted. After that, it is cancelled, and the money comes back. I check this at every action, so a late answer is refused even if the background job has not run yet. The job is only there to tell the customer soon.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You ask a friend: “Tell me by six whether you are coming.” At half past six you make other plans. If he calls at seven, the answer is no, even if you had not yet told him.</p><h3>What really happens</h3><p>The order stores the time by which the kitchen must answer. Each action first looks at the clock. A sweep runs every few seconds and cancels what is too late, so that the customer gets a message.</p><h3>Why it matters</h3><p>People do not answer, all the time. A system that waits for people needs a limit in every place where it waits. This is also the moment to show that you think about two things that happen at once.</p></div><figure class="fig"><div class="dia" data-dia="late"></div><figcaption>Two parts. The first one is necessary, the second one is friendly.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Deadline</dt><dd>The last moment for something.</dd></div><div><dt>Sweep</dt><dd>Go through all and tidy up.</dd></div><div><dt>Lazy check</dt><dd>Look at the time only when somebody asks.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="late"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// expire cancels an order that nobody accepted in time.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">expire</i>(o *Order, now time.Time) {
+</span><span class="ln">  <i class="k">if</i> o.State == Placed &amp;&amp; !now.<i class="f">Before</i>(o.AnswerBy) {
+</span><span class="ln">    <i class="k">if</i> e, err := o.<i class="f">change</i>(Cancel, Clock, now); err == <i class="y">nil</i> {
+</span><span class="ln">      s.events = <i class="y">append</i>(s.events, e)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep looks for orders without an answer. Call it</i>
+</span><span class="ln"><i class="c">// every few seconds, so that the customer hears of it.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Sweep</i>() {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> _, o := <i class="k">range</i> s.orders {
+</span><span class="ln">    s.<i class="f">expire</i>(o, time.<i class="f">Now</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The clock is a role in the table,</b> like the customer and the kitchen. So the same function handles it, and it appears in the history.</li><li><b>The same idea</b> as the holds of a <a href="lld-movie-booking.html#states">movie ticket</a>: compare with the clock, do not start a timer for each order.</li><li><b>Better than cancelling:</b> call the restaurant after three minutes. Then the limit has two steps.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>One dosa for 120, delivery 40</h2><p class="lead">Always include a step that is refused.</p><div class="scroll"><table class=""><thead><tr><th>Who</th><th>Action</th><th>State after it</th><th>Money back</th></tr></thead><tbody><tr><th scope="row">asha</th><td>place</td><td>placed</td><td></td></tr><tr><th scope="row">rider</th><td>pick up</td><td><em>refused</em>, still placed</td><td></td></tr><tr><th scope="row">kitchen</th><td>accept</td><td>accepted</td><td></td></tr><tr><th scope="row">asha</th><td>cancel</td><td>cancelled</td><td>40</td></tr><tr><th scope="row">kitchen</th><td>cook</td><td><em>refused</em></td><td></td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>All 120 combinations</b><span>Exactly nine are allowed. Delivered and cancelled allow none.</span></li><li><b>Prices</b><span>The menu changes, the order does not. An old screen is refused.</span></li><li><b>One moment before the end</b><span>Accepting works. Exactly at the end, it does not, even without the sweep.</span></li><li><b>Both at once</b><span>The customer cancels while the kitchen accepts, 200 times. The result is always one of the two correct sums.</span></li><li><b>Riders</b><span>200 orders ask for 50 riders at the same time. Nobody gets two.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 27 to 42. Riders, and everyone who wants to know.</p></header><section class="topic" id="offer"><div class="hd"><h2>Ask one, reserve him, then ask the next</h2><p class="lead">Between free and busy there is “asked”.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you find a rider?</span></p><p class="me"><b>You</b><span>I ask the nearest free one and give him 30 seconds. During this time he is reserved, so another order cannot get him. If he says no, or nothing, I remember that for this order and ask the next one. If all have been asked, I start again, perhaps with more money.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You look for somebody to help you move house. You ask one friend and wait a short time for his answer. You do not ask ten at once, because then five might come.</p><h3>What really happens</h3><p>The nearest free rider gets the offer and is reserved for 30 seconds. If he says no or nothing, he is free again and is remembered for this order. The next one is asked.</p><h3>Why it matters</h3><p>“How do you assign a rider?” is the second half of the interview. The formula for the distance is not the point. The point is the state between free and busy, because without it, two orders get the same person.</p></div><figure class="fig"><div class="dia" data-dia="offer"></div><figcaption>The state in the middle is the one that is forgotten.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Reserve</dt><dd>Keep something for a short time, not yet for good.</dd></div><div><dt>Double assignment</dt><dd>One rider, two orders.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="offer"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Offer asks the nearest free rider. Call it again when</i>
+</span><span class="ln"><i class="c">// time is over or he said no: then the next one is asked.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Offer</i>(order <i class="y">string</i>, kitchen Point) (<i class="y">string</i>, <i class="y">error</i>) {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> o := r.offers[order]; o != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">if</i> o.taken || time.<i class="f">Now</i>().<i class="f">Before</i>(o.until) {
+</span><span class="ln">      <i class="k">return</i> o.rider, <i class="y">nil</i> <i class="c">// still waiting for him</i>
+</span><span class="ln">    }
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">  }
+</span><span class="ln">  best, dist := <i class="s">""</i>, math.<i class="f">Inf</i>(<i class="n">1</i>)
+</span><span class="ln">  <i class="k">for</i> id, x := <i class="k">range</i> r.riders {
+</span><span class="ln">    d := x.at.<i class="f">To</i>(kitchen)
+</span><span class="ln">    <i class="k">if</i> x.order != <i class="s">""</i> || r.no[order][id] || d &gt; dist {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> d &lt; dist || id &lt; best { <i class="c">// the same distance: by name</i>
+</span><span class="ln">      best, dist = id, d
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> best == <i class="s">""</i> {
+</span><span class="ln">    <i class="f">delete</i>(r.no, order) <i class="c">// next time, ask everybody again</i>
+</span><span class="ln">    <i class="k">return</i> <i class="s">""</i>, ErrNobody
+</span><span class="ln">  }
+</span><span class="ln">  <i class="c">// Asked means reserved. No other order gets him now.</i>
+</span><span class="ln">  r.riders[best].order = order
+</span><span class="ln">  r.offers[order] = &amp;offer{rider: best, until: time.<i class="f">Now</i>().<i class="f">Add</i>(r.Think)}
+</span><span class="ln">  <i class="k">return</i> best, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// drop frees the rider and remembers that he did not</i>
+</span><span class="ln"><i class="c">// want this order.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">drop</i>(order <i class="y">string</i>, o *offer) {
+</span><span class="ln">  r.riders[o.rider].order = <i class="s">""</i>
+</span><span class="ln">  <i class="f">delete</i>(r.offers, order)
+</span><span class="ln">  <i class="k">if</i> r.no[order] == <i class="y">nil</i> {
+</span><span class="ln">    r.no[order] = <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{}
+</span><span class="ln">  }
+</span><span class="ln">  r.no[order][o.rider] = <i class="y">true</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Looking at all riders</b> is fine for some hundred in one part of the city. For a whole country, divide the map into cells and look only into the nearest ones.</li><li><b>Nearest in a straight line is not nearest by road.</b> Take the ten nearest and ask a map service for the real time. Only ten, because each question costs money.</li><li><b>Too early is also wrong.</b> If the kitchen needs 20 minutes, the rider should not wait there for 15. Ask him later.</li><li><b>Ask several at once?</b> Faster, but then the first yes wins and the others are disappointed. Some apps do it.</li></ul></div></section><section class="topic plain" id="answer"><h2>The answer of the rider</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Answer is yes or no from the rider.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Answer</i>(order, id <i class="y">string</i>, yes <i class="y">bool</i>) <i class="y">error</i> {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  o := r.offers[order]
+</span><span class="ln">  <i class="k">if</i> o == <i class="y">nil</i> || o.rider != id {
+</span><span class="ln">    <i class="k">return</i> ErrGone
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> o.taken {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i> <i class="c">// he pressed twice</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !time.<i class="f">Now</i>().<i class="f">Before</i>(o.until) {
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">    <i class="k">return</i> ErrGone
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !yes {
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  o.taken = <i class="y">true</i>
+</span><span class="ln">  <i class="f">delete</i>(r.no, order)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div><p>Pressing “yes” twice is fine. “Yes” after the time is over is refused, because somebody else may have been asked by then.</p></section><section class="topic" id="batch"><div class="hd"><h2>Several orders together are shorter in total</h2><p class="lead">And say what it costs.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Is “the nearest rider” the best solution?</span></p><p class="me"><b>You</b><span>Not always. The first order may take the only rider who is near the second one. If I collect the orders of a few seconds and match them together, the sum gets smaller. I have measured it with random points: about nine percent. That is worth it in a big city, but I would start with the simple way.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two guests need a taxi, and two taxis are on their way. If you give the first guest the nearest taxi without looking further, the second one may wait very long. Look at both, and both are fine.</p><h3>What really happens</h3><p>Collect the orders of a few seconds. Then find the pairs for which the sum of all ways is the smallest. Our code tries all sets of riders. That is right for a dozen, not for a thousand.</p><h3>Why it matters</h3><p>If you bring this up as an outlook, it shows that you know the limit of “the nearest one”. But say the price as well: everybody waits a few seconds, and the code is much harder to explain.</p></div><figure class="fig"><div class="dia" data-dia="batch"></div><figcaption>A small number is also a result. It protects you from work that is not worth it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Greedy</dt><dd>Take what looks best now, one after the other.</dd></div><div><dt>Assignment problem</dt><dd>The name for finding the best pairs.</dd></div><div><dt>Batch</dt><dd>Several things that are handled together.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="batch"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// OneByOne gives each kitchen the nearest rider who is</i>
+</span><span class="ln"><i class="c">// still free, in the order in which the orders came.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">OneByOne</i>(kitchens, riders []Point) []<i class="y">int</i> {
+</span><span class="ln">  got, busy := <i class="y">make</i>([]<i class="y">int</i>, <i class="y">len</i>(kitchens)), <i class="y">make</i>([]<i class="y">bool</i>, <i class="y">len</i>(riders))
+</span><span class="ln">  <i class="k">for</i> i, k := <i class="k">range</i> kitchens {
+</span><span class="ln">    best := -<i class="n">1</i>
+</span><span class="ln">    <i class="k">for</i> j, r := <i class="k">range</i> riders {
+</span><span class="ln">      <i class="k">if</i> !busy[j] &amp;&amp; (best &lt; <i class="n">0</i> || r.<i class="f">To</i>(k) &lt; riders[best].<i class="f">To</i>(k)) {
+</span><span class="ln">        best = j
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    got[i], busy[best] = best, <i class="y">true</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> got
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Together finds the pairs with the shortest way in</i>
+</span><span class="ln"><i class="c">// total. It tries all sets of riders, so it is only for</i>
+</span><span class="ln"><i class="c">// small groups. There must be enough riders.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Together</i>(kitchens, riders []Point) []<i class="y">int</i> {
+</span><span class="ln">  size := <i class="n">1</i> &lt;&lt; <i class="y">len</i>(riders)
+</span><span class="ln">  cost, last := <i class="y">make</i>([]<i class="y">float64</i>, size), <i class="y">make</i>([]<i class="y">int</i>, size)
+</span><span class="ln">  <i class="k">for</i> set := <i class="n">1</i>; set &lt; size; set++ {
+</span><span class="ln">    k := bits.<i class="f">OnesCount</i>(<i class="f">uint</i>(set)) - <i class="n">1</i> <i class="c">// this kitchen is served last</i>
+</span><span class="ln">    cost[set] = math.<i class="f">Inf</i>(<i class="n">1</i>)
+</span><span class="ln">    <i class="k">if</i> k &gt;= <i class="y">len</i>(kitchens) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> j, r := <i class="k">range</i> riders {
+</span><span class="ln">      <i class="k">if</i> set&amp;(<i class="n">1</i>&lt;&lt;j) == <i class="n">0</i> {
+</span><span class="ln">        <i class="k">continue</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> c := cost[set^(<i class="n">1</i>&lt;&lt;j)] + r.<i class="f">To</i>(kitchens[k]); c &lt; cost[set] {
+</span><span class="ln">        cost[set], last[set] = c, j
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  best := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> set := <i class="k">range</i> cost {
+</span><span class="ln">    <i class="k">if</i> bits.<i class="f">OnesCount</i>(<i class="f">uint</i>(set)) == <i class="y">len</i>(kitchens) &amp;&amp; (best == <i class="n">0</i> || cost[set] &lt; cost[best]) {
+</span><span class="ln">      best = set
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  got := <i class="y">make</i>([]<i class="y">int</i>, <i class="y">len</i>(kitchens))
+</span><span class="ln">  <i class="k">for</i> k := <i class="y">len</i>(kitchens) - <i class="n">1</i>; k &gt;= <i class="n">0</i>; k-- { <i class="c">// walk back</i>
+</span><span class="ln">    got[k] = last[best]
+</span><span class="ln">    best ^= <i class="n">1</i> &lt;&lt; last[best]
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> got
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>How it works:</b> a set of riders is a number, one bit for each. For each set, remember the best sum. 2ⁿ sets, n steps each.</li><li><b>For more than about 15 riders</b> use the Hungarian algorithm, O(n³). Know its name, and do not write it in an interview.</li><li><b>The sum is not everything.</b> The best sum may leave one customer with a very long wait. Add a penalty for long ways.</li></ul></div></section><section class="topic" id="events"><div class="hd"><h2>Write down what happened, and let others read it</h2><p class="lead">The state and the event in one step.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The customer wants a message at every step.</span></p><p class="me"><b>You</b><span>The order does not send messages. Each change also writes an event into a list, under the same lock. The message service reads this list at its own speed, and so do statistics and the search for a rider. If one of them is slow or broken, the kitchen does not notice.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>On a ship, the captain gives an order and the officer writes it in the log book. Whoever wants to know what happened reads the book. The captain does not walk through the ship and tell everyone.</p><h3>What really happens</h3><p>Each change writes the new state and an event, in one step. Messages, statistics and the search for a rider read the events, each from its own position. The shop does not know who they are.</p><h3>Why it matters</h3><p>Here others name the observer pattern and call all the listeners directly. Then a slow message service makes the kitchen slow. The list in between separates them.</p></div><figure class="fig"><div class="dia" data-dia="events"></div><figcaption>The state is for the program. The events are for everybody else, also for support.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Event</dt><dd>Something that has happened. It is never changed.</dd></div><div><dt>Outbox</dt><dd>A table with events that is written in the same transaction.</dd></div><div><dt>Observer</dt><dd>The pattern in which others are told about a change.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="events"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Since returns the events from number n on. Messages,</i>
+</span><span class="ln"><i class="c">// statistics and the search for a rider read here, each</i>
+</span><span class="ln"><i class="c">// at its own speed.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Since</i>(n <i class="y">int</i>) []Event {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> n &gt;= <i class="y">len</i>(s.events) {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">append</i>([]<i class="f">Event</i>(<i class="y">nil</i>), s.events[n:]...)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Event <i class="k">struct</i> {
+</span><span class="ln">  Order <i class="y">string</i>
+</span><span class="ln">  At    time.Time
+</span><span class="ln">  Do    Action
+</span><span class="ln">  By    Role
+</span><span class="ln">  State State <i class="c">// after it</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why not a list of listeners that are called?</b> For something inside the same program that is fast and cannot fail, it is fine. Name the observer pattern, and say when you would stop using it.</li><li><b>The list is a small log.</b> How to wait for new entries and how to go on after a crash is on the <a href="lld-pub-sub.html">pub/sub page</a>.</li><li><b>The history of an order</b> is the same list, for one order. Support will thank you.</li></ul></div></section><section class="topic plain" id="store"><h2>Three tables, one transaction</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>How do you store it?</span></p><p class="me"><b>You</b><span>One table for orders with the state, one for the lines, one for events. A change updates the state with a condition on the old state, and adds the event, in one transaction. So two people can never both change the same state.</span></p></div><div class="scroll"><table class=""><thead><tr><th>Table</th><th>Columns</th><th>Note</th></tr></thead><tbody><tr><th scope="row">orders</th><td>id, customer, state, answer_by, refund</td><td><code>UPDATE … WHERE id = $1 AND state = $2</code></td></tr><tr><th scope="row">order_lines</th><td>order_id, dish, price, count</td><td>written once, never changed</td></tr><tr><th scope="row">order_events</th><td>id, order_id, at, action, by, state</td><td>only added. Others read from here</td></tr></tbody></table></div><p class="note">If the update changes no row, somebody else was faster. Read the order again and look into the table of steps once more.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Part of the task</th><td>The life of an order</td><td>It has states, people, money and time.</td></tr><tr><th scope="row">Price</th><td>A copy in the order</td><td>Agreed is agreed.</td></tr><tr><th scope="row">Old screen</th><td>Compare the total</td><td>Nobody pays more than he has seen.</td></tr><tr><th scope="row">States</th><td>One field and a table</td><td>What is not in it cannot happen.</td></tr><tr><th scope="row">Refund</th><td>By state and person</td><td>One function that the business can check.</td></tr><tr><th scope="row">No answer</th><td>A time in the order, checked at each action</td><td>Right even if the sweep is late.</td></tr><tr><th scope="row">Rider</th><td>Ask one, and reserve him</td><td>Never two orders for one person.</td></tr><tr><th scope="row">Matching</th><td>The nearest first, together later</td><td>Nine percent is not the first thing to do.</td></tr><tr><th scope="row">Messages</th><td>A list of events</td><td>Slow readers do not slow down the kitchen.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>One dish is sold out after the kitchen has accepted.</summary><p>The kitchen proposes a change: a line less, or another dish. The order gets a state “waiting for the customer” with a time limit. If he agrees, the lines are changed and the difference goes back. If not, the order is cancelled with everything back. <a href="#states">See it again</a></p></details><details><summary>One rider takes two orders from the same kitchen.</summary><p>Then a rider has a list of orders and a route. Allow the second one only if the first is not delayed by more than some minutes. The order does not change, only the part that finds riders. That is the advantage of two separate parts. <a href="#offer">See it again</a></p></details><details><summary>The rider has an accident with the food in his bag.</summary><p>A role “support” with a line of its own: from picked up to cancelled, with everything back, or to ready again if the kitchen cooks once more. It is good that support is a role in the table and not somebody who changes the database by hand. <a href="#states">See it again</a></p></details><details><summary>How do you show where the rider is?</summary><p>His phone sends its position every few seconds. Keep only the newest one, in memory or in Redis. The app of the customer gets it through a WebSocket or asks for it. This never goes into the orders table. It would be thousands of writes for something that is old after five seconds. <a href="#events">See it again</a></p></details><details><summary>How do you calculate the time of arrival?</summary><p>Cooking time, plus the way of the rider to the kitchen, plus the way to the customer. The first two happen at the same time, so take the larger one. Learn the cooking time from old events: accepted until ready, for each kitchen and hour of the day. <a href="#batch">See it again</a></p></details><details><summary>A coupon: 50 rupees off.</summary><p>A line with a negative price, or a field of its own. Store what was deducted and why. Decide with the interviewer how it is shared when the order is cancelled partly. A coupon that can be used only once needs the same care as a seat in a cinema. <a href="#refund">See it again</a></p></details><details><summary>The restaurant closes in ten minutes. May I still order?</summary><p><code>Place</code> asks the restaurant whether it takes orders now. The check belongs on the server, not only in the app, because the screen may be old. It is one more error, like a dish that is not on the menu. <a href="#price">See it again</a></p></details><details><summary>Friday evening: three times as many orders as riders.</summary><p>Raise the delivery fee, make the area smaller, or tell the customers a longer time before they order. All three happen before placing the order. The worst way is to accept everything and be late for everybody. <a href="#offer">See it again</a></p></details><details><summary>What if the customer pays and the order cannot be saved?</summary><p>Reserve the money first, save the order, and take the money only when the kitchen accepts. If anything fails in between, the reservation ends by itself. Then you rarely need a refund. <a href="#refund">See it again</a></p></details><details><summary>Two people change the same order at the same moment.</summary><p>The lock puts them in order. The second one meets a new state, and the table says yes or no for this state. In a database, the condition on the old state does the same. One of them gets an answer such as “the kitchen has already accepted”. <a href="#late">See it again</a></p></details><details><summary>Orders for tomorrow at noon.</summary><p>A state “planned” before “placed”. A scheduler moves it on at the right time, for example 40 minutes before. From there on, it is a normal order. The price is fixed when he orders, not tomorrow. <a href="#late">See it again</a></p></details><details><summary>A customer orders from two restaurants.</summary><p>Two orders with a common number for the payment. Each has its own kitchen, states and rider. One can be cancelled without the other. Do not put two kitchens into one state machine. <a href="#states">See it again</a></p></details><details><summary>How do you scale it?</summary><p>Orders hardly touch each other. Divide them by city: each city has its own part of the database and its own search for riders. Reading menus is a hundred times more frequent than ordering, so menus come from a cache. <a href="#events">See it again</a></p></details><details><summary>Which design patterns are in here?</summary><p>State, as a table. Observer, as a list of events. Strategy, if there are several ways to choose a rider: a function that gets riders and a kitchen. I would only name them when asked, and say why the simple form is enough. <a href="#states">See it again</a></p></details><details><summary>A rider says yes and then never comes to the kitchen.</summary><p>The same rule once more: every wait needs an end. After a yes, he should be at the kitchen within the expected time plus some minutes. If not, ask him, then free the order and look for another one. His phone’s position shows it earlier. <a href="#offer">See it again</a></p></details><details><summary>Why is there no class User, Restaurant and Menu in your code?</summary><p>Because nothing in this task depends on them. A customer is an ID, and a menu is a map from dish to price. As soon as they get rules of their own, for example opening hours, they get a type of their own. <a href="#price">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Starting with users, menus, ratings and search</b><span>Choose the order, and ask whether that is right.</span></li><li><b>The order links to the menu</b><span>Copy name and price.</span></li><li><b>Flags such as <code>isAccepted</code> and <code>isCancelled</code></b><span>One state and a table.</span></li><li><b>“The customer can cancel”</b><span>Ask when, and what it costs.</span></li><li><b>The nearest rider gets the order</b><span>He is asked first, and is reserved while he thinks.</span></li><li><b>Sending an SMS inside of <code>accept</code></b><span>Write an event. Others send.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for the table, change and Place. Then Offer.</p><div class="full"><details open><summary>order.go: one order and its rules</summary><div class="code"><div class="cb"><span>Go · order.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package food is the order part of a food delivery app.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// order.go is one order and the rules for changing it. shop.go takes orders and</i>
+</span><span class="ln"><i class="c">// keeps them. riders.go finds somebody who brings the food. match.go compares two</i>
+</span><span class="ln"><i class="c">// ways to do that.</i>
+</span><span class="ln"><i class="k">package</i> food
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> State <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Placed    State = <i class="s">"placed"</i>
+</span><span class="ln">  Accepted  State = <i class="s">"accepted"</i>
+</span><span class="ln">  Ready     State = <i class="s">"ready"</i>
+</span><span class="ln">  PickedUp  State = <i class="s">"picked up"</i>
+</span><span class="ln">  Delivered State = <i class="s">"delivered"</i>
+</span><span class="ln">  Cancelled State = <i class="s">"cancelled"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Action <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Accept  Action = <i class="s">"accept"</i>
+</span><span class="ln">  Cook    Action = <i class="s">"cook"</i>
+</span><span class="ln">  PickUp  Action = <i class="s">"pick up"</i>
+</span><span class="ln">  Deliver Action = <i class="s">"deliver"</i>
+</span><span class="ln">  Cancel  Action = <i class="s">"cancel"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Role <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Customer Role = <i class="s">"customer"</i>
+</span><span class="ln">  Kitchen  Role = <i class="s">"kitchen"</i>
+</span><span class="ln">  Rider    Role = <i class="s">"rider"</i>
+</span><span class="ln">  Clock    Role = <i class="s">"clock"</i> <i class="c">// nobody answered in time</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> ErrNotNow = errors.<i class="f">New</i>(<i class="s">"food: not possible in this state"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> move <i class="k">struct</i> {
+</span><span class="ln">  from State
+</span><span class="ln">  do   Action
+</span><span class="ln">  by   Role
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// moves is the whole life of an order. What is not in</i>
+</span><span class="ln"><i class="c">// this table cannot happen.</i>
+</span><span class="ln"><i class="k">var</i> moves = <i class="k">map</i>[move]State{
+</span><span class="ln">  {Placed, Accept, Kitchen}:  Accepted,
+</span><span class="ln">  {Accepted, Cook, Kitchen}:  Ready,
+</span><span class="ln">  {Ready, PickUp, Rider}:     PickedUp,
+</span><span class="ln">  {PickedUp, Deliver, Rider}: Delivered,
+</span><span class="ln"> 
+</span><span class="ln">  {Placed, Cancel, Customer}:   Cancelled,
+</span><span class="ln">  {Placed, Cancel, Kitchen}:    Cancelled,
+</span><span class="ln">  {Placed, Cancel, Clock}:      Cancelled,
+</span><span class="ln">  {Accepted, Cancel, Customer}: Cancelled, <i class="c">// costs money</i>
+</span><span class="ln">  {Accepted, Cancel, Kitchen}:  Cancelled,
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Line is a copy from the menu. If the price changes</i>
+</span><span class="ln"><i class="c">// tomorrow, this order stays as it was.</i>
+</span><span class="ln"><i class="k">type</i> Line <i class="k">struct</i> {
+</span><span class="ln">  Dish  <i class="y">string</i>
+</span><span class="ln">  Price <i class="y">int64</i> <i class="c">// paise, for one</i>
+</span><span class="ln">  Count <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Event <i class="k">struct</i> {
+</span><span class="ln">  Order <i class="y">string</i>
+</span><span class="ln">  At    time.Time
+</span><span class="ln">  Do    Action
+</span><span class="ln">  By    Role
+</span><span class="ln">  State State <i class="c">// after it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Order <i class="k">struct</i> {
+</span><span class="ln">  ID       <i class="y">string</i> <i class="c">// chosen by the app of the customer</i>
+</span><span class="ln">  Customer <i class="y">string</i>
+</span><span class="ln">  Lines    []Line
+</span><span class="ln">  Delivery <i class="y">int64</i> <i class="c">// fee in paise</i>
+</span><span class="ln">  State    State
+</span><span class="ln">  AnswerBy time.Time <i class="c">// the kitchen must accept before</i>
+</span><span class="ln">  Refund   <i class="y">int64</i>
+</span><span class="ln">  History  []Event
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">Food</i>() (sum <i class="y">int64</i>) {
+</span><span class="ln">  <i class="k">for</i> _, l := <i class="k">range</i> o.Lines {
+</span><span class="ln">    sum += l.Price * <i class="y">int64</i>(l.Count)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> sum
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">Total</i>() <i class="y">int64</i> { <i class="k">return</i> o.<i class="f">Food</i>() + o.Delivery }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// change is the only place that writes State.</i>
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">change</i>(do Action, by Role, now time.Time) (Event, <i class="y">error</i>) {
+</span><span class="ln">  to, ok := moves[move{o.State, do, by}]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> Event{}, ErrNotNow
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> to == Cancelled {
+</span><span class="ln">    o.Refund = o.<i class="f">refund</i>(by)
+</span><span class="ln">  }
+</span><span class="ln">  o.State = to
+</span><span class="ln">  e := Event{o.ID, now, do, by, to}
+</span><span class="ln">  o.History = <i class="y">append</i>(o.History, e)
+</span><span class="ln">  <i class="k">return</i> e, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// refund: who changes his mind late pays for the food.</i>
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">refund</i>(by Role) <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">if</i> by == Customer &amp;&amp; o.State == Accepted {
+</span><span class="ln">    <i class="k">return</i> o.Delivery <i class="c">// the kitchen has started</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">Total</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// copy is safe to give away: nobody can change the order</i>
+</span><span class="ln"><i class="c">// through it.</i>
+</span><span class="ln"><i class="k">func</i> (o *Order) <i class="f">copy</i>() Order {
+</span><span class="ln">  c := *o
+</span><span class="ln">  c.Lines, c.History = slices.<i class="f">Clone</i>(o.Lines), slices.<i class="f">Clone</i>(o.History)
+</span><span class="ln">  <i class="k">return</i> c
+</span><span class="ln">}
+</span></pre></div></details><details><summary>shop.go: placing and changing</summary><div class="code"><div class="cb"><span>Go · shop.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> food
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrDish  = errors.<i class="f">New</i>(<i class="s">"food: not on the menu"</i>)
+</span><span class="ln">  ErrCount = errors.<i class="f">New</i>(<i class="s">"food: nothing ordered"</i>)
+</span><span class="ln">  ErrPrice = errors.<i class="f">New</i>(<i class="s">"food: the price has changed"</i>)
+</span><span class="ln">  ErrOrder = errors.<i class="f">New</i>(<i class="s">"food: no such order"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Shop is one restaurant with its orders.</i>
+</span><span class="ln"><i class="k">type</i> Shop <i class="k">struct</i> {
+</span><span class="ln">  Delivery <i class="y">int64</i>         <i class="c">// fee in paise</i>
+</span><span class="ln">  Answer   time.Duration <i class="c">// time to accept an order</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  menu   <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i> <i class="c">// dish -&gt; price</i>
+</span><span class="ln">  orders <i class="k">map</i>[<i class="y">string</i>]*Order
+</span><span class="ln">  events []Event <i class="c">// everything that happened, in order</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewShop</i>(menu <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, delivery <i class="y">int64</i>, answer time.Duration) *Shop {
+</span><span class="ln">  <i class="k">return</i> &amp;Shop{Delivery: delivery, Answer: answer, menu: menu, orders: <i class="k">map</i>[<i class="y">string</i>]*Order{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">SetPrice</i>(dish <i class="y">string</i>, price <i class="y">int64</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  s.menu[dish] = price
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Place takes an order. seen is the total on the screen</i>
+</span><span class="ln"><i class="c">// of the customer. He must not pay a different one.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Place</i>(id, customer <i class="y">string</i>, want <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>, seen <i class="y">int64</i>) (Order, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> o := s.orders[id]; o != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i> <i class="c">// the app has asked twice</i>
+</span><span class="ln">  }
+</span><span class="ln">  o := &amp;Order{ID: id, Customer: customer, Delivery: s.Delivery}
+</span><span class="ln">  <i class="k">for</i> dish, count := <i class="k">range</i> want {
+</span><span class="ln">    price, ok := s.menu[dish]
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      <i class="k">return</i> Order{}, ErrDish
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> count &lt;= <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> Order{}, ErrCount
+</span><span class="ln">    }
+</span><span class="ln">    o.Lines = <i class="y">append</i>(o.Lines, Line{dish, price, count})
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(o.Lines) == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrCount
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> o.<i class="f">Total</i>() != seen {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrPrice
+</span><span class="ln">  }
+</span><span class="ln">  now := time.<i class="f">Now</i>()
+</span><span class="ln">  o.State = Placed
+</span><span class="ln">  o.AnswerBy = now.<i class="f">Add</i>(s.Answer)
+</span><span class="ln">  s.orders[id] = o
+</span><span class="ln">  o.History = []Event{{id, now, <i class="s">"place"</i>, Customer, Placed}}
+</span><span class="ln">  s.events = <i class="y">append</i>(s.events, o.History...)
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Do changes an order, if the table allows it.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Do</i>(id <i class="y">string</i>, do Action, by Role) (Order, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  o := s.orders[id]
+</span><span class="ln">  <i class="k">if</i> o == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Order{}, ErrOrder
+</span><span class="ln">  }
+</span><span class="ln">  s.<i class="f">expire</i>(o, time.<i class="f">Now</i>())
+</span><span class="ln">  e, err := o.<i class="f">change</i>(do, by, time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> o.<i class="f">copy</i>(), err
+</span><span class="ln">  }
+</span><span class="ln">  s.events = <i class="y">append</i>(s.events, e)
+</span><span class="ln">  <i class="k">return</i> o.<i class="f">copy</i>(), <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// expire cancels an order that nobody accepted in time.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">expire</i>(o *Order, now time.Time) {
+</span><span class="ln">  <i class="k">if</i> o.State == Placed &amp;&amp; !now.<i class="f">Before</i>(o.AnswerBy) {
+</span><span class="ln">    <i class="k">if</i> e, err := o.<i class="f">change</i>(Cancel, Clock, now); err == <i class="y">nil</i> {
+</span><span class="ln">      s.events = <i class="y">append</i>(s.events, e)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep looks for orders without an answer. Call it</i>
+</span><span class="ln"><i class="c">// every few seconds, so that the customer hears of it.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Sweep</i>() {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> _, o := <i class="k">range</i> s.orders {
+</span><span class="ln">    s.<i class="f">expire</i>(o, time.<i class="f">Now</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Since returns the events from number n on. Messages,</i>
+</span><span class="ln"><i class="c">// statistics and the search for a rider read here, each</i>
+</span><span class="ln"><i class="c">// at its own speed.</i>
+</span><span class="ln"><i class="k">func</i> (s *Shop) <i class="f">Since</i>(n <i class="y">int</i>) []Event {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> n &gt;= <i class="y">len</i>(s.events) {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">append</i>([]<i class="f">Event</i>(<i class="y">nil</i>), s.events[n:]...)
+</span><span class="ln">}
+</span></pre></div></details><details><summary>riders.go: asking riders</summary><div class="code"><div class="cb"><span>Go · riders.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> food
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"math"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrNobody = errors.<i class="f">New</i>(<i class="s">"food: no free rider"</i>)
+</span><span class="ln">  ErrGone   = errors.<i class="f">New</i>(<i class="s">"food: this offer is over"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Point <i class="k">struct</i>{ X, Y <i class="y">float64</i> } <i class="c">// kilometres</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p Point) <i class="f">To</i>(q Point) <i class="y">float64</i> { <i class="k">return</i> math.<i class="f">Hypot</i>(p.X-q.X, p.Y-q.Y) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> offer <i class="k">struct</i> {
+</span><span class="ln">  rider <i class="y">string</i>
+</span><span class="ln">  until time.Time
+</span><span class="ln">  taken <i class="y">bool</i> <i class="c">// the rider has said yes</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> rider <i class="k">struct</i> {
+</span><span class="ln">  at    Point
+</span><span class="ln">  order <i class="y">string</i> <i class="c">// "" means free</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Riders gives each order to one rider, and each rider</i>
+</span><span class="ln"><i class="c">// one order.</i>
+</span><span class="ln"><i class="k">type</i> Riders <i class="k">struct</i> {
+</span><span class="ln">  Think time.Duration <i class="c">// time to answer an offer</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  riders <i class="k">map</i>[<i class="y">string</i>]*rider
+</span><span class="ln">  offers <i class="k">map</i>[<i class="y">string</i>]*offer          <i class="c">// by order</i>
+</span><span class="ln">  no     <i class="k">map</i>[<i class="y">string</i>]<i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i> <i class="c">// order -&gt; riders who did not want it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewRiders</i>(think time.Duration) *Riders {
+</span><span class="ln">  <i class="k">return</i> &amp;Riders{
+</span><span class="ln">    Think:  think,
+</span><span class="ln">    riders: <i class="k">map</i>[<i class="y">string</i>]*rider{},
+</span><span class="ln">    offers: <i class="k">map</i>[<i class="y">string</i>]*offer{},
+</span><span class="ln">    no:     <i class="k">map</i>[<i class="y">string</i>]<i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Move reports where a rider is. The first time, he</i>
+</span><span class="ln"><i class="c">// starts his shift.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Move</i>(id <i class="y">string</i>, at Point) {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> x := r.riders[id]; x != <i class="y">nil</i> {
+</span><span class="ln">    x.at = at
+</span><span class="ln">    <i class="k">return</i>
+</span><span class="ln">  }
+</span><span class="ln">  r.riders[id] = &amp;rider{at: at}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Offer asks the nearest free rider. Call it again when</i>
+</span><span class="ln"><i class="c">// time is over or he said no: then the next one is asked.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Offer</i>(order <i class="y">string</i>, kitchen Point) (<i class="y">string</i>, <i class="y">error</i>) {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> o := r.offers[order]; o != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">if</i> o.taken || time.<i class="f">Now</i>().<i class="f">Before</i>(o.until) {
+</span><span class="ln">      <i class="k">return</i> o.rider, <i class="y">nil</i> <i class="c">// still waiting for him</i>
+</span><span class="ln">    }
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">  }
+</span><span class="ln">  best, dist := <i class="s">""</i>, math.<i class="f">Inf</i>(<i class="n">1</i>)
+</span><span class="ln">  <i class="k">for</i> id, x := <i class="k">range</i> r.riders {
+</span><span class="ln">    d := x.at.<i class="f">To</i>(kitchen)
+</span><span class="ln">    <i class="k">if</i> x.order != <i class="s">""</i> || r.no[order][id] || d &gt; dist {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> d &lt; dist || id &lt; best { <i class="c">// the same distance: by name</i>
+</span><span class="ln">      best, dist = id, d
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> best == <i class="s">""</i> {
+</span><span class="ln">    <i class="f">delete</i>(r.no, order) <i class="c">// next time, ask everybody again</i>
+</span><span class="ln">    <i class="k">return</i> <i class="s">""</i>, ErrNobody
+</span><span class="ln">  }
+</span><span class="ln">  <i class="c">// Asked means reserved. No other order gets him now.</i>
+</span><span class="ln">  r.riders[best].order = order
+</span><span class="ln">  r.offers[order] = &amp;offer{rider: best, until: time.<i class="f">Now</i>().<i class="f">Add</i>(r.Think)}
+</span><span class="ln">  <i class="k">return</i> best, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// drop frees the rider and remembers that he did not</i>
+</span><span class="ln"><i class="c">// want this order.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">drop</i>(order <i class="y">string</i>, o *offer) {
+</span><span class="ln">  r.riders[o.rider].order = <i class="s">""</i>
+</span><span class="ln">  <i class="f">delete</i>(r.offers, order)
+</span><span class="ln">  <i class="k">if</i> r.no[order] == <i class="y">nil</i> {
+</span><span class="ln">    r.no[order] = <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{}
+</span><span class="ln">  }
+</span><span class="ln">  r.no[order][o.rider] = <i class="y">true</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Answer is yes or no from the rider.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Answer</i>(order, id <i class="y">string</i>, yes <i class="y">bool</i>) <i class="y">error</i> {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  o := r.offers[order]
+</span><span class="ln">  <i class="k">if</i> o == <i class="y">nil</i> || o.rider != id {
+</span><span class="ln">    <i class="k">return</i> ErrGone
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> o.taken {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i> <i class="c">// he pressed twice</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !time.<i class="f">Now</i>().<i class="f">Before</i>(o.until) {
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">    <i class="k">return</i> ErrGone
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !yes {
+</span><span class="ln">    r.<i class="f">drop</i>(order, o)
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  o.taken = <i class="y">true</i>
+</span><span class="ln">  <i class="f">delete</i>(r.no, order)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Done frees the rider after the delivery, or when the</i>
+</span><span class="ln"><i class="c">// order was cancelled.</i>
+</span><span class="ln"><i class="k">func</i> (r *Riders) <i class="f">Done</i>(order <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  r.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> r.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  o := r.offers[order]
+</span><span class="ln">  <i class="k">if</i> o == <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> ErrGone
+</span><span class="ln">  }
+</span><span class="ln">  r.riders[o.rider].order = <i class="s">""</i>
+</span><span class="ln">  <i class="f">delete</i>(r.offers, order)
+</span><span class="ln">  <i class="f">delete</i>(r.no, order)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></details><details><summary>match.go: one by one, or together</summary><div class="code"><div class="cb"><span>Go · match.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> food
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"math"</i>
+</span><span class="ln">  <i class="s">"math/bits"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// OneByOne gives each kitchen the nearest rider who is</i>
+</span><span class="ln"><i class="c">// still free, in the order in which the orders came.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">OneByOne</i>(kitchens, riders []Point) []<i class="y">int</i> {
+</span><span class="ln">  got, busy := <i class="y">make</i>([]<i class="y">int</i>, <i class="y">len</i>(kitchens)), <i class="y">make</i>([]<i class="y">bool</i>, <i class="y">len</i>(riders))
+</span><span class="ln">  <i class="k">for</i> i, k := <i class="k">range</i> kitchens {
+</span><span class="ln">    best := -<i class="n">1</i>
+</span><span class="ln">    <i class="k">for</i> j, r := <i class="k">range</i> riders {
+</span><span class="ln">      <i class="k">if</i> !busy[j] &amp;&amp; (best &lt; <i class="n">0</i> || r.<i class="f">To</i>(k) &lt; riders[best].<i class="f">To</i>(k)) {
+</span><span class="ln">        best = j
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    got[i], busy[best] = best, <i class="y">true</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> got
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Together finds the pairs with the shortest way in</i>
+</span><span class="ln"><i class="c">// total. It tries all sets of riders, so it is only for</i>
+</span><span class="ln"><i class="c">// small groups. There must be enough riders.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Together</i>(kitchens, riders []Point) []<i class="y">int</i> {
+</span><span class="ln">  size := <i class="n">1</i> &lt;&lt; <i class="y">len</i>(riders)
+</span><span class="ln">  cost, last := <i class="y">make</i>([]<i class="y">float64</i>, size), <i class="y">make</i>([]<i class="y">int</i>, size)
+</span><span class="ln">  <i class="k">for</i> set := <i class="n">1</i>; set &lt; size; set++ {
+</span><span class="ln">    k := bits.<i class="f">OnesCount</i>(<i class="f">uint</i>(set)) - <i class="n">1</i> <i class="c">// this kitchen is served last</i>
+</span><span class="ln">    cost[set] = math.<i class="f">Inf</i>(<i class="n">1</i>)
+</span><span class="ln">    <i class="k">if</i> k &gt;= <i class="y">len</i>(kitchens) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> j, r := <i class="k">range</i> riders {
+</span><span class="ln">      <i class="k">if</i> set&amp;(<i class="n">1</i>&lt;&lt;j) == <i class="n">0</i> {
+</span><span class="ln">        <i class="k">continue</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> c := cost[set^(<i class="n">1</i>&lt;&lt;j)] + r.<i class="f">To</i>(kitchens[k]); c &lt; cost[set] {
+</span><span class="ln">        cost[set], last[set] = c, j
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  best := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> set := <i class="k">range</i> cost {
+</span><span class="ln">    <i class="k">if</i> bits.<i class="f">OnesCount</i>(<i class="f">uint</i>(set)) == <i class="y">len</i>(kitchens) &amp;&amp; (best == <i class="n">0</i> || cost[set] &lt; cost[best]) {
+</span><span class="ln">      best = set
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  got := <i class="y">make</i>([]<i class="y">int</i>, <i class="y">len</i>(kitchens))
+</span><span class="ln">  <i class="k">for</i> k := <i class="y">len</i>(kitchens) - <i class="n">1</i>; k &gt;= <i class="n">0</i>; k-- { <i class="c">// walk back</i>
+</span><span class="ln">    got[k] = last[best]
+</span><span class="ln">    best ^= <i class="n">1</i> &lt;&lt; last[best]
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> got
+</span><span class="ln">}
+</span></pre></div></details><details><summary>food_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · food_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> food
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"math/rand/v2"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"testing/synctest"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">shop</i>() *Shop {
+</span><span class="ln">  <i class="k">return</i> <i class="f">NewShop</i>(<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"dosa"</i>: <i class="n">12000</i>, <i class="s">"chai"</i>: <i class="n">3000</i>}, <i class="n">4000</i>, <i class="n">5</i>*time.Minute)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPrice</i>(t *testing.T) {
+</span><span class="ln">  s := <i class="f">shop</i>()
+</span><span class="ln">  o, err := s.<i class="f">Place</i>(<i class="s">"1"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: <i class="n">2</i>, <i class="s">"chai"</i>: <i class="n">1</i>}, <i class="n">31000</i>)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> || o.<i class="f">Food</i>() != <i class="n">27000</i> || o.State != Placed {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o, err)
+</span><span class="ln">  }
+</span><span class="ln">  s.<i class="f">SetPrice</i>(<i class="s">"dosa"</i>, <i class="n">15000</i>)
+</span><span class="ln">  <i class="k">if</i> o, _ := s.<i class="f">Place</i>(<i class="s">"1"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: <i class="n">9</i>}, <i class="n">1</i>); o.<i class="f">Total</i>() != <i class="n">31000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the same ID is the same order, with the old price"</i>, o)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    want <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>
+</span><span class="ln">    seen <i class="y">int64</i>
+</span><span class="ln">    err  <i class="y">error</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: <i class="n">1</i>}, <i class="n">16000</i>, ErrPrice}, <i class="c">// the screen shows the old price</i>
+</span><span class="ln">    {<i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: <i class="n">1</i>}, <i class="n">19000</i>, <i class="y">nil</i>},
+</span><span class="ln">    {<i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"pizza"</i>: <i class="n">1</i>}, <i class="n">4000</i>, ErrDish},
+</span><span class="ln">    {<i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: -<i class="n">1</i>}, -<i class="n">11000</i>, ErrCount},
+</span><span class="ln">    {<i class="y">nil</i>, <i class="n">4000</i>, ErrCount},
+</span><span class="ln">  } {
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Place</i>(fmt.<i class="f">Sprint</i>(c), <i class="s">"ravi"</i>, c.want, c.seen); err != c.err {
+</span><span class="ln">      t.<i class="f">Error</i>(c, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  o.Lines[<i class="n">0</i>].Price = <i class="n">1</i> <i class="c">// a copy: the shop does not notice</i>
+</span><span class="ln">  <i class="k">if</i> o, _ := s.<i class="f">Do</i>(<i class="s">"1"</i>, Accept, Kitchen); o.<i class="f">Total</i>() != <i class="n">31000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Every state with every action by every role: only what is in the table may work.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestStates</i>(t *testing.T) {
+</span><span class="ln">  allowed := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> _, from := <i class="k">range</i> []State{Placed, Accepted, Ready, PickedUp, Delivered, Cancelled} {
+</span><span class="ln">    <i class="k">for</i> _, do := <i class="k">range</i> []Action{Accept, Cook, PickUp, Deliver, Cancel} {
+</span><span class="ln">      <i class="k">for</i> _, by := <i class="k">range</i> []Role{Customer, Kitchen, Rider, Clock} {
+</span><span class="ln">        o := &amp;Order{State: from}
+</span><span class="ln">        _, err := o.<i class="f">change</i>(do, by, time.<i class="f">Now</i>())
+</span><span class="ln">        <i class="k">if</i> err == <i class="y">nil</i> {
+</span><span class="ln">          allowed++
+</span><span class="ln">        }
+</span><span class="ln">        <i class="k">if</i> (err == <i class="y">nil</i>) != (<i class="y">len</i>(o.History) == <i class="n">1</i>) || err != <i class="y">nil</i> &amp;&amp; o.State != from {
+</span><span class="ln">          t.<i class="f">Error</i>(from, do, by, o)
+</span><span class="ln">        }
+</span><span class="ln">        <i class="k">if</i> err == <i class="y">nil</i> &amp;&amp; (from == Delivered || from == Cancelled) {
+</span><span class="ln">          t.<i class="f">Error</i>(<i class="s">"the end must be the end"</i>, from, do, by)
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> allowed != <i class="n">9</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(allowed)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLifeAndRefunds</i>(t *testing.T) {
+</span><span class="ln">  place := <i class="k">func</i>() *Shop {
+</span><span class="ln">    s := <i class="f">shop</i>()
+</span><span class="ln">    s.<i class="f">Place</i>(<i class="s">"1"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"dosa"</i>: <i class="n">1</i>}, <i class="n">16000</i>)
+</span><span class="ln">    <i class="k">return</i> s
+</span><span class="ln">  }
+</span><span class="ln">  s := <i class="f">place</i>()
+</span><span class="ln">  <i class="k">for</i> _, m := <i class="k">range</i> []move{{do: Accept, by: Kitchen}, {do: Cook, by: Kitchen}, {do: PickUp, by: Rider}, {do: Deliver, by: Rider}} {
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Do</i>(<i class="s">"1"</i>, m.do, m.by); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  o, err := s.<i class="f">Do</i>(<i class="s">"1"</i>, Cancel, Customer)
+</span><span class="ln">  <i class="k">if</i> err != ErrNotNow || <i class="y">len</i>(o.History) != <i class="n">5</i> || o.Refund != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o, err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> says []<i class="y">string</i>
+</span><span class="ln">  <i class="k">for</i> _, e := <i class="k">range</i> s.<i class="f">Since</i>(<i class="n">1</i>) {
+</span><span class="ln">    says = <i class="y">append</i>(says, <i class="y">string</i>(e.State))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> strings.<i class="f">Join</i>(says, <i class="s">", "</i>) != <i class="s">"accepted, ready, picked up, delivered"</i> || s.<i class="f">Since</i>(<i class="n">5</i>) != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(says)
+</span><span class="ln">  }
+</span><span class="ln">  s = <i class="f">place</i>()
+</span><span class="ln">  <i class="k">if</i> o, _ := s.<i class="f">Do</i>(<i class="s">"1"</i>, Cancel, Customer); o.Refund != <i class="n">16000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o.Refund)
+</span><span class="ln">  }
+</span><span class="ln">  s = <i class="f">place</i>()
+</span><span class="ln">  s.<i class="f">Do</i>(<i class="s">"1"</i>, Accept, Kitchen)
+</span><span class="ln">  <i class="k">if</i> o, _ := s.<i class="f">Do</i>(<i class="s">"1"</i>, Cancel, Customer); o.Refund != <i class="n">4000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o.Refund)
+</span><span class="ln">  }
+</span><span class="ln">  s = <i class="f">place</i>()
+</span><span class="ln">  s.<i class="f">Do</i>(<i class="s">"1"</i>, Accept, Kitchen)
+</span><span class="ln">  <i class="k">if</i> o, _ := s.<i class="f">Do</i>(<i class="s">"1"</i>, Cancel, Kitchen); o.Refund != <i class="n">16000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(o.Refund)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestNobodyAnswers</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    s := <i class="f">shop</i>()
+</span><span class="ln">    s.<i class="f">Place</i>(<i class="s">"a"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"chai"</i>: <i class="n">1</i>}, <i class="n">7000</i>)
+</span><span class="ln">    s.<i class="f">Place</i>(<i class="s">"b"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"chai"</i>: <i class="n">1</i>}, <i class="n">7000</i>)
+</span><span class="ln">    time.<i class="f">Sleep</i>(<i class="n">5</i>*time.Minute - <i class="n">1</i>)
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Do</i>(<i class="s">"a"</i>, Accept, Kitchen); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"one moment before the end"</i>, err)
+</span><span class="ln">    }
+</span><span class="ln">    time.<i class="f">Sleep</i>(<i class="n">1</i>)
+</span><span class="ln">    <i class="k">if</i> o, err := s.<i class="f">Do</i>(<i class="s">"b"</i>, Accept, Kitchen); err != ErrNotNow || o.State != Cancelled || o.Refund != <i class="n">7000</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"too late, even without Sweep"</i>, o, err)
+</span><span class="ln">    }
+</span><span class="ln">    n := <i class="y">len</i>(s.<i class="f">Since</i>(<i class="n">0</i>))
+</span><span class="ln">    s.<i class="f">Sweep</i>()
+</span><span class="ln">    s.<i class="f">Sweep</i>()
+</span><span class="ln">    <i class="k">if</i> <i class="y">len</i>(s.<i class="f">Since</i>(<i class="n">0</i>)) != n {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"cancelled twice"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// The customer cancels at the same moment as the kitchen accepts.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRace</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">200</i> {
+</span><span class="ln">    s := <i class="f">shop</i>()
+</span><span class="ln">    s.<i class="f">Place</i>(<i class="s">"1"</i>, <i class="s">"asha"</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{<i class="s">"chai"</i>: <i class="n">1</i>}, <i class="n">7000</i>)
+</span><span class="ln">    <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { s.<i class="f">Do</i>(<i class="s">"1"</i>, Accept, Kitchen) })
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { s.<i class="f">Do</i>(<i class="s">"1"</i>, Cancel, Customer) })
+</span><span class="ln">    wg.<i class="f">Wait</i>()
+</span><span class="ln">    o, _ := s.<i class="f">Do</i>(<i class="s">"1"</i>, <i class="s">"look"</i>, Customer)
+</span><span class="ln">    <i class="k">if</i> o.State != Cancelled || o.Refund != <i class="n">7000</i> &amp;&amp; o.Refund != <i class="n">4000</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(o)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestOffers</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    r := <i class="f">NewRiders</i>(<i class="n">30</i> * time.Second)
+</span><span class="ln">    r.<i class="f">Move</i>(<i class="s">"kabir"</i>, Point{<i class="n">1</i>, <i class="n">0</i>})
+</span><span class="ln">    r.<i class="f">Move</i>(<i class="s">"meera"</i>, Point{<i class="n">2</i>, <i class="n">0</i>})
+</span><span class="ln">    r.<i class="f">Move</i>(<i class="s">"ravi"</i>, Point{<i class="n">3</i>, <i class="n">0</i>})
+</span><span class="ln">    ask := <i class="k">func</i>(order, want <i class="y">string</i>) {
+</span><span class="ln">      t.<i class="f">Helper</i>()
+</span><span class="ln">      <i class="k">if</i> got, err := r.<i class="f">Offer</i>(order, Point{}); got != want {
+</span><span class="ln">        t.<i class="f">Fatalf</i>(<i class="s">"%s: %q, want %q (%v)"</i>, order, got, want, err)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"1"</i>, <i class="s">"kabir"</i>)
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"1"</i>, <i class="s">"kabir"</i>) <i class="c">// asking again changes nothing</i>
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"2"</i>, <i class="s">"meera"</i>) <i class="c">// kabir is reserved</i>
+</span><span class="ln">    <i class="k">if</i> r.<i class="f">Answer</i>(<i class="s">"1"</i>, <i class="s">"kabir"</i>, <i class="y">false</i>) != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"no is fine"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"1"</i>, <i class="s">"ravi"</i>) <i class="c">// kabir said no, meera is reserved</i>
+</span><span class="ln">    time.<i class="f">Sleep</i>(<i class="n">30</i> * time.Second)
+</span><span class="ln">    <i class="k">if</i> r.<i class="f">Answer</i>(<i class="s">"2"</i>, <i class="s">"meera"</i>, <i class="y">true</i>) != ErrGone {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"too late"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"2"</i>, <i class="s">"kabir"</i>)
+</span><span class="ln">    <i class="k">if</i> r.<i class="f">Answer</i>(<i class="s">"2"</i>, <i class="s">"kabir"</i>, <i class="y">true</i>) != <i class="y">nil</i> || r.<i class="f">Answer</i>(<i class="s">"2"</i>, <i class="s">"kabir"</i>, <i class="y">true</i>) != <i class="y">nil</i> || r.<i class="f">Answer</i>(<i class="s">"2"</i>, <i class="s">"ravi"</i>, <i class="y">true</i>) != ErrGone {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"yes, twice, and a stranger"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"1"</i>, <i class="s">"meera"</i>) <i class="c">// ravi was too slow</i>
+</span><span class="ln">    r.<i class="f">Answer</i>(<i class="s">"1"</i>, <i class="s">"meera"</i>, <i class="y">false</i>)
+</span><span class="ln">    <i class="k">if</i> _, err := r.<i class="f">Offer</i>(<i class="s">"1"</i>, Point{}); err != ErrNobody {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"1"</i>, <i class="s">"meera"</i>) <i class="c">// a new round, everybody is asked again</i>
+</span><span class="ln">    r.<i class="f">Done</i>(<i class="s">"2"</i>)
+</span><span class="ln">    <i class="f">ask</i>(<i class="s">"3"</i>, <i class="s">"kabir"</i>)
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestManyOffers</i>(t *testing.T) {
+</span><span class="ln">  r := <i class="f">NewRiders</i>(time.Hour)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">50</i> {
+</span><span class="ln">    r.<i class="f">Move</i>(fmt.<i class="f">Sprint</i>(i), Point{rand.<i class="f">Float64</i>(), rand.<i class="f">Float64</i>()})
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">var</i> mu sync.Mutex
+</span><span class="ln">  got, nobody := <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{}, <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">200</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      order := fmt.<i class="f">Sprint</i>(<i class="s">"o"</i>, i)
+</span><span class="ln">      id, err := r.<i class="f">Offer</i>(order, Point{})
+</span><span class="ln">      mu.<i class="f">Lock</i>()
+</span><span class="ln">      <i class="k">defer</i> mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">if</i> errors.<i class="f">Is</i>(err, ErrNobody) {
+</span><span class="ln">        nobody++
+</span><span class="ln">        <i class="k">return</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> old := got[id]; old != <i class="s">""</i> {
+</span><span class="ln">        t.<i class="f">Error</i>(id, <i class="s">"has"</i>, old, <i class="s">"and"</i>, order)
+</span><span class="ln">      }
+</span><span class="ln">      got[id] = order
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(got) != <i class="n">50</i> || nobody != <i class="n">150</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="y">len</i>(got), nobody)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">way</i>(ks, rs []Point, got []<i class="y">int</i>) (sum <i class="y">float64</i>) {
+</span><span class="ln">  <i class="k">for</i> i, j := <i class="k">range</i> got {
+</span><span class="ln">    sum += rs[j].<i class="f">To</i>(ks[i])
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> sum
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestMatch</i>(t *testing.T) {
+</span><span class="ln">  ks, rs := []Point{{<i class="n">4</i>, <i class="n">0</i>}, {<i class="n">0</i>, <i class="n">0</i>}}, []Point{{<i class="n">3</i>, <i class="n">0</i>}, {<i class="n">9</i>, <i class="n">0</i>}}
+</span><span class="ln">  <i class="k">if</i> a, b := <i class="f">OneByOne</i>(ks, rs), <i class="f">Together</i>(ks, rs); <i class="f">way</i>(ks, rs, a) != <i class="n">10</i> || <i class="f">way</i>(ks, rs, b) != <i class="n">8</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(a, b)
+</span><span class="ln">  }
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewPCG</i>(<i class="n">7</i>, <i class="n">7</i>))
+</span><span class="ln">  points := <i class="k">func</i>(n <i class="y">int</i>) (p []Point) {
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> n {
+</span><span class="ln">      p = <i class="y">append</i>(p, Point{r.<i class="f">Float64</i>() * <i class="n">5</i>, r.<i class="f">Float64</i>() * <i class="n">5</i>})
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> p
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> one, all <i class="y">float64</i>
+</span><span class="ln">  <i class="k">const</i> rounds, orders = <i class="n">2000</i>, <i class="n">6</i>
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> rounds {
+</span><span class="ln">    ks, rs := <i class="f">points</i>(orders), <i class="f">points</i>(<i class="n">8</i>)
+</span><span class="ln">    a, b := <i class="f">OneByOne</i>(ks, rs), <i class="f">Together</i>(ks, rs)
+</span><span class="ln">    <i class="k">if</i> s := slices.<i class="f">Clone</i>(b); <i class="y">len</i>(slices.<i class="f">Compact</i>(slices.<i class="f">Sorted</i>(slices.<i class="f">Values</i>(s)))) != orders {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"a rider twice"</i>, b)
+</span><span class="ln">    }
+</span><span class="ln">    x, y := <i class="f">way</i>(ks, rs, a), <i class="f">way</i>(ks, rs, b)
+</span><span class="ln">    <i class="k">if</i> y &gt; x+1e-<i class="n">9</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"worse than one by one"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    one, all = one+x, all+y
+</span><span class="ln">  }
+</span><span class="ln">  t.<i class="f">Logf</i>(<i class="s">"km to the kitchen: one by one %.2f, together %.2f"</i>, one/rounds/orders, all/rounds/orders)
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./food</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have an order whose price does not change and whose steps are all in one table. Cancelling gives back the right sum, and nobody waits for ever for an answer. A rider is asked and reserved, so he never gets two orders. Everyone else learns about it from a list of events. Next I would store it in three tables, and let a rider carry two orders on the same way.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-movie-booking.html">Movie ticket booking</a><a href="visual-patterns-1.html">Design patterns, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The comparison of the two ways to match uses random points and is only for orientation. The interview times are a suggestion. This page is not connected to Swiggy or Zomato.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=667ad15e"></script>
+<script src="assets/visual/food.js?v=5a78092c"></script>
+</body>
+</html>

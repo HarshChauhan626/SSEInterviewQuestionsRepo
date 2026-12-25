@@ -59,6 +59,9 @@ const LLD = [
   ['lld-logger.html', 'Logging library', 'Levels, handlers, a full queue, file size'],
   ['lld-pub-sub.html', 'Pub/sub broker', 'A small Kafka: offsets, groups, order, retries'],
   ['lld-notifications.html', 'Notification service', 'Priorities, quiet hours, retries, second provider'],
+  ['lld-elevator.html', 'Elevator system', 'Direction, stops, doors, several cars'],
+  ['lld-job-scheduler.html', 'Job scheduler', 'Like cron: a heap, missed runs, leases'],
+  ['lld-food-delivery.html', 'Food delivery orders', 'Like Swiggy: states, refunds, riders, events'],
 ];
 
 // The DSA sets in the order we suggest studying them.

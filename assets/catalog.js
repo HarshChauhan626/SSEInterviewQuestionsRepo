@@ -859,6 +859,33 @@ window.CATALOG = {
     "architecture"
    ],
    "n": 8
+  },
+  {
+   "href": "lld-elevator.html",
+   "name": "Elevator system",
+   "about": "Direction, stops, doors, several cars",
+   "topics": [
+    "architecture"
+   ],
+   "n": 7
+  },
+  {
+   "href": "lld-job-scheduler.html",
+   "name": "Job scheduler",
+   "about": "Like cron: a heap, missed runs, leases",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
+  },
+  {
+   "href": "lld-food-delivery.html",
+   "name": "Food delivery orders",
+   "about": "Like Swiggy: states, refunds, riders, events",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
   }
  ]
 };
