@@ -56,6 +56,9 @@ const LLD = [
   ['lld-movie-booking.html', 'Movie ticket booking', 'Like BookMyShow: holds, payment, locks, SQL'],
   ['lld-expense-splitting.html', 'Expense splitting', 'Like Splitwise: rules, rounding, few payments'],
   ['lld-key-value-store.html', 'Key-value store', 'Nested transactions, conflicts, a log'],
+  ['lld-logger.html', 'Logging library', 'Levels, handlers, a full queue, file size'],
+  ['lld-pub-sub.html', 'Pub/sub broker', 'A small Kafka: offsets, groups, order, retries'],
+  ['lld-notifications.html', 'Notification service', 'Priorities, quiet hours, retries, second provider'],
 ];
 
 // The DSA sets in the order we suggest studying them.

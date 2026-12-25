@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification service: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a notification service in an interview: user settings, quiet hours, priorities, retries, duplicates and a second provider, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Notification service</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">From request to job</a></li><li><a href="#service">The service around it</a></li><li><a href="#plan" data-t="1">Who gets what, when</a></li><li><a href="#quiet">Quiet hours</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#lanes" data-t="1">A queue per channel</a></li><li><a href="#urgent" data-t="1">Urgent ones first</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#retry" data-t="1">Trying again</a></li><li><a href="#twice" data-t="1">Never two times</a></li><li><a href="#store">Survive a restart</a></li><li><a href="#fallback" data-t="1">A second provider</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Notification service</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">From request to job</a></li><li><a href="#service">The service around it</a></li><li><a href="#plan" data-t="1">Who gets what, when</a></li><li><a href="#quiet">Quiet hours</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#lanes" data-t="1">A queue per channel</a></li><li><a href="#urgent" data-t="1">Urgent ones first</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#retry" data-t="1">Trying again</a></li><li><a href="#twice" data-t="1">Never two times</a></li><li><a href="#store">Survive a restart</a></li><li><a href="#fallback" data-t="1">A second provider</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a notification service</h1><p class="lead">“Please design a service that sends messages to users by email, SMS and push.” Sending is one line of code. Everything else is the task: who wants what, at which time, what is urgent, and what to do when a provider is down. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--ready)"></i><span><b>Waiting</b> or on its way</span></li><li><i style="background:var(--run)"></i><span><b>Working</b> right now</span></li><li><i style="background:var(--done)"></i><span><b>Sent</b>, or it works</span></li><li><i style="background:var(--block)"></i><span><b>Delayed</b> or slow</span></li><li><i style="background:var(--err)"></i><span><b>Urgent</b>, or an error</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>A service between your own systems and companies that deliver messages. You control neither the callers nor the providers. So the design is mostly about rules and about failure.</p>
+<h3>What they write down about you</h3><p>Can the rules be tested without sending anything? Does a slow SMS provider stop the emails? What happens after a timeout, when nobody knows whether the message was sent?</p>
+<h3>Where people fail</h3><p>They draw an interface with EmailSender, SmsSender and PushSender, and stop there. That is the easy tenth of the task.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Find out what may be late and what may not.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">The first question brings out the two examples that you need for the rest.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a notification service.</span></p><p class="me"><b>You</b><span>Which messages does it send? I ask because a login code and a marketing offer need very different treatment. One is useless after five minutes, the other must not disturb anyone at night.</span></p><p class="iv"><b>Interviewer</b><span>Both of them.</span></p><p class="me"><b>You</b><span>Then I need two levels of importance, and I will show how a code overtakes a hundred thousand offers.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Which channels?</th><td>Email, SMS, push. More later.</td><td>A sender interface with one method.</td></tr><tr><th scope="row">Are some messages urgent?</th><td>Login codes.</td><td><em>Decides the queue:</em> by importance, not by arrival.</td></tr><tr><th scope="row">Can users switch things off?</th><td>Yes, per kind and channel.</td><td>Settings, checked before a job is made.</td></tr><tr><th scope="row">Quiet hours at night?</th><td>Yes, but not for urgent ones.</td><td>Jobs with a time, and the time zone of the user.</td></tr><tr><th scope="row">Is it worse to send twice or not at all?</th><td>Depends. A code: not at all is worse.</td><td>What to do after a timeout.</td></tr><tr><th scope="row">Does the caller wait for the delivery?</th><td>No.</td><td>A queue. The caller gets an answer at once.</td></tr><tr><th scope="row">How many messages?</th><td>A few hundred per second, with peaks.</td><td>Workers per channel. One machine can do it at first.</td></tr></tbody></table></div><p class="tip"><b>Name two examples and keep them</b> for the whole interview: the login code and the offer. Each decision becomes easy to explain with them.</p></section><section class="topic plain" id="board"><h2>Two methods, four rules</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>For other teams the interface is tiny: they report an event and can ask what became of it. All the rest is inside. Let me write down the rules, because they are the real task.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now, what other teams call</i>
+</span><span class="ln"><i class="f">Notify</i>(request) <i class="y">error</i>    <i class="c">// returns at once</i>
+</span><span class="ln"><i class="f">Status</i>(jobID)            <i class="c">// queued, sent, failed</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// request: ID, user, kind, data</i>
+</span><span class="ln"><i class="c">// "tell asha: order shipped, number 42"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// the user decides which channels are on</i>
+</span><span class="ln"><i class="c">// a login code never waits behind an offer</i>
+</span><span class="ln"><i class="c">// the same request ID sends only once</i>
+</span><span class="ln"><i class="c">// short problems: try again</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// quiet hours, second provider, a database</i>
+</span></pre></div><p class="tip">Point at the comment: the caller says “order shipped” and not “send an SMS”. This one sentence shows that you think about who should know what.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 13. Decide first, send later.</p></header><section class="topic" id="model"><div class="hd"><h2>The caller says what happened, not what to send</h2><p class="lead">One request can become three jobs, or none.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What does the interface for other teams look like?</span></p><p class="me"><b>You</b><span>One method, Notify. The request has an ID, a user, a kind such as “order shipped”, and some data. It has no text and no channel. My service knows the texts and the wishes of the user, and makes one job for each message.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You tell a good secretary: “Please let Mrs Sharma know that her papers are ready.” You do not say whether to call or to write, and you do not wait next to the desk. The secretary knows how Mrs Sharma likes to be told.</p><h3>What really happens</h3><p>The caller reports an event: who, what kind, and a few values. The service turns it into jobs, one per message. The jobs go into queues, and workers give them to the providers.</p><h3>Why it matters</h3><p>If every team calls the SMS provider itself, each of them builds texts, settings and retries again. The interviewer wants to hear which knowledge belongs into the service, and which does not.</p></div><figure class="fig"><div class="dia" data-dia="model"></div><figcaption>The line between the two boxes is your public interface.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Request</dt><dd>What happened, and to whom.</dd></div><div><dt>Job</dt><dd>One message for one person on one channel.</dd></div><div><dt>Provider</dt><dd>A company that delivers SMS, email or push.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="model"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Request is what other services send: what happened,</i>
+</span><span class="ln"><i class="c">// and to whom. It does not say how to tell them.</i>
+</span><span class="ln"><i class="k">type</i> Request <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i> <i class="c">// chosen by the caller</i>
+</span><span class="ln">  User <i class="y">string</i>
+</span><span class="ln">  Kind <i class="y">string</i> <i class="c">// "login code", "order shipped"</i>
+</span><span class="ln">  Data <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Kind belongs to the team that owns the texts.</i>
+</span><span class="ln"><i class="k">type</i> Kind <i class="k">struct</i> {
+</span><span class="ln">  Urgent <i class="y">bool</i> <i class="c">// ignores quiet hours, overtakes others</i>
+</span><span class="ln">  Texts  <i class="k">map</i>[Channel]<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> User <i class="k">struct</i> {
+</span><span class="ln">  Address <i class="k">map</i>[Channel]<i class="y">string</i>
+</span><span class="ln">  Off     <i class="k">map</i>[<i class="y">string</i>][]Channel <i class="c">// kind -&gt; not wanted</i>
+</span><span class="ln">  Zone    *time.Location
+</span><span class="ln">  <i class="c">// Quiet hours, for example 22 to 8.</i>
+</span><span class="ln">  QuietFrom, QuietTo <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Job is one message on one channel.</i>
+</span><span class="ln"><i class="k">type</i> Job <i class="k">struct</i> {
+</span><span class="ln">  ID      <i class="y">string</i>
+</span><span class="ln">  Channel Channel
+</span><span class="ln">  To      <i class="y">string</i>
+</span><span class="ln">  Text    <i class="y">string</i>
+</span><span class="ln">  Urgent  <i class="y">bool</i>
+</span><span class="ln">  Due     time.Time <i class="c">// not before</i>
+</span><span class="ln">  Tries   <i class="y">int</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Kind instead of a text:</b> the texts can be changed and translated without asking twenty teams to release again.</li><li><b>Why is a job so flat?</b> It contains everything that is needed for sending. A worker does not have to look up anything.</li><li><b>Who checks the caller?</b> In a real company, not every team may send every kind. Mention it and leave it out.</li></ul></div></section><section class="topic plain" id="service"><h2>One small interface at the edge</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Sender is one provider. The job ID lets the provider</i>
+</span><span class="ln"><i class="c">// see that a second try is the same message.</i>
+</span><span class="ln"><i class="k">type</i> Sender <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Send</i>(context.Context, Job) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Status <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Config <i class="k">struct</i> {
+</span><span class="ln">  Kinds   <i class="k">map</i>[<i class="y">string</i>]Kind
+</span><span class="ln">  Users   <i class="k">func</i>(id <i class="y">string</i>) (User, <i class="y">bool</i>)
+</span><span class="ln">  Senders <i class="k">map</i>[Channel]Sender
+</span><span class="ln">  Workers <i class="y">int</i>           <i class="c">// per channel</i>
+</span><span class="ln">  Tries   <i class="y">int</i>           <i class="c">// per job</i>
+</span><span class="ln">  Timeout time.Duration <i class="c">// per try</i>
+</span><span class="ln">  Wait    time.Duration <i class="c">// before the second try</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Service <i class="k">struct</i> {
+</span><span class="ln">  Config
+</span><span class="ln">  queues <i class="k">map</i>[Channel]*queue <i class="c">// one per channel</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  seen   <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>   <i class="c">// request IDs</i>
+</span><span class="ln">  status <i class="k">map</i>[<i class="y">string</i>]Status <i class="c">// by job ID</i>
+</span><span class="ln">}
+</span></pre></div><p class="note">An email sender, an SMS sender and a push sender each have this one method. Their code is mostly the client library of a provider. Do not write it in the interview.</p></section><section class="topic" id="plan"><div class="hd"><h2>Put all the rules into one function without side effects</h2><p class="lead">It gets the time as an argument and sends nothing.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Where do you check the settings of the user?</span></p><p class="me"><b>You</b><span>In one function, plan. It gets the request, the texts, the user and the time, and returns jobs. There it checks for each channel: is there a text, is there an address, has the user switched it off, is it night at his place. Since it sends nothing, I can test every rule with a table.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A travel agent plans your whole trip on paper first. Only when the plan is right does he start to book. A mistake on paper costs nothing.</p><h3>What really happens</h3><p><code>plan</code> gets everything it needs as arguments: the request, the texts, the user and the time. It returns a list of jobs. It sends nothing, and it does not look at the clock itself.</p><h3>Why it matters</h3><p>All the rules that change often are here: channels, settings, quiet hours, texts. If this function is pure, each rule is one line in a table of tests, and nobody needs a fake provider.</p></div><figure class="fig"><div class="dia" data-dia="plan"></div><figcaption>The same moment, but two different answers.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Pure function</dt><dd>The result depends only on the arguments.</dd></div><div><dt>Quiet hours</dt><dd>The time when a user does not want to be disturbed.</dd></div><div><dt>Template</dt><dd>A text with places for values.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="plan"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// plan turns a request into jobs. It reads no clock and</i>
+</span><span class="ln"><i class="c">// no database, so every rule is easy to test.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">plan</i>(r Request, k Kind, u User, now time.Time) ([]Job, <i class="y">error</i>) {
+</span><span class="ln">  due := now
+</span><span class="ln">  <i class="k">if</i> !k.Urgent {
+</span><span class="ln">    due = u.<i class="f">awake</i>(now)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> jobs []Job
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []Channel{Push, SMS, Email} {
+</span><span class="ln">    text, to := k.Texts[c], u.Address[c]
+</span><span class="ln">    <i class="k">if</i> text == <i class="s">""</i> || to == <i class="s">""</i> || slices.<i class="f">Contains</i>(u.Off[r.Kind], c) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    text, err := <i class="f">fill</i>(text, r.Data)
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, err <i class="c">// no half-filled messages</i>
+</span><span class="ln">    }
+</span><span class="ln">    jobs = <i class="y">append</i>(jobs, Job{
+</span><span class="ln">      ID: r.ID + <i class="s">"/"</i> + <i class="y">string</i>(c), Channel: c,
+</span><span class="ln">      To: to, Text: text, Urgent: k.Urgent, Due: due,
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> jobs, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Checked when it is planned, sent at 8 in the morning.</b> If the user switches it off at night, the job is still there. For strict rules, check the settings again just before sending.</li><li><b>No address, no text:</b> skip the channel. A missing value in the text: an error, because “Hello ,” is worse than nothing.</li><li><b>If all channels are off,</b> the result is an empty list. That is not an error.</li></ul></div></section><section class="topic plain" id="quiet"><h2>From 10 in the evening to 8 in the morning, in the zone of the user</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// awake returns now, or the end of the quiet hours. The</i>
+</span><span class="ln"><i class="c">// hours are those of the user, not of the server.</i>
+</span><span class="ln"><i class="k">func</i> (u User) <i class="f">awake</i>(now time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> u.QuietFrom == u.QuietTo {
+</span><span class="ln">    <i class="k">return</i> now
+</span><span class="ln">  }
+</span><span class="ln">  t := now.<i class="f">In</i>(u.Zone)
+</span><span class="ln">  h := t.<i class="f">Hour</i>()
+</span><span class="ln">  quiet := h &gt;= u.QuietFrom &amp;&amp; h &lt; u.QuietTo
+</span><span class="ln">  <i class="k">if</i> u.QuietFrom &gt; u.QuietTo { <i class="c">// over midnight</i>
+</span><span class="ln">    quiet = h &gt;= u.QuietFrom || h &lt; u.QuietTo
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !quiet {
+</span><span class="ln">    <i class="k">return</i> now
+</span><span class="ln">  }
+</span><span class="ln">  day := t.<i class="f">Day</i>()
+</span><span class="ln">  <i class="k">if</i> h &gt;= u.QuietTo {
+</span><span class="ln">    day++ <i class="c">// ends tomorrow</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.<i class="f">Date</i>(t.<i class="f">Year</i>(), t.<i class="f">Month</i>(), day, u.QuietTo, <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, u.Zone)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// fill replaces ${name}. A missing value is an error:</i>
+</span><span class="ln"><i class="c">// better no message than "Hello ,".</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">fill</i>(text <i class="y">string</i>, data <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>) (<i class="y">string</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">var</i> err <i class="y">error</i>
+</span><span class="ln">  out := os.<i class="f">Expand</i>(text, <i class="k">func</i>(name <i class="y">string</i>) <i class="y">string</i> {
+</span><span class="ln">    v, ok := data[name]
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      err = fmt.<i class="f">Errorf</i>(<i class="s">"notify: no value for %q"</i>, name)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> v
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">return</i> out, err
+</span><span class="ln">}
+</span></pre></div><p><b>The trap:</b> 22 to 8 goes over midnight. So “hour is at least 22 <i>and</i> less than 8” is never true. It has to be “or”. And the 31st plus one day is the 1st of the next month: <code>time.Date</code> takes care of that.</p></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 13 to 28. The queues and the workers.</p></header><section class="topic" id="lanes"><div class="hd"><h2>A slow provider must only hurt its own channel</h2><p class="lead">Own queue, own workers.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The SMS provider needs 30 seconds for each call. What happens to the emails?</span></p><p class="me"><b>You</b><span>Nothing. Each channel has its own queue and its own workers. With shared workers, all of them would soon be waiting for SMS, and no email would go out.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>At the railway station there is one counter for tickets and one for parcels. If someone sends forty parcels, the people who need a ticket do not have to stand behind him.</p><h3>What really happens</h3><p>Each channel has a queue and workers of its own. If the SMS provider becomes slow, the SMS workers wait and the SMS queue grows. The email workers never see any of it.</p><h3>Why it matters</h3><p>Providers fail one at a time. If one failure stops everything, your own service is less reliable than the worst provider. This is one of the best sentences you can say in this interview.</p></div><figure class="fig"><div class="dia" data-dia="lanes"></div><figcaption>More walls are possible. Each one costs workers that may stand idle.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Bulkhead</dt><dd>A wall that keeps a problem in one place.</dd></div><div><dt>Worker pool</dt><dd>A fixed number of goroutines that take jobs.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lanes"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> <i class="f">New</i>(c Config) *Service {
+</span><span class="ln">  s := &amp;Service{
+</span><span class="ln">    Config: c,
+</span><span class="ln">    queues: <i class="k">map</i>[Channel]*queue{},
+</span><span class="ln">    seen:   <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{},
+</span><span class="ln">    status: <i class="k">map</i>[<i class="y">string</i>]Status{},
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> channel := <i class="k">range</i> c.Senders {
+</span><span class="ln">    s.queues[channel] = <i class="f">newQueue</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run sends until ctx ends. Each channel has workers of</i>
+</span><span class="ln"><i class="c">// its own, so slow SMS cannot hold up the emails.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> channel, q := <i class="k">range</i> s.queues {
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> s.Workers {
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">        <i class="k">for</i> {
+</span><span class="ln">          j, err := q.<i class="f">pop</i>(ctx)
+</span><span class="ln">          <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">            <i class="k">return</i>
+</span><span class="ln">          }
+</span><span class="ln">          s.<i class="f">deliver</i>(ctx, q, s.Senders[channel], j)
+</span><span class="ln">        }
+</span><span class="ln">      })
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>And a time limit for each call.</b> Without it, a worker can hang for ever, and walls do not help against that.</li><li><b>How many workers?</b> Messages per second times seconds per call. 100 per second at 0.2 seconds each need 20.</li><li><b>The queue of the slow channel grows.</b> Watch the age of its oldest job, and drop offers that are a day old.</li></ul></div></section><section class="topic" id="urgent"><div class="hd"><h2>Two heaps: when may it go, and who goes first</h2><p class="lead">Quiet hours, retries and importance in one structure.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>A hundred thousand offers are in the queue. Someone needs a login code.</span></p><p class="me"><b>You</b><span>The queue is not first in, first out. Jobs that are due lie in a heap: urgent ones on top, then the oldest. Jobs for later wait in a second heap, ordered by time. A worker first moves what has become due, then takes the most important one.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a hospital, the doctor does not go strictly by time of arrival. Someone with chest pain is seen first. Among people with a cough, it goes in order.</p><h3>What really happens</h3><p>Jobs first wait in a heap that is ordered by time. When they are due, they move to a second heap: urgent ones first, then the oldest. A worker always takes the top of the second heap.</p><h3>Why it matters</h3><p>Login codes and offers in one queue: this is the example every interviewer has in mind. And “send it at 8 in the morning” and “try again in 4 seconds” come for free with the first heap.</p></div><figure class="fig"><div class="dia" data-dia="urgent"></div><figcaption>A job is in exactly one of the two boxes.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Priority queue</dt><dd>The most important one leaves first.</dd></div><div><dt>Due</dt><dd>The time from which a job may be sent.</dd></div><div><dt>Starvation</dt><dd>Someone never gets a turn.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="urgent"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// queue has two parts: jobs that must wait for their</i>
+</span><span class="ln"><i class="c">// time, and jobs that can be sent now.</i>
+</span><span class="ln"><i class="k">type</i> queue <i class="k">struct</i> {
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  waiting jobs          <i class="c">// the next one to become due on top</i>
+</span><span class="ln">  ready   jobs          <i class="c">// urgent first, then the oldest</i>
+</span><span class="ln">  news    <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// closed when a job arrives</i>
+</span><span class="ln">  count   <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">byDue</i>(a, b entry) <i class="y">bool</i> { <i class="k">return</i> a.Due.<i class="f">Before</i>(b.Due) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">byUrgency</i>(a, b entry) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">if</i> a.Urgent != b.Urgent {
+</span><span class="ln">    <i class="k">return</i> a.Urgent
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> a.number &lt; b.number
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pop waits until a job may be sent.</i>
+</span><span class="ln"><i class="k">func</i> (q *queue) <i class="f">pop</i>(ctx context.Context) (Job, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    q.mu.<i class="f">Lock</i>()
+</span><span class="ln">    now := time.<i class="f">Now</i>()
+</span><span class="ln">    <i class="k">for</i> q.waiting.<i class="f">Len</i>() &gt; <i class="n">0</i> &amp;&amp; !q.waiting.list[<i class="n">0</i>].Due.<i class="f">After</i>(now) {
+</span><span class="ln">      heap.<i class="f">Push</i>(&amp;q.ready, heap.<i class="f">Pop</i>(&amp;q.waiting))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> q.ready.<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      j := heap.<i class="f">Pop</i>(&amp;q.ready).(entry).Job
+</span><span class="ln">      q.mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">return</i> j, <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">    sleep := time.Hour
+</span><span class="ln">    <i class="k">if</i> q.waiting.<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      sleep = q.waiting.list[<i class="n">0</i>].Due.<i class="f">Sub</i>(now)
+</span><span class="ln">    }
+</span><span class="ln">    news := q.news
+</span><span class="ln">    q.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-news: <i class="c">// maybe something that is due earlier</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(sleep):
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> Job{}, ctx.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Can offers starve?</b> Yes, if urgent jobs never stop coming. Here they are rare. Otherwise keep one worker only for normal jobs.</li><li><b>Still a small wait:</b> if all workers are busy with offers, the code waits for one of them. Keep one worker free for urgent jobs, or give them a queue of their own.</li><li><b>How does a sleeping worker notice an earlier job?</b> It waits for three things at once: a new job, its alarm, and the end. New jobs close a channel, as in the <a href="lld-pub-sub.html#wait">pub/sub page</a>.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>One worker, one second per message</h2><p class="lead">Use fake senders that remember what they got.</p><div class="scroll"><table class=""><thead><tr><th>Second</th><th>What happens</th><th>Sent</th></tr></thead><tbody><tr><th scope="row">0</th><td>three offers and one code arrive</td><td></td></tr><tr><th scope="row">1</th><td>the code was first</td><td>code</td></tr><tr><th scope="row">2 to 4</th><td>the offers, in order</td><td>offer 1, 2, 3</td></tr><tr><th scope="row">5</th><td>a message fails: <em>busy</em></td><td></td></tr><tr><th scope="row">about 6</th><td>the second try works</td><td>sent</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>The plan</b><span>A table: kind, settings, time of day. Also 21:59, 22:00, 08:00 and the last day of a month.</span></li><li><b>Urgent first</b><span>The code arrives last and is sent first.</span></li><li><b>Only once</b><span>The same request from 20 goroutines at once gives one message.</span></li><li><b>Trouble in one channel</b><span>SMS needs 4 seconds each. All 100 emails still go out.</span></li><li><b>Which errors</b><span>Busy: four tries. No such number: one try.</span></li><li><b>Second provider</b><span>The first one hangs. Only the first of ten messages waits for it.</span></li></ol><p class="note">The tests use <code>testing/synctest</code>. An hour on its clock takes no real time, so waiting for the morning is no problem.</p></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. Everything that can go wrong outside.</p></header><section class="topic" id="retry"><div class="hd"><h2>The job waits for the next try, not the worker</h2><p class="lead">A new time, and back into the queue.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The provider answers: too many requests.</span></p><p class="me"><b>You</b><span>Then the job gets a new time and goes back into the queue. The worker is free at once. The pause doubles with each try and has a random part, so that they do not all come back together. If the error is permanent, for example a number that does not exist, I stop at once.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You call a friend, and the line is busy. You do not stand by the phone for an hour. You go on with your work and call again later. If a voice says that the number does not exist, you do not call again.</p><h3>What really happens</h3><p>After a failure, the job gets a new time and goes back into the queue. The pause doubles with each try and has a random part. After four tries, or if the error can never go away, the job has failed.</p><h3>Why it matters</h3><p>Many people write <code>time.Sleep</code> in the worker. It works in the test. On the day when the provider has problems, all workers are asleep, and that is exactly when you need them.</p></div><figure class="fig"><div class="dia" data-dia="retry"></div><figcaption>The sender translates the answer of the provider into one of these two.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Backoff</dt><dd>Longer and longer pauses.</dd></div><div><dt>Jitter</dt><dd>A random part in the pause.</dd></div><div><dt>Permanent error</dt><dd>One that time will not heal.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="retry"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// deliver tries once. For another try, the job goes back</i>
+</span><span class="ln"><i class="c">// into the queue, and the worker is free for others.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">deliver</i>(ctx context.Context, q *queue, to Sender, j Job) {
+</span><span class="ln">  once, cancel := context.<i class="f">WithTimeout</i>(ctx, s.Timeout)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">cancel</i>()
+</span><span class="ln">  err := to.<i class="f">Send</i>(once, j)
+</span><span class="ln">  j.Tries++
+</span><span class="ln">  <i class="k">switch</i> {
+</span><span class="ln">  <i class="k">case</i> err == <i class="y">nil</i>:
+</span><span class="ln">    s.<i class="f">set</i>(j.ID, Sent)
+</span><span class="ln">  <i class="k">case</i> errors.<i class="f">Is</i>(err, ErrNever) || j.Tries &gt;= s.Tries:
+</span><span class="ln">    s.<i class="f">set</i>(j.ID, Failed)
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">    j.Due = time.<i class="f">Now</i>().<i class="f">Add</i>(<i class="f">pause</i>(s.Wait, j.Tries))
+</span><span class="ln">    q.<i class="f">push</i>(j)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pause doubles with each try. The random part keeps</i>
+</span><span class="ln"><i class="c">// thousands of jobs from coming back at the same moment.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">pause</i>(wait time.Duration, tries <i class="y">int</i>) time.Duration {
+</span><span class="ln">  full := wait &lt;&lt; (tries - <i class="n">1</i>)
+</span><span class="ln">  <i class="k">return</i> full/<i class="n">2</i> + rand.<i class="f">N</i>(full/<i class="n">2</i>+<i class="n">1</i>)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Some providers tell you how long to wait,</b> in a header called <code>Retry-After</code>. Then use that number instead of your own.</li><li><b>A code that is ten minutes old</b> should not be sent any more. Give a job a last moment, and drop it after that.</li><li><b>Failed for ever?</b> Keep it with the reason. And if a number does not exist, mark it on the user, so that nobody tries it again.</li></ul></div></section><section class="topic" id="twice"><div class="hd"><h2>Two gaps, two IDs</h2><p class="lead">The caller may repeat itself, and so may we.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you prevent the same message from arriving twice?</span></p><p class="me"><b>You</b><span>It can happen in two places. The caller may repeat a request: I keep the request IDs and ignore a known one. And I may repeat a job after a timeout, although it was delivered: I send the job ID along, and the provider recognises it. If a provider cannot do that, there is a small rest that I cannot close.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You pay in a shop, and the machine loses its connection. Did it work? The cashier looks at the receipt number. If this number was paid, you do not pay again.</p><h3>What really happens</h3><p>The caller gives each request an ID. We keep it and ignore the second one. Each job has an ID made of the request and the channel. We send it to the provider, so that it can recognise a second try.</p><h3>Why it matters</h3><p>Two identical messages look like spam, and two different codes confuse people. Say that there are two gaps, and you are ahead of most candidates.</p></div><figure class="fig"><div class="dia" data-dia="twice"></div><figcaption>Neither ID is random at the moment of sending. That is the point.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Idempotency key</dt><dd>The ID by which a repeated call is recognised.</dd></div><div><dt>Timeout</dt><dd>We stopped waiting. It does not say what happened.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="twice"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Notify plans the messages and returns at once. The</i>
+</span><span class="ln"><i class="c">// same request ID twice sends nothing the second time.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">Notify</i>(r Request) <i class="y">error</i> {
+</span><span class="ln">  kind, ok := s.Kinds[r.Kind]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> ErrKind
+</span><span class="ln">  }
+</span><span class="ln">  user, ok := s.<i class="f">Users</i>(r.User)
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> ErrUser
+</span><span class="ln">  }
+</span><span class="ln">  jobs, err := <i class="f">plan</i>(r, kind, user, time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> s.seen[r.ID] {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.seen[r.ID] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">for</i> _, j := <i class="k">range</i> jobs {
+</span><span class="ln">    <i class="k">if</i> q, ok := s.queues[j.Channel]; ok {
+</span><span class="ln">      s.status[j.ID] = Queued
+</span><span class="ln">      q.<i class="f">push</i>(j)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Check and store under one lock.</b> Otherwise two equal requests at the same moment both see “not known”.</li><li><b>For how long?</b> Keep the IDs for a day or two. No caller repeats after a week.</li><li><b>Two different events, same text:</b> that is not a duplicate for the machine, but it is for the user. Collect them: “3 orders have been shipped”.</li></ul></div></section><section class="topic plain" id="store"><h2>The queue as a table</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Your queue is in memory. The process is restarted.</span></p><p class="me"><b>You</b><span>Then all waiting messages are lost. So the jobs go into a table, in the same transaction as the request ID. Workers take jobs with a query that skips rows which another worker is taking. If a worker dies, its jobs become due again after a minute.</span></p></div><div class="code"><div class="cb"><span>SQL</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- Take up to 10 jobs that are due. Many workers run</i>
+</span><span class="ln"><i class="c">-- this at once: SKIP LOCKED jumps over rows that</i>
+</span><span class="ln"><i class="c">-- another worker is taking right now.</i>
+</span><span class="ln"><i class="k">WITH</i> mine <i class="k">AS</i> MATERIALIZED (
+</span><span class="ln">    <i class="k">SELECT</i> id
+</span><span class="ln">    <i class="k">FROM</i>   jobs
+</span><span class="ln">    <i class="k">WHERE</i>  status = <i class="s">'queued'</i> <i class="k">AND</i> due &lt;= <i class="f">now</i>()
+</span><span class="ln">    <i class="k">ORDER</i>  <i class="k">BY</i> urgent DESC, due
+</span><span class="ln">    <i class="k">LIMIT</i>  <i class="n">10</i>
+</span><span class="ln">    <i class="k">FOR</i>    <i class="k">UPDATE</i> SKIP LOCKED
+</span><span class="ln">)
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    tries = tries + <i class="n">1</i>,
+</span><span class="ln">       <i class="c">-- If this worker dies, the job is due again.</i>
+</span><span class="ln">       due   = <i class="f">now</i>() + interval <i class="s">'1 minute'</i>
+</span><span class="ln"><i class="k">FROM</i>   mine
+</span><span class="ln"><i class="k">WHERE</i>  jobs.id = mine.id
+</span><span class="ln">RETURNING jobs.id, channel, address, text, tries;
+</span></pre></div><p>Tested on PostgreSQL 16: eight clients took 2,000 jobs in groups of ten at the same time. Each job was taken exactly once, and jobs for later were not touched.</p><p class="note">A worker that dies after sending and before writing “sent” leads to a second message. So here too, the job ID at the provider is what saves you.</p></section><section class="topic" id="fallback"><div class="hd"><h2>Use the second one, and let the first one rest</h2><p class="lead">A sender made of senders. The service does not notice.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The SMS provider is down for an hour. Nobody can log in.</span></p><p class="me"><b>You</b><span>I need a second provider. I write a sender that contains both and tries them in order, with a time limit for each. If the first one fails, it gets a rest of a minute. Otherwise every message would first wait for it. After the rest, one message tries it again.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Your usual auto driver does not pick up the phone. You call another one. And for the next few minutes, you call the second one directly instead of trying the first again each time.</p><h3>What really happens</h3><p>The fallback is a sender that contains other senders. It tries them in order, with a time limit for each. One that has failed is skipped for a minute. Then one message tries it again.</p><h3>Why it matters</h3><p>The service does not notice any of this, because the fallback has the same interface as a single provider. That is what a small interface is good for, so point at it.</p></div><figure class="fig"><div class="dia" data-dia="fallback"></div><figcaption>Three states, and time brings you from the second to the third.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Failover</dt><dd>Going to a second one when the first fails.</dd></div><div><dt>Circuit breaker</dt><dd>Something that stops asking a broken service for a while.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="fallback"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Fallback is a Sender made of several others. It uses</i>
+</span><span class="ln"><i class="c">// the first one that works. A provider that failed gets</i>
+</span><span class="ln"><i class="c">// a rest, so that not every message has to wait for it.</i>
+</span><span class="ln"><i class="k">type</i> Fallback <i class="k">struct</i> {
+</span><span class="ln">  Senders []Sender
+</span><span class="ln">  Each    time.Duration <i class="c">// time limit per provider</i>
+</span><span class="ln">  Rest    time.Duration
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  until <i class="k">map</i>[<i class="y">int</i>]time.Time <i class="c">// provider -&gt; resting until</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fallback) <i class="f">Send</i>(ctx context.Context, j Job) <i class="y">error</i> {
+</span><span class="ln">  err := errors.<i class="f">New</i>(<i class="s">"notify: all providers are resting"</i>)
+</span><span class="ln">  <i class="k">for</i> i, s := <i class="k">range</i> f.Senders {
+</span><span class="ln">    <i class="k">if</i> f.<i class="f">resting</i>(i) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    each, cancel := context.<i class="f">WithTimeout</i>(ctx, f.Each)
+</span><span class="ln">    err = s.<i class="f">Send</i>(each, j)
+</span><span class="ln">    <i class="f">cancel</i>()
+</span><span class="ln">    <i class="k">if</i> err == <i class="y">nil</i> || errors.<i class="f">Is</i>(err, ErrNever) {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// a wrong number is wrong everywhere</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> ctx.<i class="f">Err</i>() != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// our own time is over, not his fault</i>
+</span><span class="ln">    }
+</span><span class="ln">    f.<i class="f">rest</i>(i)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>One failure is a weak reason for a rest.</b> In real systems, wait for several in a row or for a share of failed calls. The interface stays the same.</li><li><b>After a timeout at A, B sends too.</b> Perhaps both arrive. For a code that is fine, for an offer it is not. So use this sender for urgent kinds only, or accept it.</li><li><b>Test the second one all the time.</b> Send one percent through it. A spare wheel that nobody has checked is flat on the day you need it.</li></ul></div></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Interface</th><td>What happened, and to whom</td><td>Texts and channels can change without the callers.</td></tr><tr><th scope="row">Rules</th><td>One pure function, plan</td><td>Every rule is a line in a table of tests.</td></tr><tr><th scope="row">Night</th><td>A due time in the zone of the user</td><td>Nothing is thrown away, and nobody is woken up.</td></tr><tr><th scope="row">Walls</th><td>A queue and workers per channel</td><td>A slow provider only hurts itself.</td></tr><tr><th scope="row">Order</th><td>Urgent first, then the oldest</td><td>A late code is worthless.</td></tr><tr><th scope="row">Retry</th><td>The job goes back with a new time</td><td>The worker is free in the meantime.</td></tr><tr><th scope="row">Twice</th><td>A request ID and a job ID</td><td>There are two gaps.</td></tr><tr><th scope="row">Provider down</th><td>A second one, and a rest for the first</td><td>No waiting for something that is broken.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Add WhatsApp.</summary><p>A new sender with one method, a new channel, and texts for the kinds that should use it. The queue and the workers come by themselves, because they are made for each sender in the configuration. Nothing changes for the callers. <a href="#model">See it again</a></p></details><details><summary>Try push first, and an SMS only if it was not read after a minute.</summary><p>Then the channels are not independent any more. Make a job for push now and a job for SMS that is due in one minute. Just before the SMS goes out, check whether the push was opened. If it was, drop the SMS. <a href="#plan">See it again</a></p></details><details><summary>A user gets 40 messages a day and is angry.</summary><p>A limit per user and day for normal kinds, for example five. Count when planning. What is over the limit goes into a summary in the evening. Urgent ones do not count. <a href="#plan">See it again</a></p></details><details><summary>The provider allows only 100 messages per second.</summary><p>A rate limiter in front of the sender, shared by all workers of the channel. A token bucket fits. A worker waits for a token before it calls. This is better than running into the limit and trying again. <a href="#lanes">See it again</a></p></details><details><summary>Send an offer to ten million users.</summary><p>Not as ten million calls of Notify. Make one campaign. A job goes through the users in groups of a thousand and makes the messages. It remembers how far it is, so that it can go on after a restart. And it works slowly enough for the provider. <a href="#lanes">See it again</a></p></details><details><summary>How do you know that a message has really arrived?</summary><p>“Sent” only means that the provider has accepted it. Most providers call you back later: delivered, failed, opened. Store that under the job ID. These calls can come twice and in the wrong order, so never go back from delivered to sent. <a href="#twice">See it again</a></p></details><details><summary>Texts in several languages.</summary><p>The text belongs to kind, channel and language. The user has a language, with English as the second choice. If a text is missing in one language, take the second choice and report it. <a href="#model">See it again</a></p></details><details><summary>Someone writes a wrong template and a million mails say “Hello ${name}”.</summary><p>Check a template when it is saved, with example data for its kind. Send it to a small group first. And <code>fill</code> returns an error for a missing value, so such a mail would never leave. <a href="#plan">See it again</a></p></details><details><summary>How would you use Kafka here?</summary><p>As the queue between Notify and the workers, one topic per channel and a separate one for urgent messages. Kafka has no due time and no order by importance. So quiet hours and retries stay in a table or a heap. <a href="#urgent">See it again</a></p></details><details><summary>The user deletes his account at 11 at night. Messages wait for the morning.</summary><p>Delete his waiting jobs together with the account, or check just before sending whether the user still exists. The second way is safer, because it also covers settings that were changed. <a href="#plan">See it again</a></p></details><details><summary>What do you log?</summary><p>Job ID, kind, channel, provider, result and time. Not the text of a login code, and not the full number. Logs live long and are read by many. <a href="#twice">See it again</a></p></details><details><summary>Which numbers would you watch?</summary><p>The age of the oldest due job in each queue. The share of failed messages per provider. The time from Notify to sent for urgent kinds. The last one is the promise that you make to users. <a href="#lanes">See it again</a></p></details><details><summary>A push token is no longer valid.</summary><p>That is a permanent error. The sender returns <code>ErrNever</code>, and the token is removed from the user. If push was his only channel, use email the next time. <a href="#retry">See it again</a></p></details><details><summary>Is the observer pattern in here?</summary><p>Yes, on a large scale: something happens, and interested parties are told. The strategy pattern is the sender. The fallback is a composite of senders. Name them only if you are asked. The reasons are more important than the names. <a href="#fallback">See it again</a></p></details><details><summary>How do you stop the service without losing anything?</summary><p>Take no new requests, cancel the context, and let the calls that are running finish within their time limit. What is still in the queue is in the table, so the next start goes on with it. <a href="#twice">See it again</a></p></details><details><summary>What if the notification service itself is down?</summary><p>Callers should not fail because of it. An order must be possible without a mail. So they put their event into a queue or an outbox table, and we read from there when we are back. Only the login code has no time for this, so it needs an alarm. <a href="#model">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Three sender classes, and that is the design</b><span>Show the rules, the queue and the failures.</span></li><li><b><code>sendSms(number, text)</code> as the public interface</b><span>An event. The service decides the rest.</span></li><li><b>One queue and one pool for everything</b><span>Walls between the channels.</span></li><li><b><code>time.Sleep</code> in the worker</b><span>Give the job a time and put it back.</span></li><li><b>Trying again after every error</b><span>Ask whether time can help.</span></li><li><b>“A timeout means it was not sent”</b><span>It means that you do not know. That is why there is an ID.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for the types, plan, and deliver with the retry. Describe the heaps.</p><div class="full"><details open><summary>plan.go: who gets what, and when</summary><div class="code"><div class="cb"><span>Go · plan.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package notify sends messages to people by email, SMS and push.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// plan.go decides who gets what, without sending anything. queue.go keeps the</i>
+</span><span class="ln"><i class="c">// jobs that wait. service.go sends them and tries again. fallback.go uses a</i>
+</span><span class="ln"><i class="c">// second provider when the first one is down.</i>
+</span><span class="ln"><i class="k">package</i> notify
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Channel <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Email Channel = <i class="s">"email"</i>
+</span><span class="ln">  SMS   Channel = <i class="s">"sms"</i>
+</span><span class="ln">  Push  Channel = <i class="s">"push"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Request is what other services send: what happened,</i>
+</span><span class="ln"><i class="c">// and to whom. It does not say how to tell them.</i>
+</span><span class="ln"><i class="k">type</i> Request <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i> <i class="c">// chosen by the caller</i>
+</span><span class="ln">  User <i class="y">string</i>
+</span><span class="ln">  Kind <i class="y">string</i> <i class="c">// "login code", "order shipped"</i>
+</span><span class="ln">  Data <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Kind belongs to the team that owns the texts.</i>
+</span><span class="ln"><i class="k">type</i> Kind <i class="k">struct</i> {
+</span><span class="ln">  Urgent <i class="y">bool</i> <i class="c">// ignores quiet hours, overtakes others</i>
+</span><span class="ln">  Texts  <i class="k">map</i>[Channel]<i class="y">string</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> User <i class="k">struct</i> {
+</span><span class="ln">  Address <i class="k">map</i>[Channel]<i class="y">string</i>
+</span><span class="ln">  Off     <i class="k">map</i>[<i class="y">string</i>][]Channel <i class="c">// kind -&gt; not wanted</i>
+</span><span class="ln">  Zone    *time.Location
+</span><span class="ln">  <i class="c">// Quiet hours, for example 22 to 8.</i>
+</span><span class="ln">  QuietFrom, QuietTo <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Job is one message on one channel.</i>
+</span><span class="ln"><i class="k">type</i> Job <i class="k">struct</i> {
+</span><span class="ln">  ID      <i class="y">string</i>
+</span><span class="ln">  Channel Channel
+</span><span class="ln">  To      <i class="y">string</i>
+</span><span class="ln">  Text    <i class="y">string</i>
+</span><span class="ln">  Urgent  <i class="y">bool</i>
+</span><span class="ln">  Due     time.Time <i class="c">// not before</i>
+</span><span class="ln">  Tries   <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// plan turns a request into jobs. It reads no clock and</i>
+</span><span class="ln"><i class="c">// no database, so every rule is easy to test.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">plan</i>(r Request, k Kind, u User, now time.Time) ([]Job, <i class="y">error</i>) {
+</span><span class="ln">  due := now
+</span><span class="ln">  <i class="k">if</i> !k.Urgent {
+</span><span class="ln">    due = u.<i class="f">awake</i>(now)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> jobs []Job
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []Channel{Push, SMS, Email} {
+</span><span class="ln">    text, to := k.Texts[c], u.Address[c]
+</span><span class="ln">    <i class="k">if</i> text == <i class="s">""</i> || to == <i class="s">""</i> || slices.<i class="f">Contains</i>(u.Off[r.Kind], c) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    text, err := <i class="f">fill</i>(text, r.Data)
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, err <i class="c">// no half-filled messages</i>
+</span><span class="ln">    }
+</span><span class="ln">    jobs = <i class="y">append</i>(jobs, Job{
+</span><span class="ln">      ID: r.ID + <i class="s">"/"</i> + <i class="y">string</i>(c), Channel: c,
+</span><span class="ln">      To: to, Text: text, Urgent: k.Urgent, Due: due,
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> jobs, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// awake returns now, or the end of the quiet hours. The</i>
+</span><span class="ln"><i class="c">// hours are those of the user, not of the server.</i>
+</span><span class="ln"><i class="k">func</i> (u User) <i class="f">awake</i>(now time.Time) time.Time {
+</span><span class="ln">  <i class="k">if</i> u.QuietFrom == u.QuietTo {
+</span><span class="ln">    <i class="k">return</i> now
+</span><span class="ln">  }
+</span><span class="ln">  t := now.<i class="f">In</i>(u.Zone)
+</span><span class="ln">  h := t.<i class="f">Hour</i>()
+</span><span class="ln">  quiet := h &gt;= u.QuietFrom &amp;&amp; h &lt; u.QuietTo
+</span><span class="ln">  <i class="k">if</i> u.QuietFrom &gt; u.QuietTo { <i class="c">// over midnight</i>
+</span><span class="ln">    quiet = h &gt;= u.QuietFrom || h &lt; u.QuietTo
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !quiet {
+</span><span class="ln">    <i class="k">return</i> now
+</span><span class="ln">  }
+</span><span class="ln">  day := t.<i class="f">Day</i>()
+</span><span class="ln">  <i class="k">if</i> h &gt;= u.QuietTo {
+</span><span class="ln">    day++ <i class="c">// ends tomorrow</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> time.<i class="f">Date</i>(t.<i class="f">Year</i>(), t.<i class="f">Month</i>(), day, u.QuietTo, <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, u.Zone)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// fill replaces ${name}. A missing value is an error:</i>
+</span><span class="ln"><i class="c">// better no message than "Hello ,".</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">fill</i>(text <i class="y">string</i>, data <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>) (<i class="y">string</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">var</i> err <i class="y">error</i>
+</span><span class="ln">  out := os.<i class="f">Expand</i>(text, <i class="k">func</i>(name <i class="y">string</i>) <i class="y">string</i> {
+</span><span class="ln">    v, ok := data[name]
+</span><span class="ln">    <i class="k">if</i> !ok {
+</span><span class="ln">      err = fmt.<i class="f">Errorf</i>(<i class="s">"notify: no value for %q"</i>, name)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> v
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">return</i> out, err
+</span><span class="ln">}
+</span></pre></div></details><details><summary>service.go: sending and trying again</summary><div class="code"><div class="cb"><span>Go · service.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> notify
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"math/rand/v2"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrKind = errors.<i class="f">New</i>(<i class="s">"notify: unknown kind"</i>)
+</span><span class="ln">  ErrUser = errors.<i class="f">New</i>(<i class="s">"notify: unknown user"</i>)
+</span><span class="ln"> 
+</span><span class="ln">  <i class="c">// ErrNever means: trying again is useless, for example</i>
+</span><span class="ln">  <i class="c">// because the number does not exist.</i>
+</span><span class="ln">  ErrNever = errors.<i class="f">New</i>(<i class="s">"notify: cannot be delivered"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sender is one provider. The job ID lets the provider</i>
+</span><span class="ln"><i class="c">// see that a second try is the same message.</i>
+</span><span class="ln"><i class="k">type</i> Sender <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Send</i>(context.Context, Job) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Status <i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Queued Status = <i class="s">"queued"</i>
+</span><span class="ln">  Sent   Status = <i class="s">"sent"</i>
+</span><span class="ln">  Failed Status = <i class="s">"failed"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Config <i class="k">struct</i> {
+</span><span class="ln">  Kinds   <i class="k">map</i>[<i class="y">string</i>]Kind
+</span><span class="ln">  Users   <i class="k">func</i>(id <i class="y">string</i>) (User, <i class="y">bool</i>)
+</span><span class="ln">  Senders <i class="k">map</i>[Channel]Sender
+</span><span class="ln">  Workers <i class="y">int</i>           <i class="c">// per channel</i>
+</span><span class="ln">  Tries   <i class="y">int</i>           <i class="c">// per job</i>
+</span><span class="ln">  Timeout time.Duration <i class="c">// per try</i>
+</span><span class="ln">  Wait    time.Duration <i class="c">// before the second try</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Service <i class="k">struct</i> {
+</span><span class="ln">  Config
+</span><span class="ln">  queues <i class="k">map</i>[Channel]*queue <i class="c">// one per channel</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  seen   <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>   <i class="c">// request IDs</i>
+</span><span class="ln">  status <i class="k">map</i>[<i class="y">string</i>]Status <i class="c">// by job ID</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">New</i>(c Config) *Service {
+</span><span class="ln">  s := &amp;Service{
+</span><span class="ln">    Config: c,
+</span><span class="ln">    queues: <i class="k">map</i>[Channel]*queue{},
+</span><span class="ln">    seen:   <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{},
+</span><span class="ln">    status: <i class="k">map</i>[<i class="y">string</i>]Status{},
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> channel := <i class="k">range</i> c.Senders {
+</span><span class="ln">    s.queues[channel] = <i class="f">newQueue</i>()
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Notify plans the messages and returns at once. The</i>
+</span><span class="ln"><i class="c">// same request ID twice sends nothing the second time.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">Notify</i>(r Request) <i class="y">error</i> {
+</span><span class="ln">  kind, ok := s.Kinds[r.Kind]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> ErrKind
+</span><span class="ln">  }
+</span><span class="ln">  user, ok := s.<i class="f">Users</i>(r.User)
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> ErrUser
+</span><span class="ln">  }
+</span><span class="ln">  jobs, err := <i class="f">plan</i>(r, kind, user, time.<i class="f">Now</i>())
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> s.seen[r.ID] {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.seen[r.ID] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">for</i> _, j := <i class="k">range</i> jobs {
+</span><span class="ln">    <i class="k">if</i> q, ok := s.queues[j.Channel]; ok {
+</span><span class="ln">      s.status[j.ID] = Queued
+</span><span class="ln">      q.<i class="f">push</i>(j)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run sends until ctx ends. Each channel has workers of</i>
+</span><span class="ln"><i class="c">// its own, so slow SMS cannot hold up the emails.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> channel, q := <i class="k">range</i> s.queues {
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> s.Workers {
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">        <i class="k">for</i> {
+</span><span class="ln">          j, err := q.<i class="f">pop</i>(ctx)
+</span><span class="ln">          <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">            <i class="k">return</i>
+</span><span class="ln">          }
+</span><span class="ln">          s.<i class="f">deliver</i>(ctx, q, s.Senders[channel], j)
+</span><span class="ln">        }
+</span><span class="ln">      })
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// deliver tries once. For another try, the job goes back</i>
+</span><span class="ln"><i class="c">// into the queue, and the worker is free for others.</i>
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">deliver</i>(ctx context.Context, q *queue, to Sender, j Job) {
+</span><span class="ln">  once, cancel := context.<i class="f">WithTimeout</i>(ctx, s.Timeout)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">cancel</i>()
+</span><span class="ln">  err := to.<i class="f">Send</i>(once, j)
+</span><span class="ln">  j.Tries++
+</span><span class="ln">  <i class="k">switch</i> {
+</span><span class="ln">  <i class="k">case</i> err == <i class="y">nil</i>:
+</span><span class="ln">    s.<i class="f">set</i>(j.ID, Sent)
+</span><span class="ln">  <i class="k">case</i> errors.<i class="f">Is</i>(err, ErrNever) || j.Tries &gt;= s.Tries:
+</span><span class="ln">    s.<i class="f">set</i>(j.ID, Failed)
+</span><span class="ln">  <i class="k">default</i>:
+</span><span class="ln">    j.Due = time.<i class="f">Now</i>().<i class="f">Add</i>(<i class="f">pause</i>(s.Wait, j.Tries))
+</span><span class="ln">    q.<i class="f">push</i>(j)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pause doubles with each try. The random part keeps</i>
+</span><span class="ln"><i class="c">// thousands of jobs from coming back at the same moment.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">pause</i>(wait time.Duration, tries <i class="y">int</i>) time.Duration {
+</span><span class="ln">  full := wait &lt;&lt; (tries - <i class="n">1</i>)
+</span><span class="ln">  <i class="k">return</i> full/<i class="n">2</i> + rand.<i class="f">N</i>(full/<i class="n">2</i>+<i class="n">1</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">set</i>(id <i class="y">string</i>, st Status) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  s.status[id] = st
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Service) <i class="f">Status</i>(id <i class="y">string</i>) Status {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> s.status[id]
+</span><span class="ln">}
+</span></pre></div></details><details><summary>queue.go: two heaps</summary><div class="code"><div class="cb"><span>Go · queue.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> notify
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"container/heap"</i>
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// queue has two parts: jobs that must wait for their</i>
+</span><span class="ln"><i class="c">// time, and jobs that can be sent now.</i>
+</span><span class="ln"><i class="k">type</i> queue <i class="k">struct</i> {
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  waiting jobs          <i class="c">// the next one to become due on top</i>
+</span><span class="ln">  ready   jobs          <i class="c">// urgent first, then the oldest</i>
+</span><span class="ln">  news    <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// closed when a job arrives</i>
+</span><span class="ln">  count   <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">newQueue</i>() *queue {
+</span><span class="ln">  <i class="k">return</i> &amp;queue{
+</span><span class="ln">    news:    <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}),
+</span><span class="ln">    waiting: jobs{less: byDue},
+</span><span class="ln">    ready:   jobs{less: byUrgency},
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> entry <i class="k">struct</i> {
+</span><span class="ln">  Job
+</span><span class="ln">  number <i class="y">int</i> <i class="c">// keeps the order among equals</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">byDue</i>(a, b entry) <i class="y">bool</i> { <i class="k">return</i> a.Due.<i class="f">Before</i>(b.Due) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">byUrgency</i>(a, b entry) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">if</i> a.Urgent != b.Urgent {
+</span><span class="ln">    <i class="k">return</i> a.Urgent
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> a.number &lt; b.number
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (q *queue) <i class="f">push</i>(j Job) {
+</span><span class="ln">  q.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> q.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  q.count++
+</span><span class="ln">  heap.<i class="f">Push</i>(&amp;q.waiting, entry{j, q.count})
+</span><span class="ln">  <i class="y">close</i>(q.news) <i class="c">// wakes the workers</i>
+</span><span class="ln">  q.news = <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// pop waits until a job may be sent.</i>
+</span><span class="ln"><i class="k">func</i> (q *queue) <i class="f">pop</i>(ctx context.Context) (Job, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    q.mu.<i class="f">Lock</i>()
+</span><span class="ln">    now := time.<i class="f">Now</i>()
+</span><span class="ln">    <i class="k">for</i> q.waiting.<i class="f">Len</i>() &gt; <i class="n">0</i> &amp;&amp; !q.waiting.list[<i class="n">0</i>].Due.<i class="f">After</i>(now) {
+</span><span class="ln">      heap.<i class="f">Push</i>(&amp;q.ready, heap.<i class="f">Pop</i>(&amp;q.waiting))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> q.ready.<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      j := heap.<i class="f">Pop</i>(&amp;q.ready).(entry).Job
+</span><span class="ln">      q.mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">return</i> j, <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">    sleep := time.Hour
+</span><span class="ln">    <i class="k">if</i> q.waiting.<i class="f">Len</i>() &gt; <i class="n">0</i> {
+</span><span class="ln">      sleep = q.waiting.list[<i class="n">0</i>].Due.<i class="f">Sub</i>(now)
+</span><span class="ln">    }
+</span><span class="ln">    news := q.news
+</span><span class="ln">    q.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-news: <i class="c">// maybe something that is due earlier</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(sleep):
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> Job{}, ctx.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// jobs is a heap with an order that can be chosen.</i>
+</span><span class="ln"><i class="k">type</i> jobs <i class="k">struct</i> {
+</span><span class="ln">  list []entry
+</span><span class="ln">  less <i class="k">func</i>(a, b entry) <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h jobs) <i class="f">Len</i>() <i class="y">int</i>           { <i class="k">return</i> <i class="y">len</i>(h.list) }
+</span><span class="ln"><i class="k">func</i> (h jobs) <i class="f">Less</i>(i, j <i class="y">int</i>) <i class="y">bool</i> { <i class="k">return</i> h.<i class="f">less</i>(h.list[i], h.list[j]) }
+</span><span class="ln"><i class="k">func</i> (h jobs) <i class="f">Swap</i>(i, j <i class="y">int</i>)      { h.list[i], h.list[j] = h.list[j], h.list[i] }
+</span><span class="ln"><i class="k">func</i> (h *jobs) <i class="f">Push</i>(x <i class="y">any</i>)        { h.list = <i class="y">append</i>(h.list, x.(entry)) }
+</span><span class="ln"><i class="k">func</i> (h *jobs) <i class="f">Pop</i>() <i class="y">any</i> {
+</span><span class="ln">  last := h.list[<i class="y">len</i>(h.list)-<i class="n">1</i>]
+</span><span class="ln">  h.list = h.list[:<i class="y">len</i>(h.list)-<i class="n">1</i>]
+</span><span class="ln">  <i class="k">return</i> last
+</span><span class="ln">}
+</span></pre></div></details><details><summary>fallback.go: a second provider</summary><div class="code"><div class="cb"><span>Go · fallback.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> notify
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fallback is a Sender made of several others. It uses</i>
+</span><span class="ln"><i class="c">// the first one that works. A provider that failed gets</i>
+</span><span class="ln"><i class="c">// a rest, so that not every message has to wait for it.</i>
+</span><span class="ln"><i class="k">type</i> Fallback <i class="k">struct</i> {
+</span><span class="ln">  Senders []Sender
+</span><span class="ln">  Each    time.Duration <i class="c">// time limit per provider</i>
+</span><span class="ln">  Rest    time.Duration
+</span><span class="ln"> 
+</span><span class="ln">  mu    sync.Mutex
+</span><span class="ln">  until <i class="k">map</i>[<i class="y">int</i>]time.Time <i class="c">// provider -&gt; resting until</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fallback) <i class="f">Send</i>(ctx context.Context, j Job) <i class="y">error</i> {
+</span><span class="ln">  err := errors.<i class="f">New</i>(<i class="s">"notify: all providers are resting"</i>)
+</span><span class="ln">  <i class="k">for</i> i, s := <i class="k">range</i> f.Senders {
+</span><span class="ln">    <i class="k">if</i> f.<i class="f">resting</i>(i) {
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    each, cancel := context.<i class="f">WithTimeout</i>(ctx, f.Each)
+</span><span class="ln">    err = s.<i class="f">Send</i>(each, j)
+</span><span class="ln">    <i class="f">cancel</i>()
+</span><span class="ln">    <i class="k">if</i> err == <i class="y">nil</i> || errors.<i class="f">Is</i>(err, ErrNever) {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// a wrong number is wrong everywhere</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> ctx.<i class="f">Err</i>() != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// our own time is over, not his fault</i>
+</span><span class="ln">    }
+</span><span class="ln">    f.<i class="f">rest</i>(i)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fallback) <i class="f">resting</i>(i <i class="y">int</i>) <i class="y">bool</i> {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> time.<i class="f">Now</i>().<i class="f">Before</i>(f.until[i])
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fallback) <i class="f">rest</i>(i <i class="y">int</i>) {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> f.until == <i class="y">nil</i> {
+</span><span class="ln">    f.until = <i class="k">map</i>[<i class="y">int</i>]time.Time{}
+</span><span class="ln">  }
+</span><span class="ln">  f.until[i] = time.<i class="f">Now</i>().<i class="f">Add</i>(f.Rest)
+</span><span class="ln">}
+</span></pre></div></details><details><summary>claim.sql: take jobs from a table</summary><div class="code"><div class="cb"><span>SQL · claim.sql</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- Take up to 10 jobs that are due. Many workers run</i>
+</span><span class="ln"><i class="c">-- this at once: SKIP LOCKED jumps over rows that</i>
+</span><span class="ln"><i class="c">-- another worker is taking right now.</i>
+</span><span class="ln"><i class="k">WITH</i> mine <i class="k">AS</i> MATERIALIZED (
+</span><span class="ln">    <i class="k">SELECT</i> id
+</span><span class="ln">    <i class="k">FROM</i>   jobs
+</span><span class="ln">    <i class="k">WHERE</i>  status = <i class="s">'queued'</i> <i class="k">AND</i> due &lt;= <i class="f">now</i>()
+</span><span class="ln">    <i class="k">ORDER</i>  <i class="k">BY</i> urgent DESC, due
+</span><span class="ln">    <i class="k">LIMIT</i>  <i class="n">10</i>
+</span><span class="ln">    <i class="k">FOR</i>    <i class="k">UPDATE</i> SKIP LOCKED
+</span><span class="ln">)
+</span><span class="ln"><i class="k">UPDATE</i> jobs
+</span><span class="ln"><i class="k">SET</i>    tries = tries + <i class="n">1</i>,
+</span><span class="ln">       <i class="c">-- If this worker dies, the job is due again.</i>
+</span><span class="ln">       due   = <i class="f">now</i>() + interval <i class="s">'1 minute'</i>
+</span><span class="ln"><i class="k">FROM</i>   mine
+</span><span class="ln"><i class="k">WHERE</i>  jobs.id = mine.id
+</span><span class="ln">RETURNING jobs.id, channel, address, text, tries;
+</span></pre></div></details><details><summary>notify_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · notify_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> notify
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"testing/synctest"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> kinds = <i class="k">map</i>[<i class="y">string</i>]Kind{
+</span><span class="ln">  <i class="s">"login code"</i>: {Urgent: <i class="y">true</i>, Texts: <i class="k">map</i>[Channel]<i class="y">string</i>{SMS: <i class="s">"Your code is ${code}"</i>}},
+</span><span class="ln">  <i class="s">"shipped"</i>:    {Texts: <i class="k">map</i>[Channel]<i class="y">string</i>{Push: <i class="s">"Order ${order} is on its way"</i>, Email: <i class="s">"Hello ${name}, order ${order} is on its way"</i>}},
+</span><span class="ln">  <i class="s">"offer"</i>:      {Texts: <i class="k">map</i>[Channel]<i class="y">string</i>{SMS: <i class="s">"20 percent off"</i>}},
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">asha</i>() User {
+</span><span class="ln">  zone, _ := time.<i class="f">LoadLocation</i>(<i class="s">"Asia/Kolkata"</i>)
+</span><span class="ln">  <i class="k">return</i> User{Address: <i class="k">map</i>[Channel]<i class="y">string</i>{SMS: <i class="s">"+91"</i>, Email: <i class="s">"asha@example.com"</i>, Push: <i class="s">"phone-1"</i>}, Zone: zone, QuietFrom: <i class="n">22</i>, QuietTo: <i class="n">8</i>}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPlan</i>(t *testing.T) {
+</span><span class="ln">  data := <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{<i class="s">"order"</i>: <i class="s">"42"</i>, <i class="s">"name"</i>: <i class="s">"Asha"</i>, <i class="s">"code"</i>: <i class="s">"1234"</i>}
+</span><span class="ln">  at := <i class="k">func</i>(h, m <i class="y">int</i>) time.Time { <i class="k">return</i> time.<i class="f">Date</i>(<i class="n">2026</i>, <i class="n">3</i>, <i class="n">31</i>, h, m, <i class="n">0</i>, <i class="n">0</i>, <i class="f">asha</i>().Zone).<i class="f">UTC</i>() }
+</span><span class="ln">  noPush, noEmailAddress := <i class="f">asha</i>(), <i class="f">asha</i>()
+</span><span class="ln">  noPush.Off = <i class="k">map</i>[<i class="y">string</i>][]Channel{<i class="s">"shipped"</i>: {Push}}
+</span><span class="ln">  <i class="f">delete</i>(noEmailAddress.Address, Email)
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    kind <i class="y">string</i>
+</span><span class="ln">    user User
+</span><span class="ln">    now  time.Time
+</span><span class="ln">    want <i class="y">string</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {<i class="s">"shipped"</i>, <i class="f">asha</i>(), <i class="f">at</i>(<i class="n">12</i>, <i class="n">0</i>), <i class="s">"push 31 12:00, email 31 12:00"</i>},
+</span><span class="ln">    {<i class="s">"shipped"</i>, noPush, <i class="f">at</i>(<i class="n">12</i>, <i class="n">0</i>), <i class="s">"email 31 12:00"</i>},
+</span><span class="ln">    {<i class="s">"shipped"</i>, noEmailAddress, <i class="f">at</i>(<i class="n">12</i>, <i class="n">0</i>), <i class="s">"push 31 12:00"</i>},
+</span><span class="ln">    {<i class="s">"shipped"</i>, <i class="f">asha</i>(), <i class="f">at</i>(<i class="n">21</i>, <i class="n">59</i>), <i class="s">"push 31 21:59, email 31 21:59"</i>},
+</span><span class="ln">    {<i class="s">"shipped"</i>, noPush, <i class="f">at</i>(<i class="n">22</i>, <i class="n">0</i>), <i class="s">"email 1 08:00"</i>}, <i class="c">// tomorrow is another month</i>
+</span><span class="ln">    {<i class="s">"shipped"</i>, noPush, <i class="f">at</i>(<i class="n">2</i>, <i class="n">30</i>), <i class="s">"email 31 08:00"</i>},
+</span><span class="ln">    {<i class="s">"shipped"</i>, noPush, <i class="f">at</i>(<i class="n">8</i>, <i class="n">0</i>), <i class="s">"email 31 08:00"</i>},
+</span><span class="ln">    {<i class="s">"login code"</i>, <i class="f">asha</i>(), <i class="f">at</i>(<i class="n">3</i>, <i class="n">0</i>), <i class="s">"sms 31 03:00"</i>}, <i class="c">// urgent</i>
+</span><span class="ln">  } {
+</span><span class="ln">    jobs, err := <i class="f">plan</i>(Request{ID: <i class="s">"r"</i>, Kind: c.kind, Data: data}, kinds[c.kind], c.user, c.now)
+</span><span class="ln">    <i class="k">var</i> got []<i class="y">string</i>
+</span><span class="ln">    <i class="k">for</i> _, j := <i class="k">range</i> jobs {
+</span><span class="ln">      got = <i class="y">append</i>(got, <i class="y">string</i>(j.Channel)+<i class="s">" "</i>+j.Due.<i class="f">In</i>(c.user.Zone).<i class="f">Format</i>(<i class="s">"2 15:04"</i>))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> s := strings.<i class="f">Join</i>(got, <i class="s">", "</i>); err != <i class="y">nil</i> || s != c.want {
+</span><span class="ln">      t.<i class="f">Errorf</i>(<i class="s">"%s at %v: %s, want %s (%v)"</i>, c.kind, c.now, s, c.want, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := <i class="f">plan</i>(Request{Kind: <i class="s">"shipped"</i>, Data: <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{<i class="s">"order"</i>: <i class="s">"42"</i>}}, kinds[<i class="s">"shipped"</i>], <i class="f">asha</i>(), <i class="f">at</i>(<i class="n">12</i>, <i class="n">0</i>)); err == <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the name is missing"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  day := User{Zone: time.UTC, QuietFrom: <i class="n">13</i>, QuietTo: <i class="n">15</i>} <i class="c">// not over midnight</i>
+</span><span class="ln">  <i class="k">if</i> d := day.<i class="f">awake</i>(time.<i class="f">Date</i>(<i class="n">2026</i>, <i class="n">1</i>, <i class="n">1</i>, <i class="n">14</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, time.UTC)); d.<i class="f">Hour</i>() != <i class="n">15</i> || d.<i class="f">Day</i>() != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(d)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> fake <i class="k">struct</i> {
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  got  []<i class="y">string</i>
+</span><span class="ln">  each time.Duration
+</span><span class="ln">  err  <i class="k">func</i>(Job) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *fake) <i class="f">Send</i>(ctx context.Context, j Job) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> &lt;-time.<i class="f">After</i>(f.each):
+</span><span class="ln">  <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">    <i class="k">return</i> ctx.<i class="f">Err</i>()
+</span><span class="ln">  }
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  f.got = <i class="y">append</i>(f.got, j.ID)
+</span><span class="ln">  <i class="k">if</i> f.err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> f.<i class="f">err</i>(j)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">service</i>(senders <i class="k">map</i>[Channel]Sender) *Service {
+</span><span class="ln">  <i class="k">return</i> <i class="f">New</i>(Config{
+</span><span class="ln">    Kinds: kinds, Senders: senders, Workers: <i class="n">1</i>, Tries: <i class="n">4</i>, Timeout: <i class="n">5</i> * time.Second, Wait: time.Second,
+</span><span class="ln">    Users: <i class="k">func</i>(id <i class="y">string</i>) (User, <i class="y">bool</i>) { u := <i class="f">asha</i>(); u.QuietFrom, u.QuietTo = <i class="n">0</i>, <i class="n">0</i>; <i class="k">return</i> u, id == <i class="s">"asha"</i> },
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// run gives the service an hour on the clock of the test.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">run</i>(t *testing.T, s *Service) {
+</span><span class="ln">  ctx, stop := context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), time.Hour)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">  s.<i class="f">Run</i>(ctx)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestUrgentFirstAndOnlyOnce</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    sms := &amp;fake{each: time.Second}
+</span><span class="ln">    s := <i class="f">service</i>(<i class="k">map</i>[Channel]Sender{SMS: sms})
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">3</i> {
+</span><span class="ln">      s.<i class="f">Notify</i>(Request{ID: fmt.<i class="f">Sprint</i>(<i class="s">"offer"</i>, i), User: <i class="s">"asha"</i>, Kind: <i class="s">"offer"</i>})
+</span><span class="ln">    }
+</span><span class="ln">    code := Request{ID: <i class="s">"code"</i>, User: <i class="s">"asha"</i>, Kind: <i class="s">"login code"</i>, Data: <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{<i class="s">"code"</i>: <i class="s">"1"</i>}}
+</span><span class="ln">    <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> <i class="n">20</i> {
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() { s.<i class="f">Notify</i>(code) })
+</span><span class="ln">    }
+</span><span class="ln">    wg.<i class="f">Wait</i>()
+</span><span class="ln">    <i class="f">run</i>(t, s)
+</span><span class="ln">    <i class="k">if</i> g := strings.<i class="f">Join</i>(sms.got, <i class="s">" "</i>); g != <i class="s">"code/sms offer0/sms offer1/sms offer2/sms"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(g)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Status</i>(<i class="s">"code/sms"</i>) != Sent {
+</span><span class="ln">      t.<i class="f">Fatal</i>(s.<i class="f">Status</i>(<i class="s">"code/sms"</i>))
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Notify</i>(Request{Kind: <i class="s">"?"</i>}) != ErrKind || s.<i class="f">Notify</i>(Request{Kind: <i class="s">"offer"</i>, User: <i class="s">"?"</i>}) != ErrUser {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"unknown"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestTryAgain</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    tries := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{}
+</span><span class="ln">    sms := &amp;fake{err: <i class="k">func</i>(j Job) <i class="y">error</i> {
+</span><span class="ln">      tries[j.ID]++
+</span><span class="ln">      <i class="k">switch</i> j.ID {
+</span><span class="ln">      <i class="k">case</i> <i class="s">"shaky/sms"</i>:
+</span><span class="ln">        <i class="k">if</i> tries[j.ID] &lt; <i class="n">3</i> {
+</span><span class="ln">          <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"busy"</i>)
+</span><span class="ln">        }
+</span><span class="ln">      <i class="k">case</i> <i class="s">"never/sms"</i>:
+</span><span class="ln">        <i class="k">return</i> fmt.<i class="f">Errorf</i>(<i class="s">"no such number: %w"</i>, ErrNever)
+</span><span class="ln">      <i class="k">case</i> <i class="s">"down/sms"</i>:
+</span><span class="ln">        <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"busy"</i>)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">    }}
+</span><span class="ln">    s := <i class="f">service</i>(<i class="k">map</i>[Channel]Sender{SMS: sms})
+</span><span class="ln">    <i class="k">for</i> _, id := <i class="k">range</i> []<i class="y">string</i>{<i class="s">"shaky"</i>, <i class="s">"never"</i>, <i class="s">"down"</i>, <i class="s">"good"</i>} {
+</span><span class="ln">      s.<i class="f">Notify</i>(Request{ID: id, User: <i class="s">"asha"</i>, Kind: <i class="s">"offer"</i>})
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">run</i>(t, s)
+</span><span class="ln">    <i class="k">if</i> fmt.<i class="f">Sprint</i>(tries) != <i class="s">"map[down/sms:4 good/sms:1 never/sms:1 shaky/sms:3]"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(tries)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> sms.got[<i class="n">3</i>] != <i class="s">"good/sms"</i> { <i class="c">// it did not wait for the others</i>
+</span><span class="ln">      t.<i class="f">Fatal</i>(sms.got)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">Status</i>(<i class="s">"shaky/sms"</i>) != Sent || s.<i class="f">Status</i>(<i class="s">"never/sms"</i>) != Failed || s.<i class="f">Status</i>(<i class="s">"down/sms"</i>) != Failed {
+</span><span class="ln">      t.<i class="f">Fatal</i>(s.status)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSlowChannelAndQuietHours</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    sms, email := &amp;fake{each: <i class="n">4</i> * time.Second}, &amp;fake{each: <i class="n">10</i> * time.Millisecond}
+</span><span class="ln">    s := <i class="f">service</i>(<i class="k">map</i>[Channel]Sender{SMS: sms, Email: email})
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">100</i> {
+</span><span class="ln">      s.<i class="f">Notify</i>(Request{ID: fmt.<i class="f">Sprint</i>(i), User: <i class="s">"asha"</i>, Kind: <i class="s">"offer"</i>})
+</span><span class="ln">      s.<i class="f">Notify</i>(Request{ID: fmt.<i class="f">Sprint</i>(<i class="s">"s"</i>, i), User: <i class="s">"asha"</i>, Kind: <i class="s">"shipped"</i>, Data: <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{<i class="s">"order"</i>: <i class="s">"1"</i>, <i class="s">"name"</i>: <i class="s">"A"</i>}})
+</span><span class="ln">    }
+</span><span class="ln">    ctx, stop := context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), <i class="n">10</i>*time.Second)
+</span><span class="ln">    <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">    s.<i class="f">Run</i>(ctx)
+</span><span class="ln">    <i class="k">if</i> <i class="y">len</i>(email.got) != <i class="n">100</i> || <i class="y">len</i>(sms.got) != <i class="n">2</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="y">len</i>(email.got), <i class="y">len</i>(sms.got))
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    q := <i class="f">newQueue</i>()
+</span><span class="ln">    start := time.<i class="f">Now</i>()
+</span><span class="ln">    q.<i class="f">push</i>(Job{ID: <i class="s">"late"</i>, Due: start.<i class="f">Add</i>(time.Hour)})
+</span><span class="ln">    <i class="k">go</i> <i class="k">func</i>() {
+</span><span class="ln">      time.<i class="f">Sleep</i>(time.Minute)
+</span><span class="ln">      q.<i class="f">push</i>(Job{ID: <i class="s">"early"</i>, Due: start.<i class="f">Add</i>(<i class="n">2</i> * time.Minute)})
+</span><span class="ln">    }()
+</span><span class="ln">    a, _ := q.<i class="f">pop</i>(t.<i class="f">Context</i>())
+</span><span class="ln">    <i class="k">if</i> a.ID != <i class="s">"early"</i> || time.<i class="f">Since</i>(start) != <i class="n">2</i>*time.Minute {
+</span><span class="ln">      t.<i class="f">Fatal</i>(a, time.<i class="f">Since</i>(start))
+</span><span class="ln">    }
+</span><span class="ln">    b, _ := q.<i class="f">pop</i>(t.<i class="f">Context</i>())
+</span><span class="ln">    <i class="k">if</i> b.ID != <i class="s">"late"</i> || time.<i class="f">Since</i>(start) != time.Hour {
+</span><span class="ln">      t.<i class="f">Fatal</i>(b, time.<i class="f">Since</i>(start))
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFallback</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    hangs, good := &amp;fake{each: time.Hour}, &amp;fake{}
+</span><span class="ln">    f := &amp;Fallback{Senders: []Sender{hangs, good}, Each: <i class="n">2</i> * time.Second, Rest: time.Minute}
+</span><span class="ln">    start := time.<i class="f">Now</i>()
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> <i class="n">10</i> {
+</span><span class="ln">      <i class="k">if</i> err := f.<i class="f">Send</i>(t.<i class="f">Context</i>(), Job{}); err != <i class="y">nil</i> {
+</span><span class="ln">        t.<i class="f">Fatal</i>(err)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> time.<i class="f">Since</i>(start) != <i class="n">2</i>*time.Second || <i class="y">len</i>(good.got) != <i class="n">10</i> { <i class="c">// only the first one waited</i>
+</span><span class="ln">      t.<i class="f">Fatal</i>(time.<i class="f">Since</i>(start), good.got)
+</span><span class="ln">    }
+</span><span class="ln">    hangs.each = <i class="n">0</i> <i class="c">// it works again, and the rest is over</i>
+</span><span class="ln">    time.<i class="f">Sleep</i>(time.Minute)
+</span><span class="ln">    f.<i class="f">Send</i>(t.<i class="f">Context</i>(), Job{})
+</span><span class="ln">    <i class="k">if</i> <i class="y">len</i>(hangs.got) != <i class="n">1</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"should be used again"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    wrong := &amp;fake{err: <i class="k">func</i>(Job) <i class="y">error</i> { <i class="k">return</i> ErrNever }}
+</span><span class="ln">    f = &amp;Fallback{Senders: []Sender{wrong, good}, Each: time.Second, Rest: time.Minute}
+</span><span class="ln">    <i class="k">if</i> f.<i class="f">Send</i>(t.<i class="f">Context</i>(), Job{}) != ErrNever || <i class="y">len</i>(good.got) != <i class="n">10</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"a wrong number must not be tried elsewhere"</i>)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPause</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">for</i> n := <i class="n">1</i>; n &lt;= <i class="n">5</i>; n++ {
+</span><span class="ln">    full := time.Second &lt;&lt; (n - <i class="n">1</i>)
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> <i class="n">1000</i> {
+</span><span class="ln">      <i class="k">if</i> p := <i class="f">pause</i>(time.Second, n); p &lt; full/<i class="n">2</i> || p &gt; full {
+</span><span class="ln">        t.<i class="f">Fatal</i>(n, p)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./notify</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a service where other teams only say what happened. One function decides who gets what and when, and I can test it without sending anything. Channels cannot block each other, a login code overtakes offers, and short problems heal by themselves. Next I would put the jobs into a table, so that a restart loses nothing, and then add the reports of the providers about what has really arrived.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-rate-limiter.html">Rate limiter</a><a href="visual-postgresql.html">PostgreSQL, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The Go code was compiled and tested with Go 1.27, also with the race detector. The SQL was tested on PostgreSQL 16. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=66193b82"></script>
+<script src="assets/visual/notify.js?v=f8180c3d"></script>
+</body>
+</html>

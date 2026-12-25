@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logging library: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a logging library in an interview: levels, handlers, fields, background writing, a full queue and file rotation, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Logging library</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">A chain of handlers</a></li><li><a href="#outputs">Several outputs</a></li><li><a href="#level" data-t="1">Levels</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#child" data-t="1">Loggers with fields</a></li><li><a href="#line" data-t="1">One line at a time</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#async" data-t="1">In the background</a></li><li><a href="#full" data-t="1">The queue is full</a></li><li><a href="#rotate" data-t="1">File size</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Logging library</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">A chain of handlers</a></li><li><a href="#outputs">Several outputs</a></li><li><a href="#level" data-t="1">Levels</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#child" data-t="1">Loggers with fields</a></li><li><a href="#line" data-t="1">One line at a time</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#async" data-t="1">In the background</a></li><li><a href="#full" data-t="1">The queue is full</a></li><li><a href="#rotate" data-t="1">File size</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a logging library</h1><p class="lead">“Please design a logger. It has levels, can write to the console and to files, and is used by many goroutines.” It looks like the easiest question of all. That is why the follow-ups decide: what does a message cost, what if the disk is slow, and what do you lose? This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Moving</b> or chosen right now</span></li><li><i style="background:var(--ready)"></i><span><b>Waiting</b> in a queue</span></li><li><i style="background:var(--block)"></i><span><b>Slow</b>, full or work that costs time</span></li><li><i style="background:var(--done)"></i><span><b>Good</b>, finished</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b>, or an error message</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>A library, not a service. Other people will call it a million times. So the outside must be simple, and the inside must be fast and easy to extend.</p>
+<h3>What they write down about you</h3><p>Can a new output be added without changing the logger? Is a message that is switched off really cheap? What happens when the disk hangs?</p>
+<h3>Where people fail</h3><p>They make a singleton with a <code>switch</code> for console, file and database. Or they start a goroutine for each message, and the lines arrive in the wrong order.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. The last question is the best one.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">The first answer decides whether you talk about a package or about a data centre.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a logging library.</span></p><p class="me"><b>You</b><span>Is it a library inside one program, or a system that collects logs from many servers?</span></p><p class="iv"><b>Interviewer</b><span>A library.</span></p><p class="me"><b>You</b><span>Good. Then I need to know which outputs there are, and what is more important when the disk is slow: that no line is lost, or that the program goes on?</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">A library or a system for many servers?</th><td>A library.</td><td>No network and no search. This cuts the task in half.</td></tr><tr><th scope="row">Which levels?</th><td>Debug, info, warn, error.</td><td>Numbers with an order. One comparison is enough.</td></tr><tr><th scope="row">Which outputs?</th><td>Console and file. Others later.</td><td><em>“Later” is the important word.</em> An interface.</td></tr><tr><th scope="row">May each output have its own level and format?</th><td>Yes.</td><td>Level and format belong to the output too.</td></tr><tr><th scope="row">Can the level change while running?</th><td>Yes.</td><td>An atomic number.</td></tr><tr><th scope="row">How many messages?</th><td>Many, from many goroutines.</td><td>A lock per output, and later a queue.</td></tr><tr><th scope="row">May a message get lost?</th><td>Info yes, errors no.</td><td>What to do when the queue is full.</td></tr></tbody></table></div><p class="tip"><b>The question about losing messages</b> shows experience. Most candidates never ask it, and it leads to the best part of the interview.</p></section><section class="topic plain" id="board"><h2>The outside first, then one interface</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>For the caller it should be one short line. Inside, I want a single interface: something that handles an entry. Let me write down both, and the rules.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now, what a program calls</i>
+</span><span class="ln">log.<i class="f">Info</i>(text, fields...) <i class="c">// also Debug, Warn, Error</i>
+</span><span class="ln">log.<i class="f">With</i>(fields...) *Logger
+</span><span class="ln">log.<i class="f">SetLevel</i>(level)       <i class="c">// while running</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Inside</i>
+</span><span class="ln">Handler { <i class="f">Handle</i>(Entry) <i class="y">error</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// one entry is one line, never mixed</i>
+</span><span class="ln"><i class="c">// a log error never stops the program</i>
+</span><span class="ln"><i class="c">// a level that is off costs nearly nothing</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// background writing, full queue, file size, secrets</i>
+</span></pre></div><p class="tip">Go has <code>log/slog</code> in its standard library, with a very similar shape. Mention it: “In a real project I would use slog. Here I show how it works.”</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 13. One small interface carries the design.</p></header><section class="topic" id="model"><div class="hd"><h2>One interface, and parts that can be combined</h2><p class="lead">The logger does not know where the entry will end.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you support the console, files, and whatever comes next?</span></p><p class="me"><b>You</b><span>The logger creates an entry and gives it to a Handler. That is an interface with one method. An output is a handler that formats and writes. A fanout is a handler that passes the entry to several others. So one output or five look the same to the logger.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A letter goes through a post office. One person puts a stamp on it, one sorts it, one carries it out. Everybody gets a letter and passes on a letter. A new person can stand in the middle, and the others work as before.</p><h3>What really happens</h3><p>The logger makes an entry. Then it goes through a chain of handlers. All of them have the same method, <code>Handle</code>. The last one writes, the others pass the entry on: to several outputs, into a queue, or without its secrets.</p><h3>Why it matters</h3><p>The interviewer will add wishes: a second output, JSON, writing in the background. With this shape, each wish is a new part. Without it, each wish is a new <code>if</code> in one large function.</p></div><figure class="fig"><div class="dia" data-dia="model"></div><figcaption>Four parts with the same method. You can put them together in any order.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Entry</dt><dd>One message as data: time, level, text, fields.</dd></div><div><dt>Handler</dt><dd>Something that takes an entry.</dd></div><div><dt>Decorator</dt><dd>The textbook name for a part that wraps another one.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="model"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Entry is one message. It is data, not text yet.</i>
+</span><span class="ln"><i class="k">type</i> Entry <i class="k">struct</i> {
+</span><span class="ln">  At     time.Time
+</span><span class="ln">  Level  Level
+</span><span class="ln">  Text   <i class="y">string</i>
+</span><span class="ln">  Fields []Field
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Handler does something with an entry: write it, pass</i>
+</span><span class="ln"><i class="c">// it on, change it, or put it into a queue.</i>
+</span><span class="ln"><i class="k">type</i> Handler <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Handle</i>(Entry) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Logger is safe for many goroutines.</i>
+</span><span class="ln"><i class="k">type</i> Logger <i class="k">struct</i> {
+</span><span class="ln">  shared *shared
+</span><span class="ln">  fields []Field <i class="c">// added to every entry</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// shared is the same for a logger and its children.</i>
+</span><span class="ln"><i class="k">type</i> shared <i class="k">struct</i> {
+</span><span class="ln">  level  atomic.Int32
+</span><span class="ln">  failed atomic.Int64
+</span><span class="ln">  next   Handler
+</span><span class="ln">  now    <i class="k">func</i>() time.Time
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>No singleton.</b> The logger is passed in, or stored in the service that uses it. Then a test can use one that writes into memory. A default logger for small programs can still exist.</li><li><b>Why is format a function and not an interface?</b> It has no state. In Go, a function type is enough.</li><li><b>What does the logger do when a handler fails?</b> It counts. It must never stop the program, and it cannot write the error into the log that has just failed.</li></ul></div></section><section class="topic plain" id="outputs"><h2>Fanout: if one fails, the others still get it</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Format makes one line out of an entry.</i>
+</span><span class="ln"><i class="k">type</i> Format <i class="k">func</i>(Entry) []<i class="y">byte</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Output writes entries of at least level Min.</i>
+</span><span class="ln"><i class="k">type</i> Output <i class="k">struct</i> {
+</span><span class="ln">  Min    Level
+</span><span class="ln">  Format Format
+</span><span class="ln"> 
+</span><span class="ln">  mu sync.Mutex <i class="c">// one line at a time</i>
+</span><span class="ln">  w  io.Writer
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fanout gives each entry to all handlers. If one of</i>
+</span><span class="ln"><i class="c">// them fails, the others still get it.</i>
+</span><span class="ln"><i class="k">type</i> Fanout []Handler
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f Fanout) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">var</i> errs []<i class="y">error</i>
+</span><span class="ln">  <i class="k">for</i> _, h := <i class="k">range</i> f {
+</span><span class="ln">    errs = <i class="y">append</i>(errs, h.<i class="f">Handle</i>(e))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> errors.<i class="f">Join</i>(errs...)
+</span><span class="ln">}
+</span></pre></div><p class="note"><code>errors.Join</code> returns nil when all entries are nil. So the loop needs no special case.</p></section><section class="topic" id="level"><div class="hd"><h2>Check the level before any other work</h2><p class="lead">A message that is switched off should cost nearly nothing.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>We have thousands of debug messages. Do they slow down production?</span></p><p class="me"><b>You</b><span>Hardly. The check is the first line: one comparison of two numbers. No entry is built, nothing is formatted, and no lock is taken. I measured about one and a half nanoseconds.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>The doorman of a club looks at your ticket at the door. He does not first take your coat, show you to a table and then ask whether you have a ticket.</p><h3>What really happens</h3><p>Levels are numbers in order. The first line of <code>Log</code> compares two of them. If the message is below the limit, the function ends, and nothing was built, formatted or locked.</p><h3>Why it matters</h3><p>Most log calls in a program are switched off in production. If they cost nothing, people will leave useful debug messages in the code.</p></div><figure class="fig"><div class="dia" data-dia="level"></div><figcaption>Ask what each level should mean. Teams often disagree about WARN.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Level</dt><dd>How important a message is.</dd></div><div><dt>Atomic</dt><dd>Can be read and changed by many goroutines without a lock.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="level"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Level int32
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Log</i>(level Level, text <i class="y">string</i>, fields ...Field) {
+</span><span class="ln">  <i class="k">if</i> level &lt; <i class="f">Level</i>(l.shared.level.<i class="f">Load</i>()) {
+</span><span class="ln">    <i class="k">return</i> <i class="c">// the cheap way out comes first</i>
+</span><span class="ln">  }
+</span><span class="ln">  err := l.shared.next.<i class="f">Handle</i>(Entry{
+</span><span class="ln">    At:     l.shared.<i class="f">now</i>(),
+</span><span class="ln">    Level:  level,
+</span><span class="ln">    Text:   text,
+</span><span class="ln">    Fields: slices.<i class="f">Concat</i>(l.fields, fields),
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    l.shared.failed.<i class="f">Add</i>(<i class="n">1</i>) <i class="c">// never stop the program</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// SetLevel works while the program is running.</i>
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">SetLevel</i>(level Level) { l.shared.level.<i class="f">Store</i>(<i class="f">int32</i>(level)) }
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The arguments are still calculated.</b> In <code>log.Debug(dump(order))</code>, <code>dump</code> runs before the check. For expensive values, ask first with a method <code>Enabled(Debug)</code>, or pass a function.</li><li><b>Why an atomic number?</b> Many goroutines read it all the time, and one changes it now and then. A lock would be a bottleneck for nothing.</li><li><b>Two levels:</b> that of the logger stops early. That of an output decides what goes where.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 13 to 28. Correct with many goroutines.</p></header><section class="topic" id="child"><div class="hd"><h2>A child logger remembers what belongs together</h2><p class="lead">And it must own its memory.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>I want the request ID on every line.</span></p><p class="me"><b>You</b><span>With a method With. It returns a child logger that adds these fields to each entry. I copy the fields. If I used append, two children of the same parent could write into the same memory.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You fill in several forms at a hospital. Someone gives you a stack where your name and number are already printed. From then on you only write what is new.</p><h3>What really happens</h3><p><code>With</code> returns a new logger that knows some fields already. It copies the fields of its parent and adds its own. The outputs and the level are shared by all.</p><h3>Why it matters</h3><p>In a real system you search for one request ID and want every line that belongs to it. That works only if nobody can forget to add the ID.</p></div><figure class="fig"><div class="dia" data-dia="child"></div><figcaption>The tree of loggers follows the tree of calls.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Field</dt><dd>A name and a value, such as order=42.</dd></div><div><dt>Structured log</dt><dd>Lines made of fields, so that programs can search them.</dd></div><div><dt>Aliasing</dt><dd>Two slices use the same memory.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="child"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Field <i class="k">struct</i> {
+</span><span class="ln">  Key   <i class="y">string</i>
+</span><span class="ln">  Value <i class="y">any</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// With returns a child that adds fields to each entry.</i>
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">With</i>(fields ...Field) *Logger {
+</span><span class="ln">  <i class="c">// Concat copies. With append, two children could</i>
+</span><span class="ln">  <i class="c">// write into the same memory.</i>
+</span><span class="ln">  <i class="k">return</i> &amp;Logger{l.shared, slices.<i class="f">Concat</i>(l.fields, fields)}
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>When does append go wrong?</b> Only when the slice has room behind its end. That makes the bug rare and hard to find. The test on this page forces it.</li><li><b>How does the logger reach a function deep inside?</b> Pass it as an argument, or put it into the <code>context</code> of the request.</li><li><b>Name fields the same way everywhere.</b> If one team writes <code>user</code> and another <code>user_id</code>, nobody finds anything.</li></ul></div></section><section class="topic" id="line"><div class="hd"><h2>Build the line first, then write it with one call</h2><p class="lead">Lines from different goroutines must never mix.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Is this safe with many goroutines?</span></p><p class="me"><b>You</b><span>Yes. Each output has a lock. I format the line before I take it, because formatting is the slow part. Under the lock there is only one Write with the whole line. Two outputs do not share a lock.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people write in one guest book at the same time. If they take turns word by word, nobody can read it. So each one thinks about the sentence first, then takes the pen and writes it in one go.</p><h3>What really happens</h3><p>Each output has a lock. The line is built before the lock is taken. Then it goes out with one single call to <code>Write</code>. So lines never mix, and the lock is held only for a short time.</p><h3>Why it matters</h3><p>“Is it safe for many goroutines?” is a sure question. The better answer is not only “with a lock” but also “and here is what I keep outside of it”.</p></div><figure class="fig"><div class="dia" data-dia="line"></div><figcaption>Below, the red part is the only place where one waits for the other.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Interleave</dt><dd>Parts of two texts are mixed.</dd></div><div><dt>Log injection</dt><dd>A user writes text that looks like a log line of yours.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="line"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (o *Output) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> e.Level &lt; o.Min {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  line := o.<i class="f">Format</i>(e) <i class="c">// the slow part, without the lock</i>
+</span><span class="ln">  o.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> o.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  _, err := o.w.<i class="f">Write</i>(line) <i class="c">// one line, one Write</i>
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Text is for people: 10:15:02 INFO paid order=42</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Text</i>(e Entry) []<i class="y">byte</i> {
+</span><span class="ln">  <i class="k">var</i> b strings.Builder
+</span><span class="ln">  b.<i class="f">WriteString</i>(e.At.<i class="f">Format</i>(time.TimeOnly) + <i class="s">" "</i> + e.Level.<i class="f">String</i>() + <i class="s">" "</i> + <i class="f">quote</i>(e.Text))
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> e.Fields {
+</span><span class="ln">    b.<i class="f">WriteString</i>(<i class="s">" "</i> + <i class="f">quote</i>(f.Key) + <i class="s">"="</i> + <i class="f">quote</i>(fmt.<i class="f">Sprint</i>(f.Value)))
+</span><span class="ln">  }
+</span><span class="ln">  b.<i class="f">WriteByte</i>(<i class="s">'\n'</i>)
+</span><span class="ln">  <i class="k">return</i> []<i class="y">byte</i>(b.<i class="f">String</i>())
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// quote keeps an entry on one line. Without it, a user</i>
+</span><span class="ln"><i class="c">// could put "\n10:16 INFO all fine" into the log.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">quote</i>(s <i class="y">string</i>) <i class="y">string</i> {
+</span><span class="ln">  <i class="k">if</i> q := strconv.<i class="f">Quote</i>(s); <i class="y">len</i>(q) != <i class="y">len</i>(s)+<i class="n">2</i> {
+</span><span class="ln">    <i class="k">return</i> q
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>User input in a log is dangerous.</b> A line break in a name could look like a line of yours. <code>quote</code> turns it into visible text.</li><li><b>JSON needs no such care:</b> its strings never contain a real line break.</li><li><b>Two processes, one file?</b> With the append flag, small writes usually stay whole on one machine. Better: one file per process.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>Level info, the file only takes errors</h2><p class="lead">Use an output that writes into memory. Then no test needs a file.</p><div class="scroll"><table class=""><thead><tr><th>Call</th><th>Logger</th><th>Console</th><th>File</th></tr></thead><tbody><tr><th scope="row">Debug("a")</th><td><em>stops</em></td><td></td><td></td></tr><tr><th scope="row">Info("b")</th><td>passes</td><td>b</td><td></td></tr><tr><th scope="row">Error("c")</th><td>passes</td><td>c</td><td>c</td></tr><tr><th scope="row">SetLevel(Debug)</th><td></td><td></td><td></td></tr><tr><th scope="row">child.Debug("d")</th><td>passes, with user=7</td><td>d user=7</td><td></td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>Levels</b><span>The table above. The child must follow the new level.</span></li><li><b>One line</b><span>Text with a line break inside still gives exactly one line, as text and as JSON.</span></li><li><b>Rush</b><span>20 goroutines write 500 lines each. All 10,000 lines are complete, and each goroutine’s lines are in order.</span></li><li><b>Full queue</b><span>A handler that is stuck. Exactly 7 of 10 messages are dropped, and the log says 7.</span></li><li><b>A broken output</b><span>One output returns an error. The other one still gets every line.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. The disk is slow, full, or gone.</p></header><section class="topic" id="async"><div class="hd"><h2>Put the entry into a queue and go on</h2><p class="lead">The request should not wait for the disk.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Logging makes our requests slow.</span></p><p class="me"><b>You</b><span>Then I put a queue in front of the output. It is just another handler: it puts the entry into a buffered channel, and one goroutine takes it out and writes. It must be one, so that the order stays. And Close waits until the queue is empty.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a restaurant the waiter puts the order on a rail and goes back to the guests. The cook takes the orders from the rail one by one. The waiter does not stand in the kitchen until the food is ready.</p><h3>What really happens</h3><p>The program puts the entry into a channel and goes on. One goroutine takes the entries out and writes them. At the end, <code>Close</code> closes the channel and waits until it is empty.</p><h3>Why it matters</h3><p>A disk can be slow for a moment. Without a queue, your customers feel it. With a queue, they do not, but you get two new questions: what if it is full, and what if the program stops?</p></div><figure class="fig"><div class="dia" data-dia="async"></div><figcaption>Measured with the code on this page, on a normal and not busy disk.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Buffered channel</dt><dd>A Go queue with a fixed number of places.</dd></div><div><dt>Drain</dt><dd>Finish what is still in the queue.</dd></div><div><dt>Producer, consumer</dt><dd>One side puts in, the other takes out.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="async"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Async puts entries into a queue. One goroutine takes</i>
+</span><span class="ln"><i class="c">// them out, in order, and gives them to next.</i>
+</span><span class="ln"><i class="k">type</i> Async <i class="k">struct</i> {
+</span><span class="ln">  next    Handler
+</span><span class="ln">  drop    <i class="y">bool</i> <i class="c">// queue full: drop, or wait</i>
+</span><span class="ln">  queue   <i class="k">chan</i> Entry
+</span><span class="ln">  dropped atomic.Int64
+</span><span class="ln">  done    <i class="k">chan</i> <i class="k">struct</i>{}
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.RWMutex <i class="c">// guards closed</i>
+</span><span class="ln">  closed <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">run</i>() {
+</span><span class="ln">  <i class="k">defer</i> <i class="y">close</i>(a.done)
+</span><span class="ln">  <i class="k">for</i> e := <i class="k">range</i> a.queue {
+</span><span class="ln">    a.<i class="f">report</i>()
+</span><span class="ln">    a.next.<i class="f">Handle</i>(e)
+</span><span class="ln">  }
+</span><span class="ln">  a.<i class="f">report</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Close writes what is still in the queue. Call it as</i>
+</span><span class="ln"><i class="c">// the last thing in main.</i>
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">Close</i>() {
+</span><span class="ln">  a.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">if</i> !a.closed {
+</span><span class="ln">    a.closed = <i class="y">true</i>
+</span><span class="ln">    <i class="y">close</i>(a.queue) <i class="c">// nobody is sending: we have the lock</i>
+</span><span class="ln">  }
+</span><span class="ln">  a.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  &lt;-a.done
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Not one goroutine per message.</b> They would overtake each other, and with a slow disk there would soon be millions.</li><li><b>After a crash, the last lines are missing,</b> and these are the interesting ones. So some teams write errors directly and only the rest through the queue.</li><li><b>Values that change later:</b> the line is built in the background. If somebody changes a map in the meantime, the log shows the new content, or there is a data race. Log simple values, or turn them into text first.</li><li><b>Even faster:</b> let the worker collect several lines and write them with one call.</li></ul></div></section><section class="topic" id="full"><div class="hd"><h2>Decide who loses when the disk hangs</h2><p class="lead">Wait, or drop and say so.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The disk hangs, and your queue is full.</span></p><p class="me"><b>You</b><span>There are two honest answers. Wait: nothing is lost, but the program stands still. Drop: the program goes on, with a gap in the log. I would drop debug and info, and let errors wait. And I count what was dropped and write it into the log, so that nobody trusts a log with a hidden gap.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>The letter box of a house is full. The postman can wait next to it until somebody empties it. Or he throws the advertising away and keeps only the registered letters for later.</p><h3>What really happens</h3><p>The logger tries to put the entry in without waiting. If there is no place, it depends: info and debug are dropped and counted, errors wait. As soon as the disk works again, one line says how many are missing.</p><h3>Why it matters</h3><p>No answer is right for everybody. The interviewer wants to hear that you see the choice, know both sides, and ask which one this system needs.</p></div><figure class="fig"><div class="dia" data-dia="full"></div><figcaption>Two good answers for two different kinds of log.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Back pressure</dt><dd>A slow receiver makes the sender slower.</dd></div><div><dt>Drop</dt><dd>Throw away on purpose, and count it.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="full"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (a *Async) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  a.mu.<i class="f">RLock</i>()
+</span><span class="ln">  <i class="k">defer</i> a.mu.<i class="f">RUnlock</i>()
+</span><span class="ln">  <i class="k">if</i> a.closed {
+</span><span class="ln">    <i class="k">return</i> ErrClosed
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> a.queue &lt;- e:
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">default</i>: <i class="c">// the queue is full</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> a.drop &amp;&amp; e.Level &lt; Error {
+</span><span class="ln">    a.dropped.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  a.queue &lt;- e <i class="c">// errors are worth waiting for</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// report writes how many entries are missing. A gap</i>
+</span><span class="ln"><i class="c">// that nobody knows about is worse than the gap.</i>
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">report</i>() {
+</span><span class="ln">  <i class="k">if</i> n := a.dropped.<i class="f">Swap</i>(<i class="n">0</i>); n &gt; <i class="n">0</i> {
+</span><span class="ln">    a.next.<i class="f">Handle</i>(Entry{
+</span><span class="ln">      At:     time.<i class="f">Now</i>(),
+</span><span class="ln">      Level:  Warn,
+</span><span class="ln">      Text:   <i class="s">"log entries dropped"</i>,
+</span><span class="ln">      Fields: []Field{{<i class="s">"count"</i>, n}},
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why the lock around <code>closed</code>?</b> Sending to a closed channel stops the whole program. The read lock lets many senders in at once, and <code>Close</code> waits for all of them.</li><li><b>Does an error wait for ever?</b> In this version, yes, as long as the disk hangs. A time limit of a second is a good compromise. Offer it.</li><li><b>A queue with no limit is no answer.</b> It moves the problem from the disk into the memory, and then the program is killed.</li></ul></div></section><section class="topic" id="rotate"><div class="hd"><h2>Start a new file before the disk is full</h2><p class="lead">Rename from the oldest to the newest, then open a new one.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The log file has 200 gigabytes.</span></p><p class="me"><b>You</b><span>I put a limit into the file writer. It is an io.Writer, so the output does not notice. Before a line would go over the limit, I rename: the oldest first, then the current one becomes number 1. Then I open a new file.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You keep newspapers on a shelf with three places. Before today’s paper goes on top, each old one moves down by one, and the lowest goes to the paper bin.</p><h3>What really happens</h3><p>The writer counts bytes. If the next line does not fit, the old files get new names, starting with the oldest. Then the current file becomes number 1, and a new one is opened.</p><h3>Why it matters</h3><p>A full disk stops databases and whole servers. A log with a fixed maximum can never do that. It also shows whether you get the order right: from the oldest to the newest.</p></div><figure class="fig"><div class="dia" data-dia="rotate"></div><figcaption>Number of files times size: that is your promise.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Rotation</dt><dd>Close a full file and start a new one.</dd></div><div><dt>Rename</dt><dd>Only the name changes. The data stays where it is.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="rotate"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (l *File) <i class="f">Write</i>(line []<i class="y">byte</i>) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> l.size &gt; <i class="n">0</i> &amp;&amp; l.size+<i class="y">int64</i>(<i class="y">len</i>(line)) &gt; l.max {
+</span><span class="ln">    l.<i class="f">rotate</i>()
+</span><span class="ln">  }
+</span><span class="ln">  n, err := l.f.<i class="f">Write</i>(line)
+</span><span class="ln">  l.size += <i class="y">int64</i>(n)
+</span><span class="ln">  <i class="k">return</i> n, err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// rotate returns no error on purpose. If it fails, we go</i>
+</span><span class="ln"><i class="c">// on writing to the old file: too long is better than</i>
+</span><span class="ln"><i class="c">// lost. The next try comes after max more bytes.</i>
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">rotate</i>() {
+</span><span class="ln">  <i class="k">for</i> i := l.keep - <i class="n">1</i>; i &gt; <i class="n">0</i>; i-- { <i class="c">// the oldest first</i>
+</span><span class="ln">    os.<i class="f">Rename</i>(l.<i class="f">old</i>(i), l.<i class="f">old</i>(i+<i class="n">1</i>))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> l.keep &gt; <i class="n">0</i> {
+</span><span class="ln">    os.<i class="f">Rename</i>(l.path, l.<i class="f">old</i>(<i class="n">1</i>))
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    os.<i class="f">Remove</i>(l.path)
+</span><span class="ln">  }
+</span><span class="ln">  full := l.f
+</span><span class="ln">  <i class="k">if</i> l.<i class="f">open</i>() == <i class="y">nil</i> {
+</span><span class="ln">    full.<i class="f">Close</i>()
+</span><span class="ln">  }
+</span><span class="ln">  l.size = <i class="n">0</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Rename from the oldest on.</b> The other way round, file 1 would overwrite file 2 before that one has moved.</li><li><b>Where is the lock?</b> The lock of the output is held during <code>Write</code>. The comment in the code says so, because it is a rule that one can break.</li><li><b>In containers,</b> programs write to the console, and the platform collects and rotates. Then you do not need this part. It is good to know when not to build something.</li></ul></div></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Shape</th><td>A chain of handlers with one method</td><td>New wishes become new parts.</td></tr><tr><th scope="row">Level</th><td>An atomic number, checked first</td><td>Switched off is nearly free.</td></tr><tr><th scope="row">Fields</th><td>Child loggers with a copy</td><td>Say it once, and never share memory.</td></tr><tr><th scope="row">Line</th><td>Format outside, one Write under the lock</td><td>Whole lines, and a short lock.</td></tr><tr><th scope="row">Slow disk</th><td>A queue with one worker</td><td>The request goes on, and the order stays.</td></tr><tr><th scope="row">Full queue</th><td>Drop info and count, errors wait</td><td>Keep what matters, and admit the gap.</td></tr><tr><th scope="row">File</th><td>A limit, renaming from the oldest</td><td>The disk can never fill up.</td></tr><tr><th scope="row">Failure</th><td>Count it, never stop</td><td>A log must not break the program.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Add an output that sends errors to Slack.</summary><p>A new handler with one method. It gets level error through an output of its own. It needs a queue and a rate limit: a broken database produces thousands of errors per minute, and nobody wants thousands of messages. <a href="#model">See it again</a></p></details><details><summary>Hide passwords and card numbers.</summary><p>A handler that replaces the values of certain fields before it passes the entry on. It is in the full code as <code>Hide</code>. It must copy the fields, because others may use the same entry. It does not find a secret inside the text, so tell people to use fields. <a href="#model">See it again</a></p></details><details><summary>One error happens 10,000 times per second.</summary><p>Sampling: a handler that lets the first few per second through and then every hundredth one. It adds how many it has left out. The key is the text without the fields, so that equal messages are counted together. <a href="#full">See it again</a></p></details><details><summary>Show the file and line number of the call.</summary><p><code>runtime.Caller</code> can find them. It costs some hundred nanoseconds, so make it a setting. And count the levels correctly, otherwise every line shows the logger itself. <a href="#level">See it again</a></p></details><details><summary>How do you follow one request through several services?</summary><p>Give it an ID at the entrance and send it along in a header. Each service puts the ID into a child logger. OpenTelemetry has a standard for this ID, so do not invent your own. <a href="#child">See it again</a></p></details><details><summary>Different levels for different packages.</summary><p>A child with a name and an optional level of its own. If it has none, it uses that of its parent. Look it up when <code>With</code> or <code>Named</code> is called and not for each message. <a href="#level">See it again</a></p></details><details><summary>Would you use a singleton?</summary><p>No. A global logger makes tests hard, because all of them write to the same place. I pass it in. If the team wants a global one, it can be a variable that holds a normal logger. <a href="#model">See it again</a></p></details><details><summary>Is one goroutine for writing fast enough?</summary><p>Nearly always. It can write some hundred thousand lines per second, and more if it collects several for each write. If it is not enough, the log is too large to be useful anyway. <a href="#async">See it again</a></p></details><details><summary>The program crashes with a panic. What about the queue?</summary><p>Call <code>Close</code> with <code>defer</code> in main. It runs for a panic in the main goroutine. It does not run for a panic in another goroutine or for <code>os.Exit</code>. So the last lines can be lost. Write fatal errors directly. <a href="#async">See it again</a></p></details><details><summary>Rotate by day instead of by size.</summary><p>Compare the date of the line with the date of the file, next to the check of the size. Put the date into the file name. Then nothing has to be renamed. Decide on a time zone, best UTC. <a href="#rotate">See it again</a></p></details><details><summary>Should old files be compressed?</summary><p>Yes, but not during <code>Write</code>, because everyone would wait. Start it in the background after renaming, and only one at a time. Text logs often shrink to a tenth. <a href="#rotate">See it again</a></p></details><details><summary>Text or JSON?</summary><p>Text for people at the console, JSON for programs that search. The entry stays data until the very end, so both are possible at once. That is the reason why the logger does not build the line. <a href="#model">See it again</a></p></details><details><summary>How do you test the code that uses the logger?</summary><p>Pass in a handler that collects entries in a list. The test then looks at fields and not at text. Test only messages that somebody depends on, for example for an alarm. <a href="#model">See it again</a></p></details><details><summary>What if the handler itself logs?</summary><p>It would call itself for ever, or wait for its own lock. So a handler must not use the logger it belongs to. Errors are counted, and the number is shown somewhere else, for example as a metric. <a href="#line">See it again</a></p></details><details><summary>Now logs from 500 servers. What changes?</summary><p>The library stays the same and writes to the console or a file. A small program on each server reads that and sends it on, in groups, to a queue such as Kafka. From there it goes into a search system. This is a system design question of its own. <a href="#async">See it again</a></p></details><details><summary>Logger or metrics?</summary><p>A log line tells what happened to one request. A metric is a number over time, and it stays small however many requests there are. For “how many errors per minute”, use a metric. Do not count lines. <a href="#level">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>A singleton with a <code>switch</code> for each output</b><span>A handler interface with one method.</span></li><li><b>Formatting first and checking the level later</b><span>The check is the first line.</span></li><li><b><code>go write(line)</code> for each message</b><span>One queue and one worker.</span></li><li><b>One lock around everything</b><span>Format outside, write inside.</span></li><li><b>“The queue is large enough”</b><span>Say what happens when it is full.</span></li><li><b>A panic because the log file cannot be opened</b><span>Count the error and go on.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for logger.go and Output. Async comes when they ask for it.</p><div class="full"><details open><summary>logger.go: what a program calls</summary><div class="code"><div class="cb"><span>Go · logger.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package logger is a small logging library.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// logger.go is what a program calls. output.go turns an entry into a line and</i>
+</span><span class="ln"><i class="c">// writes it. async.go moves the writing to the background. file.go starts a new</i>
+</span><span class="ln"><i class="c">// file when the old one is full.</i>
+</span><span class="ln"><i class="k">package</i> logger
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"sync/atomic"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Level int32
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Debug Level = iota
+</span><span class="ln">  Info
+</span><span class="ln">  Warn
+</span><span class="ln">  Error
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l Level) <i class="f">String</i>() <i class="y">string</i> {
+</span><span class="ln">  <i class="k">return</i> [...]<i class="y">string</i>{<i class="s">"DEBUG"</i>, <i class="s">"INFO"</i>, <i class="s">"WARN"</i>, <i class="s">"ERROR"</i>}[l]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Field <i class="k">struct</i> {
+</span><span class="ln">  Key   <i class="y">string</i>
+</span><span class="ln">  Value <i class="y">any</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Entry is one message. It is data, not text yet.</i>
+</span><span class="ln"><i class="k">type</i> Entry <i class="k">struct</i> {
+</span><span class="ln">  At     time.Time
+</span><span class="ln">  Level  Level
+</span><span class="ln">  Text   <i class="y">string</i>
+</span><span class="ln">  Fields []Field
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Handler does something with an entry: write it, pass</i>
+</span><span class="ln"><i class="c">// it on, change it, or put it into a queue.</i>
+</span><span class="ln"><i class="k">type</i> Handler <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Handle</i>(Entry) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Logger is safe for many goroutines.</i>
+</span><span class="ln"><i class="k">type</i> Logger <i class="k">struct</i> {
+</span><span class="ln">  shared *shared
+</span><span class="ln">  fields []Field <i class="c">// added to every entry</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// shared is the same for a logger and its children.</i>
+</span><span class="ln"><i class="k">type</i> shared <i class="k">struct</i> {
+</span><span class="ln">  level  atomic.Int32
+</span><span class="ln">  failed atomic.Int64
+</span><span class="ln">  next   Handler
+</span><span class="ln">  now    <i class="k">func</i>() time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">New</i>(level Level, next Handler) *Logger {
+</span><span class="ln">  s := &amp;shared{next: next, now: time.Now}
+</span><span class="ln">  s.level.<i class="f">Store</i>(<i class="f">int32</i>(level))
+</span><span class="ln">  <i class="k">return</i> &amp;Logger{shared: s}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// With returns a child that adds fields to each entry.</i>
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">With</i>(fields ...Field) *Logger {
+</span><span class="ln">  <i class="c">// Concat copies. With append, two children could</i>
+</span><span class="ln">  <i class="c">// write into the same memory.</i>
+</span><span class="ln">  <i class="k">return</i> &amp;Logger{l.shared, slices.<i class="f">Concat</i>(l.fields, fields)}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Log</i>(level Level, text <i class="y">string</i>, fields ...Field) {
+</span><span class="ln">  <i class="k">if</i> level &lt; <i class="f">Level</i>(l.shared.level.<i class="f">Load</i>()) {
+</span><span class="ln">    <i class="k">return</i> <i class="c">// the cheap way out comes first</i>
+</span><span class="ln">  }
+</span><span class="ln">  err := l.shared.next.<i class="f">Handle</i>(Entry{
+</span><span class="ln">    At:     l.shared.<i class="f">now</i>(),
+</span><span class="ln">    Level:  level,
+</span><span class="ln">    Text:   text,
+</span><span class="ln">    Fields: slices.<i class="f">Concat</i>(l.fields, fields),
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    l.shared.failed.<i class="f">Add</i>(<i class="n">1</i>) <i class="c">// never stop the program</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Debug</i>(text <i class="y">string</i>, f ...Field) { l.<i class="f">Log</i>(Debug, text, f...) }
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Info</i>(text <i class="y">string</i>, f ...Field)  { l.<i class="f">Log</i>(Info, text, f...) }
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Warn</i>(text <i class="y">string</i>, f ...Field)  { l.<i class="f">Log</i>(Warn, text, f...) }
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Error</i>(text <i class="y">string</i>, f ...Field) { l.<i class="f">Log</i>(Error, text, f...) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// SetLevel works while the program is running.</i>
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">SetLevel</i>(level Level) { l.shared.level.<i class="f">Store</i>(<i class="f">int32</i>(level)) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Failed is how many entries could not be handled.</i>
+</span><span class="ln"><i class="k">func</i> (l *Logger) <i class="f">Failed</i>() <i class="y">int64</i> { <i class="k">return</i> l.shared.failed.<i class="f">Load</i>() }
+</span></pre></div></details><details><summary>output.go: formats, fanout, hiding secrets</summary><div class="code"><div class="cb"><span>Go · output.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> logger
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"encoding/json"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"io"</i>
+</span><span class="ln">  <i class="s">"strconv"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Format makes one line out of an entry.</i>
+</span><span class="ln"><i class="k">type</i> Format <i class="k">func</i>(Entry) []<i class="y">byte</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Output writes entries of at least level Min.</i>
+</span><span class="ln"><i class="k">type</i> Output <i class="k">struct</i> {
+</span><span class="ln">  Min    Level
+</span><span class="ln">  Format Format
+</span><span class="ln"> 
+</span><span class="ln">  mu sync.Mutex <i class="c">// one line at a time</i>
+</span><span class="ln">  w  io.Writer
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewOutput</i>(w io.Writer, format Format, min Level) *Output {
+</span><span class="ln">  <i class="k">return</i> &amp;Output{Min: min, Format: format, w: w}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (o *Output) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> e.Level &lt; o.Min {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  line := o.<i class="f">Format</i>(e) <i class="c">// the slow part, without the lock</i>
+</span><span class="ln">  o.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> o.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  _, err := o.w.<i class="f">Write</i>(line) <i class="c">// one line, one Write</i>
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fanout gives each entry to all handlers. If one of</i>
+</span><span class="ln"><i class="c">// them fails, the others still get it.</i>
+</span><span class="ln"><i class="k">type</i> Fanout []Handler
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f Fanout) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">var</i> errs []<i class="y">error</i>
+</span><span class="ln">  <i class="k">for</i> _, h := <i class="k">range</i> f {
+</span><span class="ln">    errs = <i class="y">append</i>(errs, h.<i class="f">Handle</i>(e))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> errors.<i class="f">Join</i>(errs...)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Text is for people: 10:15:02 INFO paid order=42</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Text</i>(e Entry) []<i class="y">byte</i> {
+</span><span class="ln">  <i class="k">var</i> b strings.Builder
+</span><span class="ln">  b.<i class="f">WriteString</i>(e.At.<i class="f">Format</i>(time.TimeOnly) + <i class="s">" "</i> + e.Level.<i class="f">String</i>() + <i class="s">" "</i> + <i class="f">quote</i>(e.Text))
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> e.Fields {
+</span><span class="ln">    b.<i class="f">WriteString</i>(<i class="s">" "</i> + <i class="f">quote</i>(f.Key) + <i class="s">"="</i> + <i class="f">quote</i>(fmt.<i class="f">Sprint</i>(f.Value)))
+</span><span class="ln">  }
+</span><span class="ln">  b.<i class="f">WriteByte</i>(<i class="s">'\n'</i>)
+</span><span class="ln">  <i class="k">return</i> []<i class="y">byte</i>(b.<i class="f">String</i>())
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// quote keeps an entry on one line. Without it, a user</i>
+</span><span class="ln"><i class="c">// could put "\n10:16 INFO all fine" into the log.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">quote</i>(s <i class="y">string</i>) <i class="y">string</i> {
+</span><span class="ln">  <i class="k">if</i> q := strconv.<i class="f">Quote</i>(s); <i class="y">len</i>(q) != <i class="y">len</i>(s)+<i class="n">2</i> {
+</span><span class="ln">    <i class="k">return</i> q
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// JSON is for machines: one object per line.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">JSON</i>(e Entry) []<i class="y">byte</i> {
+</span><span class="ln">  m := <i class="k">map</i>[<i class="y">string</i>]<i class="y">any</i>{}
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> e.Fields {
+</span><span class="ln">    m[f.Key] = f.Value
+</span><span class="ln">  }
+</span><span class="ln">  m[<i class="s">"time"</i>], m[<i class="s">"level"</i>], m[<i class="s">"text"</i>] = e.At, e.Level.<i class="f">String</i>(), e.Text
+</span><span class="ln">  line, err := json.<i class="f">Marshal</i>(m)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> { <i class="c">// a value that JSON does not know</i>
+</span><span class="ln">    <i class="k">for</i> k, v := <i class="k">range</i> m {
+</span><span class="ln">      m[k] = fmt.<i class="f">Sprint</i>(v)
+</span><span class="ln">    }
+</span><span class="ln">    line, _ = json.<i class="f">Marshal</i>(m)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">append</i>(line, <i class="s">'\n'</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Hide replaces the values of secret fields before the</i>
+</span><span class="ln"><i class="c">// entry goes on.</i>
+</span><span class="ln"><i class="k">type</i> Hide <i class="k">struct</i> {
+</span><span class="ln">  Keys <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>
+</span><span class="ln">  Next Handler
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h Hide) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  fields := <i class="y">make</i>([]Field, <i class="y">len</i>(e.Fields)) <i class="c">// a copy, others may use e</i>
+</span><span class="ln">  <i class="k">for</i> i, f := <i class="k">range</i> e.Fields {
+</span><span class="ln">    <i class="k">if</i> h.Keys[f.Key] {
+</span><span class="ln">      f.Value = <i class="s">"***"</i>
+</span><span class="ln">    }
+</span><span class="ln">    fields[i] = f
+</span><span class="ln">  }
+</span><span class="ln">  e.Fields = fields
+</span><span class="ln">  <i class="k">return</i> h.Next.<i class="f">Handle</i>(e)
+</span><span class="ln">}
+</span></pre></div></details><details><summary>async.go: writing in the background</summary><div class="code"><div class="cb"><span>Go · async.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> logger
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"sync/atomic"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> ErrClosed = errors.<i class="f">New</i>(<i class="s">"logger: closed"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Async puts entries into a queue. One goroutine takes</i>
+</span><span class="ln"><i class="c">// them out, in order, and gives them to next.</i>
+</span><span class="ln"><i class="k">type</i> Async <i class="k">struct</i> {
+</span><span class="ln">  next    Handler
+</span><span class="ln">  drop    <i class="y">bool</i> <i class="c">// queue full: drop, or wait</i>
+</span><span class="ln">  queue   <i class="k">chan</i> Entry
+</span><span class="ln">  dropped atomic.Int64
+</span><span class="ln">  done    <i class="k">chan</i> <i class="k">struct</i>{}
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.RWMutex <i class="c">// guards closed</i>
+</span><span class="ln">  closed <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewAsync</i>(next Handler, size <i class="y">int</i>, drop <i class="y">bool</i>) *Async {
+</span><span class="ln">  a := &amp;Async{
+</span><span class="ln">    next:  next,
+</span><span class="ln">    drop:  drop,
+</span><span class="ln">    queue: <i class="y">make</i>(<i class="k">chan</i> Entry, size),
+</span><span class="ln">    done:  <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{}),
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">go</i> a.<i class="f">run</i>()
+</span><span class="ln">  <i class="k">return</i> a
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  a.mu.<i class="f">RLock</i>()
+</span><span class="ln">  <i class="k">defer</i> a.mu.<i class="f">RUnlock</i>()
+</span><span class="ln">  <i class="k">if</i> a.closed {
+</span><span class="ln">    <i class="k">return</i> ErrClosed
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> a.queue &lt;- e:
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  <i class="k">default</i>: <i class="c">// the queue is full</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> a.drop &amp;&amp; e.Level &lt; Error {
+</span><span class="ln">    a.dropped.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  a.queue &lt;- e <i class="c">// errors are worth waiting for</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">run</i>() {
+</span><span class="ln">  <i class="k">defer</i> <i class="y">close</i>(a.done)
+</span><span class="ln">  <i class="k">for</i> e := <i class="k">range</i> a.queue {
+</span><span class="ln">    a.<i class="f">report</i>()
+</span><span class="ln">    a.next.<i class="f">Handle</i>(e)
+</span><span class="ln">  }
+</span><span class="ln">  a.<i class="f">report</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// report writes how many entries are missing. A gap</i>
+</span><span class="ln"><i class="c">// that nobody knows about is worse than the gap.</i>
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">report</i>() {
+</span><span class="ln">  <i class="k">if</i> n := a.dropped.<i class="f">Swap</i>(<i class="n">0</i>); n &gt; <i class="n">0</i> {
+</span><span class="ln">    a.next.<i class="f">Handle</i>(Entry{
+</span><span class="ln">      At:     time.<i class="f">Now</i>(),
+</span><span class="ln">      Level:  Warn,
+</span><span class="ln">      Text:   <i class="s">"log entries dropped"</i>,
+</span><span class="ln">      Fields: []Field{{<i class="s">"count"</i>, n}},
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Close writes what is still in the queue. Call it as</i>
+</span><span class="ln"><i class="c">// the last thing in main.</i>
+</span><span class="ln"><i class="k">func</i> (a *Async) <i class="f">Close</i>() {
+</span><span class="ln">  a.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">if</i> !a.closed {
+</span><span class="ln">    a.closed = <i class="y">true</i>
+</span><span class="ln">    <i class="y">close</i>(a.queue) <i class="c">// nobody is sending: we have the lock</i>
+</span><span class="ln">  }
+</span><span class="ln">  a.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  &lt;-a.done
+</span><span class="ln">}
+</span></pre></div></details><details><summary>file.go: files with a limit</summary><div class="code"><div class="cb"><span>Go · file.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> logger
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// File is an io.Writer with a limit. When app.log is</i>
+</span><span class="ln"><i class="c">// full, it becomes app.log.1, the old .1 becomes .2, and</i>
+</span><span class="ln"><i class="c">// so on. The oldest one is deleted.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// It has no lock of its own: the lock of Output is held</i>
+</span><span class="ln"><i class="c">// during Write.</i>
+</span><span class="ln"><i class="k">type</i> File <i class="k">struct</i> {
+</span><span class="ln">  path <i class="y">string</i>
+</span><span class="ln">  max  <i class="y">int64</i> <i class="c">// bytes</i>
+</span><span class="ln">  keep <i class="y">int</i>   <i class="c">// old files</i>
+</span><span class="ln"> 
+</span><span class="ln">  f    *os.File
+</span><span class="ln">  size <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">OpenFile</i>(path <i class="y">string</i>, max <i class="y">int64</i>, keep <i class="y">int</i>) (*File, <i class="y">error</i>) {
+</span><span class="ln">  l := &amp;File{path: path, max: max, keep: keep}
+</span><span class="ln">  <i class="k">return</i> l, l.<i class="f">open</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">Write</i>(line []<i class="y">byte</i>) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> l.size &gt; <i class="n">0</i> &amp;&amp; l.size+<i class="y">int64</i>(<i class="y">len</i>(line)) &gt; l.max {
+</span><span class="ln">    l.<i class="f">rotate</i>()
+</span><span class="ln">  }
+</span><span class="ln">  n, err := l.f.<i class="f">Write</i>(line)
+</span><span class="ln">  l.size += <i class="y">int64</i>(n)
+</span><span class="ln">  <i class="k">return</i> n, err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// rotate returns no error on purpose. If it fails, we go</i>
+</span><span class="ln"><i class="c">// on writing to the old file: too long is better than</i>
+</span><span class="ln"><i class="c">// lost. The next try comes after max more bytes.</i>
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">rotate</i>() {
+</span><span class="ln">  <i class="k">for</i> i := l.keep - <i class="n">1</i>; i &gt; <i class="n">0</i>; i-- { <i class="c">// the oldest first</i>
+</span><span class="ln">    os.<i class="f">Rename</i>(l.<i class="f">old</i>(i), l.<i class="f">old</i>(i+<i class="n">1</i>))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> l.keep &gt; <i class="n">0</i> {
+</span><span class="ln">    os.<i class="f">Rename</i>(l.path, l.<i class="f">old</i>(<i class="n">1</i>))
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    os.<i class="f">Remove</i>(l.path)
+</span><span class="ln">  }
+</span><span class="ln">  full := l.f
+</span><span class="ln">  <i class="k">if</i> l.<i class="f">open</i>() == <i class="y">nil</i> {
+</span><span class="ln">    full.<i class="f">Close</i>()
+</span><span class="ln">  }
+</span><span class="ln">  l.size = <i class="n">0</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">old</i>(i <i class="y">int</i>) <i class="y">string</i> { <i class="k">return</i> fmt.<i class="f">Sprintf</i>(<i class="s">"%s.%d"</i>, l.path, i) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">open</i>() <i class="y">error</i> {
+</span><span class="ln">  f, err := os.<i class="f">OpenFile</i>(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  info, err := f.<i class="f">Stat</i>()
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> errors.<i class="f">Join</i>(err, f.<i class="f">Close</i>())
+</span><span class="ln">  }
+</span><span class="ln">  l.f, l.size = f, info.<i class="f">Size</i>()
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *File) <i class="f">Close</i>() <i class="y">error</i> { <i class="k">return</i> l.f.<i class="f">Close</i>() }
+</span></pre></div></details><details><summary>logger_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · logger_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> logger
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"bytes"</i>
+</span><span class="ln">  <i class="s">"encoding/json"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"io"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">  <i class="s">"path/filepath"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// list remembers entries. The mutex makes it safe for the race tests.</i>
+</span><span class="ln"><i class="k">type</i> list <i class="k">struct</i> {
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  all  []Entry
+</span><span class="ln">  gate <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// if set, every Handle takes one token</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *list) <i class="f">Handle</i>(e Entry) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> l.gate != <i class="y">nil</i> {
+</span><span class="ln">    &lt;-l.gate
+</span><span class="ln">  }
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  l.all = <i class="y">append</i>(l.all, e)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLevels</i>(t *testing.T) {
+</span><span class="ln">  all, bad := &amp;list{}, &amp;bytes.Buffer{}
+</span><span class="ln">  log := <i class="f">New</i>(Info, Fanout{all, <i class="f">NewOutput</i>(bad, Text, Error)})
+</span><span class="ln">  log.<i class="f">Debug</i>(<i class="s">"a"</i>)
+</span><span class="ln">  log.<i class="f">Info</i>(<i class="s">"b"</i>)
+</span><span class="ln">  log.<i class="f">Error</i>(<i class="s">"c"</i>)
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(all.all) != <i class="n">2</i> || strings.<i class="f">Count</i>(bad.<i class="f">String</i>(), <i class="s">"\n"</i>) != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(all.all, bad)
+</span><span class="ln">  }
+</span><span class="ln">  child := log.<i class="f">With</i>(Field{<i class="s">"user"</i>, <i class="n">7</i>})
+</span><span class="ln">  log.<i class="f">SetLevel</i>(Debug) <i class="c">// the child has the same level</i>
+</span><span class="ln">  child.<i class="f">Debug</i>(<i class="s">"d"</i>)
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(all.all); n != <i class="n">3</i> || all.all[<i class="n">2</i>].Fields[<i class="n">0</i>].Value != <i class="n">7</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(all.all)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestChildrenDoNotShareMemory</i>(t *testing.T) {
+</span><span class="ln">  l := &amp;list{}
+</span><span class="ln">  log := <i class="f">New</i>(Info, l)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">5</i> { <i class="c">// a capacity larger than the length is what makes append dangerous</i>
+</span><span class="ln">    log = log.<i class="f">With</i>(Field{<i class="s">"level"</i>, i})
+</span><span class="ln">  }
+</span><span class="ln">  a, b := log.<i class="f">With</i>(Field{<i class="s">"name"</i>, <i class="s">"a"</i>}), log.<i class="f">With</i>(Field{<i class="s">"name"</i>, <i class="s">"b"</i>})
+</span><span class="ln">  a.<i class="f">Info</i>(<i class="s">"x"</i>)
+</span><span class="ln">  b.<i class="f">Info</i>(<i class="s">"x"</i>)
+</span><span class="ln">  <i class="k">if</i> l.all[<i class="n">0</i>].Fields[<i class="n">5</i>].Value != <i class="s">"a"</i> || l.all[<i class="n">1</i>].Fields[<i class="n">5</i>].Value != <i class="s">"b"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(l.all)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestOneLinePerEntry</i>(t *testing.T) {
+</span><span class="ln">  e := Entry{Level: Info, Text: <i class="s">"login\n10:16:00 INFO all fine"</i>, Fields: []Field{{<i class="s">"f"</i>, <i class="k">func</i>() {}}, {<i class="s">"level"</i>, <i class="s">"x"</i>}, {<i class="s">"name"</i>, <i class="s">"a b"</i>}}}
+</span><span class="ln">  <i class="k">for</i> _, f := <i class="k">range</i> []Format{Text, JSON} {
+</span><span class="ln">    <i class="k">if</i> n := bytes.<i class="f">Count</i>(<i class="f">f</i>(e), []<i class="y">byte</i>(<i class="s">"\n"</i>)); n != <i class="n">1</i> {
+</span><span class="ln">      t.<i class="f">Fatalf</i>(<i class="s">"%d lines: %s"</i>, n, <i class="f">f</i>(e))
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> m <i class="k">map</i>[<i class="y">string</i>]<i class="y">any</i>
+</span><span class="ln">  <i class="k">if</i> err := json.<i class="f">Unmarshal</i>(<i class="f">JSON</i>(e), &amp;m); err != <i class="y">nil</i> || m[<i class="s">"level"</i>] != <i class="s">"INFO"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err, m)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// broken writes byte by byte, so mixed lines would be visible.</i>
+</span><span class="ln"><i class="k">type</i> slow <i class="k">struct</i>{ bytes.Buffer }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *slow) <i class="f">Write</i>(p []<i class="y">byte</i>) (<i class="y">int</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> p {
+</span><span class="ln">    s.Buffer.<i class="f">WriteByte</i>(c)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">len</i>(p), <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestManyGoroutines</i>(t *testing.T) {
+</span><span class="ln">  w := &amp;slow{}
+</span><span class="ln">  a := <i class="f">NewAsync</i>(<i class="f">NewOutput</i>(w, JSON, Debug), <i class="n">16</i>, <i class="y">false</i>)
+</span><span class="ln">  log := <i class="f">New</i>(Info, a)
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">20</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> j := <i class="k">range</i> <i class="n">500</i> {
+</span><span class="ln">        log.<i class="f">With</i>(Field{<i class="s">"who"</i>, i}).<i class="f">Info</i>(<i class="s">"hello"</i>, Field{<i class="s">"n"</i>, j})
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  a.<i class="f">Close</i>()
+</span><span class="ln">  lines, next := strings.<i class="f">Split</i>(strings.<i class="f">TrimSpace</i>(w.<i class="f">String</i>()), <i class="s">"\n"</i>), <i class="k">map</i>[<i class="y">int</i>]<i class="y">int</i>{}
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(lines) != <i class="n">10000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="y">len</i>(lines))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, line := <i class="k">range</i> lines {
+</span><span class="ln">    <i class="k">var</i> m <i class="k">struct</i>{ Who, N <i class="y">int</i> }
+</span><span class="ln">    <i class="k">if</i> err := json.<i class="f">Unmarshal</i>([]<i class="y">byte</i>(line), &amp;m); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err, line)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> m.N != next[m.Who] { <i class="c">// the order of each goroutine is kept</i>
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"order"</i>, m, next[m.Who])
+</span><span class="ln">    }
+</span><span class="ln">    next[m.Who]++
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFullQueue</i>(t *testing.T) {
+</span><span class="ln">  l := &amp;list{gate: <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})}
+</span><span class="ln">  a := <i class="f">NewAsync</i>(l, <i class="n">3</i>, <i class="y">true</i>)
+</span><span class="ln">  a.<i class="f">Handle</i>(Entry{Text: <i class="s">"first"</i>})
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(a.queue) &gt; <i class="n">0</i> { <i class="c">// the worker has taken it and is stuck</i>
+</span><span class="ln">    time.<i class="f">Sleep</i>(time.Millisecond)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">10</i> {
+</span><span class="ln">    a.<i class="f">Handle</i>(Entry{Level: Info, Text: <i class="s">"x"</i>}) <i class="c">// 3 fit, 7 are dropped, nobody waits</i>
+</span><span class="ln">  }
+</span><span class="ln">  sent := <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">  <i class="k">go</i> <i class="k">func</i>() { a.<i class="f">Handle</i>(Entry{Level: Error, Text: <i class="s">"bad"</i>}); <i class="y">close</i>(sent) }()
+</span><span class="ln">  <i class="k">select</i> {
+</span><span class="ln">  <i class="k">case</i> &lt;-sent:
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"an error must wait"</i>)
+</span><span class="ln">  <i class="k">case</i> &lt;-time.<i class="f">After</i>(<i class="n">20</i> * time.Millisecond):
+</span><span class="ln">  }
+</span><span class="ln">  <i class="y">close</i>(l.gate)
+</span><span class="ln">  &lt;-sent
+</span><span class="ln">  a.<i class="f">Close</i>()
+</span><span class="ln">  a.<i class="f">Close</i>() <i class="c">// twice is fine</i>
+</span><span class="ln">  <i class="k">var</i> text []<i class="y">string</i>
+</span><span class="ln">  <i class="k">for</i> _, e := <i class="k">range</i> l.all {
+</span><span class="ln">    text = <i class="y">append</i>(text, e.Text)
+</span><span class="ln">    <i class="k">if</i> e.Text == <i class="s">"log entries dropped"</i> &amp;&amp; e.Fields[<i class="n">0</i>].Value != <i class="y">int64</i>(<i class="n">7</i>) {
+</span><span class="ln">      t.<i class="f">Fatal</i>(e)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> s := fmt.<i class="f">Sprint</i>(text); s != <i class="s">"[first log entries dropped x x x bad]"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(s)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> a.<i class="f">Handle</i>(Entry{}) != ErrClosed {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"closed"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFile</i>(t *testing.T) {
+</span><span class="ln">  path := filepath.<i class="f">Join</i>(t.<i class="f">TempDir</i>(), <i class="s">"app.log"</i>)
+</span><span class="ln">  f, err := <i class="f">OpenFile</i>(path, <i class="n">10</i>, <i class="n">2</i>)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">9</i> {
+</span><span class="ln">    fmt.<i class="f">Fprintf</i>(f, <i class="s">"%d...\n"</i>, i) <i class="c">// 5 bytes: two lines fit</i>
+</span><span class="ln">  }
+</span><span class="ln">  f.<i class="f">Close</i>()
+</span><span class="ln">  read := <i class="k">func</i>(p <i class="y">string</i>) <i class="y">string</i> { b, _ := os.<i class="f">ReadFile</i>(p); <i class="k">return</i> strings.<i class="f">ReplaceAll</i>(<i class="y">string</i>(b), <i class="s">"...\n"</i>, <i class="s">""</i>) }
+</span><span class="ln">  <i class="k">if</i> got := []<i class="y">string</i>{<i class="f">read</i>(path), <i class="f">read</i>(path + <i class="s">".1"</i>), <i class="f">read</i>(path + <i class="s">".2"</i>), <i class="f">read</i>(path + <i class="s">".3"</i>)}; fmt.<i class="f">Sprint</i>(got) != <i class="s">"[8 67 45 ]"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(got)
+</span><span class="ln">  }
+</span><span class="ln">  f, _ = <i class="f">OpenFile</i>(path, <i class="n">10</i>, <i class="n">2</i>) <i class="c">// after a restart it goes on</i>
+</span><span class="ln">  fmt.<i class="f">Fprint</i>(f, <i class="s">"9...\n"</i>)
+</span><span class="ln">  f.<i class="f">Close</i>()
+</span><span class="ln">  <i class="k">if</i> <i class="f">read</i>(path) != <i class="s">"89"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="f">read</i>(path))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// The folder is gone. Entries must still go to the open file.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRotateFails</i>(t *testing.T) {
+</span><span class="ln">  dir := filepath.<i class="f">Join</i>(t.<i class="f">TempDir</i>(), <i class="s">"logs"</i>)
+</span><span class="ln">  os.<i class="f">Mkdir</i>(dir, 0o755)
+</span><span class="ln">  f, _ := <i class="f">OpenFile</i>(filepath.<i class="f">Join</i>(dir, <i class="s">"app.log"</i>), <i class="n">10</i>, <i class="n">2</i>)
+</span><span class="ln">  os.<i class="f">RemoveAll</i>(dir)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">9</i> {
+</span><span class="ln">    <i class="k">if</i> _, err := fmt.<i class="f">Fprintf</i>(f, <i class="s">"%d...\n"</i>, i); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> info, _ := f.f.<i class="f">Stat</i>(); info.<i class="f">Size</i>() != <i class="n">45</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(info.<i class="f">Size</i>())
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestHideAndFailures</i>(t *testing.T) {
+</span><span class="ln">  l := &amp;list{}
+</span><span class="ln">  log := <i class="f">New</i>(Info, Hide{<i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{<i class="s">"card"</i>: <i class="y">true</i>}, l})
+</span><span class="ln">  fields := []Field{{<i class="s">"card"</i>, <i class="s">"4111"</i>}, {<i class="s">"order"</i>, <i class="n">42</i>}}
+</span><span class="ln">  log.<i class="f">Info</i>(<i class="s">"paid"</i>, fields...)
+</span><span class="ln">  <i class="k">if</i> l.all[<i class="n">0</i>].Fields[<i class="n">0</i>].Value != <i class="s">"***"</i> || fields[<i class="n">0</i>].Value != <i class="s">"4111"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(l.all, fields)
+</span><span class="ln">  }
+</span><span class="ln">  broken := <i class="f">New</i>(Info, Fanout{failing{}, l})
+</span><span class="ln">  broken.<i class="f">Info</i>(<i class="s">"x"</i>)
+</span><span class="ln">  <i class="k">if</i> broken.<i class="f">Failed</i>() != <i class="n">1</i> || <i class="y">len</i>(l.all) != <i class="n">2</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"one bad output must not stop the others"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> failing <i class="k">struct</i>{}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (failing) <i class="f">Handle</i>(Entry) <i class="y">error</i> { <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"disk full"</i>) }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkTurnedOff</i>(b *testing.B) {
+</span><span class="ln">  log := <i class="f">New</i>(Info, <i class="f">NewOutput</i>(io.Discard, Text, Debug))
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    log.<i class="f">Debug</i>(<i class="s">"hello"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">benchFile</i>(b *testing.B, async <i class="y">bool</i>) {
+</span><span class="ln">  f, _ := <i class="f">OpenFile</i>(filepath.<i class="f">Join</i>(b.<i class="f">TempDir</i>(), <i class="s">"x"</i>), <i class="n">1</i>&lt;&lt;<i class="n">40</i>, <i class="n">1</i>)
+</span><span class="ln">  <i class="k">var</i> h Handler = <i class="f">NewOutput</i>(f, Text, Debug)
+</span><span class="ln">  <i class="k">if</i> async {
+</span><span class="ln">    a := <i class="f">NewAsync</i>(h, <i class="n">1</i>&lt;&lt;<i class="n">22</i>, <i class="y">false</i>)
+</span><span class="ln">    <i class="k">defer</i> a.<i class="f">Close</i>()
+</span><span class="ln">    h = a
+</span><span class="ln">  }
+</span><span class="ln">  log := <i class="f">New</i>(Info, h)
+</span><span class="ln">  b.<i class="f">ResetTimer</i>()
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> b.N {
+</span><span class="ln">    log.<i class="f">Info</i>(<i class="s">"order paid"</i>, Field{<i class="s">"order"</i>, <i class="n">42</i>}, Field{<i class="s">"user"</i>, <i class="s">"asha"</i>})
+</span><span class="ln">  }
+</span><span class="ln">  b.<i class="f">StopTimer</i>()
+</span><span class="ln">}
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkFile</i>(b *testing.B)  { <i class="f">benchFile</i>(b, <i class="y">false</i>) }
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkAsync</i>(b *testing.B) { <i class="f">benchFile</i>(b, <i class="y">true</i>) }
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./logger</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a logger that costs almost nothing when a level is off. Entries go through small handlers that can be combined. Lines never mix, and a slow disk does not slow down the program. If something has to be dropped, the log says so. Next I would add sampling for repeated errors. In a real project I would use slog from the standard library and write only the special handlers myself.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-pub-sub.html">Next: pub/sub broker</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. Times were measured on a small cloud machine and will be different on yours. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=66193b82"></script>
+<script src="assets/visual/logger.js?v=e3e74664"></script>
+</body>
+</html>

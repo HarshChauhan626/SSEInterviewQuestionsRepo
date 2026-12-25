@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pub/sub message broker: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design a pub/sub message broker in an interview, a small Kafka in memory: offsets, groups, partitions, retries and retention, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Pub/sub broker</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">A log and a position</a></li><li><a href="#groups">Topics and groups</a></li><li><a href="#wait" data-t="1">Waiting for news</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#slow" data-t="1">The slow subscriber</a></li><li><a href="#commit" data-t="1">Lost or twice</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#order" data-t="1">Partitions and order</a></li><li><a href="#retry" data-t="1">Retries, dead letters</a></li><li><a href="#trim" data-t="1">Old messages</a></li><li><a href="#disk">From memory to a real broker</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Pub/sub broker</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">A log and a position</a></li><li><a href="#groups">Topics and groups</a></li><li><a href="#wait" data-t="1">Waiting for news</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#slow" data-t="1">The slow subscriber</a></li><li><a href="#commit" data-t="1">Lost or twice</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#order" data-t="1">Partitions and order</a></li><li><a href="#retry" data-t="1">Retries, dead letters</a></li><li><a href="#trim" data-t="1">Old messages</a></li><li><a href="#disk">From memory to a real broker</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a pub/sub message broker</h1><p class="lead">“Please design a message system. Services publish to topics, and others subscribe. A small Kafka in memory.” Most people begin with a list of channels, and it works for ten minutes. Then come the slow reader, the order and the crash. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--ready)"></i><span>A <b>message</b> in the log</span></li><li><i style="background:var(--run)"></i><span>A <b>position</b>, or happening now</span></li><li><i style="background:var(--done)"></i><span><b>Works</b>, finished</span></li><li><i style="background:var(--block)"></i><span><b>Slow</b> or behind</span></li><li><i style="background:var(--err)"></i><span><b>Lost</b>, failed or in the wrong order</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>The inside of a broker, in one process. No cluster and no copies on other machines. The skill is concurrency: many publishers and many readers at the same time.</p>
+<h3>What they write down about you</h3><p>Do you know what a slow reader does to the others? Can you say when a message is lost and when it comes twice? Do you wake the readers in a clean way?</p>
+<h3>Where people fail</h3><p>They promise “exactly once” and “always in order” without thinking about the price. Or they hold a lock while calling the handler, and one slow handler stops everything.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 6. Three of these questions decide the design.</p></header><section class="topic plain" id="ask"><h2>Seven questions, and what each answer decides</h2><p class="lead">Ask about losing, about order and about old messages. The rest follows.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design a pub/sub system.</span></p><p class="me"><b>You</b><span>I assume it runs inside one process, and we talk about several machines at the end. The most important question first: may a message get lost, or may it come twice? One of the two can always happen after a crash.</span></p><p class="iv"><b>Interviewer</b><span>It must not get lost.</span></p><p class="me"><b>You</b><span>Then I choose at least once, and the readers must be able to handle a repeated message.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">May a message get lost? May it come twice?</th><td>Not lost. Twice is all right.</td><td><em>Decides the commit:</em> first the work, then the position.</td></tr><tr><th scope="row">Does every subscriber get every message?</th><td>Every service does. Inside a service, they share the work.</td><td>Consumer groups.</td></tr><tr><th scope="row">Must messages stay in order?</th><td>For one customer, yes.</td><td>Partitions with a key. Order for everything would allow only one worker.</td></tr><tr><th scope="row">Can a new subscriber read old messages?</th><td>It would be nice.</td><td>A log and not a queue.</td></tr><tr><th scope="row">What if a subscriber is slow?</th><td>The others must not notice.</td><td>Readers fetch, nobody pushes.</td></tr><tr><th scope="row">How long are messages kept?</th><td>A few days.</td><td>Delete by age.</td></tr><tr><th scope="row">One process or many machines?</th><td>One.</td><td>A lock and memory. No network.</td></tr></tbody></table></div><p class="tip"><b>Do not say “exactly once”.</b> Say: “At least once, and I make the second time harmless.” This one sentence separates people who have used Kafka from people who have read about it.</p></section><section class="topic plain" id="board"><h2>Three nouns, four promises</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>There are three things: a broker that knows the topics, a topic that keeps messages, and a group that reads them. I write down the methods and the promises I make.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now</i>
+</span><span class="ln">broker.<i class="f">Topic</i>(name, partitions) *Topic
+</span><span class="ln">topic.<i class="f">Publish</i>(key, body)
+</span><span class="ln">topic.<i class="f">NewGroup</i>(handler) *Group
+</span><span class="ln">group.<i class="f">Run</i>(ctx)            <i class="c">// reads until stopped</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// every group sees every message</i>
+</span><span class="ln"><i class="c">// inside a group, one consumer per message</i>
+</span><span class="ln"><i class="c">// same key: always in order</i>
+</span><span class="ln"><i class="c">// a message is not lost, but may come twice</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// retries, slow readers, old messages, a file</i>
+</span></pre></div><p class="tip">The four rules are the real contract. For each follow-up question, check whether the rules still hold.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 6 to 14. A list, a number, and a way to wait.</p></header><section class="topic" id="model"><div class="hd"><h2>Reading must not remove anything</h2><p class="lead">A topic is a list. A group is a number.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do several subscribers get the same message?</span></p><p class="me"><b>You</b><span>I do not copy it for each of them. The topic is a log: messages are added at the end and stay there. Each group has a position, the offset of the next message. Publishing costs the same with one group or a hundred.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A newspaper archive keeps every issue in order. Each reader has a bookmark. One reads this week’s issues, another is still at last month. Nobody takes an issue away, so they never get in each other’s way.</p><h3>What really happens</h3><p>A topic is a list where new messages are added at the end. Each message has a number, its offset. A group of readers only remembers one number: which message comes next.</p><h3>Why it matters</h3><p>This choice decides everything else. Slow readers, new readers and reading again all become easy. With a normal queue, each of them is a problem of its own.</p></div><figure class="fig"><div class="dia" data-dia="model"></div><figcaption>All the state of a group is one number per partition.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Topic</dt><dd>A named stream of messages.</dd></div><div><dt>Offset</dt><dd>The number of a message in its list.</dd></div><div><dt>Consumer group</dt><dd>Several workers that share the work of one service.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="model"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Message <i class="k">struct</i> {
+</span><span class="ln">  Partition <i class="y">int</i>
+</span><span class="ln">  Offset    <i class="y">int64</i> <i class="c">// position in the partition</i>
+</span><span class="ln">  Key       <i class="y">string</i>
+</span><span class="ln">  Body      <i class="y">string</i>
+</span><span class="ln">  At        time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Log is a list of messages. New ones go to the end, and</i>
+</span><span class="ln"><i class="c">// reading does not remove anything.</i>
+</span><span class="ln"><i class="k">type</i> Log <i class="k">struct</i> {
+</span><span class="ln">  mu       sync.Mutex
+</span><span class="ln">  messages []Message
+</span><span class="ln">  first    <i class="y">int64</i>         <i class="c">// offset of messages[0]</i>
+</span><span class="ln">  news     <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// closed when a message arrives</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">add</i>(m Message) Message {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  m.Offset = l.first + <i class="y">int64</i>(<i class="y">len</i>(l.messages))
+</span><span class="ln">  l.messages = <i class="y">append</i>(l.messages, m)
+</span><span class="ln">  <i class="y">close</i>(l.news) <i class="c">// wakes everyone who waits</i>
+</span><span class="ln">  l.news = <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">  <i class="k">return</i> m
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>When is a normal queue better?</b> When each message is a job for exactly one worker, and nobody wants to read it again. Then deleting after the work is simple and right.</li><li><b>Why does the group keep the position and not the log?</b> The log does not need to know its readers. Kafka keeps the positions in a topic of its own.</li><li><b>Offsets only grow.</b> They never start again, not even after old messages are deleted.</li></ul></div></section><section class="topic plain" id="groups"><h2>The types around the log</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Handler <i class="k">func</i>(context.Context, Message) <i class="y">error</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Group is one reader of a topic, for example the</i>
+</span><span class="ln"><i class="c">// invoice service. It has one position per partition.</i>
+</span><span class="ln"><i class="c">// Other groups have their own, so nobody disturbs them.</i>
+</span><span class="ln"><i class="k">type</i> Group <i class="k">struct</i> {
+</span><span class="ln">  topic  *Topic
+</span><span class="ln">  handle Handler
+</span><span class="ln">  Tries  <i class="y">int</i>           <i class="c">// how often to try a message</i>
+</span><span class="ln">  Wait   time.Duration <i class="c">// before the second try, then doubled</i>
+</span><span class="ln">  Dead   *Topic        <i class="c">// where hopeless messages go</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  next []<i class="y">int64</i> <i class="c">// per partition: the next offset to read</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// NewGroup starts at the oldest message.</i>
+</span><span class="ln"><i class="k">func</i> (t *Topic) <i class="f">NewGroup</i>(handle Handler) *Group {
+</span><span class="ln">  <i class="k">return</i> &amp;Group{
+</span><span class="ln">    topic: t, handle: handle,
+</span><span class="ln">    Tries: <i class="n">3</i>, Wait: <i class="n">100</i> * time.Millisecond,
+</span><span class="ln">    next: <i class="y">make</i>([]<i class="y">int64</i>, <i class="y">len</i>(t.logs)),
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div><p class="note">The lock of the group guards only the positions. It is never held while a handler is running.</p></section><section class="topic" id="wait"><div class="hd"><h2>Close a channel to wake every reader</h2><p class="lead">No asking again and again, and no signal that gets lost.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What does a reader do when there is nothing to read?</span></p><p class="me"><b>You</b><span>It waits for a channel that belongs to the log. When a message is added, I close this channel and make a new one. Closing wakes everyone who waits. The reader takes the channel under the same lock under which it saw that nothing was there. So no message can slip in between.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You wait for a parcel. You can walk to the gate every minute. Or everyone in the house listens for one bell, and when it rings, all look at once.</p><h3>What really happens</h3><p>When a reader finds nothing, it takes the current “news” channel and waits for it. Whoever publishes a message closes this channel and puts a new one in its place. Closing wakes all readers.</p><h3>Why it matters</h3><p>It is a small piece of code with a deep idea. If you can explain why no signal is ever missed, the interviewer knows that you understand goroutines, and not only the syntax.</p></div><figure class="fig"><div class="dia" data-dia="wait"></div><figcaption>All three work. Only the last one also listens when you want to stop.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Polling</dt><dd>Asking again and again.</dd></div><div><dt>Broadcast</dt><dd>One signal for all who wait.</dd></div><div><dt>Missed wake-up</dt><dd>The signal comes just before you fall asleep.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="wait"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (l *Log) <i class="f">add</i>(m Message) Message {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  m.Offset = l.first + <i class="y">int64</i>(<i class="y">len</i>(l.messages))
+</span><span class="ln">  l.messages = <i class="y">append</i>(l.messages, m)
+</span><span class="ln">  <i class="y">close</i>(l.news) <i class="c">// wakes everyone who waits</i>
+</span><span class="ln">  l.news = <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">  <i class="k">return</i> m
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// read returns the message at offset. If it is not there</i>
+</span><span class="ln"><i class="c">// yet, read waits. If it was already deleted, read goes</i>
+</span><span class="ln"><i class="c">// on with the oldest one that is left.</i>
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">read</i>(ctx context.Context, offset <i class="y">int64</i>) (Message, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    l.mu.<i class="f">Lock</i>()
+</span><span class="ln">    i := <i class="f">max</i>(offset-l.first, <i class="n">0</i>)
+</span><span class="ln">    <i class="k">if</i> i &lt; <i class="y">int64</i>(<i class="y">len</i>(l.messages)) {
+</span><span class="ln">      m := l.messages[i]
+</span><span class="ln">      l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">return</i> m, <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">    news := l.news <i class="c">// take it under the lock</i>
+</span><span class="ln">    l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-news:
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> Message{}, ctx.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why not <code>sync.Cond</code>?</b> It also wakes all, but it cannot wait for the end of a context at the same time. Then stopping the program becomes complicated.</li><li><b>Why a loop?</b> After waking up, the reader looks again. That is a good habit for every kind of waiting.</li><li><b>Many readers, many messages:</b> all wake up for each message, and most fall asleep again. With a few groups per partition, this does not matter.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 14 to 28. The main loop, and the question of the slow one.</p></header><section class="topic" id="slow"><div class="hd"><h2>A slow group must not disturb the others</h2><p class="lead">If the broker pushes, it has to choose whom to hurt. If readers fetch, nobody is hurt.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Why not simply one channel per subscriber?</span></p><p class="me"><b>You</b><span>That is a good first version for events inside a program, and it is 30 lines. But when a channel is full, the broker must wait or drop. With the log, a slow group only falls behind. I measure how far, and that number is called lag.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A teacher dictates. If she waits for the slowest pupil, all wait. If she does not, he misses words. When she writes on the board instead, each one copies at his own speed.</p><h3>What really happens</h3><p>With channels, the broker pushes, and it has to decide what to do with a full one. With a log, each group fetches the next message when it has time. The broker does not even know who is slow.</p><h3>Why it matters</h3><p>“What if one subscriber is slow?” is the first follow-up nearly every time. If you started with channels, this is the moment to show the log.</p></div><figure class="fig"><div class="dia" data-dia="slow"></div><figcaption>The question is always: who sets the speed?</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Push</dt><dd>The broker sends.</dd></div><div><dt>Pull</dt><dd>The reader fetches.</dd></div><div><dt>Lag</dt><dd>How many messages a group is behind.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="slow"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Fanout is the first version for an interview: each</i>
+</span><span class="ln"><i class="c">// subscriber gets a channel. Short, and good enough for</i>
+</span><span class="ln"><i class="c">// events inside one program. But a slow subscriber has</i>
+</span><span class="ln"><i class="c">// only two choices: lose messages, or stop everyone.</i>
+</span><span class="ln"><i class="k">type</i> Fanout <i class="k">struct</i> {
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  subs <i class="k">map</i>[<i class="k">chan</i> <i class="y">string</i>]<i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fanout) <i class="f">Subscribe</i>(size <i class="y">int</i>) <i class="k">chan</i> <i class="y">string</i> {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  c := <i class="y">make</i>(<i class="k">chan</i> <i class="y">string</i>, size)
+</span><span class="ln">  f.subs[c] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> c
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Publish returns how many subscribers missed it.</i>
+</span><span class="ln"><i class="k">func</i> (f *Fanout) <i class="f">Publish</i>(body <i class="y">string</i>) (missed <i class="y">int</i>) {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> c := <i class="k">range</i> f.subs {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> c &lt;- body:
+</span><span class="ln">    <i class="k">default</i>: <i class="c">// its buffer is full</i>
+</span><span class="ln">      missed++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> missed
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Do not throw this version away.</b> Say: “If we only refresh screens, I would take this one.” Losing one of many updates does not matter there.</li><li><b><code>select</code> with <code>default</code></b> is how Go tries to send without waiting.</li><li><b>Give the caller the number of missed messages,</b> as here. Otherwise the loss stays hidden.</li></ul></div></section><section class="topic" id="commit"><div class="hd"><h2>First do the work, then move the position</h2><p class="lead">The order of two lines decides what a crash can do.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>A consumer crashes in the middle of a message. What happens?</span></p><p class="me"><b>You</b><span>The position moves only after the handler has finished. So after a restart, the same message comes again. It is never lost, but it can be handled twice. The handler should notice that, for example with the message key in a table of finished work.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You read a book in bed and fall asleep. If you move the bookmark before reading, you miss a page. If you move it after reading, you may read a page twice. Most people choose the second.</p><h3>What really happens</h3><p>The group moves its position only after the handler has returned without an error. If the program stops before that, the same message comes again after the restart.</p><h3>Why it matters</h3><p>“Can a message get lost? Can it come twice?” You must know your answer. This design never loses one, but it can repeat one. So the handler has to cope with that.</p></div><figure class="fig"><div class="dia" data-dia="commit"></div><figcaption>Choose the row that fits the work, and say why.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Commit</dt><dd>Store the position: everything before it is done.</dd></div><div><dt>At least once</dt><dd>Never lost, perhaps repeated.</dd></div><div><dt>Idempotent</dt><dd>Doing it twice has the same effect as once.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="commit"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Run reads until ctx ends: one goroutine per partition,</i>
+</span><span class="ln"><i class="c">// so messages with the same key are never handled at the</i>
+</span><span class="ln"><i class="c">// same time. Do not run the same group twice.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> p := <i class="k">range</i> g.topic.logs {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { g.<i class="f">work</i>(ctx, p) })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">work</i>(ctx context.Context, p <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    m, err := g.topic.logs[p].<i class="f">read</i>(ctx, g.<i class="f">Position</i>(p))
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> !g.<i class="f">try</i>(ctx, m) {
+</span><span class="ln">      <i class="k">return</i> <i class="c">// stopped: not committed, so it comes again</i>
+</span><span class="ln">    }
+</span><span class="ln">    g.<i class="f">Seek</i>(p, m.Offset+<i class="n">1</i>) <i class="c">// the commit, AFTER the work</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Seek moves the position. Going back means reading old</i>
+</span><span class="ln"><i class="c">// messages again.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Seek</i>(p <i class="y">int</i>, offset <i class="y">int64</i>) {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  g.next[p] = offset
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Make it harmless:</b> “set the status to paid” can be repeated. “Add 100” cannot. For the second one, store the offset in the same transaction as the change.</li><li><b>Commit after every message?</b> Here it is only a number in memory. With a disk or a network, commit every hundred messages. After a crash, up to a hundred come again.</li><li><b>In this version the positions are lost when the program stops.</b> Say so, and add a small file or table when asked.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>One partition, five messages, a crash</h2><p class="lead">Write the position after each line.</p><div class="scroll"><table class=""><thead><tr><th>Moment</th><th>Handled</th><th>Position</th><th>Lag</th></tr></thead><tbody><tr><th scope="row">start</th><td></td><td>0</td><td>5</td></tr><tr><th scope="row">0 and 1 are done</th><td>0 1</td><td>2</td><td>3</td></tr><tr><th scope="row"><em>crash</em> after the work for 2</th><td>0 1 2</td><td>2</td><td>3</td></tr><tr><th scope="row">restart</th><td>0 1 2 2</td><td>3</td><td>2</td></tr><tr><th scope="row">done</th><td>0 1 2 2 3 4</td><td>5</td><td>0</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>All groups, all messages</b><span>Ten publishers, three groups, one of them slow. Each group gets all 500 messages.</span></li><li><b>Order</b><span>For each key, the messages arrive in the order in which they were published.</span></li><li><b>Crash</b><span>The table above. Message 2 comes twice, and none is missing.</span></li><li><b>Broken message</b><span>Three tries, then the side topic, and the next one goes on.</span></li><li><b>Old messages</b><span>After deleting, a reader that is far behind goes on with the oldest one left.</span></li></ol><p class="note">Go has <code>testing/synctest</code>. Inside it, the clock jumps ahead as soon as all goroutines are waiting. A test with hours of pauses finishes at once.</p></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. Order, errors and memory.</p></header><section class="topic" id="order"><div class="hd"><h2>Keep the order per key, not for everything</h2><p class="lead">Several lists, and one worker for each.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>One consumer is too slow. Can we have more?</span></p><p class="me"><b>You</b><span>If two workers take from the same list, a cancel can be finished before its payment. So I split the topic into partitions. A hash of the key, for example the customer, chooses the partition, and each partition has one worker. The order stays correct for each customer, and different customers run in parallel.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A bank has several counters. Each customer always goes to the same counter, chosen by his name. So his own papers stay in order, and the counters still work at the same time.</p><h3>What really happens</h3><p>The topic consists of several logs, called partitions. A hash of the key picks one. Inside a group, each partition is read by exactly one goroutine. So messages with the same key are never handled at the same time.</p><h3>Why it matters</h3><p>Interviewers ask for order and for speed. Both at once work only with this trick: order for each key, and not for everything.</p></div><figure class="fig"><div class="dia" data-dia="order"></div><figcaption>The number of partitions is the largest number of useful workers.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Partition</dt><dd>One of several lists that make up a topic.</dd></div><div><dt>Key</dt><dd>What must stay together, for example the customer.</dd></div><div><dt>Hash</dt><dd>A calculation that always gives the same number for the same text.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="order"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Topic is split into partitions. Order is guaranteed</i>
+</span><span class="ln"><i class="c">// inside a partition, not between them.</i>
+</span><span class="ln"><i class="k">type</i> Topic <i class="k">struct</i> {
+</span><span class="ln">  Name <i class="y">string</i>
+</span><span class="ln">  logs []*Log <i class="c">// never changes, so no lock</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Publish adds a message. The same key always goes to</i>
+</span><span class="ln"><i class="c">// the same partition.</i>
+</span><span class="ln"><i class="k">func</i> (t *Topic) <i class="f">Publish</i>(key, body <i class="y">string</i>) Message {
+</span><span class="ln">  h := fnv.<i class="f">New32a</i>()
+</span><span class="ln">  h.<i class="f">Write</i>([]<i class="y">byte</i>(key))
+</span><span class="ln">  p := <i class="y">int</i>(h.<i class="f">Sum32</i>() % <i class="f">uint32</i>(<i class="y">len</i>(t.logs)))
+</span><span class="ln">  <i class="k">return</i> t.logs[p].<i class="f">add</i>(Message{Partition: p, Key: key, Body: body, At: time.<i class="f">Now</i>()})
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>How many partitions?</b> As many as the workers you may ever need. Changing the number later sends keys to other partitions, and the order breaks at that moment.</li><li><b>One very active key</b> makes one partition hot. More partitions do not help. Use a finer key, for example the order instead of the customer, if the order allows it.</li><li><b>No key?</b> Then order does not matter, and messages can go round robin. In this code, the empty key always goes to the same partition.</li></ul></div></section><section class="topic" id="retry"><div class="hd"><h2>Try a few times, then put it aside</h2><p class="lead">One broken message must not stop the rest.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The handler returns an error. What now?</span></p><p class="me"><b>You</b><span>I try again after a pause and double the pause each time. If it still fails after three tries, I publish the message to a dead letter topic and go on. So a short problem heals by itself, and a broken message does not block the partition.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A postman rings, and nobody opens. He comes back in the afternoon and once more the next day. Then he takes the parcel to the post office and leaves a note. He does not stand at the door for ever.</p><h3>What really happens</h3><p>The handler is called again after a pause, and each pause is twice as long. After three tries, the message is copied into a side topic. Then the position moves on.</p><h3>Why it matters</h3><p>Without this, one broken message stops all the messages behind it. In real systems this is one of the most frequent reasons for an alarm at night.</p></div><figure class="fig"><div class="dia" data-dia="retry"></div><figcaption>Pauses help against the left side, the side topic against the right.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Backoff</dt><dd>Longer and longer pauses between tries.</dd></div><div><dt>Dead letter topic</dt><dd>The place for messages that nobody could handle.</dd></div><div><dt>Poison message</dt><dd>One that fails every time.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="retry"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// try returns false only when ctx ended first.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">try</i>(ctx context.Context, m Message) <i class="y">bool</i> {
+</span><span class="ln">  wait := g.Wait
+</span><span class="ln">  <i class="k">for</i> n := <i class="n">1</i>; ; n++ {
+</span><span class="ln">    <i class="k">if</i> g.<i class="f">handle</i>(ctx, m) == <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> ctx.<i class="f">Err</i>() != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> n &gt;= g.Tries {
+</span><span class="ln">      <i class="k">if</i> g.Dead != <i class="y">nil</i> {
+</span><span class="ln">        g.Dead.<i class="f">Publish</i>(m.Key, m.Body)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i> <i class="c">// put aside, the next one may work</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(wait):
+</span><span class="ln">      wait *= <i class="n">2</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>While we retry, the partition waits.</b> That keeps the order. If order does not matter, send the message to a retry topic instead and go on at once.</li><li><b>If the bank is down for an hour,</b> every message would end up in the side topic. Then it is better to pause the whole group. Say that you can see the difference: one message fails, or all of them do.</li><li><b>Someone must look at the side topic.</b> Set an alarm on “more than zero”, and make it easy to send the messages back after a fix.</li></ul></div></section><section class="topic" id="trim"><div class="hd"><h2>Delete by age, whether read or not</h2><p class="lead">A clear promise is better than waiting for the slowest.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The memory fills up.</span></p><p class="me"><b>You</b><span>I delete messages that are older than a limit, for example two days. I do not wait for all groups, because one that nobody uses any more would block it for ever. The offsets do not change. The log only remembers with which one it starts.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shop keeps the videos of its cameras for seven days. After that they are deleted, whether anyone has watched them or not. Everybody knows the rule and acts in time.</p><h3>What really happens</h3><p>Messages that are older than the limit are removed from the front of the list. The log remembers the offset of the first one that is left. So all offsets stay valid.</p><h3>Why it matters</h3><p>Memory is not endless, so this question must come. The common mistake is to wait for the slowest group. Then one group that nobody uses any more fills the memory.</p></div><figure class="fig"><div class="dia" data-dia="trim"></div><figcaption>Two numbers for the same message. Mixing them up is the typical bug.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Retention</dt><dd>How long messages are kept.</dd></div><div><dt>Compaction</dt><dd>Another rule: keep only the newest message for each key.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="trim"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// trim deletes messages that are older than t, whether</i>
+</span><span class="ln"><i class="c">// they were read or not.</i>
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">trim</i>(t time.Time) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  n := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> n &lt; <i class="y">len</i>(l.messages) &amp;&amp; l.messages[n].At.<i class="f">Before</i>(t) {
+</span><span class="ln">    n++
+</span><span class="ln">  }
+</span><span class="ln">  l.first += <i class="y">int64</i>(n)
+</span><span class="ln">  <i class="c">// A copy, so that the memory of the old ones is freed.</i>
+</span><span class="ln">  l.messages = <i class="y">append</i>([]<i class="f">Message</i>(<i class="y">nil</i>), l.messages[n:]...)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">end</i>() <i class="y">int64</i> {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> l.first + <i class="y">int64</i>(<i class="y">len</i>(l.messages))
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why copy the rest of the list?</b> If you only cut the slice, the old messages stay in memory behind it. This is a well-known Go trap.</li><li><b>Real brokers cut the log into files,</b> for example of one gigabyte, and delete whole files. That needs no copying.</li><li><b>Alarm:</b> compare the lag in time with the limit. A group that is one day behind, with a limit of two days, is a reason to act.</li></ul></div></section><section class="topic plain" id="disk"><h2>What is missing, and how you would add it</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>How would you make this survive a restart, or run on three machines?</span></p><p class="me"><b>You</b><span>The log fits a file very well, because it is only written at the end. For several machines, one of them leads each partition and the others copy the log. A message counts as accepted when enough of them have it. That is what Kafka does.</span></p></div><div class="scroll"><table class=""><thead><tr><th>Missing</th><th>How</th></tr></thead><tbody><tr><th scope="row">Survive a restart</th><td>Write each message at the end of a file. Store the positions in a second file or a table.</td></tr><tr><th scope="row">Survive a broken machine</th><td>One leader per partition and two followers. A new leader is chosen when it fails.</td></tr><tr><th scope="row">Consumers on several machines</th><td>The broker assigns partitions to members of a group, and again when one joins or leaves.</td></tr><tr><th scope="row">Large amounts</th><td>Send and read in batches. That often helps more than anything else.</td></tr></tbody></table></div><p class="note">How to write a log to disk safely, with half-written lines and all, is on the page about the <a href="lld-key-value-store.html#log">key-value store</a>.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Topic</th><td>A log, nothing is removed by reading</td><td>Any number of groups, and old messages can be read again.</td></tr><tr><th scope="row">Group</th><td>One number per partition</td><td>Groups cannot disturb each other.</td></tr><tr><th scope="row">Waiting</th><td>Close a channel</td><td>Wakes all, misses nothing, and can be cancelled.</td></tr><tr><th scope="row">Speed</th><td>Readers fetch</td><td>A slow one only falls behind.</td></tr><tr><th scope="row">Delivery</th><td>At least once</td><td>Work first, then commit. Twice is better than never.</td></tr><tr><th scope="row">Order</th><td>Per key, with partitions</td><td>Order and parallel work at the same time.</td></tr><tr><th scope="row">Errors</th><td>Three tries, then a side topic</td><td>A broken message stops nobody.</td></tr><tr><th scope="row">Memory</th><td>Delete by age</td><td>A forgotten group cannot block it.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Can you give me exactly once?</summary><p>Not for the delivery alone. A consumer can always stop after the work and before the commit. But the effect can be once: store the offset together with the result in one transaction, or keep the IDs of finished messages and skip them. <a href="#commit">See it again</a></p></details><details><summary>RabbitMQ or Kafka: what is the difference?</summary><p>Classic RabbitMQ is a queue: the broker pushes, and a message is gone after it was confirmed. It is good for jobs and flexible routing. Kafka is a log: readers fetch, messages stay, and order holds per partition. It is good for streams of events and many readers. <a href="#model">See it again</a></p></details><details><summary>A consumer dies. Who takes over its partitions?</summary><p>In one process: nobody has to, because a goroutine per partition is started again. With several machines, each member sends a sign of life. If it stops, the broker gives its partitions to others. They start at the last commit, so a few messages come twice. <a href="#commit">See it again</a></p></details><details><summary>The dead consumer was only slow and comes back.</summary><p>Then two of them work on the same partition for a moment. Give each assignment a growing number. The broker refuses commits with an old one. This is called fencing. <a href="#commit">See it again</a></p></details><details><summary>Publishers are faster than all consumers.</summary><p>The lag grows. For a short peak, that is exactly what a broker is for. If it goes on, add consumers up to the number of partitions, make the handler faster, or work in batches. In the last case, slow down the publishers. <a href="#slow">See it again</a></p></details><details><summary>How do I publish only if my database change was saved?</summary><p>Write the message into a table in the same transaction. A small process reads this table and publishes. This is the outbox pattern. Without it, either the message or the change can be missing after a crash. <a href="#commit">See it again</a></p></details><details><summary>A subscriber only wants some messages.</summary><p>The simple way: it reads all and skips the rest. If most are skipped, make separate topics. Filters in the broker are convenient, but then the broker has to look into the messages. <a href="#model">See it again</a></p></details><details><summary>Delayed messages: deliver in one hour.</summary><p>A log cannot do this well, because it goes strictly in order. Keep delayed messages in a heap ordered by time and publish them when they are due. <a href="#retry">See it again</a></p></details><details><summary>Messages with priority.</summary><p>Also not natural for a log. Use two topics, urgent and normal. The worker first takes from the urgent one. Make sure that the normal one gets a turn too. <a href="#order">See it again</a></p></details><details><summary>Is one lock per partition fast enough?</summary><p>In memory, one publish took about half a microsecond here. That is around two million per second for a partition. The handlers are the bottleneck long before that. <a href="#model">See it again</a></p></details><details><summary>Why not a goroutine for each message?</summary><p>The order would be gone, and with a slow handler there would be millions of them. A fixed number of workers is a limit that protects you. <a href="#order">See it again</a></p></details><details><summary>How do you shut down cleanly?</summary><p>Cancel the context. Readers that wait wake up at once. A handler that is running gets the same context and may finish. If it fails because of the stop, nothing is committed, and the message comes again. <a href="#wait">See it again</a></p></details><details><summary>How do you handle a large message, 50 megabytes?</summary><p>Not through the broker. Store the file elsewhere and publish its address. Brokers are made for many small messages. <a href="#model">See it again</a></p></details><details><summary>The format of the messages changes.</summary><p>Only add fields, and never change the meaning of old ones. Then old readers ignore what they do not know. For a real break, make a new topic and publish to both for a while. A schema registry can check this. <a href="#trim">See it again</a></p></details><details><summary>Read everything again after a bug was fixed.</summary><p>Move the position back with <code>Seek</code>. It works as long as the messages were not deleted. The handler must accept repeated messages. If you want to be careful, start a new group and compare the results first. <a href="#trim">See it again</a></p></details><details><summary>Which numbers would you watch?</summary><p>The lag of each group, in messages and in time. The number of dead letters. The age of the oldest message that is not handled. And how long a handler takes. If you may choose only one, take the lag in time. <a href="#slow">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Removing a message when it is read</b><span>Keep it, and move a number.</span></li><li><b>Calling the handlers while holding the lock</b><span>Copy the message out, let go, then call.</span></li><li><b>“Exactly once, of course”</b><span>At least once, and a handler that can be repeated.</span></li><li><b>A loop with <code>time.Sleep</code> that looks for news</b><span>Wait for a channel that is closed.</span></li><li><b>Several workers on one list, and order promised</b><span>One worker per partition, order per key.</span></li><li><b>Trying for ever</b><span>A few tries, then the side topic.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for Log with add and read, and Group with Run. Partitions come next.</p><div class="full"><details open><summary>log.go: the messages of one partition</summary><div class="code"><div class="cb"><span>Go · log.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package pubsub is a message broker in memory, built the way Kafka is built.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// log.go keeps the messages of one partition. broker.go has the topics and sends</i>
+</span><span class="ln"><i class="c">// each message to a partition. group.go reads for a group of consumers, with</i>
+</span><span class="ln"><i class="c">// commits, retries and a dead letter topic.</i>
+</span><span class="ln"><i class="k">package</i> pubsub
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Message <i class="k">struct</i> {
+</span><span class="ln">  Partition <i class="y">int</i>
+</span><span class="ln">  Offset    <i class="y">int64</i> <i class="c">// position in the partition</i>
+</span><span class="ln">  Key       <i class="y">string</i>
+</span><span class="ln">  Body      <i class="y">string</i>
+</span><span class="ln">  At        time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Log is a list of messages. New ones go to the end, and</i>
+</span><span class="ln"><i class="c">// reading does not remove anything.</i>
+</span><span class="ln"><i class="k">type</i> Log <i class="k">struct</i> {
+</span><span class="ln">  mu       sync.Mutex
+</span><span class="ln">  messages []Message
+</span><span class="ln">  first    <i class="y">int64</i>         <i class="c">// offset of messages[0]</i>
+</span><span class="ln">  news     <i class="k">chan</i> <i class="k">struct</i>{} <i class="c">// closed when a message arrives</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">newLog</i>() *Log { <i class="k">return</i> &amp;Log{news: <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})} }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">add</i>(m Message) Message {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  m.Offset = l.first + <i class="y">int64</i>(<i class="y">len</i>(l.messages))
+</span><span class="ln">  l.messages = <i class="y">append</i>(l.messages, m)
+</span><span class="ln">  <i class="y">close</i>(l.news) <i class="c">// wakes everyone who waits</i>
+</span><span class="ln">  l.news = <i class="y">make</i>(<i class="k">chan</i> <i class="k">struct</i>{})
+</span><span class="ln">  <i class="k">return</i> m
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// read returns the message at offset. If it is not there</i>
+</span><span class="ln"><i class="c">// yet, read waits. If it was already deleted, read goes</i>
+</span><span class="ln"><i class="c">// on with the oldest one that is left.</i>
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">read</i>(ctx context.Context, offset <i class="y">int64</i>) (Message, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    l.mu.<i class="f">Lock</i>()
+</span><span class="ln">    i := <i class="f">max</i>(offset-l.first, <i class="n">0</i>)
+</span><span class="ln">    <i class="k">if</i> i &lt; <i class="y">int64</i>(<i class="y">len</i>(l.messages)) {
+</span><span class="ln">      m := l.messages[i]
+</span><span class="ln">      l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">      <i class="k">return</i> m, <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">    news := l.news <i class="c">// take it under the lock</i>
+</span><span class="ln">    l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-news:
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> Message{}, ctx.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// trim deletes messages that are older than t, whether</i>
+</span><span class="ln"><i class="c">// they were read or not.</i>
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">trim</i>(t time.Time) {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  n := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> n &lt; <i class="y">len</i>(l.messages) &amp;&amp; l.messages[n].At.<i class="f">Before</i>(t) {
+</span><span class="ln">    n++
+</span><span class="ln">  }
+</span><span class="ln">  l.first += <i class="y">int64</i>(n)
+</span><span class="ln">  <i class="c">// A copy, so that the memory of the old ones is freed.</i>
+</span><span class="ln">  l.messages = <i class="y">append</i>([]<i class="f">Message</i>(<i class="y">nil</i>), l.messages[n:]...)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (l *Log) <i class="f">end</i>() <i class="y">int64</i> {
+</span><span class="ln">  l.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> l.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> l.first + <i class="y">int64</i>(<i class="y">len</i>(l.messages))
+</span><span class="ln">}
+</span></pre></div></details><details><summary>broker.go: topics and partitions</summary><div class="code"><div class="cb"><span>Go · broker.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> pubsub
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"hash/fnv"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Broker <i class="k">struct</i> {
+</span><span class="ln">  mu     sync.Mutex
+</span><span class="ln">  topics <i class="k">map</i>[<i class="y">string</i>]*Topic
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewBroker</i>() *Broker { <i class="k">return</i> &amp;Broker{topics: <i class="k">map</i>[<i class="y">string</i>]*Topic{}} }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Topic returns the topic and creates it the first time.</i>
+</span><span class="ln"><i class="c">// The number of partitions stays as it was then.</i>
+</span><span class="ln"><i class="k">func</i> (b *Broker) <i class="f">Topic</i>(name <i class="y">string</i>, partitions <i class="y">int</i>) *Topic {
+</span><span class="ln">  b.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> b.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  t, ok := b.topics[name]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    t = &amp;Topic{Name: name}
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> <i class="f">max</i>(partitions, <i class="n">1</i>) {
+</span><span class="ln">      t.logs = <i class="y">append</i>(t.logs, <i class="f">newLog</i>())
+</span><span class="ln">    }
+</span><span class="ln">    b.topics[name] = t
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> t
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Topic is split into partitions. Order is guaranteed</i>
+</span><span class="ln"><i class="c">// inside a partition, not between them.</i>
+</span><span class="ln"><i class="k">type</i> Topic <i class="k">struct</i> {
+</span><span class="ln">  Name <i class="y">string</i>
+</span><span class="ln">  logs []*Log <i class="c">// never changes, so no lock</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Publish adds a message. The same key always goes to</i>
+</span><span class="ln"><i class="c">// the same partition.</i>
+</span><span class="ln"><i class="k">func</i> (t *Topic) <i class="f">Publish</i>(key, body <i class="y">string</i>) Message {
+</span><span class="ln">  h := fnv.<i class="f">New32a</i>()
+</span><span class="ln">  h.<i class="f">Write</i>([]<i class="y">byte</i>(key))
+</span><span class="ln">  p := <i class="y">int</i>(h.<i class="f">Sum32</i>() % <i class="f">uint32</i>(<i class="y">len</i>(t.logs)))
+</span><span class="ln">  <i class="k">return</i> t.logs[p].<i class="f">add</i>(Message{Partition: p, Key: key, Body: body, At: time.<i class="f">Now</i>()})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Trim deletes what is older than age.</i>
+</span><span class="ln"><i class="k">func</i> (t *Topic) <i class="f">Trim</i>(age time.Duration) {
+</span><span class="ln">  <i class="k">for</i> _, l := <i class="k">range</i> t.logs {
+</span><span class="ln">    l.<i class="f">trim</i>(time.<i class="f">Now</i>().<i class="f">Add</i>(-age))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>group.go: reading, commits, retries</summary><div class="code"><div class="cb"><span>Go · group.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> pubsub
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Handler <i class="k">func</i>(context.Context, Message) <i class="y">error</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Group is one reader of a topic, for example the</i>
+</span><span class="ln"><i class="c">// invoice service. It has one position per partition.</i>
+</span><span class="ln"><i class="c">// Other groups have their own, so nobody disturbs them.</i>
+</span><span class="ln"><i class="k">type</i> Group <i class="k">struct</i> {
+</span><span class="ln">  topic  *Topic
+</span><span class="ln">  handle Handler
+</span><span class="ln">  Tries  <i class="y">int</i>           <i class="c">// how often to try a message</i>
+</span><span class="ln">  Wait   time.Duration <i class="c">// before the second try, then doubled</i>
+</span><span class="ln">  Dead   *Topic        <i class="c">// where hopeless messages go</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  next []<i class="y">int64</i> <i class="c">// per partition: the next offset to read</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// NewGroup starts at the oldest message.</i>
+</span><span class="ln"><i class="k">func</i> (t *Topic) <i class="f">NewGroup</i>(handle Handler) *Group {
+</span><span class="ln">  <i class="k">return</i> &amp;Group{
+</span><span class="ln">    topic: t, handle: handle,
+</span><span class="ln">    Tries: <i class="n">3</i>, Wait: <i class="n">100</i> * time.Millisecond,
+</span><span class="ln">    next: <i class="y">make</i>([]<i class="y">int64</i>, <i class="y">len</i>(t.logs)),
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Run reads until ctx ends: one goroutine per partition,</i>
+</span><span class="ln"><i class="c">// so messages with the same key are never handled at the</i>
+</span><span class="ln"><i class="c">// same time. Do not run the same group twice.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Run</i>(ctx context.Context) {
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> p := <i class="k">range</i> g.topic.logs {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { g.<i class="f">work</i>(ctx, p) })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">work</i>(ctx context.Context, p <i class="y">int</i>) {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    m, err := g.topic.logs[p].<i class="f">read</i>(ctx, g.<i class="f">Position</i>(p))
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> !g.<i class="f">try</i>(ctx, m) {
+</span><span class="ln">      <i class="k">return</i> <i class="c">// stopped: not committed, so it comes again</i>
+</span><span class="ln">    }
+</span><span class="ln">    g.<i class="f">Seek</i>(p, m.Offset+<i class="n">1</i>) <i class="c">// the commit, AFTER the work</i>
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// try returns false only when ctx ended first.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">try</i>(ctx context.Context, m Message) <i class="y">bool</i> {
+</span><span class="ln">  wait := g.Wait
+</span><span class="ln">  <i class="k">for</i> n := <i class="n">1</i>; ; n++ {
+</span><span class="ln">    <i class="k">if</i> g.<i class="f">handle</i>(ctx, m) == <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> ctx.<i class="f">Err</i>() != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> n &gt;= g.Tries {
+</span><span class="ln">      <i class="k">if</i> g.Dead != <i class="y">nil</i> {
+</span><span class="ln">        g.Dead.<i class="f">Publish</i>(m.Key, m.Body)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> <i class="y">true</i> <i class="c">// put aside, the next one may work</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> &lt;-time.<i class="f">After</i>(wait):
+</span><span class="ln">      wait *= <i class="n">2</i>
+</span><span class="ln">    <i class="k">case</i> &lt;-ctx.<i class="f">Done</i>():
+</span><span class="ln">      <i class="k">return</i> <i class="y">false</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Position</i>(p <i class="y">int</i>) <i class="y">int64</i> {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> g.next[p]
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Seek moves the position. Going back means reading old</i>
+</span><span class="ln"><i class="c">// messages again.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Seek</i>(p <i class="y">int</i>, offset <i class="y">int64</i>) {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  g.next[p] = offset
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Lag is how many messages are still waiting for this</i>
+</span><span class="ln"><i class="c">// group. It is the number to watch.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Lag</i>() <i class="y">int64</i> {
+</span><span class="ln">  <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> p, l := <i class="k">range</i> g.topic.logs {
+</span><span class="ln">    sum += l.<i class="f">end</i>() - g.<i class="f">Position</i>(p)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> sum
+</span><span class="ln">}
+</span></pre></div></details><details><summary>fanout.go: the short version with channels</summary><div class="code"><div class="cb"><span>Go · fanout.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> pubsub
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"sync"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fanout is the first version for an interview: each</i>
+</span><span class="ln"><i class="c">// subscriber gets a channel. Short, and good enough for</i>
+</span><span class="ln"><i class="c">// events inside one program. But a slow subscriber has</i>
+</span><span class="ln"><i class="c">// only two choices: lose messages, or stop everyone.</i>
+</span><span class="ln"><i class="k">type</i> Fanout <i class="k">struct</i> {
+</span><span class="ln">  mu   sync.Mutex
+</span><span class="ln">  subs <i class="k">map</i>[<i class="k">chan</i> <i class="y">string</i>]<i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewFanout</i>() *Fanout { <i class="k">return</i> &amp;Fanout{subs: <i class="k">map</i>[<i class="k">chan</i> <i class="y">string</i>]<i class="y">bool</i>{}} }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fanout) <i class="f">Subscribe</i>(size <i class="y">int</i>) <i class="k">chan</i> <i class="y">string</i> {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  c := <i class="y">make</i>(<i class="k">chan</i> <i class="y">string</i>, size)
+</span><span class="ln">  f.subs[c] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> c
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (f *Fanout) <i class="f">Unsubscribe</i>(c <i class="k">chan</i> <i class="y">string</i>) {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> f.subs[c] {
+</span><span class="ln">    <i class="f">delete</i>(f.subs, c)
+</span><span class="ln">    <i class="y">close</i>(c)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Publish returns how many subscribers missed it.</i>
+</span><span class="ln"><i class="k">func</i> (f *Fanout) <i class="f">Publish</i>(body <i class="y">string</i>) (missed <i class="y">int</i>) {
+</span><span class="ln">  f.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> f.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> c := <i class="k">range</i> f.subs {
+</span><span class="ln">    <i class="k">select</i> {
+</span><span class="ln">    <i class="k">case</i> c &lt;- body:
+</span><span class="ln">    <i class="k">default</i>: <i class="c">// its buffer is full</i>
+</span><span class="ln">      missed++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> missed
+</span><span class="ln">}
+</span></pre></div></details><details><summary>pubsub_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · pubsub_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> pubsub
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"strings"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"testing/synctest"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFanout</i>(t *testing.T) {
+</span><span class="ln">  f := <i class="f">NewFanout</i>()
+</span><span class="ln">  fast, slow := f.<i class="f">Subscribe</i>(<i class="n">10</i>), f.<i class="f">Subscribe</i>(<i class="n">1</i>)
+</span><span class="ln">  missed := <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">5</i> {
+</span><span class="ln">    missed += f.<i class="f">Publish</i>(fmt.<i class="f">Sprint</i>(i))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(fast) != <i class="n">5</i> || <i class="y">len</i>(slow) != <i class="n">1</i> || missed != <i class="n">4</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="y">len</i>(fast), <i class="y">len</i>(slow), missed)
+</span><span class="ln">  }
+</span><span class="ln">  f.<i class="f">Unsubscribe</i>(slow)
+</span><span class="ln">  f.<i class="f">Unsubscribe</i>(slow)
+</span><span class="ln">  <i class="k">if</i> f.<i class="f">Publish</i>(<i class="s">"x"</i>) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"nobody is slow now"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Every group sees every message, and the order of each key is kept.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestGroupsAndOrder</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    topic := <i class="f">NewBroker</i>().<i class="f">Topic</i>(<i class="s">"orders"</i>, <i class="n">4</i>)
+</span><span class="ln">    ctx, stop := context.<i class="f">WithCancel</i>(t.<i class="f">Context</i>())
+</span><span class="ln">    <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">    <i class="k">var</i> mu sync.Mutex
+</span><span class="ln">    <i class="k">var</i> groups []*Group
+</span><span class="ln">    seen := [<i class="n">3</i>]<i class="k">map</i>[<i class="y">string</i>][]<i class="y">string</i>{}
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> seen {
+</span><span class="ln">      seen[i] = <i class="k">map</i>[<i class="y">string</i>][]<i class="y">string</i>{}
+</span><span class="ln">      g := topic.<i class="f">NewGroup</i>(<i class="k">func</i>(_ context.Context, m Message) <i class="y">error</i> {
+</span><span class="ln">        time.<i class="f">Sleep</i>(time.<i class="f">Duration</i>(i) * time.Second) <i class="c">// group 2 is slow</i>
+</span><span class="ln">        mu.<i class="f">Lock</i>()
+</span><span class="ln">        <i class="k">defer</i> mu.<i class="f">Unlock</i>()
+</span><span class="ln">        seen[i][m.Key] = <i class="y">append</i>(seen[i][m.Key], m.Body)
+</span><span class="ln">        <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">      })
+</span><span class="ln">      groups = <i class="y">append</i>(groups, g)
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() { g.<i class="f">Run</i>(ctx) })
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> k := <i class="k">range</i> <i class="n">10</i> { <i class="c">// ten publishers at once, one per key</i>
+</span><span class="ln">      wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">        <i class="k">for</i> n := <i class="k">range</i> <i class="n">50</i> {
+</span><span class="ln">          topic.<i class="f">Publish</i>(fmt.<i class="f">Sprint</i>(<i class="s">"key"</i>, k), fmt.<i class="f">Sprint</i>(n))
+</span><span class="ln">        }
+</span><span class="ln">      })
+</span><span class="ln">    }
+</span><span class="ln">    time.<i class="f">Sleep</i>(time.Hour) <i class="c">// only on the clock of the test</i>
+</span><span class="ln">    <i class="k">for</i> i, g := <i class="k">range</i> groups {
+</span><span class="ln">      <i class="k">if</i> g.<i class="f">Lag</i>() != <i class="n">0</i> {
+</span><span class="ln">        t.<i class="f">Error</i>(<i class="s">"lag"</i>, i, g.<i class="f">Lag</i>())
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="f">stop</i>()
+</span><span class="ln">    wg.<i class="f">Wait</i>()
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> seen {
+</span><span class="ln">      <i class="k">for</i> k := <i class="k">range</i> <i class="n">10</i> {
+</span><span class="ln">        got := seen[i][fmt.<i class="f">Sprint</i>(<i class="s">"key"</i>, k)]
+</span><span class="ln">        <i class="k">if</i> <i class="y">len</i>(got) != <i class="n">50</i> {
+</span><span class="ln">          t.<i class="f">Fatal</i>(i, k, <i class="y">len</i>(got))
+</span><span class="ln">        }
+</span><span class="ln">        <i class="k">for</i> n, body := <i class="k">range</i> got {
+</span><span class="ln">          <i class="k">if</i> body != fmt.<i class="f">Sprint</i>(n) {
+</span><span class="ln">            t.<i class="f">Fatal</i>(<i class="s">"order"</i>, i, k, got)
+</span><span class="ln">          }
+</span><span class="ln">        }
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRetryAndDeadLetters</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    b := <i class="f">NewBroker</i>()
+</span><span class="ln">    topic, dead := b.<i class="f">Topic</i>(<i class="s">"t"</i>, <i class="n">1</i>), b.<i class="f">Topic</i>(<i class="s">"t.dead"</i>, <i class="n">1</i>)
+</span><span class="ln">    start, handled := time.<i class="f">Now</i>(), []<i class="y">string</i>{}
+</span><span class="ln">    tries := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{}
+</span><span class="ln">    g := topic.<i class="f">NewGroup</i>(<i class="k">func</i>(_ context.Context, m Message) <i class="y">error</i> {
+</span><span class="ln">      tries[m.Body]++
+</span><span class="ln">      <i class="k">if</i> m.Body == <i class="s">"bad"</i> || m.Body == <i class="s">"shaky"</i> &amp;&amp; tries[<i class="s">"shaky"</i>] &lt; <i class="n">3</i> {
+</span><span class="ln">        <i class="k">return</i> errors.<i class="f">New</i>(<i class="s">"no"</i>)
+</span><span class="ln">      }
+</span><span class="ln">      handled = <i class="y">append</i>(handled, fmt.<i class="f">Sprint</i>(m.Body, time.<i class="f">Since</i>(start)))
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">    })
+</span><span class="ln">    g.Dead = dead
+</span><span class="ln">    <i class="k">for</i> _, body := <i class="k">range</i> []<i class="y">string</i>{<i class="s">"a"</i>, <i class="s">"shaky"</i>, <i class="s">"bad"</i>, <i class="s">"b"</i>} {
+</span><span class="ln">      topic.<i class="f">Publish</i>(<i class="s">""</i>, body)
+</span><span class="ln">    }
+</span><span class="ln">    ctx, stop := context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), time.Minute)
+</span><span class="ln">    <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">    g.<i class="f">Run</i>(ctx)
+</span><span class="ln">    <i class="k">if</i> s := strings.<i class="f">Join</i>(handled, <i class="s">" "</i>); s != <i class="s">"a0s shaky300ms b600ms"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(s)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> m, _ := dead.logs[<i class="n">0</i>].<i class="f">read</i>(t.<i class="f">Context</i>(), <i class="n">0</i>); m.Body != <i class="s">"bad"</i> || tries[<i class="s">"bad"</i>] != <i class="n">3</i> || g.<i class="f">Lag</i>() != <i class="n">0</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(m, tries, g.<i class="f">Lag</i>())
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// A crash between the work and the commit: the message comes twice, but is not lost.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestStopAndGoOn</i>(t *testing.T) {
+</span><span class="ln">  topic := <i class="f">NewBroker</i>().<i class="f">Topic</i>(<i class="s">"t"</i>, <i class="n">1</i>)
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">5</i> {
+</span><span class="ln">    topic.<i class="f">Publish</i>(<i class="s">""</i>, fmt.<i class="f">Sprint</i>(i))
+</span><span class="ln">  }
+</span><span class="ln">  ctx, stop := context.<i class="f">WithCancel</i>(t.<i class="f">Context</i>())
+</span><span class="ln">  <i class="k">var</i> got []<i class="y">string</i>
+</span><span class="ln">  g := topic.<i class="f">NewGroup</i>(<i class="k">func</i>(c context.Context, m Message) <i class="y">error</i> {
+</span><span class="ln">    got = <i class="y">append</i>(got, m.Body)
+</span><span class="ln">    <i class="k">if</i> m.Body == <i class="s">"2"</i> &amp;&amp; <i class="y">len</i>(got) == <i class="n">3</i> {
+</span><span class="ln">      <i class="f">stop</i>()
+</span><span class="ln">      <i class="k">return</i> c.<i class="f">Err</i>()
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  })
+</span><span class="ln">  g.<i class="f">Run</i>(ctx)
+</span><span class="ln">  <i class="k">if</i> g.<i class="f">Position</i>(<i class="n">0</i>) != <i class="n">2</i> || g.<i class="f">Lag</i>() != <i class="n">3</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(g.<i class="f">Position</i>(<i class="n">0</i>))
+</span><span class="ln">  }
+</span><span class="ln">  ctx, stop = context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), <i class="n">50</i>*time.Millisecond)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">  g.<i class="f">Run</i>(ctx)
+</span><span class="ln">  <i class="k">if</i> s := fmt.<i class="f">Sprint</i>(got); s != <i class="s">"[0 1 2 2 3 4]"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(s)
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">Seek</i>(<i class="n">0</i>, <i class="n">3</i>) <i class="c">// read again</i>
+</span><span class="ln">  ctx, stop = context.<i class="f">WithTimeout</i>(t.<i class="f">Context</i>(), <i class="n">50</i>*time.Millisecond)
+</span><span class="ln">  <i class="k">defer</i> <i class="f">stop</i>()
+</span><span class="ln">  g.<i class="f">Run</i>(ctx)
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(got) != <i class="n">8</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(got)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestTrim</i>(t *testing.T) {
+</span><span class="ln">  synctest.<i class="f">Test</i>(t, <i class="k">func</i>(t *testing.T) {
+</span><span class="ln">    topic := <i class="f">NewBroker</i>().<i class="f">Topic</i>(<i class="s">"t"</i>, <i class="n">1</i>)
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">5</i> {
+</span><span class="ln">      topic.<i class="f">Publish</i>(<i class="s">""</i>, fmt.<i class="f">Sprint</i>(i))
+</span><span class="ln">      time.<i class="f">Sleep</i>(time.Hour)
+</span><span class="ln">    }
+</span><span class="ln">    topic.<i class="f">Trim</i>(<i class="n">150</i> * time.Minute) <i class="c">// messages 3 and 4 are younger</i>
+</span><span class="ln">    m, err := topic.logs[<i class="n">0</i>].<i class="f">read</i>(t.<i class="f">Context</i>(), <i class="n">0</i>)
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> || m.Body != <i class="s">"3"</i> || m.Offset != <i class="n">3</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(m, err)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> m := topic.<i class="f">Publish</i>(<i class="s">""</i>, <i class="s">"5"</i>); m.Offset != <i class="n">5</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"offsets must go on"</i>, m)
+</span><span class="ln">    }
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkPublish</i>(b *testing.B) {
+</span><span class="ln">  topic := <i class="f">NewBroker</i>().<i class="f">Topic</i>(<i class="s">"t"</i>, <i class="n">4</i>)
+</span><span class="ln">  <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">    topic.<i class="f">Publish</i>(<i class="s">"key"</i>, <i class="s">"body"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./pubsub</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a broker where each topic is a log and each group is a position. Slow groups do not disturb others. Messages are never lost, but may come twice, and the order holds for each key. Broken messages end up in a side topic. Next I would write the log and the positions to disk, and then copy each partition to other machines.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-notifications.html">Next: notification service</a><a href="visual-kafka.html">Kafka, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. Times were measured on a small cloud machine and will be different on yours. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=66193b82"></script>
+<script src="assets/visual/pubsub.js?v=fa9e7e0b"></script>
+</body>
+</html>

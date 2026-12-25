@@ -968,10 +968,10 @@
 </span><span class="ln">  }
 </span><span class="ln">}
 </span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./kv</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a store with nested transactions. All changes live in layers, so a rollback costs nothing, and deleted keys stay hidden. For many clients, each one gets its own transaction, and versions catch conflicts at the commit. A log makes it survive a restart. Next I would collect several commits for one sync, and write snapshots, so that the log does not grow for ever.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
-<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-lru-cache.html">LRU cache</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. Times were measured on a small cloud machine and will be different on yours. The interview times are a suggestion.</p></footer>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-logger.html">Next: logging library</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. Times were measured on a small cloud machine and will be different on yours. The interview times are a suggestion.</p></footer>
 </main></div>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=30816701"></script>
+<script src="assets/catalog.js?v=66193b82"></script>
 <script src="assets/visual/kv.js?v=adf6ae58"></script>
 </body>
 </html>

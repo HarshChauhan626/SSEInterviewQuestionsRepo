@@ -832,6 +832,33 @@ window.CATALOG = {
     "architecture"
    ],
    "n": 8
+  },
+  {
+   "href": "lld-logger.html",
+   "name": "Logging library",
+   "about": "Levels, handlers, a full queue, file size",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
+  },
+  {
+   "href": "lld-pub-sub.html",
+   "name": "Pub/sub broker",
+   "about": "A small Kafka: offsets, groups, order, retries",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
+  },
+  {
+   "href": "lld-notifications.html",
+   "name": "Notification service",
+   "about": "Priorities, quiet hours, retries, second provider",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
   }
  ]
 };
