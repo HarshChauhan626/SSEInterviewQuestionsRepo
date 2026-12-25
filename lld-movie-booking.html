@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie ticket booking: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design movie ticket booking (BookMyShow) in an interview: seats and shows, holds that expire, payment, locks and the SQL version, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Ticket booking</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">Where the state belongs</a></li><li><a href="#states" data-t="1">Holds that end</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#group" data-t="1">All or nothing</a></li><li><a href="#check">The first phase</a></li><li><a href="#locks" data-t="1">How big is the lock?</a></li><li><a href="#pay" data-t="1">Paying at the last second</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#together" data-t="1">Seats next to each other</a></li><li><a href="#db" data-t="1">Several servers</a></li><li><a href="#rush">A million people at ten o’clock</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Ticket booking</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#model" data-t="1">Where the state belongs</a></li><li><a href="#states" data-t="1">Holds that end</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#group" data-t="1">All or nothing</a></li><li><a href="#check">The first phase</a></li><li><a href="#locks" data-t="1">How big is the lock?</a></li><li><a href="#pay" data-t="1">Paying at the last second</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#together" data-t="1">Seats next to each other</a></li><li><a href="#db" data-t="1">Several servers</a></li><li><a href="#rush">A million people at ten o’clock</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design movie ticket booking</h1><p class="lead">“Please design something like BookMyShow. People choose seats, have a few minutes to pay, and no seat is ever sold twice.” The data model is short. The hard part is time: what happens when a hold ends, and what if it ends during the payment? This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Held</b> for someone, or happening now</span></li><li><i style="background:var(--done)"></i><span><b>Booked</b>, or it worked</span></li><li><i style="background:var(--ready)"></i><span><b>Asking</b></span></li><li><i style="background:var(--block)"></i><span><b>Waiting</b> or blocked</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b> or refused</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>Not an app with search, reviews and offers. The heart is one seat that two people want at the same moment. Everything else is around it.</p>
+<h3>What they write down about you</h3><p>Did you find out that the state belongs to the show? Is a group booked all or nothing? Can a seat be sold twice? What happens to a hold when the payment is slow?</p>
+<h3>Where people fail</h3><p>They design cities, cinemas, films and users for 20 minutes. Then there is no time for the hold, and the hold is the question.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Make the task small.</p></header><section class="topic plain" id="ask"><h2>Six questions, and what each answer decides</h2><p class="lead">The first answer already saves you half of the work.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design BookMyShow.</span></p><p class="me"><b>You</b><span>That is a large product. I think the interesting part is choosing seats and paying without selling one twice. May I concentrate on that and leave out search and user accounts?</span></p><p class="iv"><b>Interviewer</b><span>Yes, that is what I want to see.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Do people choose their seats, or only a number of tickets?</th><td>They choose seats.</td><td>State for each seat. With numbers only, a counter would do.</td></tr><tr><th scope="row">How long is a seat kept while someone pays?</th><td>Five minutes.</td><td><em>This is the core of the task.</em> You need holds that end by themselves.</td></tr><tr><th scope="row">Several seats in one request: all or nothing?</th><td>All or nothing.</td><td>Look at all first, then change.</td></tr><tr><th scope="row">Can the price change while someone pays?</th><td>No.</td><td>Fix the price in the hold.</td></tr><tr><th scope="row">Is payment part of it?</th><td>It exists. Call it.</td><td>An interface with one method. It is slow and can fail.</td></tr><tr><th scope="row">How many people at the same time?</th><td>A big film: many thousands within a minute.</td><td>Locks matter. Later: several servers and a waiting room.</td></tr></tbody></table></div><p class="tip"><b>Ask for permission to leave things out.</b> It shows that you can find the hard part. And you win ten minutes.</p></section><section class="topic plain" id="board"><h2>Four methods for one show</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>I design it from the view of one show. It has four methods: which seats are free, hold some seats, confirm by paying, and release them again.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now, for one show</i>
+</span><span class="ln"><i class="f">Free</i>() seats                   <i class="c">// what is left?</i>
+</span><span class="ln"><i class="f">Hold</i>(user, seats) (Hold, <i class="y">error</i>) <i class="c">// 5 minutes</i>
+</span><span class="ln"><i class="f">Confirm</i>(holdID) <i class="y">error</i>          <i class="c">// pay and book</i>
+</span><span class="ln"><i class="f">Release</i>(holdID) <i class="y">error</i>          <i class="c">// changed my mind</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// all seats of a request, or none</i>
+</span><span class="ln"><i class="c">// the price is fixed when the hold starts</i>
+</span><span class="ln"><i class="c">// never sell a seat twice</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// seats together, many servers, big rush</i>
+</span></pre></div><p class="tip">Finding films, cinemas and shows is only a lookup by ID. Say so in one sentence and move on.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 13. Two decisions carry everything.</p></header><section class="topic" id="model"><div class="hd"><h2>“Sold” belongs to the seat in one show</h2><p class="lead">The chair does not know that it is sold. The show does.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Which types do you need?</span></p><p class="me"><b>You</b><span>Seat is only the chair: an ID and a price class. The state is per show, because the same chair is free at nine and sold at six. So a show has a list of places. Each place has its seat, maybe a hold, and a flag for booked.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A table in a restaurant does not remember who booked it. The book at the entrance does, with one page for each evening. If you scratched “reserved” into the table, it would be reserved for ever.</p><h3>What really happens</h3><p>The seat is a chair with a number and a price class. It never changes. Whether it is sold depends on the show. So each show has its own list of places, and each place knows its seat, its hold and whether it is booked.</p><h3>Why it matters</h3><p>This is the mistake that decides the whole round. With a flag “booked” on the seat, the second show of the day already breaks the design. Say the sentence “the state belongs to the seat in a show” early.</p></div><figure class="fig"><div class="dia" data-dia="model"></div><figcaption>Left: data you can load once. Right: data that changes every second.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Show</dt><dd>One film in one hall at one time.</dd></div><div><dt>Place</dt><dd>Our word for one seat in one show.</dd></div><div><dt>Aggregate</dt><dd>Things that change together and have one owner.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="model"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Seat is a chair in the hall. It has no state: the</i>
+</span><span class="ln"><i class="c">// same chair is free tonight and sold tomorrow.</i>
+</span><span class="ln"><i class="k">type</i> Seat <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i> <i class="c">// "C7"</i>
+</span><span class="ln">  Tier Tier
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// place is one seat in ONE show.</i>
+</span><span class="ln"><i class="k">type</i> place <i class="k">struct</i> {
+</span><span class="ln">  seat   Seat
+</span><span class="ln">  booked <i class="y">bool</i>
+</span><span class="ln">  hold   *hold <i class="c">// nil: nobody is holding it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> hold <i class="k">struct</i> {
+</span><span class="ln">  Hold
+</span><span class="ln">  paying <i class="y">bool</i> <i class="c">// the clock stops while we ask the bank</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Show is one film in one hall at one time. Each show</i>
+</span><span class="ln"><i class="c">// has its own lock, so two shows never wait for each</i>
+</span><span class="ln"><i class="c">// other.</i>
+</span><span class="ln"><i class="k">type</i> Show <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i>
+</span><span class="ln">  cfg  Config
+</span><span class="ln">  rows [][]Seat <i class="c">// never changes</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex <i class="c">// guards everything below</i>
+</span><span class="ln">  places <i class="k">map</i>[<i class="y">string</i>]*place
+</span><span class="ln">  holds  <i class="k">map</i>[<i class="y">string</i>]*hold
+</span><span class="ln">  nextID <i class="y">int</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Film, cinema and city</b> are plain data with IDs. Draw them small, or only name them.</li><li><b>Why is Hold inside hold?</b> The customer gets a copy of the public part. The flag “paying” stays inside the package.</li><li><b>The rows never change,</b> so they stand above the lock and can be read without it.</li></ul></div></section><section class="topic" id="states"><div class="hd"><h2>A hold ends by itself, without a timer</h2><p class="lead">Free is not stored. It is worked out when someone asks.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do the seats become free again after five minutes?</span></p><p class="me"><b>You</b><span>I store the time when the hold ends. A seat is free if it is not booked and has no hold, or a hold that is over. So nothing has to run in the background, and it is also right after a restart.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shop puts a shirt aside for you “until six o’clock”. Nobody sets an alarm. If someone asks for the shirt at half past six, the assistant looks at the note, sees that the time is over and sells it.</p><h3>What really happens</h3><p>A hold stores the time when it ends. The question “is this seat free?” compares that time with the clock. A hold that is over needs no cleaning up. It is simply ignored and replaced.</p><h3>Why it matters</h3><p>Many candidates start one timer per hold. Then they have to answer what happens after a restart, or when the timer rings during a payment. Looking at the clock avoids all these questions.</p></div><figure class="fig"><div class="dia" data-dia="states"></div><figcaption>Both show the same to the customer. Only one of them needs work in the background.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Hold</dt><dd>A seat is kept for someone for a short time.</dd></div><div><dt>Expiry</dt><dd>The moment when the hold stops counting.</dd></div><div><dt>Lazy</dt><dd>Checked only when someone asks.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="states"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// place is one seat in ONE show.</i>
+</span><span class="ln"><i class="k">type</i> place <i class="k">struct</i> {
+</span><span class="ln">  seat   Seat
+</span><span class="ln">  booked <i class="y">bool</i>
+</span><span class="ln">  hold   *hold <i class="c">// nil: nobody is holding it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> hold <i class="k">struct</i> {
+</span><span class="ln">  Hold
+</span><span class="ln">  paying <i class="y">bool</i> <i class="c">// the clock stops while we ask the bank</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h *hold) <i class="f">over</i>(now time.Time) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> !h.paying &amp;&amp; !now.<i class="f">Before</i>(h.Until)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *place) <i class="f">free</i>(now time.Time) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> !p.booked &amp;&amp; (p.hold == <i class="y">nil</i> || p.hold.<i class="f">over</i>(now))
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Which clock?</b> Always the server’s. The countdown on the phone is only for show.</li><li><b>Exactly at the end:</b> at 10:05:00 the hold is over. Decide it, write it down and test it. Here <code>!now.Before(h.Until)</code> does that.</li><li><b>Do old holds fill the memory?</b> No. A seat points to at most one hold, and a new hold deletes the old one. So there are never more holds than seats.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 13 to 30. Hold, then pay.</p></header><section class="topic" id="group"><div class="hd"><h2>Look at every seat first, then take them</h2><p class="lead">Two phases. Only the first may fail.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Someone wants three seats, and one of them is gone. What happens?</span></p><p class="me"><b>You</b><span>Nothing changes, and the answer names the seat that is gone. I first check all seats without changing anything. Only if all are free do I set the hold.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to book three train seats for the family. The clerk does not sell you two and then say “sorry, the third is gone”. First he looks whether all three are there. Then he prints the tickets.</p><h3>What really happens</h3><p>Hold has two phases. The first only looks at every seat and may say no. The second only changes things and cannot fail. Both run under the same lock, so nothing can change in between.</p><h3>Why it matters</h3><p>Nobody wants half a booking. And seats that are held by mistake are lost sales. The interviewer will ask what happens when the third seat fails, so show that nothing has happened yet.</p></div><figure class="fig"><div class="dia" data-dia="group"></div><figcaption>If you can keep these two phases apart, errors become easy.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>All or nothing</dt><dd>Either every step happens or none does.</dd></div><div><dt>Typed error</dt><dd>An error that carries data. Here: which seat is taken.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="group"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// TakenError tells the page which seat was the problem.</i>
+</span><span class="ln"><i class="k">type</i> TakenError <i class="k">struct</i>{ Seat <i class="y">string</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Hold reserves all the seats or none of them.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Hold</i>(user <i class="y">string</i>, ids ...<i class="y">string</i>) (Hold, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := s.cfg.<i class="f">Now</i>()
+</span><span class="ln">  seats, err := s.<i class="f">check</i>(now, ids)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Hold{}, err <i class="c">// nothing was changed</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.nextID++
+</span><span class="ln">  h := &amp;hold{Hold: Hold{
+</span><span class="ln">    ID:   fmt.<i class="f">Sprintf</i>(<i class="s">"%s-%d"</i>, s.ID, s.nextID),
+</span><span class="ln">    User: user, Seats: ids,
+</span><span class="ln">    Price: s.cfg.Pricing.<i class="f">Price</i>(seats),
+</span><span class="ln">    Until: now.<i class="f">Add</i>(s.cfg.HoldFor),
+</span><span class="ln">  }}
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> ids {
+</span><span class="ln">    <i class="k">if</i> old := s.places[id].hold; old != <i class="y">nil</i> {
+</span><span class="ln">      <i class="f">delete</i>(s.holds, old.ID) <i class="c">// its time was over</i>
+</span><span class="ln">    }
+</span><span class="ln">    s.places[id].hold = h
+</span><span class="ln">  }
+</span><span class="ln">  s.holds[h.ID] = h
+</span><span class="ln">  <i class="k">return</i> h.Hold, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The same seat twice in one list?</b> Then the price would be doubled. The check refuses it.</li><li><b>Name the seat in the error.</b> The page can then mark it and keep the other choices.</li><li><b>A limit of ten</b> stops one person from blocking the whole hall. Also limit the number of holds per user.</li></ul></div></section><section class="topic plain" id="check"><h2>Everything that can go wrong, in one place</h2><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// check looks at every seat before anything changes.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">check</i>(now time.Time, ids []<i class="y">string</i>) ([]Seat, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(ids) &lt; <i class="n">1</i> || <i class="y">len</i>(ids) &gt; <i class="n">10</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrSeats
+</span><span class="ln">  }
+</span><span class="ln">  seen := <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{}
+</span><span class="ln">  <i class="k">var</i> seats []Seat
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> ids {
+</span><span class="ln">    p, ok := s.places[id]
+</span><span class="ln">    <i class="k">switch</i> {
+</span><span class="ln">    <i class="k">case</i> !ok:
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrNoSeat
+</span><span class="ln">    <i class="k">case</i> seen[id]:
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrSeats
+</span><span class="ln">    <i class="k">case</i> !p.<i class="f">free</i>(now):
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, &amp;TakenError{Seat: id}
+</span><span class="ln">    }
+</span><span class="ln">    seen[id] = <i class="y">true</i>
+</span><span class="ln">    seats = <i class="y">append</i>(seats, p.seat)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> seats, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div><p class="note">This function is called with the lock held. It reads and never writes.</p></section><section class="topic" id="locks"><div class="hd"><h2>One lock per show is the right size</h2><p class="lead">Between “simple” and “fast” there is “good enough, and you can prove it”.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Two people take the same seat at the same moment.</span></p><p class="me"><b>You</b><span>Hold runs under the lock of the show, from the check to the change. The second one waits for some microseconds and then sees that the seat is taken.</span></p><p class="iv"><b>Interviewer</b><span>Would a lock per seat not be better?</span></p><p class="me"><b>You</b><span>It allows more at the same time, but a group needs several locks. Two groups that lock in different orders can block each other for ever. I would have to sort the seats first. One lock per show is simpler, and the work under it is tiny.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Changing rooms in a shop. One key for the whole shop: everyone waits for one person. One key per hook: two people each hold one hook and wait for the other one. One key per room is what every shop does.</p><h3>What really happens</h3><p>The things that change together are the seats of one show. So the show has the lock. Different shows never meet. Inside a show, a request holds the lock only for a few comparisons.</p><h3>Why it matters</h3><p>Here the interviewer wants a comparison and not the finest possible lock. Say what each size costs. Mention the deadlock, and that a fixed order prevents it. Then choose the simple one.</p></div><figure class="fig"><div class="dia" data-dia="locks"></div><figcaption>Smaller locks mean less waiting, and more ways to be wrong.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Deadlock</dt><dd>Two wait for each other, and neither can go on.</dd></div><div><dt>Lock order</dt><dd>Everyone takes locks in the same order. Then no circle can form.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="locks"></div><div class="rt"><h3>Three sizes, compared</h3><div class="scroll"><table class=""><thead><tr><th>Lock</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><th scope="row">Whole cinema</th><td>Nothing to think about</td><td>A premiere slows down every other show</td></tr><tr><th scope="row"><b>One show</b></th><td>Fits what changes together</td><td>Requests for one show wait briefly</td></tr><tr><th scope="row">One seat</th><td>The least waiting</td><td>Needs a fixed order, otherwise deadlock</td></tr></tbody></table></div><p>In the package, <code>TestRush</code> lets 400 people grab two seats each, half of them in reverse order. No seat is sold twice.</p></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Reading is frequent:</b> everyone looks at the seat plan. If that hurts, make a copy of the plan every second and show that. A plan that is one second old is fine, because Hold checks again.</li><li><b>Do not send mails or call the bank under the lock.</b> That is the next topic.</li></ul></div></section><section class="topic" id="pay"><div class="hd"><h2>Stop the clock while the bank is working</h2><p class="lead">A hold must not end in the middle of a payment.</p></div>
+<div class="talk"><p class="me"><b>You</b><span>There is one case I want to point out. Someone presses Pay ten seconds before the hold ends, and the bank needs half a minute.</span></p><p class="iv"><b>Interviewer</b><span>Good. What do you do?</span></p><p class="me"><b>You</b><span>I mark the hold as paying before I call the bank. While it is marked, it cannot run out. When the answer comes, I either book the seats or remove the mark. The lock is not held during the call.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>At the till, the shopkeeper sees you typing your PIN. Your “reserved until six” ends at this very moment. A good shopkeeper does not sell the shirt to the next person while you are typing.</p><h3>What really happens</h3><p>Before the bank is asked, the hold gets the flag “paying”. While it is set, the hold does not run out. The bank’s answer removes the flag: yes means booked, and no means that the old time counts again.</p><h3>Why it matters</h3><p>This is the best follow-up question of the whole topic, and few people think of it alone. Bring it up yourself. It shows that you think about time and not only about data.</p></div><figure class="fig"><div class="dia" data-dia="pay"></div><figcaption>The payment must have a time limit of its own, so that “paying” always ends.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Race with time</dt><dd>Two things happen at nearly the same moment, and the order matters.</dd></div><div><dt>Idempotency key</dt><dd>The same payment key is charged only once. Here it is the hold ID.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="pay"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (s *Show) <i class="f">startPaying</i>(holdID <i class="y">string</i>) (*hold, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  h, ok := s.holds[holdID]
+</span><span class="ln">  <i class="k">if</i> !ok || h.<i class="f">over</i>(s.cfg.<i class="f">Now</i>()) {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrExpired
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> h.paying {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrPaying
+</span><span class="ln">  }
+</span><span class="ln">  h.paying = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> h, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Confirm takes the money and books the seats. The</i>
+</span><span class="ln"><i class="c">// lock is not held while the bank thinks.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Confirm</i>(ctx context.Context, holdID <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  h, err := s.<i class="f">startPaying</i>(holdID)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  payErr := s.cfg.Payer.<i class="f">Charge</i>(ctx, h.ID, h.Price)
+</span><span class="ln"> 
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  h.paying = <i class="y">false</i> <i class="c">// the clock runs again</i>
+</span><span class="ln">  <i class="k">if</i> payErr != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> payErr
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> h.Seats {
+</span><span class="ln">    s.places[id].booked = <i class="y">true</i>
+</span><span class="ln">    s.places[id].hold = <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(s.holds, h.ID)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Pressing Pay twice:</b> the second call finds the mark and gets <code>ErrPaying</code>.</li><li><b>The bank never answers:</b> give the call a time limit through the <code>context</code>. Then ask the bank later, with the same key, what happened.</li><li><b>The other common solution:</b> end the hold strictly and pay the money back when the seat is gone. It is simpler, but customers hate it.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>One row, a hold of five minutes</h2><p class="lead">Use a clock that you can move by hand. Then no test has to wait.</p><div class="scroll"><table class=""><thead><tr><th>Time</th><th>Call</th><th>Result</th></tr></thead><tbody><tr><th scope="row">0:00</th><td>asha: Hold(A3)</td><td>price fixed, until 5:00</td></tr><tr><th scope="row">0:10</th><td>ravi: Hold(A1, A2, A3)</td><td><em>A3 is taken</em>, A1 and A2 stay free</td></tr><tr><th scope="row">4:59</th><td>ravi: Hold(A3)</td><td><em>A3 is taken</em></td></tr><tr><th scope="row">5:00</th><td>ravi: Hold(A3)</td><td>works, the hold of asha is gone</td></tr><tr><th scope="row">5:01</th><td>asha: Confirm</td><td><em>ErrExpired</em>, nothing is charged</td></tr><tr><th scope="row">5:10</th><td>ravi: Confirm</td><td>paid and booked</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>All or nothing</b><span>After a refused request, exactly the same seats are free as before.</span></li><li><b>The last nanosecond</b><span>One nanosecond before the end the seat is held. At the end it is free.</span></li><li><b>A very slow bank</b><span>During the payment the test moves the clock by an hour. The seat must still be safe.</span></li><li><b>A refused card</b><span>The hold goes on and then ends normally.</span></li><li><b>A rush</b><span>400 people at once. Booked and free seats together must be exactly 100.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 30 to 42. From one process to a Friday evening.</p></header><section class="topic" id="together"><div class="hd"><h2>Find the best seats for a group</h2><p class="lead">One walk along the row, with a counter that goes back to zero.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Can you suggest three seats next to each other?</span></p><p class="me"><b>You</b><span>Yes. I go along a row and count free seats. When a seat is taken, the count starts again. Each time I have three, I compare how far that group is from the middle, and keep the best.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Three friends enter a bus. They look along each row for three empty places side by side. If someone sits in the middle, they start to count again behind that person.</p><h3>What really happens</h3><p>Go through the row and count free seats. A taken seat sets the count back to zero. Whenever the count reaches the size of the group, you have a candidate. Keep the one closest to the middle.</p><h3>Why it matters</h3><p>This is the small algorithm in this question. It is one loop, so it costs O(n) per row. It is also a good place to show clean code under time pressure.</p></div><figure class="fig"><div class="dia" data-dia="together"></div><figcaption>Single empty seats are hard to sell. Cinemas care about that a lot.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Sliding window</dt><dd>A frame of fixed size that moves over a list.</dd></div><div><dt>Suggestion</dt><dd>It holds nothing. The seats can be gone a moment later.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="together"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Together suggests n free seats next to each other,</i>
+</span><span class="ln"><i class="c">// as close to the middle as possible. It looks at the</i>
+</span><span class="ln"><i class="c">// last row first. It holds nothing.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Together</i>(n <i class="y">int</i>) ([]<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := s.cfg.<i class="f">Now</i>()
+</span><span class="ln">  <i class="k">for</i> r := <i class="y">len</i>(s.rows) - <i class="n">1</i>; r &gt;= <i class="n">0</i>; r-- {
+</span><span class="ln">    row := s.rows[r]
+</span><span class="ln">    best, bestOff, run := -<i class="n">1</i>, <i class="n">0</i>, <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> i, seat := <i class="k">range</i> row {
+</span><span class="ln">      run++
+</span><span class="ln">      <i class="k">if</i> !s.places[seat.ID].<i class="f">free</i>(now) {
+</span><span class="ln">        run = <i class="n">0</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> run &lt; n || n &lt; <i class="n">1</i> {
+</span><span class="ln">        <i class="k">continue</i>
+</span><span class="ln">      }
+</span><span class="ln">      start := i - n + <i class="n">1</i>
+</span><span class="ln">      <i class="c">// distance of the group's middle, times two</i>
+</span><span class="ln">      off := <i class="f">abs</i>((start + i) - (<i class="y">len</i>(row) - <i class="n">1</i>))
+</span><span class="ln">      <i class="k">if</i> best &lt; <i class="n">0</i> || off &lt; bestOff {
+</span><span class="ln">        best, bestOff = start, off
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> best &gt;= <i class="n">0</i> {
+</span><span class="ln">      <i class="k">var</i> ids []<i class="y">string</i>
+</span><span class="ln">      <i class="k">for</i> _, seat := <i class="k">range</i> row[best : best+n] {
+</span><span class="ln">        ids = <i class="y">append</i>(ids, seat.ID)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> ids, <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>, <i class="y">false</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>It holds nothing.</b> The customer sees the suggestion and then calls Hold, which checks again.</li><li><b>Times two?</b> The middle of a row with eight seats lies between two seats. Doubling the numbers avoids fractions.</li><li><b>Across the aisle?</b> Treat the parts of a row on both sides of the aisle as two rows.</li></ul></div></section><section class="topic" id="db"><div class="hd"><h2>The same design in a database</h2><p class="lead">Lock the rows in order, change with a condition, count the result.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>We run this on twenty servers. Your lock is in the memory of one.</span></p><p class="me"><b>You</b><span>Right. Then the state moves to the database, with one row per seat and show. I lock the rows of the request sorted by seat, so there is no deadlock. Then I update only those that are free. If fewer rows changed than seats were wanted, I roll back.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two clerks in two rooms share one paper plan in the hall. Before one of them writes, he puts his hand on the fields. The other one waits. When he finally sees the fields, there is already a name in them.</p><h3>What really happens</h3><p>Each place becomes a row in a table. FOR UPDATE locks the rows, always sorted by seat. The change has the condition “not booked and not held”. If fewer rows change than seats were wanted, everything is rolled back.</p><h3>Why it matters</h3><p>Real systems have more than one server, so this question always comes. The good news: your design does not change. Only the tools do.</p></div><figure class="fig"><div class="dia" data-dia="db"></div><figcaption>Every idea from the Go code has a partner in SQL.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Transaction</dt><dd>Several changes that count together or not at all.</dd></div><div><dt>FOR UPDATE</dt><dd>Reads rows and locks them until the transaction ends.</dd></div><div><dt>Rollback</dt><dd>Throw away everything since BEGIN.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="db"></div><div class="rt"><div class="code"><div class="cb"><span>SQL</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- One row per seat and show. $1 hold, $2 show,</i>
+</span><span class="ln"><i class="c">-- $3 the seats, for example '{C4,C5,C6}'.</i>
+</span><span class="ln"><i class="k">BEGIN</i>;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">SELECT</i> seat <i class="k">FROM</i> show_seats
+</span><span class="ln"><i class="k">WHERE</i>  show_id = $<i class="n">2</i> <i class="k">AND</i> seat = ANY ($<i class="n">3</i>)
+</span><span class="ln"><i class="k">ORDER</i>  <i class="k">BY</i> seat          <i class="c">-- always the same order</i>
+</span><span class="ln"><i class="k">FOR</i>    <i class="k">UPDATE</i>;          <i class="c">-- lock these rows</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">UPDATE</i> show_seats
+</span><span class="ln"><i class="k">SET</i>    hold_id = $<i class="n">1</i>,
+</span><span class="ln">       hold_until = <i class="f">now</i>() + interval <i class="s">'5 minutes'</i>
+</span><span class="ln"><i class="k">WHERE</i>  show_id = $<i class="n">2</i> <i class="k">AND</i> seat = ANY ($<i class="n">3</i>)
+</span><span class="ln"><i class="k">AND</i>    <i class="k">NOT</i> booked
+</span><span class="ln"><i class="k">AND</i>    (hold_until IS <i class="y">NULL</i> <i class="k">OR</i> hold_until &lt;= <i class="f">now</i>());
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">-- As many rows as seats? COMMIT. Fewer? ROLLBACK.</i>
+</span><span class="ln"><i class="k">COMMIT</i>;
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more wide"><ul class="pts"><li><b>The clock of the database</b> decides, not that of twenty servers. That is why it says <code>now()</code>.</li><li><b>For the payment,</b> add a column “paying”, and set it in a short transaction of its own. Never keep a transaction open while the bank is thinking.</li><li><b>A last safety net:</b> a unique index on show and seat in the table of bookings. Even a bug then cannot sell a seat twice.</li></ul><div class="sd"><h3>Tested</h3><p>This script ran on PostgreSQL 16 with eight clients at once, each asking for three seats in random order, 120 requests in all. Every hold had exactly three seats, no seat was held twice, and there was no deadlock.</p></div></div></section><section class="topic plain" id="rush"><h2>When the tickets for a big film go on sale</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Ticket sales for the biggest film of the year open at ten. What breaks first?</span></p><p class="me"><b>You</b><span>Not the booking, but everything in front of it: a million people load the seat plan at once. I would put a waiting room in front and let in only as many people as the system can serve.</span></p></div><ol class="ord"><li><b>Waiting room</b><span>Everyone gets a number. A few hundred per second are let in. The rest see their place in the queue instead of an error.</span></li><li><b>Seat plan from a cache</b><span>A copy that is one or two seconds old. It may be slightly wrong, because Hold checks again.</span></li><li><b>Limits per user</b><span>Few holds at the same time and per hour, so that bots cannot block the hall.</span></li><li><b>Split by show</b><span>All requests for one show go to the same part of the system. Shows do not share anything, so this is easy.</span></li></ol><p class="note">Say this as an outlook. In a low-level design round, two minutes are enough for it.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">State of a seat</th><td>In the show</td><td>The same chair is used for many shows.</td></tr><tr><th scope="row">End of a hold</th><td>A time that is compared when asked</td><td>No timers, and right after a restart.</td></tr><tr><th scope="row">Group of seats</th><td>Check all, then change all</td><td>There is never anything to undo.</td></tr><tr><th scope="row">Lock</th><td>One per show</td><td>It covers exactly what changes together.</td></tr><tr><th scope="row">Price</th><td>Fixed in the hold</td><td>No surprise while paying.</td></tr><tr><th scope="row">Payment</th><td>Outside the lock, with a flag “paying”</td><td>A slow bank blocks nobody, and the hold cannot run out.</td></tr><tr><th scope="row">Suggestion</th><td>Holds nothing</td><td>Simple, because Hold checks again anyway.</td></tr><tr><th scope="row">Several servers</th><td>Rows locked in order, condition, count</td><td>The database is what they share.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>How does a customer cancel a booking?</summary><p>Add a method <code>Cancel(bookingID)</code>. Under the lock: check the rules, for example two hours before the start, and set the places free. The refund is a slow call, so do it afterwards. Write down “refund open” first and repeat it until the bank confirms, always with the same key. <a href="#pay">See it again</a></p></details><details><summary>The page should show live which seats are taken.</summary><p>The simple way: the page asks every few seconds. The better way: the show sends an event after each change, and the server passes it on through a WebSocket. Send only changes. The page may be a moment behind, because Hold always checks. <a href="#states">See it again</a></p></details><details><summary>Premium seats cost more, and weekends too.</summary><p>The price is behind an interface that gets the seats. <code>PerTier</code> is the simplest rule. A weekend rule can wrap it and add something. The show does not notice. <a href="#model">See it again</a></p></details><details><summary>Someone holds seats again and again without paying.</summary><p>Limit the number of open holds per user and per phone number, and make people wait after the third hold without a payment. Also note who does it. Bots are the usual reason. <a href="#group">See it again</a></p></details><details><summary>Why not Redis for the holds?</summary><p>It fits well: a key per seat with a lifetime of five minutes, and a small script that takes all seats or none. The hold then ends by itself. But the booking itself belongs in a database that never forgets. Then you have two systems that must agree, so start with one. <a href="#db">See it again</a></p></details><details><summary>Could you do it without locking the rows?</summary><p>Yes, with a version number per show or per seat. Read, then change only if the version is still the same. If it is not, try again. This is good when conflicts are rare. For a popular film they are frequent, and many would try again and again. <a href="#db">See it again</a></p></details><details><summary>The server stops during a payment.</summary><p>The hold is marked as paying and stays that way. After the restart, a job looks for such holds that are older than a few minutes and asks the bank with the key. Paid: book. Not paid: remove the mark. <a href="#pay">See it again</a></p></details><details><summary>What if the customer paid, but the booking fails?</summary><p>In this design the booking cannot fail, because the seats are kept during the payment. That is the reason for the flag. In a system with a strict end, you would have to pay the money back. <a href="#pay">See it again</a></p></details><details><summary>Seats must be left with a gap between groups.</summary><p>Then a hold also blocks the neighbours. Add a third thing to the place: “blocked by hold X”. It goes away with the hold. The check looks at it like at a hold. <a href="#group">See it again</a></p></details><details><summary>How do you avoid single empty seats?</summary><p>Check in <code>check</code> whether the choice would leave one free seat alone, and refuse or warn. Do it only if there are other seats left. Otherwise people cannot buy the last ones. <a href="#together">See it again</a></p></details><details><summary>How would you add discount codes?</summary><p>As a price rule around another one. A code that can be used only once needs the same care as a seat: keep it with the hold, use it up with the booking, give it back when the hold ends. <a href="#model">See it again</a></p></details><details><summary>Which tables would you make?</summary><p>Films, halls, seats and shows are nearly static. <code>show_seats</code> has one row per show and seat with the state. <code>bookings</code> and <code>booking_seats</code> hold what was sold. The state is stored in only one place, in <code>show_seats</code>. <a href="#db">See it again</a></p></details><details><summary>When do you create the rows for a show?</summary><p>When the show is planned: copy the seats of the hall. Then a change of the hall next month does not touch shows that are already sold. <a href="#model">See it again</a></p></details><details><summary>How do you test two people at the same moment?</summary><p>Start many goroutines that all want overlapping seats, half of them in reverse order. At the end, count: booked plus free must be all seats, and none may appear twice. Run it with the race detector. <a href="#locks">See it again</a></p></details><details><summary>The tickets are for a concert without numbered seats.</summary><p>Then a counter per category is enough: free = total minus held minus sold. Holds still end by themselves, so keep them in a list ordered by their end and subtract those that are over. Most of this design stays. <a href="#states">See it again</a></p></details><details><summary>What would you measure?</summary><p>How many holds become bookings, how many end unused, and how long payments take. Many unused holds mean that the time is too long or that bots are at work. Also count refused holds per show, because they show how strong the rush is.</p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>A flag “booked” on the seat</b><span>Ask: for which show? Then the flag moves to the right place.</span></li><li><b>Twenty minutes for cities, cinemas and films</b><span>Ask to leave them out. The hold is the question.</span></li><li><b>One timer per hold</b><span>Store the end and compare it with the clock.</span></li><li><b>Taking seats one after the other</b><span>First look at all, then change all.</span></li><li><b>Calling the bank under the lock</b><span>Mark, let go, pay, finish.</span></li><li><b>Forgetting that a hold can end during the payment</b><span>Mention it yourself. It is the best minute of your interview.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for the types, Hold and Confirm.</p><div class="full"><details open><summary>show.go: hold, confirm, release</summary><div class="code"><div class="cb"><span>Go · show.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package booking sells seats for a show: hold them for some minutes, pay, and</i>
+</span><span class="ln"><i class="c">// they are yours. No seat is ever sold twice.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// show.go is the core. together.go finds seats next to each other.</i>
+</span><span class="ln"><i class="k">package</i> booking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrNoSeat  = errors.<i class="f">New</i>(<i class="s">"booking: no such seat"</i>)
+</span><span class="ln">  ErrSeats   = errors.<i class="f">New</i>(<i class="s">"booking: choose 1 to 10 different seats"</i>)
+</span><span class="ln">  ErrExpired = errors.<i class="f">New</i>(<i class="s">"booking: the hold is over, choose again"</i>)
+</span><span class="ln">  ErrPaying  = errors.<i class="f">New</i>(<i class="s">"booking: payment is already running"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// TakenError tells the page which seat was the problem.</i>
+</span><span class="ln"><i class="k">type</i> TakenError <i class="k">struct</i>{ Seat <i class="y">string</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e *TakenError) <i class="f">Error</i>() <i class="y">string</i> {
+</span><span class="ln">  <i class="k">return</i> <i class="s">"booking: seat "</i> + e.Seat + <i class="s">" is taken"</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Tier <i class="y">int</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">const</i> (
+</span><span class="ln">  Normal Tier = iota
+</span><span class="ln">  Premium
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Seat is a chair in the hall. It has no state: the</i>
+</span><span class="ln"><i class="c">// same chair is free tonight and sold tomorrow.</i>
+</span><span class="ln"><i class="k">type</i> Seat <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i> <i class="c">// "C7"</i>
+</span><span class="ln">  Tier Tier
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Hold is what the customer gets while deciding.</i>
+</span><span class="ln"><i class="k">type</i> Hold <i class="k">struct</i> {
+</span><span class="ln">  ID    <i class="y">string</i>
+</span><span class="ln">  User  <i class="y">string</i>
+</span><span class="ln">  Seats []<i class="y">string</i>
+</span><span class="ln">  Price <i class="y">int64</i> <i class="c">// paise, fixed from now on</i>
+</span><span class="ln">  Until time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Pricing <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Price</i>(seats []Seat) <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Payer charges the same key at most once.</i>
+</span><span class="ln"><i class="k">type</i> Payer <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Charge</i>(ctx context.Context, key <i class="y">string</i>, paise <i class="y">int64</i>) <i class="y">error</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// place is one seat in ONE show.</i>
+</span><span class="ln"><i class="k">type</i> place <i class="k">struct</i> {
+</span><span class="ln">  seat   Seat
+</span><span class="ln">  booked <i class="y">bool</i>
+</span><span class="ln">  hold   *hold <i class="c">// nil: nobody is holding it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> hold <i class="k">struct</i> {
+</span><span class="ln">  Hold
+</span><span class="ln">  paying <i class="y">bool</i> <i class="c">// the clock stops while we ask the bank</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (h *hold) <i class="f">over</i>(now time.Time) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> !h.paying &amp;&amp; !now.<i class="f">Before</i>(h.Until)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *place) <i class="f">free</i>(now time.Time) <i class="y">bool</i> {
+</span><span class="ln">  <i class="k">return</i> !p.booked &amp;&amp; (p.hold == <i class="y">nil</i> || p.hold.<i class="f">over</i>(now))
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Config <i class="k">struct</i> {
+</span><span class="ln">  HoldFor time.Duration
+</span><span class="ln">  Pricing Pricing
+</span><span class="ln">  Payer   Payer
+</span><span class="ln">  Now     <i class="k">func</i>() time.Time <i class="c">// for tests, default time.Now</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Show is one film in one hall at one time. Each show</i>
+</span><span class="ln"><i class="c">// has its own lock, so two shows never wait for each</i>
+</span><span class="ln"><i class="c">// other.</i>
+</span><span class="ln"><i class="k">type</i> Show <i class="k">struct</i> {
+</span><span class="ln">  ID   <i class="y">string</i>
+</span><span class="ln">  cfg  Config
+</span><span class="ln">  rows [][]Seat <i class="c">// never changes</i>
+</span><span class="ln"> 
+</span><span class="ln">  mu     sync.Mutex <i class="c">// guards everything below</i>
+</span><span class="ln">  places <i class="k">map</i>[<i class="y">string</i>]*place
+</span><span class="ln">  holds  <i class="k">map</i>[<i class="y">string</i>]*hold
+</span><span class="ln">  nextID <i class="y">int</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewShow</i>(id <i class="y">string</i>, rows [][]Seat, cfg Config) *Show {
+</span><span class="ln">  <i class="k">if</i> cfg.Now == <i class="y">nil</i> {
+</span><span class="ln">    cfg.Now = time.Now
+</span><span class="ln">  }
+</span><span class="ln">  s := &amp;Show{ID: id, cfg: cfg, rows: rows, places: <i class="k">map</i>[<i class="y">string</i>]*place{}, holds: <i class="k">map</i>[<i class="y">string</i>]*hold{}}
+</span><span class="ln">  <i class="k">for</i> _, row := <i class="k">range</i> rows {
+</span><span class="ln">    <i class="k">for</i> _, seat := <i class="k">range</i> row {
+</span><span class="ln">      s.places[seat.ID] = &amp;place{seat: seat}
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Hold reserves all the seats or none of them.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Hold</i>(user <i class="y">string</i>, ids ...<i class="y">string</i>) (Hold, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := s.cfg.<i class="f">Now</i>()
+</span><span class="ln">  seats, err := s.<i class="f">check</i>(now, ids)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Hold{}, err <i class="c">// nothing was changed</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.nextID++
+</span><span class="ln">  h := &amp;hold{Hold: Hold{
+</span><span class="ln">    ID:   fmt.<i class="f">Sprintf</i>(<i class="s">"%s-%d"</i>, s.ID, s.nextID),
+</span><span class="ln">    User: user, Seats: ids,
+</span><span class="ln">    Price: s.cfg.Pricing.<i class="f">Price</i>(seats),
+</span><span class="ln">    Until: now.<i class="f">Add</i>(s.cfg.HoldFor),
+</span><span class="ln">  }}
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> ids {
+</span><span class="ln">    <i class="k">if</i> old := s.places[id].hold; old != <i class="y">nil</i> {
+</span><span class="ln">      <i class="f">delete</i>(s.holds, old.ID) <i class="c">// its time was over</i>
+</span><span class="ln">    }
+</span><span class="ln">    s.places[id].hold = h
+</span><span class="ln">  }
+</span><span class="ln">  s.holds[h.ID] = h
+</span><span class="ln">  <i class="k">return</i> h.Hold, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// check looks at every seat before anything changes.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">check</i>(now time.Time, ids []<i class="y">string</i>) ([]Seat, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(ids) &lt; <i class="n">1</i> || <i class="y">len</i>(ids) &gt; <i class="n">10</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrSeats
+</span><span class="ln">  }
+</span><span class="ln">  seen := <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{}
+</span><span class="ln">  <i class="k">var</i> seats []Seat
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> ids {
+</span><span class="ln">    p, ok := s.places[id]
+</span><span class="ln">    <i class="k">switch</i> {
+</span><span class="ln">    <i class="k">case</i> !ok:
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrNoSeat
+</span><span class="ln">    <i class="k">case</i> seen[id]:
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrSeats
+</span><span class="ln">    <i class="k">case</i> !p.<i class="f">free</i>(now):
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, &amp;TakenError{Seat: id}
+</span><span class="ln">    }
+</span><span class="ln">    seen[id] = <i class="y">true</i>
+</span><span class="ln">    seats = <i class="y">append</i>(seats, p.seat)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> seats, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Confirm takes the money and books the seats. The</i>
+</span><span class="ln"><i class="c">// lock is not held while the bank thinks.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Confirm</i>(ctx context.Context, holdID <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  h, err := s.<i class="f">startPaying</i>(holdID)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  payErr := s.cfg.Payer.<i class="f">Charge</i>(ctx, h.ID, h.Price)
+</span><span class="ln"> 
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  h.paying = <i class="y">false</i> <i class="c">// the clock runs again</i>
+</span><span class="ln">  <i class="k">if</i> payErr != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> payErr
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> h.Seats {
+</span><span class="ln">    s.places[id].booked = <i class="y">true</i>
+</span><span class="ln">    s.places[id].hold = <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(s.holds, h.ID)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">startPaying</i>(holdID <i class="y">string</i>) (*hold, <i class="y">error</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  h, ok := s.holds[holdID]
+</span><span class="ln">  <i class="k">if</i> !ok || h.<i class="f">over</i>(s.cfg.<i class="f">Now</i>()) {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrExpired
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> h.paying {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrPaying
+</span><span class="ln">  }
+</span><span class="ln">  h.paying = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> h, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Release gives the seats back before the time is up.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Release</i>(holdID <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  h, ok := s.holds[holdID]
+</span><span class="ln">  <i class="k">if</i> !ok {
+</span><span class="ln">    <i class="k">return</i> ErrExpired
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> h.paying {
+</span><span class="ln">    <i class="k">return</i> ErrPaying
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> h.Seats {
+</span><span class="ln">    <i class="k">if</i> s.places[id].hold == h {
+</span><span class="ln">      s.places[id].hold = <i class="y">nil</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">delete</i>(s.holds, holdID)
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Free lists the seats that can be chosen right now.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Free</i>() []<i class="y">string</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := s.cfg.<i class="f">Now</i>()
+</span><span class="ln">  <i class="k">var</i> out []<i class="y">string</i>
+</span><span class="ln">  <i class="k">for</i> _, row := <i class="k">range</i> s.rows {
+</span><span class="ln">    <i class="k">for</i> _, seat := <i class="k">range</i> row {
+</span><span class="ln">      <i class="k">if</i> s.places[seat.ID].<i class="f">free</i>(now) {
+</span><span class="ln">        out = <i class="y">append</i>(out, seat.ID)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// PerTier is the simplest price rule: a price for</i>
+</span><span class="ln"><i class="c">// each kind of seat.</i>
+</span><span class="ln"><i class="k">type</i> PerTier <i class="k">map</i>[Tier]<i class="y">int64</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p PerTier) <i class="f">Price</i>(seats []Seat) (sum <i class="y">int64</i>) {
+</span><span class="ln">  <i class="k">for</i> _, s := <i class="k">range</i> seats {
+</span><span class="ln">    sum += p[s.Tier]
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> sum
+</span><span class="ln">}
+</span></pre></div></details><details><summary>together.go: seats next to each other</summary><div class="code"><div class="cb"><span>Go · together.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> booking
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Together suggests n free seats next to each other,</i>
+</span><span class="ln"><i class="c">// as close to the middle as possible. It looks at the</i>
+</span><span class="ln"><i class="c">// last row first. It holds nothing.</i>
+</span><span class="ln"><i class="k">func</i> (s *Show) <i class="f">Together</i>(n <i class="y">int</i>) ([]<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  now := s.cfg.<i class="f">Now</i>()
+</span><span class="ln">  <i class="k">for</i> r := <i class="y">len</i>(s.rows) - <i class="n">1</i>; r &gt;= <i class="n">0</i>; r-- {
+</span><span class="ln">    row := s.rows[r]
+</span><span class="ln">    best, bestOff, run := -<i class="n">1</i>, <i class="n">0</i>, <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> i, seat := <i class="k">range</i> row {
+</span><span class="ln">      run++
+</span><span class="ln">      <i class="k">if</i> !s.places[seat.ID].<i class="f">free</i>(now) {
+</span><span class="ln">        run = <i class="n">0</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> run &lt; n || n &lt; <i class="n">1</i> {
+</span><span class="ln">        <i class="k">continue</i>
+</span><span class="ln">      }
+</span><span class="ln">      start := i - n + <i class="n">1</i>
+</span><span class="ln">      <i class="c">// distance of the group's middle, times two</i>
+</span><span class="ln">      off := <i class="f">abs</i>((start + i) - (<i class="y">len</i>(row) - <i class="n">1</i>))
+</span><span class="ln">      <i class="k">if</i> best &lt; <i class="n">0</i> || off &lt; bestOff {
+</span><span class="ln">        best, bestOff = start, off
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> best &gt;= <i class="n">0</i> {
+</span><span class="ln">      <i class="k">var</i> ids []<i class="y">string</i>
+</span><span class="ln">      <i class="k">for</i> _, seat := <i class="k">range</i> row[best : best+n] {
+</span><span class="ln">        ids = <i class="y">append</i>(ids, seat.ID)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">return</i> ids, <i class="y">true</i>
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>, <i class="y">false</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">abs</i>(x <i class="y">int</i>) <i class="y">int</i> {
+</span><span class="ln">  <i class="k">if</i> x &lt; <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> -x
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> x
+</span><span class="ln">}
+</span></pre></div></details><details><summary>hold.sql: the version for a database</summary><div class="code"><div class="cb"><span>SQL · hold.sql</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="SQL code"><span class="ln"><i class="c">-- One row per seat and show. $1 hold, $2 show,</i>
+</span><span class="ln"><i class="c">-- $3 the seats, for example '{C4,C5,C6}'.</i>
+</span><span class="ln"><i class="k">BEGIN</i>;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">SELECT</i> seat <i class="k">FROM</i> show_seats
+</span><span class="ln"><i class="k">WHERE</i>  show_id = $<i class="n">2</i> <i class="k">AND</i> seat = ANY ($<i class="n">3</i>)
+</span><span class="ln"><i class="k">ORDER</i>  <i class="k">BY</i> seat          <i class="c">-- always the same order</i>
+</span><span class="ln"><i class="k">FOR</i>    <i class="k">UPDATE</i>;          <i class="c">-- lock these rows</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">UPDATE</i> show_seats
+</span><span class="ln"><i class="k">SET</i>    hold_id = $<i class="n">1</i>,
+</span><span class="ln">       hold_until = <i class="f">now</i>() + interval <i class="s">'5 minutes'</i>
+</span><span class="ln"><i class="k">WHERE</i>  show_id = $<i class="n">2</i> <i class="k">AND</i> seat = ANY ($<i class="n">3</i>)
+</span><span class="ln"><i class="k">AND</i>    <i class="k">NOT</i> booked
+</span><span class="ln"><i class="k">AND</i>    (hold_until IS <i class="y">NULL</i> <i class="k">OR</i> hold_until &lt;= <i class="f">now</i>());
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">-- As many rows as seats? COMMIT. Fewer? ROLLBACK.</i>
+</span><span class="ln"><i class="k">COMMIT</i>;
+</span></pre></div></details><details><summary>booking_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · booking_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> booking
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"context"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"sync/atomic"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> fakePayer <i class="k">struct</i> {
+</span><span class="ln">  mu      sync.Mutex
+</span><span class="ln">  charged <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">  fail    <i class="y">error</i>
+</span><span class="ln">  during  <i class="k">func</i>() <i class="c">// runs while the bank "thinks"</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p *fakePayer) <i class="f">Charge</i>(_ context.Context, key <i class="y">string</i>, paise <i class="y">int64</i>) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> p.during != <i class="y">nil</i> {
+</span><span class="ln">    p.<i class="f">during</i>()
+</span><span class="ln">  }
+</span><span class="ln">  p.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> p.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> p.fail != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> p.fail
+</span><span class="ln">  }
+</span><span class="ln">  p.charged[key] = paise
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">hall</i>(rows <i class="y">string</i>, n <i class="y">int</i>) (out [][]Seat) {
+</span><span class="ln">  <i class="k">for</i> _, r := <i class="k">range</i> rows {
+</span><span class="ln">    <i class="k">var</i> row []Seat
+</span><span class="ln">    <i class="k">for</i> i := <i class="n">1</i>; i &lt;= n; i++ {
+</span><span class="ln">      row = <i class="y">append</i>(row, Seat{ID: fmt.<i class="f">Sprintf</i>(<i class="s">"%c%d"</i>, r, i)})
+</span><span class="ln">    }
+</span><span class="ln">    out = <i class="y">append</i>(out, row)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">newShow</i>(rows [][]Seat) (*Show, *fakePayer, *time.Time) {
+</span><span class="ln">  p, now := &amp;fakePayer{charged: <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}}, time.<i class="f">Unix</i>(<i class="n">0</i>, <i class="n">0</i>)
+</span><span class="ln">  s := <i class="f">NewShow</i>(<i class="s">"S1"</i>, rows, Config{
+</span><span class="ln">    HoldFor: <i class="n">5</i> * time.Minute, Payer: p, Now: <i class="k">func</i>() time.Time { <i class="k">return</i> now },
+</span><span class="ln">    Pricing: PerTier{Normal: <i class="n">20000</i>, Premium: <i class="n">35000</i>},
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">return</i> s, p, &amp;now
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> bg = context.<i class="f">Background</i>()
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestAllOrNothing</i>(t *testing.T) {
+</span><span class="ln">  s, _, _ := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"A"</i>, <i class="n">5</i>))
+</span><span class="ln">  s.<i class="f">Hold</i>(<i class="s">"asha"</i>, <i class="s">"A3"</i>)
+</span><span class="ln">  _, err := s.<i class="f">Hold</i>(<i class="s">"ravi"</i>, <i class="s">"A1"</i>, <i class="s">"A2"</i>, <i class="s">"A3"</i>)
+</span><span class="ln">  <i class="k">var</i> taken *TakenError
+</span><span class="ln">  <i class="k">if</i> !errors.<i class="f">As</i>(err, &amp;taken) || taken.Seat != <i class="s">"A3"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> got := s.<i class="f">Free</i>(); !slices.<i class="f">Equal</i>(got, []<i class="y">string</i>{<i class="s">"A1"</i>, <i class="s">"A2"</i>, <i class="s">"A4"</i>, <i class="s">"A5"</i>}) {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"A1 and A2 must stay free:"</i>, got)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, bad := <i class="k">range</i> [][]<i class="y">string</i>{{}, {<i class="s">"A1"</i>, <i class="s">"A1"</i>}, {<i class="s">"Z9"</i>}} {
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Hold</i>(<i class="s">"x"</i>, bad...); err == <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"should be refused:"</i>, bad)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestHoldRunsOut</i>(t *testing.T) {
+</span><span class="ln">  s, _, now := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"A"</i>, <i class="n">2</i>))
+</span><span class="ln">  h, _ := s.<i class="f">Hold</i>(<i class="s">"asha"</i>, <i class="s">"A1"</i>, <i class="s">"A2"</i>)
+</span><span class="ln">  *now = now.<i class="f">Add</i>(<i class="n">5</i>*time.Minute - <i class="n">1</i>)
+</span><span class="ln">  <i class="k">if</i> _, err := s.<i class="f">Hold</i>(<i class="s">"ravi"</i>, <i class="s">"A1"</i>); err == <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"too early"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  *now = now.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">  <i class="k">if</i> _, err := s.<i class="f">Hold</i>(<i class="s">"ravi"</i>, <i class="s">"A1"</i>); err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="f">Confirm</i>(bg, h.ID); err != ErrExpired {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="f">Release</i>(h.ID); err != ErrExpired || <i class="y">len</i>(s.holds) != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the old hold should be gone"</i>, err, <i class="y">len</i>(s.holds))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestClockStopsWhilePaying</i>(t *testing.T) {
+</span><span class="ln">  s, p, now := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"A"</i>, <i class="n">1</i>))
+</span><span class="ln">  h, _ := s.<i class="f">Hold</i>(<i class="s">"asha"</i>, <i class="s">"A1"</i>)
+</span><span class="ln">  p.during = <i class="k">func</i>() {
+</span><span class="ln">    *now = now.<i class="f">Add</i>(time.Hour) <i class="c">// a very slow bank</i>
+</span><span class="ln">    <i class="k">if</i> _, err := s.<i class="f">Hold</i>(<i class="s">"ravi"</i>, <i class="s">"A1"</i>); err == <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Error</i>(<i class="s">"the seat was given away during the payment"</i>)
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> err := s.<i class="f">Confirm</i>(bg, h.ID); err != ErrPaying {
+</span><span class="ln">      t.<i class="f">Error</i>(<i class="s">"second click:"</i>, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="f">Confirm</i>(bg, h.ID); err != <i class="y">nil</i> || p.charged[h.ID] != <i class="n">20000</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err, p.charged)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(s.<i class="f">Free</i>()) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"must be booked"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestFailedPayment</i>(t *testing.T) {
+</span><span class="ln">  s, p, now := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"A"</i>, <i class="n">1</i>))
+</span><span class="ln">  h, _ := s.<i class="f">Hold</i>(<i class="s">"asha"</i>, <i class="s">"A1"</i>)
+</span><span class="ln">  p.fail = errors.<i class="f">New</i>(<i class="s">"card refused"</i>)
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="f">Confirm</i>(bg, h.ID); err != p.fail || <i class="y">len</i>(s.<i class="f">Free</i>()) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the hold should go on"</i>, err)
+</span><span class="ln">  }
+</span><span class="ln">  *now = now.<i class="f">Add</i>(<i class="n">5</i> * time.Minute)
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(s.<i class="f">Free</i>()) != <i class="n">1</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"and then run out"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestTogether</i>(t *testing.T) {
+</span><span class="ln">  s, _, _ := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"AB"</i>, <i class="n">8</i>))
+</span><span class="ln">  want := <i class="k">func</i>(n <i class="y">int</i>, ids ...<i class="y">string</i>) {
+</span><span class="ln">    t.<i class="f">Helper</i>()
+</span><span class="ln">    <i class="k">if</i> got, ok := s.<i class="f">Together</i>(n); ok != (ids != <i class="y">nil</i>) || !slices.<i class="f">Equal</i>(got, ids) {
+</span><span class="ln">      t.<i class="f">Fatalf</i>(<i class="s">"n=%d got %v want %v"</i>, n, got, ids)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">want</i>(<i class="n">2</i>, <i class="s">"B4"</i>, <i class="s">"B5"</i>)
+</span><span class="ln">  s.<i class="f">Hold</i>(<i class="s">"x"</i>, <i class="s">"B4"</i>)
+</span><span class="ln">  <i class="f">want</i>(<i class="n">2</i>, <i class="s">"B5"</i>, <i class="s">"B6"</i>)
+</span><span class="ln">  <i class="f">want</i>(<i class="n">3</i>, <i class="s">"B5"</i>, <i class="s">"B6"</i>, <i class="s">"B7"</i>)
+</span><span class="ln">  <i class="f">want</i>(<i class="n">5</i>, <i class="s">"A2"</i>, <i class="s">"A3"</i>, <i class="s">"A4"</i>, <i class="s">"A5"</i>, <i class="s">"A6"</i>) <i class="c">// row B has only 4 in a row</i>
+</span><span class="ln">  <i class="f">want</i>(<i class="n">9</i>)
+</span><span class="ln">  <i class="f">want</i>(<i class="n">0</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRush</i>(t *testing.T) {
+</span><span class="ln">  s, p, _ := <i class="f">newShow</i>(<i class="f">hall</i>(<i class="s">"ABCDE"</i>, <i class="n">20</i>))
+</span><span class="ln">  <i class="k">var</i> booked sync.Map
+</span><span class="ln">  <i class="k">var</i> seats atomic.Int64
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> u := <i class="k">range</i> <i class="n">400</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      ids := []<i class="y">string</i>{fmt.<i class="f">Sprintf</i>(<i class="s">"%c%d"</i>, <i class="s">'A'</i>+u%<i class="n">5</i>, u%<i class="n">19</i>+<i class="n">1</i>), fmt.<i class="f">Sprintf</i>(<i class="s">"%c%d"</i>, <i class="s">'A'</i>+u%<i class="n">5</i>, u%<i class="n">19</i>+<i class="n">2</i>)}
+</span><span class="ln">      <i class="k">if</i> u%<i class="n">2</i> == <i class="n">0</i> {
+</span><span class="ln">        slices.<i class="f">Reverse</i>(ids) <i class="c">// the other way round, on purpose</i>
+</span><span class="ln">      }
+</span><span class="ln">      h, err := s.<i class="f">Hold</i>(fmt.<i class="f">Sprint</i>(u), ids...)
+</span><span class="ln">      <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">        <i class="k">return</i>
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> err := s.<i class="f">Confirm</i>(bg, h.ID); err != <i class="y">nil</i> {
+</span><span class="ln">        t.<i class="f">Error</i>(err)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">for</i> _, id := <i class="k">range</i> ids {
+</span><span class="ln">        <i class="k">if</i> _, twice := booked.<i class="f">LoadOrStore</i>(id, u); twice {
+</span><span class="ln">          t.<i class="f">Error</i>(<i class="s">"sold twice:"</i>, id)
+</span><span class="ln">        }
+</span><span class="ln">        seats.<i class="f">Add</i>(<i class="n">1</i>)
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> <i class="y">int</i>(seats.<i class="f">Load</i>())+<i class="y">len</i>(s.<i class="f">Free</i>()) != <i class="n">100</i> || <i class="y">len</i>(p.charged)*<i class="n">2</i> != <i class="y">int</i>(seats.<i class="f">Load</i>()) {
+</span><span class="ln">    t.<i class="f">Fatal</i>(seats.<i class="f">Load</i>(), <i class="y">len</i>(s.<i class="f">Free</i>()), <i class="y">len</i>(p.charged))
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./booking</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a show that sells its seats without selling one twice. Groups are all or nothing, holds end by themselves, and a hold cannot run out during a payment. Shows do not slow each other down. For several servers, the same steps work with rows in a database. Next I would add cancelling with a refund, and a waiting room for big releases.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-expense-splitting.html">Next: expense splitting</a><a href="visual-postgresql.html">PostgreSQL, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The Go code was compiled and tested with Go 1.27, also with the race detector. The SQL was tested on PostgreSQL 16. The interview times are a suggestion. This page is not connected to BookMyShow.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=30816701"></script>
+<script src="assets/visual/booking.js?v=6a92deb3"></script>
+</body>
+</html>

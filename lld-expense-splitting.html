@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense splitting: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design an expense splitting app (Splitwise) in an interview: split rules, rounding, balances and fewer payments, with Go code and follow-up questions.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Expense splitting</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#net" data-t="1">One number per person</a></li><li><a href="#split" data-t="1">Rules for splitting</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#cent" data-t="1">The last paisa</a></li><li><a href="#dryrun">Test it out loud</a></li><li><a href="#retry" data-t="1">Counts only once</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#undo" data-t="1">Undo and edit</a></li><li><a href="#simplify" data-t="1">Simplify debts</a></li><li><a href="#fewest" data-t="1">Is it the best?</a></li><li><a href="#services">From one group to an app</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Expense splitting</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: model</h3><ul><li><a href="#net" data-t="1">One number per person</a></li><li><a href="#split" data-t="1">Rules for splitting</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#cent" data-t="1">The last paisa</a></li><li><a href="#dryrun">Test it out loud</a></li><li><a href="#retry" data-t="1">Counts only once</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#undo" data-t="1">Undo and edit</a></li><li><a href="#simplify" data-t="1">Simplify debts</a></li><li><a href="#fewest" data-t="1">Is it the best?</a></li><li><a href="#services">From one group to an app</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design an app that splits expenses</h1><p class="lead">“Please design something like Splitwise. Friends enter what they paid, and at the end the app says who has to pay whom.” It sounds like school maths. The points are in three places: a rule that can change, money that must never disappear, and few payments at the end. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--done)"></i><span><b>Gets money</b>, or it is correct</span></li><li><i style="background:var(--block)"></i><span><b>Owes money</b></span></li><li><i style="background:var(--run)"></i><span><b>Moving</b> right now</span></li><li><i style="background:var(--ready)"></i><span>A <b>message</b> or an amount</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b>: the sum does not match</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>A class design with a little algorithm at the end. The types are few: a group, an expense, a rule for splitting. The skill is to keep them small.</p>
+<h3>What they write down about you</h3><p>Can a new way to split be added without changing old code? Do the shares always add up to the bill? Do you store debts between pairs, or something simpler?</p>
+<h3>Where people fail</h3><p>They use decimal numbers for money. Or they build a table of who owes whom, and then every new wish makes it more complicated.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Make the task small.</p></header><section class="topic plain" id="ask"><h2>Six questions, and what each answer decides</h2><p class="lead">Start with one sentence that contains the whole task.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Design Splitwise.</span></p><p class="me"><b>You</b><span>Let me check that I have the core. A group has members. Someone adds an expense: who paid, how much, and how it is shared. At any time I can see who is owed and who owes. And at the end the app suggests payments. Is that right?</span></p><p class="iv"><b>Interviewer</b><span>Yes. Start with that.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Which ways of splitting are there?</th><td>Equal, percent, exact amounts.</td><td><em>More will come.</em> So the rule goes behind an interface.</td></tr><tr><th scope="row">Can one bill be paid by two people?</th><td>No, one person pays.</td><td>One field. Two payers can be two expenses.</td></tr><tr><th scope="row">Which currency?</th><td>Only one for now.</td><td>An amount is a whole number of paise.</td></tr><tr><th scope="row">Should the app reduce the number of payments?</th><td>Yes, that is the nice part.</td><td>Balances per person, and a small algorithm.</td></tr><tr><th scope="row">Can an expense be changed or deleted?</th><td>Later.</td><td>Keep the shares in the expense. Then it is easy.</td></tr><tr><th scope="row">Is real money moved?</th><td>No. People pay outside and enter it.</td><td>A payment is only one more entry.</td></tr></tbody></table></div><p class="tip"><b>Repeat the task in your own words first.</b> It takes 20 seconds, and it shows misunderstandings before they cost you 20 minutes.</p></section><section class="topic plain" id="board"><h2>Four methods and three rules</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>I would start with one group. I need to add an expense, read the balances, record a payment and suggest the payments that settle everything. And I want to write down three rules that must always hold.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now, for one group</i>
+</span><span class="ln"><i class="f">Add</i>(expense, rule) <i class="y">error</i>    <i class="c">// who paid, how to split</i>
+</span><span class="ln"><i class="f">Balances</i>() <i class="k">map</i>[person]<i class="y">int64</i> <i class="c">// + gets money, - owes</i>
+</span><span class="ln"><i class="f">Settle</i>(from, to, amount)    <i class="c">// paid back</i>
+</span><span class="ln"><i class="f">Simplify</i>(balances) []Payment
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// money is a whole number of paise</i>
+</span><span class="ln"><i class="c">// the shares add up to the bill, exactly</i>
+</span><span class="ln"><i class="c">// all balances together are always zero</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// fewer payments, undo, retries, currencies</i>
+</span></pre></div><p class="tip">Write “the sum is always zero” on the board. Later you will use it as a test, and it looks very good.</p></section><header class="chap"><h2 class="ct">Part 2: model</h2><p>Minutes 5 to 13. Decide what you store, and what may change.</p></header><section class="topic" id="net"><div class="hd"><h2>Store a balance per person, not a debt per pair</h2><p class="lead">It does not matter who owes whom. It matters who is ahead and who is behind.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How do you store who owes whom?</span></p><p class="me"><b>You</b><span>I do not store pairs. For each person I keep one number: what they paid, minus their shares. Above zero they get money, below zero they owe it. All numbers together are always zero, and I test that.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You go shopping with a friend for a week. You do not keep a note for each apple. You keep one number in your head: “I am 300 behind.”</p><h3>What really happens</h3><p>Who paid gets the full amount added. Everyone who took part gets their share taken off. The result is one number per person: above zero means “gets money”, below zero means “owes”.</p><h3>Why it matters</h3><p>This decision makes the rest easy. Adding an expense touches only the people in it, and the final payments can be worked out from the numbers alone. The sum of zero is a test that you get for free.</p></div><figure class="fig"><div class="dia" data-dia="net"></div><figcaption>Left: every pair. Right: every person.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Balance</dt><dd>What someone gets or owes in total.</dd></div><div><dt>Invariant</dt><dd>Something that is true after every step. Here: the sum is zero.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="net"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Expense is never changed after it was added.</i>
+</span><span class="ln"><i class="k">type</i> Expense <i class="k">struct</i> {
+</span><span class="ln">  ID     <i class="y">string</i> <i class="c">// chosen by the client</i>
+</span><span class="ln">  Note   <i class="y">string</i>
+</span><span class="ln">  PaidBy <i class="y">string</i>
+</span><span class="ln">  Amount <i class="y">int64</i> <i class="c">// paise</i>
+</span><span class="ln">  Shares <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">  At     time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Group keeps the list of expenses. The balances are</i>
+</span><span class="ln"><i class="c">// calculated from it and kept up to date.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// A positive balance: the others owe this person.</i>
+</span><span class="ln"><i class="c">// The balances of a group always add up to zero.</i>
+</span><span class="ln"><i class="k">type</i> Group <i class="k">struct</i> {
+</span><span class="ln">  mu       sync.Mutex
+</span><span class="ln">  expenses <i class="k">map</i>[<i class="y">string</i>]Expense
+</span><span class="ln">  order    []<i class="y">string</i>        <i class="c">// IDs, oldest first</i>
+</span><span class="ln">  removed  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i> <i class="c">// taken back, but not forgotten</i>
+</span><span class="ln">  balance  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">apply</i>(e Expense, sign <i class="y">int64</i>) {
+</span><span class="ln">  g.balance[e.PaidBy] += sign * e.Amount
+</span><span class="ln">  <i class="k">for</i> person, share := <i class="k">range</i> e.Shares {
+</span><span class="ln">    g.balance[person] -= sign * share
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“But I want to see what I owe ravi.”</b> Then add up the expenses that both of you are in. Or keep a second table for pairs. Do it when it is asked for.</li><li><b>Why keep the balance at all?</b> It can be worked out from the list. But reading is frequent, and one number is there at once.</li><li><b>A payment is an expense too:</b> the one who pays is the payer, and the one who receives has the whole share. No new type is needed.</li></ul></div></section><section class="topic" id="split"><div class="hd"><h2>Every way to split is a small type of its own</h2><p class="lead">One method: an amount goes in, shares come out.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Equal, percent and exact. How do you avoid a big switch?</span></p><p class="me"><b>You</b><span>I make an interface Rule with one method: Shares. Equal, Percent and Exact are three types that have it. The group calls Shares and does not know which one it got. Each rule checks its own input.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a restaurant one friend says “the same for everyone”, another says “I only had tea”. The waiter does not care. He wants names with amounts next to them, and the total must match the bill.</p><h3>What really happens</h3><p>Each way to split is a small type with one method. An amount goes in, and one share per person comes out. The group calls this method and never asks which rule it is.</p><h3>Why it matters</h3><p>This is the place where the interviewer checks whether you can prepare for change. “Now add a split by shares” must be a new type, and not a new branch in an old function.</p></div><figure class="fig"><div class="dia" data-dia="split"></div><figcaption>A new rule is added on the right. Nothing on the left changes.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Interface</dt><dd>A list of methods. Any type that has them fits.</dd></div><div><dt>Strategy</dt><dd>The textbook name for this pattern.</dd></div><div><dt>Weight</dt><dd>How many parts of the whole someone gets.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="split"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Rule cuts an amount into shares, in paise. The</i>
+</span><span class="ln"><i class="c">// shares must add up to the amount, exactly.</i>
+</span><span class="ln"><i class="k">type</i> Rule <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Equal: everybody pays the same.</i>
+</span><span class="ln"><i class="k">type</i> Equal []<i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e Equal) <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  weights := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}
+</span><span class="ln">  <i class="k">for</i> _, person := <i class="k">range</i> e {
+</span><span class="ln">    weights[person] = <i class="n">1</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="f">byWeight</i>(amount, weights)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Percent: whole percent for each person.</i>
+</span><span class="ln"><i class="k">type</i> Percent <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p Percent) <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, percent := <i class="k">range</i> p {
+</span><span class="ln">    sum += percent
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> sum != <i class="n">100</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="f">byWeight</i>(amount, p)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Equal is a list of names,</b> and Percent is a map. In Go a rule does not have to be a struct.</li><li><b>Check in the rule:</b> the percentages make 100, the exact amounts make the bill. The group then only checks the members.</li><li><b>Three rules, one helper:</b> equal is the same as “weight 1 for everyone”. So the rounding is written once.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 13 to 28. Money that adds up, and entries that count once.</p></header><section class="topic" id="cent"><div class="hd"><h2>Shares must add up to the bill, exactly</h2><p class="lead">Count in whole paise, round down, then give out what is left.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>One hundred rupees for three people?</span></p><p class="me"><b>You</b><span>I count in paise, so there are no decimal numbers. Everyone gets 3333, and one paisa is left. It goes to the person who lost the most by rounding. When it is a tie, the name decides, so the result is always the same.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Three children share ten sweets. Three for each, and one is left. You do not cut the last one into pieces. You have a rule, for example that the youngest gets it, and there is no quarrel.</p><h3>What really happens</h3><p>Amounts are whole numbers of paise. Everyone gets their share rounded down. The few paise that are left go one by one to those who lost the most by rounding.</p><h3>Why it matters</h3><p>This is the quiet trap in the question. If one paisa disappears in each bill, the balances no longer add up to zero, and after a year nobody can find out why.</p></div><figure class="fig"><div class="dia" data-dia="cent"></div><figcaption>The third way always gives exactly the bill.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Paise</dt><dd>The smallest unit. 100 paise are one rupee.</dd></div><div><dt>Float</dt><dd>A number with a decimal point, stored only nearly exactly.</dd></div><div><dt>Largest remainder</dt><dd>The name of this way of rounding.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="cent"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// byWeight cuts amount in proportion to the weights.</i>
+</span><span class="ln"><i class="c">// Rounding down leaves a few paise. They go to those</i>
+</span><span class="ln"><i class="c">// who lost the most by rounding.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">byWeight</i>(amount <i class="y">int64</i>, weights <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">type</i> part <i class="k">struct</i> {
+</span><span class="ln">    person <i class="y">string</i>
+</span><span class="ln">    lost   <i class="y">int64</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> total <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, w := <i class="k">range</i> weights {
+</span><span class="ln">    <i class="k">if</i> w &lt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">    }
+</span><span class="ln">    total += w
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> total == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">  }
+</span><span class="ln">  shares, left := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}, amount
+</span><span class="ln">  <i class="k">var</i> parts []part
+</span><span class="ln">  <i class="k">for</i> person, w := <i class="k">range</i> weights {
+</span><span class="ln">    shares[person] = amount * w / total
+</span><span class="ln">    left -= shares[person]
+</span><span class="ln">    parts = <i class="y">append</i>(parts, part{person, amount * w % total})
+</span><span class="ln">  }
+</span><span class="ln">  slices.<i class="f">SortFunc</i>(parts, <i class="k">func</i>(a, b part) <i class="y">int</i> {
+</span><span class="ln">    <i class="k">return</i> cmp.<i class="f">Or</i>(cmp.<i class="f">Compare</i>(b.lost, a.lost), cmp.<i class="f">Compare</i>(a.person, b.person))
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> left {
+</span><span class="ln">    shares[parts[i].person]++
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> shares, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why not always the first person?</b> You can. It is simpler, and with equal shares it is just as good. With percentages it is less fair.</li><li><b>Why sort by name at the end?</b> A Go map has no fixed order. Without the name, two runs could give different results.</li><li><b>Too large?</b> Amount times weight must fit into 64 bits. With percentages that is safe up to about 900 trillion rupees.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>The trip with four friends</h2><p class="lead">Walk through one example and check the sum after each line.</p><div class="scroll"><table class=""><thead><tr><th>Expense</th><th>asha</th><th>ravi</th><th>meera</th><th>kabir</th><th>Sum</th></tr></thead><tbody><tr><th scope="row">hotel 8000, asha paid</th><td>+6000</td><td>-2000</td><td>-2000</td><td>-2000</td><td>0</td></tr><tr><th scope="row">dinner 2400, ravi paid</th><td>+5400</td><td>-200</td><td>-2600</td><td>-2600</td><td>0</td></tr><tr><th scope="row">taxi 600, meera paid</th><td>+5400</td><td>-200</td><td>-2300</td><td>-2900</td><td>0</td></tr><tr><th scope="row">kabir gives asha 2900</th><td>+2500</td><td>-200</td><td>-2300</td><td>0</td><td>0</td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>Always the full amount</b><span>20,000 random bills with random rules. The shares must add up every time.</span></li><li><b>Always zero</b><span>After each expense, the balances together are zero.</span></li><li><b>Wrong input</b><span>90 percent, a negative share, a stranger, an amount of zero: all refused, and nothing changed.</span></li><li><b>There and back</b><span>Add and remove. The balances are exactly as before.</span></li><li><b>Twenty times the same</b><span>The same ID from twenty goroutines counts once.</span></li></ol></section><section class="topic" id="retry"><div class="hd"><h2>The same expense sent twice must count once</h2><p class="lead">The sender chooses the ID, not the server.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Anything that can go wrong when adding?</span></p><p class="me"><b>You</b><span>Yes. The phone may lose the answer and send the same expense again. So the ID comes from the phone. If I have already seen it, I return the stored expense and change nothing.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You send money by post and hear nothing. You send a second letter. If you wrote “letter no. 7” on both, the receiver knows that it is the same one. Without the number he thinks you have paid twice.</p><h3>What really happens</h3><p>The phone makes up a random ID before the first try. The server keeps all IDs it has seen. If the same ID arrives again, it changes nothing and gives the old answer.</p><h3>Why it matters</h3><p>Phones lose their connection all the time, and money is involved. If you mention this without being asked, the interviewer sees that you have run something real.</p></div><figure class="fig"><div class="dia" data-dia="retry"></div><figcaption>Same request, same ID. That is the whole trick.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Idempotent</dt><dd>Doing it twice has the same effect as doing it once.</dd></div><div><dt>Retry</dt><dd>Sending again because no answer came.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="retry"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Add splits the amount and updates the balances. The</i>
+</span><span class="ln"><i class="c">// same ID twice counts once, so a retry is safe.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Add</i>(e Expense, rule Rule) (Expense, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> e.Amount &lt;= <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> Expense{}, ErrAmount
+</span><span class="ln">  }
+</span><span class="ln">  shares, err := rule.<i class="f">Shares</i>(e.Amount)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Expense{}, err
+</span><span class="ln">  }
+</span><span class="ln">  e.Shares = maps.<i class="f">Clone</i>(shares)
+</span><span class="ln"> 
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> old, ok := g.expenses[e.ID]; ok {
+</span><span class="ln">    <i class="k">return</i> old, <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !g.<i class="f">known</i>(e) {
+</span><span class="ln">    <i class="k">return</i> Expense{}, ErrMember
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">apply</i>(e, +<i class="n">1</i>)
+</span><span class="ln">  g.expenses[e.ID] = e
+</span><span class="ln">  g.order = <i class="y">append</i>(g.order, e.ID)
+</span><span class="ln">  <i class="k">return</i> e, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>What is done before the lock?</b> The splitting. It needs no shared data. Only the check and the change are inside.</li><li><b>One lock per group</b> is enough. Different groups never wait for each other.</li><li><b>In a database:</b> a unique index on the ID. The insert fails the second time, and you return the old row.</li></ul></div></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. The wishes that always come.</p></header><section class="topic" id="undo"><div class="hd"><h2>Undo by doing the opposite</h2><p class="lead">The entry knows everything that is needed to take it back.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Someone entered 6000 instead of 600.</span></p><p class="me"><b>You</b><span>I remove the old expense and add a new one. Removing means applying the same entry with a minus. For that, the expense keeps the shares that were calculated at the time.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shopkeeper made a mistake in his account book. He does not use a rubber. He writes the same amount again with a minus, and then the correct line. Anyone can see later what happened.</p><h3>What really happens</h3><p>The expense keeps the shares as they were calculated. To take it back, the group applies it with the opposite sign. An edit is a removal and a new expense.</p><h3>Why it matters</h3><p>It is the first change everyone asks for. If your Add is one small function with a sign, Remove costs you one line. And the history stays complete.</p></div><figure class="fig"><div class="dia" data-dia="undo"></div><figcaption>The list is the truth. The balances are only a quick way to read it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Journal</dt><dd>A list to which lines are only added.</dd></div><div><dt>Reverse entry</dt><dd>The same entry with the opposite sign.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="undo"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Remove takes an expense back by applying it the</i>
+</span><span class="ln"><i class="c">// other way round. The ID stays known. So a late retry</i>
+</span><span class="ln"><i class="c">// of Add does not bring the expense back.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Remove</i>(id <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  e, ok := g.expenses[id]
+</span><span class="ln">  <i class="k">if</i> !ok || g.removed[id] {
+</span><span class="ln">    <i class="k">return</i> ErrNoItem
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">apply</i>(e, -<i class="n">1</i>)
+</span><span class="ln">  g.removed[id] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Settle records that from gave money to to. It is an</i>
+</span><span class="ln"><i class="c">// expense that from paid and only to has a share in.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Settle</i>(id, from, to <i class="y">string</i>, amount <i class="y">int64</i>) <i class="y">error</i> {
+</span><span class="ln">  e := Expense{ID: id, Note: <i class="s">"payment"</i>, PaidBy: from, Amount: amount}
+</span><span class="ln">  _, err := g.<i class="f">Add</i>(e, Exact{to: amount})
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// History lists what counts, oldest first.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">History</i>() []Expense {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">var</i> out []Expense
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> g.order {
+</span><span class="ln">    <i class="k">if</i> !g.removed[id] {
+</span><span class="ln">      out = <i class="y">append</i>(out, g.expenses[id])
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why store the shares and not only the rule?</b> The rule may change next year. Old bills must stay as they were.</li><li><b>Who may remove it?</b> Ask. In real apps every member can, and everyone gets a message.</li><li><b>A mistake that nobody noticed?</b> You can work out all balances again from the list and compare. That is a good nightly check.</li></ul></div></section><section class="topic" id="simplify"><div class="hd"><h2>The largest debtor pays the largest creditor</h2><p class="lead">Each payment brings at least one person to zero.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Now give me few payments at the end.</span></p><p class="me"><b>You</b><span>I only need the balances. The person who owes most pays the person who gets most, the smaller of the two amounts. After that one of them is at zero. I repeat this until all are. For n people that is at most n minus one payments.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>After a wedding many people owe each other small sums. An uncle takes a sheet of paper, writes one number next to each name and says: “You give him this, you give her that. Finished.”</p><h3>What really happens</h3><p>Split the people into those who get money and those who owe it. The one who owes most pays the one who gets most, as much as possible. After that at least one of them is at zero and leaves.</p><h3>Why it matters</h3><p>This is the known feature of the product, and the only real algorithm in the question. Say why it ends: each payment finishes someone, and the last one finishes two.</p></div><figure class="fig"><div class="dia" data-dia="simplify"></div><figcaption>Fewer lines, the same result. Nobody pays more than before.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Greedy</dt><dd>Take what looks best now, and never go back.</dd></div><div><dt>n - 1</dt><dd>One less than the number of people.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="simplify"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">type</i> Payment <i class="k">struct</i> {
+</span><span class="ln">  From, To <i class="y">string</i>
+</span><span class="ln">  Amount   <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Simplify returns payments that bring every balance</i>
+</span><span class="ln"><i class="c">// to zero. With n people it needs at most n-1.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Simplify</i>(balance <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) []Payment {
+</span><span class="ln">  <i class="k">var</i> gets, owes []person
+</span><span class="ln">  <i class="k">for</i> name, b := <i class="k">range</i> balance {
+</span><span class="ln">    <i class="k">if</i> b &gt; <i class="n">0</i> {
+</span><span class="ln">      gets = <i class="y">append</i>(gets, person{name, b})
+</span><span class="ln">    } <i class="k">else</i> <i class="k">if</i> b &lt; <i class="n">0</i> {
+</span><span class="ln">      owes = <i class="y">append</i>(owes, person{name, -b})
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> out []Payment
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(gets) &gt; <i class="n">0</i> { <i class="c">// both lists end together</i>
+</span><span class="ln">    <i class="f">biggestFirst</i>(gets)
+</span><span class="ln">    <i class="f">biggestFirst</i>(owes)
+</span><span class="ln">    g, o := &amp;gets[<i class="n">0</i>], &amp;owes[<i class="n">0</i>]
+</span><span class="ln">    pay := <i class="f">min</i>(g.open, o.open)
+</span><span class="ln">    out = <i class="y">append</i>(out, Payment{o.name, g.name, pay})
+</span><span class="ln">    g.open -= pay
+</span><span class="ln">    o.open -= pay
+</span><span class="ln">    <i class="k">if</i> g.open == <i class="n">0</i> {
+</span><span class="ln">      gets = gets[<i class="n">1</i>:]
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> o.open == <i class="n">0</i> {
+</span><span class="ln">      owes = owes[<i class="n">1</i>:]
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The cost:</b> sorting in each round is O(n² log n). With two heaps it is O(n log n). For a group of 30 nobody can tell the difference, so write the simple one and say so.</li><li><b>Does anyone pay more?</b> No. Everybody ends with the same money. Only the person they pay may be someone else.</li><li><b>Some people do not like that:</b> “I never had dinner with asha.” So real apps let the group switch it off.</li></ul></div></section><section class="topic" id="fewest"><div class="hd"><h2>Few payments, but not always the fewest</h2><p class="lead">An honest answer to “is it optimal?” is worth more than a clever algorithm.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Is that the smallest number of payments?</span></p><p class="me"><b>You</b><span>Not always. If some people add up to zero among themselves, they can settle alone, and that saves a payment. To find the most such groups I would have to look at all subsets. That is fine for ten people and hopeless for fifty. I would keep the simple way.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>At a party, small groups find out that they are even among themselves. Each group settles at its own table. The more tables, the fewer payments between them.</p><h3>What really happens</h3><p>A group of people whose balances add up to zero can settle alone, and that takes one payment less than there are people. So the best plan has as many such groups as possible.</p><h3>Why it matters</h3><p>Interviewers like to ask: “Is your solution optimal?” The honest answer is no, with an example. Then say why you would still use it: finding the best plan becomes extremely slow for large groups.</p></div><figure class="fig"><div class="dia" data-dia="fewest"></div><figcaption>Measured with the code on this page.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Optimal</dt><dd>It cannot be done better.</dd></div><div><dt>NP-hard</dt><dd>Nobody knows a method that is fast for every large input.</dd></div><div><dt>Subset</dt><dd>Any choice of some of the people.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="fewest"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Fewest returns the smallest possible number of</i>
+</span><span class="ln"><i class="c">// payments. It tries all subsets, so it is only for</i>
+</span><span class="ln"><i class="c">// small groups, up to about 20 people.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// The idea: people whose balances add up to zero can</i>
+</span><span class="ln"><i class="c">// settle among themselves. A set of k people needs k-1</i>
+</span><span class="ln"><i class="c">// payments, so every extra set saves one.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Fewest</i>(balance <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) <i class="y">int</i> {
+</span><span class="ln">  <i class="k">var</i> b []<i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, v := <i class="k">range</i> balance {
+</span><span class="ln">    <i class="k">if</i> v != <i class="n">0</i> {
+</span><span class="ln">      b = <i class="y">append</i>(b, v)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  n := <i class="y">len</i>(b)
+</span><span class="ln">  sum := <i class="y">make</i>([]<i class="y">int64</i>, <i class="n">1</i>&lt;&lt;n) <i class="c">// sum of each subset</i>
+</span><span class="ln">  sets := <i class="y">make</i>([]<i class="y">int</i>, <i class="n">1</i>&lt;&lt;n)  <i class="c">// most zero sets inside</i>
+</span><span class="ln">  <i class="k">for</i> mask := <i class="n">1</i>; mask &lt; <i class="n">1</i>&lt;&lt;n; mask++ {
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> n {
+</span><span class="ln">      <i class="k">if</i> mask&amp;(<i class="n">1</i>&lt;&lt;i) != <i class="n">0</i> {
+</span><span class="ln">        rest := mask &amp;^ (<i class="n">1</i> &lt;&lt; i)
+</span><span class="ln">        sum[mask] = sum[rest] + b[i]
+</span><span class="ln">        sets[mask] = <i class="f">max</i>(sets[mask], sets[rest])
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> sum[mask] == <i class="n">0</i> {
+</span><span class="ln">      sets[mask]++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n - sets[<i class="n">1</i>&lt;&lt;n-<i class="n">1</i>]
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Write it only if you are asked.</b> It is the hardest code on this page. The example with five people is enough to answer the question.</li><li><b>What it costs:</b> 2ⁿ subsets, n steps each. 20 people need about 20 million steps, 30 people already 32 billion.</li><li><b>A cheap improvement:</b> first look for two people with the same amount, one plus and one minus. This catches the most frequent case.</li></ul></div></section><section class="topic plain" id="services"><h2>Users, many groups and a database</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>How would you store all of this?</span></p><p class="me"><b>You</b><span>Expenses and shares are two tables, and nothing in them is ever overwritten. Balances are a third table with one row per group and person. One transaction writes the expense, the shares and the new balances. So they can never disagree.</span></p></div><div class="scroll"><table class=""><thead><tr><th>Table</th><th>Columns</th><th>Note</th></tr></thead><tbody><tr><th scope="row">expenses</th><td>id, group_id, paid_by, amount, note, at, removed</td><td>id comes from the phone and is unique</td></tr><tr><th scope="row">shares</th><td>expense_id, user_id, amount</td><td>the calculated result, not the rule</td></tr><tr><th scope="row">balances</th><td>group_id, user_id, amount</td><td>can be worked out again at any time</td></tr></tbody></table></div><p class="note">Two people add expenses to the same group at once: use <code>UPDATE balances SET amount = amount + …</code>. The database then adds both. Update the rows in a fixed order, for example by user ID, so that there is no deadlock.</p></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Money</th><td>Whole paise, int64</td><td>Decimal numbers in a computer are not exact.</td></tr><tr><th scope="row">Ways to split</th><td>An interface with one method</td><td>New ones will come, and old code stays as it is.</td></tr><tr><th scope="row">What is left after rounding</th><td>To the largest loss, then by name</td><td>Fair, exact and always the same.</td></tr><tr><th scope="row">Debts</th><td>One balance per person</td><td>The sum of zero checks everything.</td></tr><tr><th scope="row">ID of an expense</th><td>From the phone</td><td>A second try does not count twice.</td></tr><tr><th scope="row">Undo</th><td>The same entry with a minus</td><td>One line of code, and the history stays.</td></tr><tr><th scope="row">A payment</th><td>An expense with one share</td><td>No second kind of entry.</td></tr><tr><th scope="row">Few payments</th><td>Largest with largest</td><td>At most n - 1, and good enough in practice.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Add a split by shares: two adults and a child who counts half.</summary><p>A new type <code>Weights map[string]int64</code> with 2, 2 and 1. Its method calls <code>byWeight</code>. That is one line, and nothing else changes. Show it with pleasure, because it proves that your interface was right. <a href="#split">See it again</a></p></details><details><summary>A restaurant bill where everyone had something else, plus tax and tip.</summary><p>Two steps. First add up what each person ordered. Then split tax and tip in proportion to that, with <code>byWeight</code>. The result is an <code>Exact</code> rule. So it is a helper that builds a rule, and not a new kind of expense. <a href="#split">See it again</a></p></details><details><summary>Two people paid the bill together.</summary><p>Turn <code>PaidBy</code> into a map from person to amount, like the shares. <code>apply</code> then adds each payment and takes off each share. Everything else stays. Or enter two expenses, if the interviewer likes it simple. <a href="#net">See it again</a></p></details><details><summary>Several currencies.</summary><p>Never add different currencies. Keep a balance per person and currency, and settle each one separately. If the group wants one currency, convert each expense when it is added, and store the rate with it. Then old bills do not change when the rate does. <a href="#net">See it again</a></p></details><details><summary>Show me what I owe over all my groups.</summary><p>Add up my balances of all groups. For pairs over several groups you need the shares: what ravi paid for me, minus what I paid for ravi. Ask which of the two is wanted, because the numbers can differ after simplifying. <a href="#net">See it again</a></p></details><details><summary>Does simplifying change who I pay?</summary><p>Yes. You may have to pay somebody with whom you never shared a bill. The amount is the same. Some people find this strange, so make it a setting of the group. <a href="#simplify">See it again</a></p></details><details><summary>How would you use heaps for the payments?</summary><p>One heap for those who get money and one for those who owe it, with the largest on top. Take both tops, pay the smaller amount, and put back what is left. Each payment costs O(log n), so all of it costs O(n log n). <a href="#simplify">See it again</a></p></details><details><summary>Why is at least one person finished after each payment?</summary><p>The payment is the smaller of the two open amounts. So the one with the smaller amount is at zero. With equal amounts both are. In the last round the two must be equal, because everything adds up to zero. <a href="#simplify">See it again</a></p></details><details><summary>Rent is due every month.</summary><p>A repeating expense is a template with a rhythm. A job looks once a day for templates that are due and adds a normal expense. Its ID is the template plus the month. So the job can run twice without harm. <a href="#retry">See it again</a></p></details><details><summary>Someone leaves the group.</summary><p>Only if the balance is zero. Otherwise the others would lose money. The name stays in old expenses. The person is just marked as no longer active. <a href="#undo">See it again</a></p></details><details><summary>Two people edit the same expense at the same time.</summary><p>Each edit removes one old ID and adds a new one. The second person tries to remove something that is already removed and gets <code>ErrNoItem</code>. The app then shows the new version. Nothing is lost without a word. <a href="#undo">See it again</a></p></details><details><summary>The phone is offline.</summary><p>It stores the expenses locally with their IDs and sends them later. Adding works in any order, because sums do not depend on the order. That is another advantage of one number per person. <a href="#retry">See it again</a></p></details><details><summary>How do members get to know about a new expense?</summary><p>After the commit, an event goes to a queue. A worker sends the messages. Adding must never wait for a push service. If a message is sent twice, that is annoying but not wrong. <a href="#services">See it again</a></p></details><details><summary>The balances are wrong for one group. What now?</summary><p>The expenses are the truth. Work out the balances from the list and compare. If they differ, write the new ones and look for the reason in the log. A nightly job can do this for all groups and raise an alarm. <a href="#undo">See it again</a></p></details><details><summary>Would you make a class User, Expense, Split, SplitManager, ExpenseManager …?</summary><p>No. A manager for each noun only passes calls on. I have a group that owns its expenses and balances, and a rule for splitting. More types come when they have a job of their own. <a href="#split">See it again</a></p></details><details><summary>What about reminders and paying in the app?</summary><p>Reminders: a job that reads negative balances. Paying: call a payment service, and record the payment with <code>Settle</code> only when the money has arrived, with the ID of the payment. Then a second message from the service does no harm. <a href="#retry">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b><code>float64</code> for money</b><span>Whole paise from the first line on.</span></li><li><b>A <code>switch</code> over the kind of split</b><span>An interface with one method.</span></li><li><b>Rounding every share and hoping</b><span>Round down and give out what is left.</span></li><li><b>A table of who owes whom</b><span>One balance per person. The sum is zero.</span></li><li><b>Changing the balances by hand for an edit</b><span>Take the old entry back, add a new one.</span></li><li><b>Saying that the simple way is always the best</b><span>Say that it needs at most n - 1 payments, and show the example with five people.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for Rule with two types, Group with Add, and Simplify.</p><div class="full"><details open><summary>group.go: expenses and balances</summary><div class="code"><div class="cb"><span>Go · group.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> split
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"maps"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrAmount = errors.<i class="f">New</i>(<i class="s">"split: the amount must be positive"</i>)
+</span><span class="ln">  ErrMember = errors.<i class="f">New</i>(<i class="s">"split: not a member of this group"</i>)
+</span><span class="ln">  ErrNoItem = errors.<i class="f">New</i>(<i class="s">"split: no such expense"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Expense is never changed after it was added.</i>
+</span><span class="ln"><i class="k">type</i> Expense <i class="k">struct</i> {
+</span><span class="ln">  ID     <i class="y">string</i> <i class="c">// chosen by the client</i>
+</span><span class="ln">  Note   <i class="y">string</i>
+</span><span class="ln">  PaidBy <i class="y">string</i>
+</span><span class="ln">  Amount <i class="y">int64</i> <i class="c">// paise</i>
+</span><span class="ln">  Shares <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">  At     time.Time
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Group keeps the list of expenses. The balances are</i>
+</span><span class="ln"><i class="c">// calculated from it and kept up to date.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// A positive balance: the others owe this person.</i>
+</span><span class="ln"><i class="c">// The balances of a group always add up to zero.</i>
+</span><span class="ln"><i class="k">type</i> Group <i class="k">struct</i> {
+</span><span class="ln">  mu       sync.Mutex
+</span><span class="ln">  expenses <i class="k">map</i>[<i class="y">string</i>]Expense
+</span><span class="ln">  order    []<i class="y">string</i>        <i class="c">// IDs, oldest first</i>
+</span><span class="ln">  removed  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i> <i class="c">// taken back, but not forgotten</i>
+</span><span class="ln">  balance  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewGroup</i>(members ...<i class="y">string</i>) *Group {
+</span><span class="ln">  g := &amp;Group{
+</span><span class="ln">    expenses: <i class="k">map</i>[<i class="y">string</i>]Expense{},
+</span><span class="ln">    removed:  <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{},
+</span><span class="ln">    balance:  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{},
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> _, m := <i class="k">range</i> members {
+</span><span class="ln">    g.balance[m] = <i class="n">0</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> g
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Add splits the amount and updates the balances. The</i>
+</span><span class="ln"><i class="c">// same ID twice counts once, so a retry is safe.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Add</i>(e Expense, rule Rule) (Expense, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">if</i> e.Amount &lt;= <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> Expense{}, ErrAmount
+</span><span class="ln">  }
+</span><span class="ln">  shares, err := rule.<i class="f">Shares</i>(e.Amount)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> Expense{}, err
+</span><span class="ln">  }
+</span><span class="ln">  e.Shares = maps.<i class="f">Clone</i>(shares)
+</span><span class="ln"> 
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">if</i> old, ok := g.expenses[e.ID]; ok {
+</span><span class="ln">    <i class="k">return</i> old, <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !g.<i class="f">known</i>(e) {
+</span><span class="ln">    <i class="k">return</i> Expense{}, ErrMember
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">apply</i>(e, +<i class="n">1</i>)
+</span><span class="ln">  g.expenses[e.ID] = e
+</span><span class="ln">  g.order = <i class="y">append</i>(g.order, e.ID)
+</span><span class="ln">  <i class="k">return</i> e, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Remove takes an expense back by applying it the</i>
+</span><span class="ln"><i class="c">// other way round. The ID stays known. So a late retry</i>
+</span><span class="ln"><i class="c">// of Add does not bring the expense back.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Remove</i>(id <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  e, ok := g.expenses[id]
+</span><span class="ln">  <i class="k">if</i> !ok || g.removed[id] {
+</span><span class="ln">    <i class="k">return</i> ErrNoItem
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">apply</i>(e, -<i class="n">1</i>)
+</span><span class="ln">  g.removed[id] = <i class="y">true</i>
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Settle records that from gave money to to. It is an</i>
+</span><span class="ln"><i class="c">// expense that from paid and only to has a share in.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Settle</i>(id, from, to <i class="y">string</i>, amount <i class="y">int64</i>) <i class="y">error</i> {
+</span><span class="ln">  e := Expense{ID: id, Note: <i class="s">"payment"</i>, PaidBy: from, Amount: amount}
+</span><span class="ln">  _, err := g.<i class="f">Add</i>(e, Exact{to: amount})
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">apply</i>(e Expense, sign <i class="y">int64</i>) {
+</span><span class="ln">  g.balance[e.PaidBy] += sign * e.Amount
+</span><span class="ln">  <i class="k">for</i> person, share := <i class="k">range</i> e.Shares {
+</span><span class="ln">    g.balance[person] -= sign * share
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">known</i>(e Expense) <i class="y">bool</i> {
+</span><span class="ln">  _, ok := g.balance[e.PaidBy]
+</span><span class="ln">  <i class="k">for</i> person := <i class="k">range</i> e.Shares {
+</span><span class="ln">    _, member := g.balance[person]
+</span><span class="ln">    ok = ok &amp;&amp; member
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> ok
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Balances returns a copy.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">Balances</i>() <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i> {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">return</i> maps.<i class="f">Clone</i>(g.balance)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// History lists what counts, oldest first.</i>
+</span><span class="ln"><i class="k">func</i> (g *Group) <i class="f">History</i>() []Expense {
+</span><span class="ln">  g.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> g.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">var</i> out []Expense
+</span><span class="ln">  <i class="k">for</i> _, id := <i class="k">range</i> g.order {
+</span><span class="ln">    <i class="k">if</i> !g.removed[id] {
+</span><span class="ln">      out = <i class="y">append</i>(out, g.expenses[id])
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span></pre></div></details><details><summary>rules.go: ways to split</summary><div class="code"><div class="cb"><span>Go · rules.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package split keeps track of who paid what in a group, and works out who has to</i>
+</span><span class="ln"><i class="c">// pay whom at the end.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// rules.go cuts one bill into shares. group.go keeps the balances. settle.go finds</i>
+</span><span class="ln"><i class="c">// the payments that make everybody even.</i>
+</span><span class="ln"><i class="k">package</i> split
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"cmp"</i>
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> ErrShares = errors.<i class="f">New</i>(<i class="s">"split: the shares do not add up"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rule cuts an amount into shares, in paise. The</i>
+</span><span class="ln"><i class="c">// shares must add up to the amount, exactly.</i>
+</span><span class="ln"><i class="k">type</i> Rule <i class="k">interface</i> {
+</span><span class="ln">  <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Equal: everybody pays the same.</i>
+</span><span class="ln"><i class="k">type</i> Equal []<i class="y">string</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e Equal) <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  weights := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}
+</span><span class="ln">  <i class="k">for</i> _, person := <i class="k">range</i> e {
+</span><span class="ln">    weights[person] = <i class="n">1</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="f">byWeight</i>(amount, weights)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Percent: whole percent for each person.</i>
+</span><span class="ln"><i class="k">type</i> Percent <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (p Percent) <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, percent := <i class="k">range</i> p {
+</span><span class="ln">    sum += percent
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> sum != <i class="n">100</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="f">byWeight</i>(amount, p)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Exact: the amounts are given.</i>
+</span><span class="ln"><i class="k">type</i> Exact <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (e Exact) <i class="f">Shares</i>(amount <i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, share := <i class="k">range</i> e {
+</span><span class="ln">    <i class="k">if</i> share &lt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">    }
+</span><span class="ln">    sum += share
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> sum != amount {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> e, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// byWeight cuts amount in proportion to the weights.</i>
+</span><span class="ln"><i class="c">// Rounding down leaves a few paise. They go to those</i>
+</span><span class="ln"><i class="c">// who lost the most by rounding.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">byWeight</i>(amount <i class="y">int64</i>, weights <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) (<i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>, <i class="y">error</i>) {
+</span><span class="ln">  <i class="k">type</i> part <i class="k">struct</i> {
+</span><span class="ln">    person <i class="y">string</i>
+</span><span class="ln">    lost   <i class="y">int64</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> total <i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, w := <i class="k">range</i> weights {
+</span><span class="ln">    <i class="k">if</i> w &lt; <i class="n">0</i> {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">    }
+</span><span class="ln">    total += w
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> total == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, ErrShares
+</span><span class="ln">  }
+</span><span class="ln">  shares, left := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}, amount
+</span><span class="ln">  <i class="k">var</i> parts []part
+</span><span class="ln">  <i class="k">for</i> person, w := <i class="k">range</i> weights {
+</span><span class="ln">    shares[person] = amount * w / total
+</span><span class="ln">    left -= shares[person]
+</span><span class="ln">    parts = <i class="y">append</i>(parts, part{person, amount * w % total})
+</span><span class="ln">  }
+</span><span class="ln">  slices.<i class="f">SortFunc</i>(parts, <i class="k">func</i>(a, b part) <i class="y">int</i> {
+</span><span class="ln">    <i class="k">return</i> cmp.<i class="f">Or</i>(cmp.<i class="f">Compare</i>(b.lost, a.lost), cmp.<i class="f">Compare</i>(a.person, b.person))
+</span><span class="ln">  })
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> left {
+</span><span class="ln">    shares[parts[i].person]++
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> shares, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></details><details><summary>settle.go: who pays whom</summary><div class="code"><div class="cb"><span>Go · settle.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> split
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"cmp"</i>
+</span><span class="ln">  <i class="s">"slices"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> Payment <i class="k">struct</i> {
+</span><span class="ln">  From, To <i class="y">string</i>
+</span><span class="ln">  Amount   <i class="y">int64</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> person <i class="k">struct</i> {
+</span><span class="ln">  name <i class="y">string</i>
+</span><span class="ln">  open <i class="y">int64</i> <i class="c">// what is still open, always positive</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Simplify returns payments that bring every balance</i>
+</span><span class="ln"><i class="c">// to zero. With n people it needs at most n-1.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Simplify</i>(balance <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) []Payment {
+</span><span class="ln">  <i class="k">var</i> gets, owes []person
+</span><span class="ln">  <i class="k">for</i> name, b := <i class="k">range</i> balance {
+</span><span class="ln">    <i class="k">if</i> b &gt; <i class="n">0</i> {
+</span><span class="ln">      gets = <i class="y">append</i>(gets, person{name, b})
+</span><span class="ln">    } <i class="k">else</i> <i class="k">if</i> b &lt; <i class="n">0</i> {
+</span><span class="ln">      owes = <i class="y">append</i>(owes, person{name, -b})
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">var</i> out []Payment
+</span><span class="ln">  <i class="k">for</i> <i class="y">len</i>(gets) &gt; <i class="n">0</i> { <i class="c">// both lists end together</i>
+</span><span class="ln">    <i class="f">biggestFirst</i>(gets)
+</span><span class="ln">    <i class="f">biggestFirst</i>(owes)
+</span><span class="ln">    g, o := &amp;gets[<i class="n">0</i>], &amp;owes[<i class="n">0</i>]
+</span><span class="ln">    pay := <i class="f">min</i>(g.open, o.open)
+</span><span class="ln">    out = <i class="y">append</i>(out, Payment{o.name, g.name, pay})
+</span><span class="ln">    g.open -= pay
+</span><span class="ln">    o.open -= pay
+</span><span class="ln">    <i class="k">if</i> g.open == <i class="n">0</i> {
+</span><span class="ln">      gets = gets[<i class="n">1</i>:]
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> o.open == <i class="n">0</i> {
+</span><span class="ln">      owes = owes[<i class="n">1</i>:]
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> out
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">biggestFirst</i>(p []person) {
+</span><span class="ln">  slices.<i class="f">SortFunc</i>(p, <i class="k">func</i>(a, b person) <i class="y">int</i> {
+</span><span class="ln">    <i class="k">return</i> cmp.<i class="f">Or</i>(cmp.<i class="f">Compare</i>(b.open, a.open), cmp.<i class="f">Compare</i>(a.name, b.name))
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fewest returns the smallest possible number of</i>
+</span><span class="ln"><i class="c">// payments. It tries all subsets, so it is only for</i>
+</span><span class="ln"><i class="c">// small groups, up to about 20 people.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// The idea: people whose balances add up to zero can</i>
+</span><span class="ln"><i class="c">// settle among themselves. A set of k people needs k-1</i>
+</span><span class="ln"><i class="c">// payments, so every extra set saves one.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Fewest</i>(balance <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>) <i class="y">int</i> {
+</span><span class="ln">  <i class="k">var</i> b []<i class="y">int64</i>
+</span><span class="ln">  <i class="k">for</i> _, v := <i class="k">range</i> balance {
+</span><span class="ln">    <i class="k">if</i> v != <i class="n">0</i> {
+</span><span class="ln">      b = <i class="y">append</i>(b, v)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  n := <i class="y">len</i>(b)
+</span><span class="ln">  sum := <i class="y">make</i>([]<i class="y">int64</i>, <i class="n">1</i>&lt;&lt;n) <i class="c">// sum of each subset</i>
+</span><span class="ln">  sets := <i class="y">make</i>([]<i class="y">int</i>, <i class="n">1</i>&lt;&lt;n)  <i class="c">// most zero sets inside</i>
+</span><span class="ln">  <i class="k">for</i> mask := <i class="n">1</i>; mask &lt; <i class="n">1</i>&lt;&lt;n; mask++ {
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> n {
+</span><span class="ln">      <i class="k">if</i> mask&amp;(<i class="n">1</i>&lt;&lt;i) != <i class="n">0</i> {
+</span><span class="ln">        rest := mask &amp;^ (<i class="n">1</i> &lt;&lt; i)
+</span><span class="ln">        sum[mask] = sum[rest] + b[i]
+</span><span class="ln">        sets[mask] = <i class="f">max</i>(sets[mask], sets[rest])
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> sum[mask] == <i class="n">0</i> {
+</span><span class="ln">      sets[mask]++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n - sets[<i class="n">1</i>&lt;&lt;n-<i class="n">1</i>]
+</span><span class="ln">}
+</span></pre></div></details><details><summary>split_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · split_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> split
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"maps"</i>
+</span><span class="ln">  <i class="s">"math/rand"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestShares</i>(t *testing.T) {
+</span><span class="ln">  <i class="k">for</i> _, c := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    rule   Rule
+</span><span class="ln">    amount <i class="y">int64</i>
+</span><span class="ln">    want   <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>
+</span><span class="ln">  }{
+</span><span class="ln">    {Equal{<i class="s">"asha"</i>, <i class="s">"ravi"</i>, <i class="s">"meera"</i>}, <i class="n">10000</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">3334</i>, <i class="s">"meera"</i>: <i class="n">3333</i>, <i class="s">"ravi"</i>: <i class="n">3333</i>}},
+</span><span class="ln">    {Equal{<i class="s">"asha"</i>, <i class="s">"ravi"</i>}, <i class="n">1</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">1</i>, <i class="s">"ravi"</i>: <i class="n">0</i>}},
+</span><span class="ln">    {Percent{<i class="s">"asha"</i>: <i class="n">50</i>, <i class="s">"ravi"</i>: <i class="n">30</i>, <i class="s">"meera"</i>: <i class="n">20</i>}, <i class="n">99999</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">49999</i>, <i class="s">"ravi"</i>: <i class="n">30000</i>, <i class="s">"meera"</i>: <i class="n">20000</i>}},
+</span><span class="ln">    {Exact{<i class="s">"asha"</i>: <i class="n">700</i>, <i class="s">"ravi"</i>: <i class="n">300</i>}, <i class="n">1000</i>, <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">700</i>, <i class="s">"ravi"</i>: <i class="n">300</i>}},
+</span><span class="ln">    {Exact{<i class="s">"asha"</i>: <i class="n">700</i>, <i class="s">"ravi"</i>: <i class="n">200</i>}, <i class="n">1000</i>, <i class="y">nil</i>},
+</span><span class="ln">    {Exact{<i class="s">"asha"</i>: <i class="n">1300</i>, <i class="s">"ravi"</i>: -<i class="n">300</i>}, <i class="n">1000</i>, <i class="y">nil</i>},
+</span><span class="ln">    {Percent{<i class="s">"asha"</i>: <i class="n">50</i>, <i class="s">"ravi"</i>: <i class="n">40</i>}, <i class="n">1000</i>, <i class="y">nil</i>},
+</span><span class="ln">    {Equal{}, <i class="n">1000</i>, <i class="y">nil</i>},
+</span><span class="ln">  } {
+</span><span class="ln">    got, err := c.rule.<i class="f">Shares</i>(c.amount)
+</span><span class="ln">    <i class="k">if</i> (err != <i class="y">nil</i>) != (c.want == <i class="y">nil</i>) || c.want != <i class="y">nil</i> &amp;&amp; !maps.<i class="f">Equal</i>(got, c.want) {
+</span><span class="ln">      t.<i class="f">Errorf</i>(<i class="s">"%T %v: got %v %v"</i>, c.rule, c.amount, got, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// However odd the numbers are, not one paisa may appear or disappear.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSharesAlwaysAddUp</i>(t *testing.T) {
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">1</i>))
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">20000</i> {
+</span><span class="ln">    w := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> <i class="n">1</i> + r.<i class="f">Intn</i>(<i class="n">9</i>) {
+</span><span class="ln">      w[fmt.<i class="f">Sprint</i>(i)] = <i class="n">1</i> + r.<i class="f">Int63n</i>(<i class="n">100</i>)
+</span><span class="ln">    }
+</span><span class="ln">    amount := <i class="n">1</i> + r.<i class="f">Int63n</i>(1e7)
+</span><span class="ln">    s, err := <i class="f">byWeight</i>(amount, w)
+</span><span class="ln">    <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">    <i class="k">for</i> _, v := <i class="k">range</i> s {
+</span><span class="ln">      sum += v
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> || sum != amount {
+</span><span class="ln">      t.<i class="f">Fatal</i>(amount, w, s, err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">trip</i>(t *testing.T) *Group {
+</span><span class="ln">  g := <i class="f">NewGroup</i>(<i class="s">"asha"</i>, <i class="s">"ravi"</i>, <i class="s">"meera"</i>, <i class="s">"kabir"</i>)
+</span><span class="ln">  all := Equal{<i class="s">"asha"</i>, <i class="s">"ravi"</i>, <i class="s">"meera"</i>, <i class="s">"kabir"</i>}
+</span><span class="ln">  <i class="k">for</i> _, e := <i class="k">range</i> []<i class="k">struct</i> {
+</span><span class="ln">    Expense
+</span><span class="ln">    Rule
+</span><span class="ln">  }{
+</span><span class="ln">    {Expense{ID: <i class="s">"1"</i>, Note: <i class="s">"hotel"</i>, PaidBy: <i class="s">"asha"</i>, Amount: <i class="n">800000</i>}, all},
+</span><span class="ln">    {Expense{ID: <i class="s">"2"</i>, Note: <i class="s">"dinner"</i>, PaidBy: <i class="s">"ravi"</i>, Amount: <i class="n">240000</i>}, all},
+</span><span class="ln">    {Expense{ID: <i class="s">"3"</i>, Note: <i class="s">"taxi"</i>, PaidBy: <i class="s">"meera"</i>, Amount: <i class="n">60000</i>}, Equal{<i class="s">"meera"</i>, <i class="s">"kabir"</i>}},
+</span><span class="ln">  } {
+</span><span class="ln">    <i class="k">if</i> _, err := g.<i class="f">Add</i>(e.Expense, e.Rule); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> g
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestGroup</i>(t *testing.T) {
+</span><span class="ln">  g := <i class="f">trip</i>(t)
+</span><span class="ln">  want := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">540000</i>, <i class="s">"ravi"</i>: -<i class="n">20000</i>, <i class="s">"meera"</i>: -<i class="n">230000</i>, <i class="s">"kabir"</i>: -<i class="n">290000</i>}
+</span><span class="ln">  <i class="k">if</i> got := g.<i class="f">Balances</i>(); !maps.<i class="f">Equal</i>(got, want) {
+</span><span class="ln">    t.<i class="f">Fatal</i>(got)
+</span><span class="ln">  }
+</span><span class="ln">  pay := <i class="f">Simplify</i>(g.<i class="f">Balances</i>())
+</span><span class="ln">  t.<i class="f">Log</i>(pay)
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(pay) != <i class="n">3</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(pay)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> i, p := <i class="k">range</i> pay {
+</span><span class="ln">    <i class="k">if</i> err := g.<i class="f">Settle</i>(fmt.<i class="f">Sprint</i>(<i class="s">"s"</i>, i), p.From, p.To, p.Amount); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> name, b := <i class="k">range</i> g.<i class="f">Balances</i>() {
+</span><span class="ln">    <i class="k">if</i> b != <i class="n">0</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(name, b)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestRemoveAndRetry</i>(t *testing.T) {
+</span><span class="ln">  g := <i class="f">trip</i>(t)
+</span><span class="ln">  before := g.<i class="f">Balances</i>()
+</span><span class="ln">  e := Expense{ID: <i class="s">"4"</i>, PaidBy: <i class="s">"kabir"</i>, Amount: <i class="n">100</i>}
+</span><span class="ln">  rule := Equal{<i class="s">"asha"</i>, <i class="s">"ravi"</i>, <i class="s">"meera"</i>}
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">20</i> { <i class="c">// the phone sends it again and again</i>
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() { g.<i class="f">Add</i>(e, rule) })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="k">if</i> b := g.<i class="f">Balances</i>()[<i class="s">"kabir"</i>] - before[<i class="s">"kabir"</i>]; b != <i class="n">100</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"counted more than once:"</i>, b)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := g.<i class="f">Remove</i>(<i class="s">"4"</i>); err != <i class="y">nil</i> || !maps.<i class="f">Equal</i>(g.<i class="f">Balances</i>(), before) {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err, g.<i class="f">Balances</i>())
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> g.<i class="f">Remove</i>(<i class="s">"4"</i>) != ErrNoItem {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"removed twice"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  g.<i class="f">Add</i>(e, rule) <i class="c">// a very late retry</i>
+</span><span class="ln">  <i class="k">if</i> !maps.<i class="f">Equal</i>(g.<i class="f">Balances</i>(), before) || <i class="y">len</i>(g.<i class="f">History</i>()) != <i class="n">3</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the removed expense came back"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := g.<i class="f">Add</i>(Expense{ID: <i class="s">"5"</i>, PaidBy: <i class="s">"asha"</i>, Amount: <i class="n">5</i>}, Equal{<i class="s">"stranger"</i>}); err != ErrMember {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := g.<i class="f">Add</i>(Expense{ID: <i class="s">"6"</i>, PaidBy: <i class="s">"asha"</i>}, rule); err != ErrAmount {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestSimplify</i>(t *testing.T) {
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">2</i>))
+</span><span class="ln">  greedy, best, worse := <i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>
+</span><span class="ln">  <i class="k">for</i> <i class="k">range</i> <i class="n">3000</i> {
+</span><span class="ln">    n := <i class="n">2</i> + r.<i class="f">Intn</i>(<i class="n">7</i>)
+</span><span class="ln">    b := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{}
+</span><span class="ln">    <i class="k">var</i> sum <i class="y">int64</i>
+</span><span class="ln">    <i class="k">for</i> i := <i class="k">range</i> n - <i class="n">1</i> {
+</span><span class="ln">      v := <i class="y">int64</i>(r.<i class="f">Intn</i>(<i class="n">21</i>) - <i class="n">10</i>)
+</span><span class="ln">      b[fmt.<i class="f">Sprint</i>(i)], sum = v, sum+v
+</span><span class="ln">    }
+</span><span class="ln">    b[<i class="s">"last"</i>] = -sum
+</span><span class="ln">    pay := <i class="f">Simplify</i>(b)
+</span><span class="ln">    open := <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> _, v := <i class="k">range</i> b {
+</span><span class="ln">      <i class="k">if</i> v != <i class="n">0</i> {
+</span><span class="ln">        open++
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> <i class="y">len</i>(pay) &gt; <i class="f">max</i>(<i class="n">0</i>, open-<i class="n">1</i>) {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"too many"</i>, b, pay)
+</span><span class="ln">    }
+</span><span class="ln">    rest := maps.<i class="f">Clone</i>(b)
+</span><span class="ln">    <i class="k">for</i> _, p := <i class="k">range</i> pay {
+</span><span class="ln">      rest[p.From] += p.Amount
+</span><span class="ln">      rest[p.To] -= p.Amount
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">for</i> _, v := <i class="k">range</i> rest {
+</span><span class="ln">      <i class="k">if</i> v != <i class="n">0</i> {
+</span><span class="ln">        t.<i class="f">Fatal</i>(<i class="s">"not even"</i>, b, pay)
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    f := <i class="f">Fewest</i>(b)
+</span><span class="ln">    <i class="k">if</i> f &gt; <i class="y">len</i>(pay) {
+</span><span class="ln">      t.<i class="f">Fatal</i>(<i class="s">"Fewest is not the fewest"</i>, b, f, pay)
+</span><span class="ln">    }
+</span><span class="ln">    greedy, best = greedy+<i class="y">len</i>(pay), best+f
+</span><span class="ln">    <i class="k">if</i> f &lt; <i class="y">len</i>(pay) {
+</span><span class="ln">      worse++
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  t.<i class="f">Logf</i>(<i class="s">"greedy %d payments, best %d, not optimal in %d of 3000"</i>, greedy, best, worse)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// The example on the page: greedy needs 4 payments, 3 are enough.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestGreedyIsNotAlwaysBest</i>(t *testing.T) {
+</span><span class="ln">  b := <i class="k">map</i>[<i class="y">string</i>]<i class="y">int64</i>{<i class="s">"asha"</i>: <i class="n">50000</i>, <i class="s">"ravi"</i>: <i class="n">40000</i>, <i class="s">"meera"</i>: -<i class="n">40000</i>, <i class="s">"kabir"</i>: -<i class="n">30000</i>, <i class="s">"zoya"</i>: -<i class="n">20000</i>}
+</span><span class="ln">  <i class="k">if</i> g, f := <i class="y">len</i>(<i class="f">Simplify</i>(b)), <i class="f">Fewest</i>(b); g != <i class="n">4</i> || f != <i class="n">3</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(g, f)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./split</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a group that splits bills with any rule and never loses a paisa. One number per person is enough, and all of them add up to zero. Expenses can be taken back and sent twice without harm. The final plan needs at most one payment less than there are people. Next I would add several currencies and a database behind it.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-key-value-store.html">Next: key-value store</a><a href="visual-patterns-1.html">Design patterns, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. The interview times are a suggestion. This page is not connected to Splitwise.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=30816701"></script>
+<script src="assets/visual/splitwise.js?v=48d17406"></script>
+</body>
+</html>

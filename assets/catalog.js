@@ -805,6 +805,33 @@ window.CATALOG = {
     "architecture"
    ],
    "n": 9
+  },
+  {
+   "href": "lld-movie-booking.html",
+   "name": "Movie ticket booking",
+   "about": "Like BookMyShow: holds, payment, locks, SQL",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
+  },
+  {
+   "href": "lld-expense-splitting.html",
+   "name": "Expense splitting",
+   "about": "Like Splitwise: rules, rounding, few payments",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
+  },
+  {
+   "href": "lld-key-value-store.html",
+   "name": "Key-value store",
+   "about": "Nested transactions, conflicts, a log",
+   "topics": [
+    "architecture"
+   ],
+   "n": 8
   }
  ]
 };

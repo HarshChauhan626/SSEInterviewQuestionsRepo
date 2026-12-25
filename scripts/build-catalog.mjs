@@ -53,6 +53,9 @@ const LLD = [
   ['lld-lru-cache.html', 'LRU cache', 'Then LFU, locks, expiry and shards'],
   ['lld-rate-limiter.html', 'Rate limiter', 'Four algorithms, races, Redis'],
   ['lld-parking-lot.html', 'Parking lot', 'Types, nearest spot, many gates, payment'],
+  ['lld-movie-booking.html', 'Movie ticket booking', 'Like BookMyShow: holds, payment, locks, SQL'],
+  ['lld-expense-splitting.html', 'Expense splitting', 'Like Splitwise: rules, rounding, few payments'],
+  ['lld-key-value-store.html', 'Key-value store', 'Nested transactions, conflicts, a log'],
 ];
 
 // The DSA sets in the order we suggest studying them.

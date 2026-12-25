@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key-value store with transactions: the interview, step by step - Code Monsoon</title>
+<meta name="description" content="Design an in-memory key-value store with nested transactions in an interview, then many clients, conflicts, expiry and a log, with Go code.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=0155ddb8">
+<script src="assets/site.js?v=c5ada141"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>Key-value store</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: choose</h3><ul><li><a href="#choice" data-t="1">Three ways to go back</a></li><li><a href="#layers" data-t="1">Reading through layers</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#hide" data-t="1">The deleted key</a></li><li><a href="#merge" data-t="1">Commit and rollback</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#count" data-t="1">Counting values</a></li><li><a href="#clients">Many clients</a></li><li><a href="#conflict" data-t="1">Two at the same time</a></li><li><a href="#ttl">Values that expire</a></li><li><a href="#log" data-t="1">Survive a restart</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>Key-value store</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Playground</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The 45 minutes</a></li></ul><h3>Part 1: ask</h3><ul><li><a href="#ask">What to ask</a></li><li><a href="#board">What to write on the board</a></li></ul><h3>Part 2: choose</h3><ul><li><a href="#choice" data-t="1">Three ways to go back</a></li><li><a href="#layers" data-t="1">Reading through layers</a></li></ul><h3>Part 3: write</h3><ul><li><a href="#hide" data-t="1">The deleted key</a></li><li><a href="#merge" data-t="1">Commit and rollback</a></li><li><a href="#dryrun">Test it out loud</a></li></ul><h3>Part 4: extend</h3><ul><li><a href="#count" data-t="1">Counting values</a></li><li><a href="#clients">Many clients</a></li><li><a href="#conflict" data-t="1">Two at the same time</a></li><li><a href="#ttl">Values that expire</a></li><li><a href="#log" data-t="1">Survive a restart</a></li></ul><h3>Part 5: close</h3><ul><li><a href="#decisions">Every decision on one page</a></li><li><a href="#followups">More follow-up questions</a></li><li><a href="#mistakes">What costs points</a></li><li><a href="#code">The full code</a></li><li><a href="#close">The last minute</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>Design a key-value store with transactions</h1><p class="lead">“Please write a small in-memory database. It has SET, GET and DELETE. Then add BEGIN, COMMIT and ROLLBACK, and transactions can be nested.” It is a coding round with a design inside: one good idea at the start, and all commands become short. This page walks through the interview, with code in Go.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Changed</b> in an open transaction</span></li><li><i style="background:var(--done)"></i><span><b>Final</b>, in the data</span></li><li><i style="background:var(--vio)"></i><span>The <b>marker</b> for “deleted”</span></li><li><i style="background:var(--ready)"></i><span>A <b>message</b> or a value that is read</span></li><li><i style="background:var(--err)"></i><span><b>Wrong</b> or refused</span></li></ul>
+<p class="how">These colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="play"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole interview on one screen.</p></header><section class="topic plain" id="bigpicture"><h2>Know where you are at every moment</h2><div class="exp"><div class="say">
+<h3>What is being asked</h3><p>Running code. This question is usually a coding round, and the parts come one after the other: first the simple commands, then transactions, then nested ones, then the question about several clients.</p>
+<h3>What they write down about you</h3><p>Does the first version make the second one easy? Is delete correct inside a transaction? Do you test the strange cases without being told?</p>
+<h3>Where people fail</h3><p>They copy the whole map at BEGIN and get stuck when asked about a million keys. Or a deleted key comes back.</p>
+<h3>How to read this page</h3><p>Each topic opens with what the interviewer says and what you could answer. Then comes the idea, a diagram, an animation and the code. All code on this page comes from one package that passes its tests.</p></div>
+<figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>A plan for 45 minutes. The times are a guide, not a rule.</figcaption></figure></div></section><header class="chap"><h2 class="ct">Part 1: ask</h2><p>Minutes 0 to 5. Few questions, but the right ones.</p></header><section class="topic plain" id="ask"><h2>Six questions, and what each answer decides</h2><p class="lead">The first question alone saves you from rewriting everything later.</p><div class="talk"><p class="iv"><b>Interviewer</b><span>Write an in-memory key-value store that supports transactions.</span></p><p class="me"><b>You</b><span>Before I start: can a transaction be opened inside another one? And if the inner one commits, but the outer one rolls back, are the inner changes gone too?</span></p><p class="iv"><b>Interviewer</b><span>Yes, they can be nested. And yes, then everything is gone.</span></p></div><div class="scroll"><table class=""><thead><tr><th>You ask</th><th>Usual answer</th><th>What it decides</th></tr></thead><tbody><tr><th scope="row">Can transactions be nested?</th><td>Yes.</td><td><em>This decides the structure:</em> a stack of layers and not one extra map.</td></tr><tr><th scope="row">Does an inner COMMIT go one level down, or does it close all?</th><td>One level.</td><td>Where the changes go. There are versions of this task with “all”.</td></tr><tr><th scope="row">What does GET return for a missing key?</th><td>“Not found”.</td><td>Two results, because an empty text is a real value.</td></tr><tr><th scope="row">What does COMMIT do without BEGIN?</th><td>An error.</td><td>An error value, and no crash.</td></tr><tr><th scope="row">One client or many?</th><td>One. We talk about many later.</td><td>No locks in the first version.</td></tr><tr><th scope="row">Must it survive a restart?</th><td>No, only in memory.</td><td>Later: a log.</td></tr></tbody></table></div><p class="tip"><b>Write the example down as a test.</b> SET a 1, BEGIN, SET a 2, ROLLBACK, GET a → 1. If the interviewer agrees with it, you both mean the same.</p></section><section class="topic plain" id="board"><h2>Seven methods and two rules</h2><p class="lead">It becomes a contract between the two of you.</p><div class="talk"><p class="me"><b>You</b><span>These are the methods. Get has two results, so that not found and empty are different. I start with one client and no locks.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Now, for one client</i>
+</span><span class="ln"><i class="f">Set</i>(key, value)
+</span><span class="ln"><i class="f">Get</i>(key) (value, found)
+</span><span class="ln"><i class="f">Delete</i>(key)
+</span><span class="ln"><i class="f">Count</i>(value) <i class="y">int</i>       <i class="c">// keys with this value</i>
+</span><span class="ln"><i class="f">Begin</i>()                <i class="c">// may be nested</i>
+</span><span class="ln"><i class="f">Commit</i>() <i class="y">error</i>         <i class="c">// one level down</i>
+</span><span class="ln"><i class="f">Rollback</i>() <i class="y">error</i>       <i class="c">// forget the top level</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rules</i>
+</span><span class="ln"><i class="c">// a rollback is as if nothing had happened</i>
+</span><span class="ln"><i class="c">// "not found" and "" are different answers</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Later, if there is time</i>
+</span><span class="ln"><i class="c">// many clients, expiry, survive a restart</i>
+</span></pre></div><p class="tip">If the task wants commands as text, such as <code>SET a 1</code>, write the store first. Reading the text is a small loop around it at the end.</p></section><header class="chap"><h2 class="ct">Part 2: choose</h2><p>Minutes 5 to 15. One idea carries the rest.</p></header><section class="topic" id="choice"><div class="hd"><h2>Put changes in a layer above the data</h2><p class="lead">Compare three ways aloud, then choose.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How would you make rollback possible?</span></p><p class="me"><b>You</b><span>I see three ways. Copy all data at BEGIN: simple, but it costs time and memory for every key. Change the data and keep a list of old values: fast, but others would see unfinished changes. Or put the changes in a layer above the data. Then rollback is only throwing it away. I take the layers.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to try other furniture in your room. You can build a copy of the room. You can move things and note where they stood. Or you put a sheet of tracing paper on the floor plan and draw on that.</p><h3>What really happens</h3><p>The tracing paper is a layer. All changes of a transaction go into a small map of their own, and the real data stays as it is. To go back, throw the map away. To keep it, write it into the data.</p><h3>Why it matters</h3><p>All three ways pass the first tests. The difference shows later: copying is too slow for many keys, and the undo list shows unfinished changes to everybody else.</p></div><figure class="fig"><div class="dia" data-dia="choice"></div><figcaption>Read the last line first. It decides the follow-up questions.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Transaction</dt><dd>Several changes that count together or not at all.</dd></div><div><dt>Undo list</dt><dd>A list of old values, used to go back.</dd></div><div><dt>Layer</dt><dd>A map with only the changes of one transaction.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="choice"></div><div class="rt"><h3>The three ways, compared</h3><div class="scroll"><table class=""><thead><tr><th>Way</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><th scope="row">Copy</th><td>Five lines of code</td><td>BEGIN costs as much as all the data</td></tr><tr><th scope="row">Undo list</th><td>GET stays one look</td><td>The data holds unfinished changes</td></tr><tr><th scope="row"><b>Layers</b></th><td>The data is always clean</td><td>GET looks into each layer</td></tr></tbody></table></div><p>The undo list is not a bad answer. MySQL with InnoDB works in a similar way. If you choose it, explain how you will hide unfinished changes from other clients.</p></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Say the cost in numbers:</b> a million keys copied at each BEGIN, against an empty map.</li><li><b>When is a copy all right?</b> If the store is small and the time is short. Say it is a first version, and what you would change.</li></ul></div></section><section class="topic" id="layers"><div class="hd"><h2>Get looks from the top down</h2><p class="lead">The newest layer that knows the key wins.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>How does GET work when two transactions are open?</span></p><p class="me"><b>You</b><span>The layers are a slice. I go from the last one to the first. If a layer has an entry for the key, that is the answer. If none has, I look into the data.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Several sheets of tracing paper lie on a map of the city. You look from above. What is drawn on the top sheet covers what is below. Where a sheet is empty, you see through it.</p><h3>What really happens</h3><p>The layers are a slice, and the last one is on top. Get asks each layer from the end to the start, and then the data. The first one that knows the key gives the answer.</p><h3>Why it matters</h3><p>This loop is the heart of the program. If you can explain it with the sheets of paper, everything else follows from it almost by itself.</p></div><figure class="fig"><div class="dia" data-dia="layers"></div><figcaption>More layers cost more time. In practice there are one or two.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Nested</dt><dd>A transaction inside another one.</dd></div><div><dt>Stack</dt><dd>What comes last is on top and leaves first.</dd></div><div><dt>Comma ok</dt><dd>The second result in Go that says whether something was found.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="layers"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// layer holds what one transaction has changed.</i>
+</span><span class="ln"><i class="k">type</i> layer <i class="k">struct</i> {
+</span><span class="ln">  changes <i class="k">map</i>[<i class="y">string</i>]change
+</span><span class="ln">  counts  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i> <i class="c">// value -&gt; plus or minus</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// DB is for one client. Every Begin puts a new layer</i>
+</span><span class="ln"><i class="c">// on top. The data below stays as it was.</i>
+</span><span class="ln"><i class="k">type</i> DB <i class="k">struct</i> {
+</span><span class="ln">  data   <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>
+</span><span class="ln">  counts <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i> <i class="c">// value -&gt; how many keys</i>
+</span><span class="ln">  layers []layer        <i class="c">// the last one is on top</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Get looks from the top layer down to the data.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Get</i>(key <i class="y">string</i>) (<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> i := <i class="y">len</i>(d.layers) - <i class="n">1</i>; i &gt;= <i class="n">0</i>; i-- {
+</span><span class="ln">    <i class="k">if</i> c, ok := d.layers[i].changes[key]; ok {
+</span><span class="ln">      <i class="k">return</i> c.value, !c.deleted
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  v, ok := d.data[key]
+</span><span class="ln">  <i class="k">return</i> v, ok
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The cost:</b> O(d) for d open layers. Writing is O(1), because it only touches the top.</li><li><b>Can GET be O(1)?</b> Yes, with one stack of values per key. Then COMMIT and ROLLBACK need a list of the changed keys. Offer it, but do not start with it.</li><li><b>A slice, not a linked list:</b> it is shorter, and the end is the top.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: write</h2><p>Minutes 15 to 28. Short methods, and one trap.</p></header><section class="topic" id="hide"><div class="hd"><h2>A delete must hide what is below</h2><p class="lead">Write a marker instead of removing the entry.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>What does DELETE do inside a transaction?</span></p><p class="me"><b>You</b><span>It must not only remove the entry from the layer. Then the old value below would show through again. I write a marker that says deleted. GET finds the marker first and answers not found.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>On the tracing paper you want to remove a tree that is printed on the map below. Rubbing on the empty paper does not help. You have to stick a white label over the tree.</p><h3>What really happens</h3><p>Delete writes an entry with the note “deleted”. Get finds this entry first and answers “not found”. Only when the change arrives in the data is the key really removed.</p><h3>Why it matters</h3><p>This is the bug that nearly everyone writes. Say aloud: “I must not just remove it from the layer, because then the old value shows through.” That is a strong moment.</p></div><figure class="fig"><div class="dia" data-dia="hide"></div><figcaption>“I do not know” and “it is deleted” are two different answers.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Marker</dt><dd>An entry that means “gone”. In databases it is called a tombstone.</dd></div><div><dt>Shine through</dt><dd>The value of a lower layer becomes visible.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="hide"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// change is one entry of an open transaction.</i>
+</span><span class="ln"><i class="k">type</i> change <i class="k">struct</i> {
+</span><span class="ln">  value   <i class="y">string</i>
+</span><span class="ln">  deleted <i class="y">bool</i> <i class="c">// hides the value below</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Delete</i>(key <i class="y">string</i>) {
+</span><span class="ln">  d.<i class="f">write</i>(key, change{deleted: <i class="y">true</i>})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">put</i>(key <i class="y">string</i>, c change) {
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    d.layers[n-<i class="n">1</i>].changes[key] = c
+</span><span class="ln">  } <i class="k">else</i> <i class="k">if</i> c.deleted {
+</span><span class="ln">    <i class="f">delete</i>(d.data, key)
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    d.data[key] = c.value
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Why not store nil or an empty text?</b> An empty text is a normal value. The marker must be something that no user can write.</li><li><b>In the data there are no markers.</b> <code>put</code> really deletes when no layer is open.</li><li><b>Name the test:</b> SET a 1, BEGIN, SET a 2, DELETE a, GET a. The answer must be “not found”, not 1.</li></ul></div></section><section class="topic" id="merge"><div class="hd"><h2>Commit moves one level down, rollback just forgets</h2><p class="lead">With layers, both are a few lines.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>And COMMIT?</span></p><p class="me"><b>You</b><span>I take the top layer away and write each of its entries into the level below, markers too. If there is another layer, it gets them. If not, they go into the data. Rollback only takes the layer away.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people draw on two sheets, one on top of the other. When the upper one is finished, she copies her drawing to the lower sheet. It is still not on the real map. That needs the second person’s yes.</p><h3>What really happens</h3><p>Commit takes the top layer and writes each entry into the level below. If that is a layer, the entry waits there. If it is the data, it is final. Rollback only drops the top layer.</p><h3>Why it matters</h3><p>Ask what a nested commit should mean before you write it. In some versions of this task, one commit closes all open transactions. Both are possible, and only the interviewer knows which one is wanted.</p></div><figure class="fig"><div class="dia" data-dia="merge"></div><figcaption>An inner commit is a suggestion to the outer one.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Inner</dt><dd>The transaction that was opened last.</dd></div><div><dt>Outer</dt><dd>The one that is still open below it.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="merge"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Begin</i>() {
+</span><span class="ln">  d.layers = <i class="y">append</i>(d.layers, layer{
+</span><span class="ln">    changes: <i class="k">map</i>[<i class="y">string</i>]change{},
+</span><span class="ln">    counts:  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{},
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rollback throws the top layer away.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Rollback</i>() <i class="y">error</i> {
+</span><span class="ln">  _, err := d.<i class="f">pop</i>()
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Commit moves the top layer into the one below.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Commit</i>() <i class="y">error</i> {
+</span><span class="ln">  top, err := d.<i class="f">pop</i>()
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> key, c := <i class="k">range</i> top.changes {
+</span><span class="ln">    d.<i class="f">put</i>(key, c)
+</span><span class="ln">  }
+</span><span class="ln">  counts := d.counts
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    counts = d.layers[n-<i class="n">1</i>].counts
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> value, n := <i class="k">range</i> top.counts {
+</span><span class="ln">    counts[value] += n
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">pop</i>() (layer, <i class="y">error</i>) {
+</span><span class="ln">  n := <i class="y">len</i>(d.layers)
+</span><span class="ln">  <i class="k">if</i> n == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> layer{}, ErrNoTx
+</span><span class="ln">  }
+</span><span class="ln">  top := d.layers[n-<i class="n">1</i>]
+</span><span class="ln">  d.layers = d.layers[:n-<i class="n">1</i>]
+</span><span class="ln">  <i class="k">return</i> top, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The cost:</b> COMMIT needs one step per changed key, however large the data is. ROLLBACK is free.</li><li><b>One function writes:</b> <code>put</code> knows whether the target is a layer or the data. So Set, Delete and Commit cannot behave differently.</li><li><b>If one COMMIT should close all levels:</b> call it in a loop until no layer is left.</li></ul></div></section><section class="topic plain" id="dryrun"><h2>Two levels, and all the traps</h2><p class="lead">Draw the columns and fill them in while you speak.</p><div class="scroll"><table class=""><thead><tr><th>Command</th><th>Data</th><th>Layer 1</th><th>Layer 2</th><th>Answer</th></tr></thead><tbody><tr><th scope="row">SET a 1</th><td>a=1</td><td></td><td></td><td></td></tr><tr><th scope="row">BEGIN, SET a 2</th><td>a=1</td><td>a=2</td><td></td><td></td></tr><tr><th scope="row">BEGIN, DELETE a</th><td>a=1</td><td>a=2</td><td>a deleted</td><td></td></tr><tr><th scope="row">GET a</th><td>a=1</td><td>a=2</td><td>a deleted</td><td><em>not found</em></td></tr><tr><th scope="row">ROLLBACK, GET a</th><td>a=1</td><td>a=2</td><td></td><td>2</td></tr><tr><th scope="row">COMMIT, GET a</th><td>a=2</td><td></td><td></td><td>2</td></tr><tr><th scope="row">COMMIT</th><td>a=2</td><td></td><td></td><td><em>error</em></td></tr></tbody></table></div><h3>The tests to name</h3><ol class="ord"><li><b>The example</b><span>The commands above, line by line.</span></li><li><b>Delete and commit</b><span>The marker must also work after it has moved one level down.</span></li><li><b>Inner yes, outer no</b><span>Afterwards nothing is left of either.</span></li><li><b>Wrong order</b><span>COMMIT and ROLLBACK without BEGIN give an error.</span></li><li><b>Against a simple model</b><span>200,000 random commands, compared with a second program that copies everything. Slow and simple code is a very good referee.</span></li></ol></section><header class="chap"><h2 class="ct">Part 4: extend</h2><p>Minutes 28 to 42. The questions that make it a database.</p></header><section class="topic" id="count"><div class="hd"><h2>Keep the count, and keep only the difference per layer</h2><p class="lead">COUNT must work inside a transaction, and a rollback must undo it.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Add COUNT: how many keys have a given value?</span></p><p class="me"><b>You</b><span>Looking at all keys is O(n). If it is used often, I keep a second map from value to number. In a transaction, each layer stores only the difference. COUNT adds them up, and a rollback forgets them with the layer.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A shop wants to know how many people are inside. Nobody walks through the rooms and counts. Someone at the door says plus one and minus one.</p><h3>What really happens</h3><p>A second map keeps the number of keys for each value. A change lowers the number of the old value and raises that of the new one. Each layer keeps only its own plus and minus.</p><h3>Why it matters</h3><p>COUNT is the classic second part of this question. The interviewer wants to see that rollback still works after it, without any special code.</p></div><figure class="fig"><div class="dia" data-dia="count"></div><figcaption>If nobody ever counts, the second map is wasted. So ask how often it is used.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Difference</dt><dd>By how much a number changes, and not the number itself.</dd></div><div><dt>Second index</dt><dd>Another map that finds the same data by another question.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="count"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Count returns how many keys have this value.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Count</i>(value <i class="y">string</i>) <i class="y">int</i> {
+</span><span class="ln">  n := d.counts[value]
+</span><span class="ln">  <i class="k">for</i> _, l := <i class="k">range</i> d.layers {
+</span><span class="ln">    n += l.counts[value]
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// write changes only the top: the open transaction,</i>
+</span><span class="ln"><i class="c">// or the data if there is none.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">write</i>(key <i class="y">string</i>, c change) {
+</span><span class="ln">  counts := d.counts
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    counts = d.layers[n-<i class="n">1</i>].counts
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> old, ok := d.<i class="f">Get</i>(key); ok {
+</span><span class="ln">    counts[old]--
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !c.deleted {
+</span><span class="ln">    counts[c.value]++
+</span><span class="ln">  }
+</span><span class="ln">  d.<i class="f">put</i>(key, c)
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Read the old value first.</b> Without it you do not know which number has to go down.</li><li><b>A classic slip:</b> SET a red twice. The count must stay 1. Here minus one and plus one cancel out.</li><li><b>The other direction:</b> if they ask <i>which</i> keys have the value, keep a set of keys per value, with the same layers.</li></ul></div></section><section class="topic plain" id="clients"><h2>Give every client its own transaction</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Now several clients use it at the same time.</span></p><p class="me"><b>You</b><span>Then one stack of layers is not enough, because each client needs its own. I make a type Tx. It holds the private changes, and it can have a parent for nesting. The shared data gets a lock.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Store is shared by many clients. Each client works</i>
+</span><span class="ln"><i class="c">// in a transaction of its own.</i>
+</span><span class="ln"><i class="k">type</i> Store <i class="k">struct</i> {
+</span><span class="ln">  now <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.RWMutex <i class="c">// Get only reads, so this pays off</i>
+</span><span class="ln">  items   <i class="k">map</i>[<i class="y">string</i>]item
+</span><span class="ln">  version uint64
+</span><span class="ln">  log     *os.File <i class="c">// nil: memory only</i>
+</span><span class="ln">  logErr  <i class="y">error</i>    <i class="c">// set after a failed write</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Tx belongs to one client. What it writes is private</i>
+</span><span class="ln"><i class="c">// until Commit.</i>
+</span><span class="ln"><i class="k">type</i> Tx <i class="k">struct</i> {
+</span><span class="ln">  store  *Store
+</span><span class="ln">  parent *Tx <i class="c">// nil for the outermost one</i>
+</span><span class="ln">  writes <i class="k">map</i>[<i class="y">string</i>]write
+</span><span class="ln">  reads  <i class="k">map</i>[<i class="y">string</i>]uint64 <i class="c">// key -&gt; version seen</i>
+</span><span class="ln">  done   <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Get</i>(key <i class="y">string</i>) (<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> x := t; x != <i class="y">nil</i>; x = x.parent {
+</span><span class="ln">    <i class="k">if</i> w, ok := x.writes[key]; ok {
+</span><span class="ln">      <i class="k">return</i> w.value, !w.deleted
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  it := t.store.<i class="f">read</i>(key)
+</span><span class="ln">  <i class="k">if</i> _, seen := t.reads[key]; !seen {
+</span><span class="ln">    t.reads[key] = it.version
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> it.value, it.version != <i class="n">0</i>
+</span><span class="ln">}
+</span></pre></div><p><b>Why RWMutex here?</b> Reading changes nothing in this store, so many can read at once. In an <a href="lld-lru-cache.html">LRU cache</a> it is different: there, each read moves the entry to the front, so a read lock would be wrong. That comparison is worth saying.</p></section><section class="topic" id="conflict"><div class="hd"><h2>Check at the commit whether someone was faster</h2><p class="lead">Private changes prevent dirty reads. Versions prevent lost updates.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>Two clients read a counter, add one, and write it back.</span></p><p class="me"><b>You</b><span>Without care, one of the two is lost. I give each value a version. A transaction remembers what it has read, and at the commit I compare. If a version has changed, I refuse and the client tries again.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people edit the same page of a shared notebook at home. When you come back, you check: is it still the page I copied? If somebody has changed it, you copy the new page and make your change again.</p><h3>What really happens</h3><p>Every value has a version. A transaction remembers the versions it has read. At the commit, under the lock, it compares them. If one is different, nothing is written and the work starts again.</p><h3>Why it matters</h3><p>This is what “isolation” means when you have to build it. It also explains errors that you know from real databases, where a transaction fails and must be repeated.</p></div><figure class="fig"><div class="dia" data-dia="conflict"></div><figcaption>We use the right one: conflicts are rare, and nobody holds a lock while thinking.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Lost update</dt><dd>Two write, and one change disappears.</dd></div><div><dt>Optimistic</dt><dd>Try first and check at the end.</dd></div><div><dt>Isolation</dt><dd>Transactions do not disturb each other.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="conflict"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">func</i> (s *Store) <i class="f">commit</i>(t *Tx) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, seen := <i class="k">range</i> t.reads {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">live</i>(key).version != seen {
+</span><span class="ln">      <i class="k">return</i> ErrConflict
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="y">append</i>(t.writes); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err <i class="c">// not in the log, so not in memory</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.version++
+</span><span class="ln">  <i class="k">for</i> key, w := <i class="k">range</i> t.writes {
+</span><span class="ln">    <i class="k">if</i> w.deleted {
+</span><span class="ln">      <i class="f">delete</i>(s.items, key)
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    w.version = s.version
+</span><span class="ln">    s.items[key] = w.item
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Update runs f in a transaction and tries again when</i>
+</span><span class="ln"><i class="c">// another client was faster.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Update</i>(f <i class="k">func</i>(*Tx) <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    t := s.<i class="f">Begin</i>()
+</span><span class="ln">    <i class="k">if</i> err := <i class="f">f</i>(t); err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// nothing was written</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> err := t.<i class="f">Commit</i>(); err != ErrConflict {
+</span><span class="ln">      <i class="k">return</i> err
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>What about writes without a read?</b> They never conflict. The last one wins. That is right for “set the title”, and wrong for “add one”.</li><li><b>Can a transaction see a mixture?</b> Yes: the first read may be older than the second. The commit then fails, so nothing wrong is stored. If even that is a problem, keep old versions and read all of them as of the start. This is called MVCC.</li><li><b>Tested:</b> 50 clients move money between two keys at once, 1,000 times in total. No update is lost.</li></ul></div></section><section class="topic plain" id="ttl"><h2>A one-time password is valid for one minute</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Keys should be able to expire.</span></p><p class="me"><b>You</b><span>I store the time when they end next to the value. A read treats an expired key as missing. So the answer is always right. To free the memory, a job sweeps through the keys from time to time.</span></p></div><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// SetFor sets a value that disappears after ttl.</i>
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">SetFor</i>(key, value <i class="y">string</i>, ttl time.Duration) {
+</span><span class="ln">  t.writes[key] = write{item: item{value: value, expires: t.store.<i class="f">now</i>().<i class="f">Add</i>(ttl)}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// live treats an expired item as missing. A missing</i>
+</span><span class="ln"><i class="c">// item has version 0.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">live</i>(key <i class="y">string</i>) item {
+</span><span class="ln">  it := s.items[key]
+</span><span class="ln">  <i class="k">if</i> !it.expires.<i class="f">IsZero</i>() &amp;&amp; !s.<i class="f">now</i>().<i class="f">Before</i>(it.expires) {
+</span><span class="ln">    <i class="k">return</i> item{}
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> it
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep removes expired items to free the memory.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Sweep</i>() {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key := <i class="k">range</i> s.items {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">live</i>(key).version == <i class="n">0</i> {
+</span><span class="ln">      <i class="f">delete</i>(s.items, key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div><p>This is the same idea as the holds of a <a href="lld-movie-booking.html#states">movie ticket</a> and the lifetime in the <a href="lld-lru-cache.html#ttl">LRU cache</a>: look at the clock when someone asks, and clean up later. For very many keys, sweep in small steps, so that the lock is never held for long.</p></section><section class="topic" id="log"><div class="hd"><h2>Write it to the log first, then change the memory</h2><p class="lead">One commit is one line. Half a line does not count.</p></div>
+<div class="talk"><p class="iv"><b>Interviewer</b><span>The process is restarted. What about the data?</span></p><p class="me"><b>You</b><span>I append each commit as one line to a file, and wait until it is on the disk. Then I change the memory and answer. At the start I read the file from the top. If the last line is cut off, I remove it, because nobody was told that it worked.</span></p></div><div class="exp"><div class="say"><h3>Think of it like this</h3><p>A waiter writes the order down before he goes to the kitchen. If he forgets everything on the way, the paper still knows. Without the paper, the guest waits for ever.</p><h3>What really happens</h3><p>Each commit becomes one line at the end of a file, and the program waits until it is on the disk. Then the memory is changed. After a restart, reading the file from the top gives the same data.</p><h3>Why it matters</h3><p>Nearly every database works this way. If you can explain “first the log, then the data”, you have understood what PostgreSQL and Redis do to survive a crash.</p></div><figure class="fig"><div class="dia" data-dia="log"></div><figcaption>The order decides what a crash can destroy.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Write-ahead log</dt><dd>A file that is written before the data is changed.</dd></div><div><dt>Sync</dt><dd>Wait until the disk really has it.</dd></div><div><dt>Replay</dt><dd>Apply all lines again.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="log"></div><div class="rt"><div class="code"><div class="cb"><span>Go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// append writes the commit to the disk BEFORE it is</i>
+</span><span class="ln"><i class="c">// applied to the memory.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="y">append</i>(writes <i class="k">map</i>[<i class="y">string</i>]write) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> s.log == <i class="y">nil</i> || <i class="y">len</i>(writes) == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> s.logErr != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> s.logErr <i class="c">// see fail</i>
+</span><span class="ln">  }
+</span><span class="ln">  r := record{Set: <i class="k">map</i>[<i class="y">string</i>]saved{}}
+</span><span class="ln">  <i class="k">for</i> key, w := <i class="k">range</i> writes {
+</span><span class="ln">    <i class="k">if</i> w.deleted {
+</span><span class="ln">      r.Delete = <i class="y">append</i>(r.Delete, key)
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      r.Set[key] = saved{w.value, w.expires}
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  line, err := json.<i class="f">Marshal</i>(r)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := s.log.<i class="f">Write</i>(<i class="y">append</i>(line, <i class="s">'\n'</i>)); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> s.<i class="f">fail</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s.<i class="f">fail</i>(s.log.<i class="f">Sync</i>()) <i class="c">// now it is on the disk</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// fail stops all later commits after an error. Half a</i>
+</span><span class="ln"><i class="c">// line may be in the file, and a commit behind it would</i>
+</span><span class="ln"><i class="c">// be lost at the next start. Open repairs the file.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">fail</i>(err <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln">  s.logErr = err
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">replay</i>(r record) {
+</span><span class="ln">  s.version++
+</span><span class="ln">  <i class="k">for</i> _, key := <i class="k">range</i> r.Delete {
+</span><span class="ln">    <i class="f">delete</i>(s.items, key)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> key, v := <i class="k">range</i> r.Set {
+</span><span class="ln">    s.items[key] = item{v.Value, v.Expires, s.version}
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The slow part is Sync.</b> It takes from a fraction of a millisecond to several milliseconds, depending on the disk. Real databases collect many commits and sync them together. This is called group commit.</li><li><b>The file grows for ever?</b> From time to time, write all current data into a new file and start a new log. Redis and others do it like this.</li><li><b>What if writing fails?</b> Then accept no more commits. A good line behind half a line would be lost at the next start.</li><li><b>A damaged line in the middle</b> needs a checksum per line. Say that you know this gap.</li></ul></div></section><header class="chap"><h2 class="ct">Part 5: close</h2><p>More questions, the full code and the last minute.</p></header><section class="topic plain" id="decisions"><h2>What you chose, and the one sentence why</h2><p class="lead">Read this page again the evening before.</p><div class="scroll"><table class=""><thead><tr><th>Decision</th><th>You choose</th><th>Because</th></tr></thead><tbody><tr><th scope="row">Way back</th><td>Layers above the data</td><td>Rollback costs nothing, and the data stays clean.</td></tr><tr><th scope="row">Not found</th><td>A second result</td><td>An empty text is a real value.</td></tr><tr><th scope="row">Delete</th><td>A marker in the layer</td><td>Otherwise the old value shows through.</td></tr><tr><th scope="row">Inner commit</th><td>One level down</td><td>The outer one has the last word.</td></tr><tr><th scope="row">Count</th><td>A second map, differences per layer</td><td>One look instead of all keys, and rollback just works.</td></tr><tr><th scope="row">Many clients</th><td>One Tx per client, RWMutex for the data</td><td>Changes are private until the commit.</td></tr><tr><th scope="row">Conflicts</th><td>Versions, checked at the commit</td><td>Nobody holds a lock while thinking.</td></tr><tr><th scope="row">Restart</th><td>A log, written before the memory</td><td>What was confirmed is never lost.</td></tr></tbody></table></div></section><section class="topic plain" id="followups"><h2>More follow-up questions, with answers</h2><p class="lead">Say your answer first, then open it. Each of these can come after the main questions.</p><details><summary>Make GET fast even with many levels.</summary><p>Keep a stack of values for each key, each with its level. GET looks at the top only. Each level has a list of the keys it has changed. ROLLBACK removes the top value of those keys, and COMMIT lowers their level by one. GET is O(1), and the rest stays in proportion to the changes. <a href="#layers">See it again</a></p></details><details><summary>How would you lock instead of using versions?</summary><p>A lock per key, taken at the first use and held until the end. Then conflicts wait instead of failing. But two transactions can wait for each other. So you need a fixed order of keys, a time limit, or a check for circles. <a href="#conflict">See it again</a></p></details><details><summary>Which isolation level do you have?</summary><p>Changes are private until the commit, so there are no dirty reads. At the commit all reads are checked, so what gets stored is the same as if the transactions had run one after the other. A running transaction can still see a mixture, but then it cannot commit. <a href="#conflict">See it again</a></p></details><details><summary>Many clients change the same counter. What happens?</summary><p>They conflict again and again, and most of the work is repeated. For this case, offer a command <code>Add(key, n)</code> that runs under the lock. Or wait a short random time before the next try. <a href="#conflict">See it again</a></p></details><details><summary>One lock for the whole store: is that enough?</summary><p>For a start, yes. Without a log, the lock is only held for a few looks into a map. If it becomes too narrow, split the keys into parts with a lock each. A commit then takes the locks of all its parts in a fixed order. <a href="#clients">See it again</a></p></details><details><summary>With the log, you sync while holding the lock.</summary><p>True, and that is the weak point: all others wait for the disk. The cure is group commit: put the lines in a queue, let one goroutine write and sync many together, and wake all who are waiting. <a href="#log">See it again</a></p></details><details><summary>List all keys that start with “user:”.</summary><p>A map has no order. Use a sorted structure for the data, such as a B-tree or a skip list. In a transaction, mix the results of the layers with those of the data, and leave out what is marked as deleted. <a href="#layers">See it again</a></p></details><details><summary>Memory is limited.</summary><p>Then something has to go when it is full, for example what was not used for the longest time. That is an LRU cache on top. Ask first whether losing data is allowed. For a cache it is, for a database it is not. <a href="#clients">See it again</a></p></details><details><summary>How do you know that the inner transaction sees the outer one?</summary><p>Its Get goes up through the parents until one has the key, and only then to the store. That is the same loop as over the layers, only with pointers instead of a slice. <a href="#clients">See it again</a></p></details><details><summary>Someone begins a transaction and never ends it.</summary><p>In this design it holds no lock, so it disturbs nobody. It only uses memory. Give it a time limit, after which Commit answers with an error. <a href="#conflict">See it again</a></p></details><details><summary>How do you test a crash?</summary><p>Take a log file and cut it at every single byte. Start from each piece. The result must be one of the states after a complete commit, never something in between. This test takes a second and finds nearly everything. <a href="#log">See it again</a></p></details><details><summary>Values are large objects and not text.</summary><p>Make the store generic, or store bytes. Decide who owns the value: if the caller changes it later, the store must not change too. So copy it on the way in, or say that values are never changed. <a href="#layers">See it again</a></p></details><details><summary>For COUNT, can you save the second map?</summary><p>Yes, if the question is rare: go through all keys and pay O(n). The map costs memory and two small steps for each change. Ask how often it is used, and then decide. <a href="#count">See it again</a></p></details><details><summary>How would you add a command line?</summary><p>Read a line, cut it at the spaces, and use a <code>switch</code> over the first word. Check the number of arguments. This part knows the text, and the store knows nothing about text. So you can test the store without it. <a href="#board">See it again</a></p></details><details><summary>Several servers should have the same data.</summary><p>Send the log to the others and let them apply it. That is how replication works. The hard part is who may write when the first server is gone. For that you need an agreement such as Raft. Say that this is a topic of its own. <a href="#log">See it again</a></p></details><details><summary>Is Redis built like this?</summary><p>Partly. Redis runs commands one after the other in one thread, so it needs no locks for them. It has a log file and snapshots. Its MULTI and EXEC have no rollback, and WATCH checks for conflicts in the same spirit as our versions. <a href="#conflict">See it again</a></p></details></section><section class="topic plain" id="mistakes"><h2>What costs points, and what to do instead</h2><ul class="hb"><li><b>Copying the whole map at BEGIN</b><span>An empty layer. Its size is the size of the changes.</span></li><li><b>Removing the entry on DELETE</b><span>Write a marker, so that nothing shows through.</span></li><li><b>One result for GET</b><span>A value and whether it was found.</span></li><li><b>An inner COMMIT that writes into the data</b><span>One level down. The outer one may still roll back.</span></li><li><b>A crash on COMMIT without BEGIN</b><span>Return an error.</span></li><li><b>Adding locks at once, because “it should be safe”</b><span>First one client and correct. Then talk about many.</span></li></ul></section><section class="topic plain" id="code"><h2>The full code, with its tests</h2><p class="lead">In an interview, aim for db.go. That is about 100 lines without comments, and Count comes second.</p><div class="full"><details open><summary>db.go: one client, nested transactions</summary><div class="code"><div class="cb"><span>Go · db.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="c">// Package kv is an in-memory key-value store with nested transactions.</i>
+</span><span class="ln"><i class="c">//</i>
+</span><span class="ln"><i class="c">// db.go is the version to write first in an interview: one client, all in memory.</i>
+</span><span class="ln"><i class="c">// store.go is the version after the follow-ups: many clients at once, expiry and</i>
+</span><span class="ln"><i class="c">// conflicts. log.go makes it survive a restart.</i>
+</span><span class="ln"><i class="k">package</i> kv
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> <i class="s">"errors"</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> ErrNoTx = errors.<i class="f">New</i>(<i class="s">"kv: no transaction is open"</i>)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// change is one entry of an open transaction.</i>
+</span><span class="ln"><i class="k">type</i> change <i class="k">struct</i> {
+</span><span class="ln">  value   <i class="y">string</i>
+</span><span class="ln">  deleted <i class="y">bool</i> <i class="c">// hides the value below</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// layer holds what one transaction has changed.</i>
+</span><span class="ln"><i class="k">type</i> layer <i class="k">struct</i> {
+</span><span class="ln">  changes <i class="k">map</i>[<i class="y">string</i>]change
+</span><span class="ln">  counts  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i> <i class="c">// value -&gt; plus or minus</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// DB is for one client. Every Begin puts a new layer</i>
+</span><span class="ln"><i class="c">// on top. The data below stays as it was.</i>
+</span><span class="ln"><i class="k">type</i> DB <i class="k">struct</i> {
+</span><span class="ln">  data   <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>
+</span><span class="ln">  counts <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i> <i class="c">// value -&gt; how many keys</i>
+</span><span class="ln">  layers []layer        <i class="c">// the last one is on top</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewDB</i>() *DB {
+</span><span class="ln">  <i class="k">return</i> &amp;DB{data: <i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{}, counts: <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Get looks from the top layer down to the data.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Get</i>(key <i class="y">string</i>) (<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> i := <i class="y">len</i>(d.layers) - <i class="n">1</i>; i &gt;= <i class="n">0</i>; i-- {
+</span><span class="ln">    <i class="k">if</i> c, ok := d.layers[i].changes[key]; ok {
+</span><span class="ln">      <i class="k">return</i> c.value, !c.deleted
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  v, ok := d.data[key]
+</span><span class="ln">  <i class="k">return</i> v, ok
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Set</i>(key, value <i class="y">string</i>) {
+</span><span class="ln">  d.<i class="f">write</i>(key, change{value: value})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Delete</i>(key <i class="y">string</i>) {
+</span><span class="ln">  d.<i class="f">write</i>(key, change{deleted: <i class="y">true</i>})
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Count returns how many keys have this value.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Count</i>(value <i class="y">string</i>) <i class="y">int</i> {
+</span><span class="ln">  n := d.counts[value]
+</span><span class="ln">  <i class="k">for</i> _, l := <i class="k">range</i> d.layers {
+</span><span class="ln">    n += l.counts[value]
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> n
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// write changes only the top: the open transaction,</i>
+</span><span class="ln"><i class="c">// or the data if there is none.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">write</i>(key <i class="y">string</i>, c change) {
+</span><span class="ln">  counts := d.counts
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    counts = d.layers[n-<i class="n">1</i>].counts
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> old, ok := d.<i class="f">Get</i>(key); ok {
+</span><span class="ln">    counts[old]--
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> !c.deleted {
+</span><span class="ln">    counts[c.value]++
+</span><span class="ln">  }
+</span><span class="ln">  d.<i class="f">put</i>(key, c)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">put</i>(key <i class="y">string</i>, c change) {
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    d.layers[n-<i class="n">1</i>].changes[key] = c
+</span><span class="ln">  } <i class="k">else</i> <i class="k">if</i> c.deleted {
+</span><span class="ln">    <i class="f">delete</i>(d.data, key)
+</span><span class="ln">  } <i class="k">else</i> {
+</span><span class="ln">    d.data[key] = c.value
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Begin</i>() {
+</span><span class="ln">  d.layers = <i class="y">append</i>(d.layers, layer{
+</span><span class="ln">    changes: <i class="k">map</i>[<i class="y">string</i>]change{},
+</span><span class="ln">    counts:  <i class="k">map</i>[<i class="y">string</i>]<i class="y">int</i>{},
+</span><span class="ln">  })
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Rollback throws the top layer away.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Rollback</i>() <i class="y">error</i> {
+</span><span class="ln">  _, err := d.<i class="f">pop</i>()
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Commit moves the top layer into the one below.</i>
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">Commit</i>() <i class="y">error</i> {
+</span><span class="ln">  top, err := d.<i class="f">pop</i>()
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> key, c := <i class="k">range</i> top.changes {
+</span><span class="ln">    d.<i class="f">put</i>(key, c)
+</span><span class="ln">  }
+</span><span class="ln">  counts := d.counts
+</span><span class="ln">  <i class="k">if</i> n := <i class="y">len</i>(d.layers); n &gt; <i class="n">0</i> {
+</span><span class="ln">    counts = d.layers[n-<i class="n">1</i>].counts
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> value, n := <i class="k">range</i> top.counts {
+</span><span class="ln">    counts[value] += n
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (d *DB) <i class="f">pop</i>() (layer, <i class="y">error</i>) {
+</span><span class="ln">  n := <i class="y">len</i>(d.layers)
+</span><span class="ln">  <i class="k">if</i> n == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> layer{}, ErrNoTx
+</span><span class="ln">  }
+</span><span class="ln">  top := d.layers[n-<i class="n">1</i>]
+</span><span class="ln">  d.layers = d.layers[:n-<i class="n">1</i>]
+</span><span class="ln">  <i class="k">return</i> top, <i class="y">nil</i>
+</span><span class="ln">}
+</span></pre></div></details><details><summary>store.go: many clients, conflicts, expiry</summary><div class="code"><div class="cb"><span>Go · store.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> kv
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> (
+</span><span class="ln">  ErrConflict = errors.<i class="f">New</i>(<i class="s">"kv: someone else changed a key you read"</i>)
+</span><span class="ln">  ErrDone     = errors.<i class="f">New</i>(<i class="s">"kv: this transaction is finished"</i>)
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> item <i class="k">struct</i> {
+</span><span class="ln">  value   <i class="y">string</i>
+</span><span class="ln">  expires time.Time <i class="c">// zero means never</i>
+</span><span class="ln">  version uint64    <i class="c">// which commit wrote it</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Store is shared by many clients. Each client works</i>
+</span><span class="ln"><i class="c">// in a transaction of its own.</i>
+</span><span class="ln"><i class="k">type</i> Store <i class="k">struct</i> {
+</span><span class="ln">  now <i class="k">func</i>() time.Time
+</span><span class="ln"> 
+</span><span class="ln">  mu      sync.RWMutex <i class="c">// Get only reads, so this pays off</i>
+</span><span class="ln">  items   <i class="k">map</i>[<i class="y">string</i>]item
+</span><span class="ln">  version uint64
+</span><span class="ln">  log     *os.File <i class="c">// nil: memory only</i>
+</span><span class="ln">  logErr  <i class="y">error</i>    <i class="c">// set after a failed write</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">NewStore</i>() *Store {
+</span><span class="ln">  <i class="k">return</i> &amp;Store{now: time.Now, items: <i class="k">map</i>[<i class="y">string</i>]item{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Tx belongs to one client. What it writes is private</i>
+</span><span class="ln"><i class="c">// until Commit.</i>
+</span><span class="ln"><i class="k">type</i> Tx <i class="k">struct</i> {
+</span><span class="ln">  store  *Store
+</span><span class="ln">  parent *Tx <i class="c">// nil for the outermost one</i>
+</span><span class="ln">  writes <i class="k">map</i>[<i class="y">string</i>]write
+</span><span class="ln">  reads  <i class="k">map</i>[<i class="y">string</i>]uint64 <i class="c">// key -&gt; version seen</i>
+</span><span class="ln">  done   <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> write <i class="k">struct</i> {
+</span><span class="ln">  item
+</span><span class="ln">  deleted <i class="y">bool</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Begin</i>() *Tx {
+</span><span class="ln">  <i class="k">return</i> &amp;Tx{store: s, writes: <i class="k">map</i>[<i class="y">string</i>]write{}, reads: <i class="k">map</i>[<i class="y">string</i>]uint64{}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Begin opens a transaction inside this one. They share</i>
+</span><span class="ln"><i class="c">// the list of reads: what the inner one saw may have</i>
+</span><span class="ln"><i class="c">// influenced the outer one.</i>
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Begin</i>() *Tx {
+</span><span class="ln">  <i class="k">return</i> &amp;Tx{store: t.store, parent: t, writes: <i class="k">map</i>[<i class="y">string</i>]write{}, reads: t.reads}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Get</i>(key <i class="y">string</i>) (<i class="y">string</i>, <i class="y">bool</i>) {
+</span><span class="ln">  <i class="k">for</i> x := t; x != <i class="y">nil</i>; x = x.parent {
+</span><span class="ln">    <i class="k">if</i> w, ok := x.writes[key]; ok {
+</span><span class="ln">      <i class="k">return</i> w.value, !w.deleted
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  it := t.store.<i class="f">read</i>(key)
+</span><span class="ln">  <i class="k">if</i> _, seen := t.reads[key]; !seen {
+</span><span class="ln">    t.reads[key] = it.version
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> it.value, it.version != <i class="n">0</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Set</i>(key, value <i class="y">string</i>) {
+</span><span class="ln">  t.writes[key] = write{item: item{value: value}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// SetFor sets a value that disappears after ttl.</i>
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">SetFor</i>(key, value <i class="y">string</i>, ttl time.Duration) {
+</span><span class="ln">  t.writes[key] = write{item: item{value: value, expires: t.store.<i class="f">now</i>().<i class="f">Add</i>(ttl)}}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Delete</i>(key <i class="y">string</i>) {
+</span><span class="ln">  t.writes[key] = write{deleted: <i class="y">true</i>}
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Rollback</i>() { t.done = <i class="y">true</i> }
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Commit gives the writes to the parent, or to the</i>
+</span><span class="ln"><i class="c">// store if there is no parent.</i>
+</span><span class="ln"><i class="k">func</i> (t *Tx) <i class="f">Commit</i>() <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> t.done {
+</span><span class="ln">    <i class="k">return</i> ErrDone
+</span><span class="ln">  }
+</span><span class="ln">  t.done = <i class="y">true</i>
+</span><span class="ln">  <i class="k">if</i> t.parent != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">for</i> key, w := <i class="k">range</i> t.writes {
+</span><span class="ln">      t.parent.writes[key] = w
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> t.store.<i class="f">commit</i>(t)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">commit</i>(t *Tx) <i class="y">error</i> {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key, seen := <i class="k">range</i> t.reads {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">live</i>(key).version != seen {
+</span><span class="ln">      <i class="k">return</i> ErrConflict
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := s.<i class="y">append</i>(t.writes); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err <i class="c">// not in the log, so not in memory</i>
+</span><span class="ln">  }
+</span><span class="ln">  s.version++
+</span><span class="ln">  <i class="k">for</i> key, w := <i class="k">range</i> t.writes {
+</span><span class="ln">    <i class="k">if</i> w.deleted {
+</span><span class="ln">      <i class="f">delete</i>(s.items, key)
+</span><span class="ln">      <i class="k">continue</i>
+</span><span class="ln">    }
+</span><span class="ln">    w.version = s.version
+</span><span class="ln">    s.items[key] = w.item
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">read</i>(key <i class="y">string</i>) item {
+</span><span class="ln">  s.mu.<i class="f">RLock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">RUnlock</i>()
+</span><span class="ln">  <i class="k">return</i> s.<i class="f">live</i>(key)
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// live treats an expired item as missing. A missing</i>
+</span><span class="ln"><i class="c">// item has version 0.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">live</i>(key <i class="y">string</i>) item {
+</span><span class="ln">  it := s.items[key]
+</span><span class="ln">  <i class="k">if</i> !it.expires.<i class="f">IsZero</i>() &amp;&amp; !s.<i class="f">now</i>().<i class="f">Before</i>(it.expires) {
+</span><span class="ln">    <i class="k">return</i> item{}
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> it
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Update runs f in a transaction and tries again when</i>
+</span><span class="ln"><i class="c">// another client was faster.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Update</i>(f <i class="k">func</i>(*Tx) <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    t := s.<i class="f">Begin</i>()
+</span><span class="ln">    <i class="k">if</i> err := <i class="f">f</i>(t); err != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">return</i> err <i class="c">// nothing was written</i>
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> err := t.<i class="f">Commit</i>(); err != ErrConflict {
+</span><span class="ln">      <i class="k">return</i> err
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Sweep removes expired items to free the memory.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Sweep</i>() {
+</span><span class="ln">  s.mu.<i class="f">Lock</i>()
+</span><span class="ln">  <i class="k">defer</i> s.mu.<i class="f">Unlock</i>()
+</span><span class="ln">  <i class="k">for</i> key := <i class="k">range</i> s.items {
+</span><span class="ln">    <i class="k">if</i> s.<i class="f">live</i>(key).version == <i class="n">0</i> {
+</span><span class="ln">      <i class="f">delete</i>(s.items, key)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details><details><summary>log.go: survive a restart</summary><div class="code"><div class="cb"><span>Go · log.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> kv
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"bufio"</i>
+</span><span class="ln">  <i class="s">"encoding/json"</i>
+</span><span class="ln">  <i class="s">"io"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// record is one line of the log: one whole commit.</i>
+</span><span class="ln"><i class="k">type</i> record <i class="k">struct</i> {
+</span><span class="ln">  Set    <i class="k">map</i>[<i class="y">string</i>]saved <i class="s">`json:"set,omitempty"`</i>
+</span><span class="ln">  Delete []<i class="y">string</i>         <i class="s">`json:"del,omitempty"`</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">type</i> saved <i class="k">struct</i> {
+</span><span class="ln">  Value   <i class="y">string</i>    <i class="s">`json:"v"`</i>
+</span><span class="ln">  Expires time.Time <i class="s">`json:"x,omitzero"`</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// append writes the commit to the disk BEFORE it is</i>
+</span><span class="ln"><i class="c">// applied to the memory.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="y">append</i>(writes <i class="k">map</i>[<i class="y">string</i>]write) <i class="y">error</i> {
+</span><span class="ln">  <i class="k">if</i> s.log == <i class="y">nil</i> || <i class="y">len</i>(writes) == <i class="n">0</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> s.logErr != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> s.logErr <i class="c">// see fail</i>
+</span><span class="ln">  }
+</span><span class="ln">  r := record{Set: <i class="k">map</i>[<i class="y">string</i>]saved{}}
+</span><span class="ln">  <i class="k">for</i> key, w := <i class="k">range</i> writes {
+</span><span class="ln">    <i class="k">if</i> w.deleted {
+</span><span class="ln">      r.Delete = <i class="y">append</i>(r.Delete, key)
+</span><span class="ln">    } <i class="k">else</i> {
+</span><span class="ln">      r.Set[key] = saved{w.value, w.expires}
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  line, err := json.<i class="f">Marshal</i>(r)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := s.log.<i class="f">Write</i>(<i class="y">append</i>(line, <i class="s">'\n'</i>)); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> s.<i class="f">fail</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">return</i> s.<i class="f">fail</i>(s.log.<i class="f">Sync</i>()) <i class="c">// now it is on the disk</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// fail stops all later commits after an error. Half a</i>
+</span><span class="ln"><i class="c">// line may be in the file, and a commit behind it would</i>
+</span><span class="ln"><i class="c">// be lost at the next start. Open repairs the file.</i>
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">fail</i>(err <i class="y">error</i>) <i class="y">error</i> {
+</span><span class="ln">  s.logErr = err
+</span><span class="ln">  <i class="k">return</i> err
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Open reads the log from the start and rebuilds the</i>
+</span><span class="ln"><i class="c">// memory. A half-written last line is cut off: that</i>
+</span><span class="ln"><i class="c">// commit was never confirmed to anyone.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">Open</i>(path <i class="y">string</i>) (*Store, <i class="y">error</i>) {
+</span><span class="ln">  f, err := os.<i class="f">OpenFile</i>(path, os.O_RDWR|os.O_CREATE, 0o600)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  s, good := <i class="f">NewStore</i>(), <i class="y">int64</i>(<i class="n">0</i>)
+</span><span class="ln">  in := bufio.<i class="f">NewReader</i>(f)
+</span><span class="ln">  <i class="k">for</i> {
+</span><span class="ln">    line, err := in.<i class="f">ReadBytes</i>(<i class="s">'\n'</i>)
+</span><span class="ln">    <i class="k">if</i> err != <i class="y">nil</i> &amp;&amp; err != io.EOF {
+</span><span class="ln">      <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">var</i> r record
+</span><span class="ln">    <i class="k">if</i> err == io.EOF || json.<i class="f">Unmarshal</i>(line, &amp;r) != <i class="y">nil</i> {
+</span><span class="ln">      <i class="k">break</i>
+</span><span class="ln">    }
+</span><span class="ln">    good += <i class="y">int64</i>(<i class="y">len</i>(line))
+</span><span class="ln">    s.<i class="f">replay</i>(r)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := f.<i class="f">Truncate</i>(good); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, err := f.<i class="f">Seek</i>(good, io.SeekStart); err != <i class="y">nil</i> {
+</span><span class="ln">    <i class="k">return</i> <i class="y">nil</i>, err
+</span><span class="ln">  }
+</span><span class="ln">  s.log = f
+</span><span class="ln">  <i class="k">return</i> s, <i class="y">nil</i>
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">replay</i>(r record) {
+</span><span class="ln">  s.version++
+</span><span class="ln">  <i class="k">for</i> _, key := <i class="k">range</i> r.Delete {
+</span><span class="ln">    <i class="f">delete</i>(s.items, key)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">for</i> key, v := <i class="k">range</i> r.Set {
+</span><span class="ln">    s.items[key] = item{v.Value, v.Expires, s.version}
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> (s *Store) <i class="f">Close</i>() <i class="y">error</i> { <i class="k">return</i> s.log.<i class="f">Close</i>() }
+</span></pre></div></details><details><summary>kv_test.go: the tests</summary><div class="code"><div class="cb"><span>Go · kv_test.go</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="Go code"><span class="ln"><i class="k">package</i> kv
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">import</i> (
+</span><span class="ln">  <i class="s">"errors"</i>
+</span><span class="ln">  <i class="s">"fmt"</i>
+</span><span class="ln">  <i class="s">"maps"</i>
+</span><span class="ln">  <i class="s">"math/rand"</i>
+</span><span class="ln">  <i class="s">"os"</i>
+</span><span class="ln">  <i class="s">"path/filepath"</i>
+</span><span class="ln">  <i class="s">"strconv"</i>
+</span><span class="ln">  <i class="s">"sync"</i>
+</span><span class="ln">  <i class="s">"testing"</i>
+</span><span class="ln">  <i class="s">"time"</i>
+</span><span class="ln">)
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestNested</i>(t *testing.T) {
+</span><span class="ln">  d := <i class="f">NewDB</i>()
+</span><span class="ln">  d.<i class="f">Set</i>(<i class="s">"a"</i>, <i class="s">"10"</i>)
+</span><span class="ln">  d.<i class="f">Begin</i>()
+</span><span class="ln">  d.<i class="f">Set</i>(<i class="s">"a"</i>, <i class="s">"20"</i>)
+</span><span class="ln">  d.<i class="f">Begin</i>()
+</span><span class="ln">  d.<i class="f">Delete</i>(<i class="s">"a"</i>)
+</span><span class="ln">  <i class="k">if</i> _, ok := d.<i class="f">Get</i>(<i class="s">"a"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"deleted in the inner transaction"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  d.<i class="f">Rollback</i>()
+</span><span class="ln">  <i class="k">if</i> v, _ := d.<i class="f">Get</i>(<i class="s">"a"</i>); v != <i class="s">"20"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(v)
+</span><span class="ln">  }
+</span><span class="ln">  d.<i class="f">Commit</i>()
+</span><span class="ln">  <i class="k">if</i> v, _ := d.<i class="f">Get</i>(<i class="s">"a"</i>); v != <i class="s">"20"</i> || d.<i class="f">Count</i>(<i class="s">"20"</i>) != <i class="n">1</i> || d.<i class="f">Count</i>(<i class="s">"10"</i>) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(v, d.<i class="f">Count</i>(<i class="s">"20"</i>), d.<i class="f">Count</i>(<i class="s">"10"</i>))
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> d.<i class="f">Commit</i>() != ErrNoTx || d.<i class="f">Rollback</i>() != ErrNoTx {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"nothing is open"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// A slow model that copies everything at each Begin. The fast version must agree.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestAgainstCopies</i>(t *testing.T) {
+</span><span class="ln">  r := rand.<i class="f">New</i>(rand.<i class="f">NewSource</i>(<i class="n">1</i>))
+</span><span class="ln">  d, stack := <i class="f">NewDB</i>(), []<i class="k">map</i>[<i class="y">string</i>]<i class="y">string</i>{{}}
+</span><span class="ln">  <i class="k">for</i> step := <i class="k">range</i> <i class="n">200000</i> {
+</span><span class="ln">    top := stack[<i class="y">len</i>(stack)-<i class="n">1</i>]
+</span><span class="ln">    k, v := <i class="y">string</i>(<i class="f">rune</i>(<i class="s">'a'</i>+r.<i class="f">Intn</i>(<i class="n">6</i>))), strconv.<i class="f">Itoa</i>(r.<i class="f">Intn</i>(<i class="n">4</i>))
+</span><span class="ln">    <i class="k">switch</i> r.<i class="f">Intn</i>(<i class="n">9</i>) {
+</span><span class="ln">    <i class="k">case</i> <i class="n">0</i>, <i class="n">1</i>, <i class="n">2</i>:
+</span><span class="ln">      d.<i class="f">Set</i>(k, v)
+</span><span class="ln">      top[k] = v
+</span><span class="ln">    <i class="k">case</i> <i class="n">3</i>:
+</span><span class="ln">      d.<i class="f">Delete</i>(k)
+</span><span class="ln">      <i class="f">delete</i>(top, k)
+</span><span class="ln">    <i class="k">case</i> <i class="n">4</i>, <i class="n">5</i>:
+</span><span class="ln">      <i class="k">if</i> <i class="y">len</i>(stack) &lt; <i class="n">8</i> {
+</span><span class="ln">        d.<i class="f">Begin</i>()
+</span><span class="ln">        stack = <i class="y">append</i>(stack, maps.<i class="f">Clone</i>(top))
+</span><span class="ln">      }
+</span><span class="ln">    <i class="k">case</i> <i class="n">6</i>:
+</span><span class="ln">      <i class="k">if</i> err := d.<i class="f">Commit</i>(); (err == <i class="y">nil</i>) != (<i class="y">len</i>(stack) &gt; <i class="n">1</i>) {
+</span><span class="ln">        t.<i class="f">Fatal</i>(err)
+</span><span class="ln">      }
+</span><span class="ln">      <i class="k">if</i> <i class="y">len</i>(stack) &gt; <i class="n">1</i> {
+</span><span class="ln">        stack = <i class="y">append</i>(stack[:<i class="y">len</i>(stack)-<i class="n">2</i>], top)
+</span><span class="ln">      }
+</span><span class="ln">    <i class="k">case</i> <i class="n">7</i>:
+</span><span class="ln">      d.<i class="f">Rollback</i>()
+</span><span class="ln">      <i class="k">if</i> <i class="y">len</i>(stack) &gt; <i class="n">1</i> {
+</span><span class="ln">        stack = stack[:<i class="y">len</i>(stack)-<i class="n">1</i>]
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    top = stack[<i class="y">len</i>(stack)-<i class="n">1</i>]
+</span><span class="ln">    got, ok := d.<i class="f">Get</i>(k)
+</span><span class="ln">    want, has := top[k]
+</span><span class="ln">    n := <i class="n">0</i>
+</span><span class="ln">    <i class="k">for</i> _, x := <i class="k">range</i> top {
+</span><span class="ln">      <i class="k">if</i> x == v {
+</span><span class="ln">        n++
+</span><span class="ln">      }
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">if</i> got != want &amp;&amp; ok || ok != has || d.<i class="f">Count</i>(v) != n {
+</span><span class="ln">      t.<i class="f">Fatalf</i>(<i class="s">"step %d: %s=%q,%v want %q,%v; count(%s)=%d want %d"</i>, step, k, got, ok, want, has, v, d.<i class="f">Count</i>(v), n)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestConflict</i>(t *testing.T) {
+</span><span class="ln">  s := <i class="f">NewStore</i>()
+</span><span class="ln">  s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Set</i>(<i class="s">"stock"</i>, <i class="s">"1"</i>); <i class="k">return</i> <i class="y">nil</i> })
+</span><span class="ln">  a, b := s.<i class="f">Begin</i>(), s.<i class="f">Begin</i>()
+</span><span class="ln">  a.<i class="f">Get</i>(<i class="s">"stock"</i>)
+</span><span class="ln">  b.<i class="f">Get</i>(<i class="s">"stock"</i>)
+</span><span class="ln">  a.<i class="f">Set</i>(<i class="s">"stock"</i>, <i class="s">"0"</i>)
+</span><span class="ln">  b.<i class="f">Set</i>(<i class="s">"stock"</i>, <i class="s">"0"</i>)
+</span><span class="ln">  <i class="k">if</i> err := a.<i class="f">Commit</i>(); err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := b.<i class="f">Commit</i>(); err != ErrConflict {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the second one must not win:"</i>, err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> a.<i class="f">Commit</i>() != ErrDone {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"already finished"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestPrivateUntilCommit</i>(t *testing.T) {
+</span><span class="ln">  s := <i class="f">NewStore</i>()
+</span><span class="ln">  a, b := s.<i class="f">Begin</i>(), s.<i class="f">Begin</i>()
+</span><span class="ln">  a.<i class="f">Set</i>(<i class="s">"x"</i>, <i class="s">"1"</i>)
+</span><span class="ln">  <i class="k">if</i> _, ok := b.<i class="f">Get</i>(<i class="s">"x"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"b must not see it"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  in := a.<i class="f">Begin</i>()
+</span><span class="ln">  in.<i class="f">Set</i>(<i class="s">"y"</i>, <i class="s">"2"</i>)
+</span><span class="ln">  <i class="k">if</i> v, _ := in.<i class="f">Get</i>(<i class="s">"x"</i>); v != <i class="s">"1"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the inner one sees the outer one"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  in.<i class="f">Rollback</i>()
+</span><span class="ln">  <i class="k">if</i> _, ok := a.<i class="f">Get</i>(<i class="s">"y"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"rolled back"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> a.<i class="f">Commit</i>() != <i class="y">nil</i> || s.<i class="f">read</i>(<i class="s">"x"</i>).value != <i class="s">"1"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"commit"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestManyClients</i>(t *testing.T) {
+</span><span class="ln">  s := <i class="f">NewStore</i>()
+</span><span class="ln">  s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Set</i>(<i class="s">"a"</i>, <i class="s">"1000"</i>); t.<i class="f">Set</i>(<i class="s">"b"</i>, <i class="s">"1000"</i>); <i class="k">return</i> <i class="y">nil</i> })
+</span><span class="ln">  <i class="k">var</i> wg sync.WaitGroup
+</span><span class="ln">  <i class="k">for</i> i := <i class="k">range</i> <i class="n">50</i> {
+</span><span class="ln">    wg.<i class="f">Go</i>(<i class="k">func</i>() {
+</span><span class="ln">      <i class="k">for</i> <i class="k">range</i> <i class="n">20</i> {
+</span><span class="ln">        s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { <i class="c">// move 1 from one to the other</i>
+</span><span class="ln">          from, to := <i class="s">"a"</i>, <i class="s">"b"</i>
+</span><span class="ln">          <i class="k">if</i> i%<i class="n">3</i> == <i class="n">0</i> {
+</span><span class="ln">            from, to = to, from
+</span><span class="ln">          }
+</span><span class="ln">          x, _ := t.<i class="f">Get</i>(from)
+</span><span class="ln">          y, _ := t.<i class="f">Get</i>(to)
+</span><span class="ln">          nx, _ := strconv.<i class="f">Atoi</i>(x)
+</span><span class="ln">          ny, _ := strconv.<i class="f">Atoi</i>(y)
+</span><span class="ln">          t.<i class="f">Set</i>(from, strconv.<i class="f">Itoa</i>(nx-<i class="n">1</i>))
+</span><span class="ln">          t.<i class="f">Set</i>(to, strconv.<i class="f">Itoa</i>(ny+<i class="n">1</i>))
+</span><span class="ln">          <i class="k">return</i> <i class="y">nil</i>
+</span><span class="ln">        })
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">  wg.<i class="f">Wait</i>()
+</span><span class="ln">  <i class="c">// 17 clients move b to a, 33 move a to b: 16 * 20 = 320 in total</i>
+</span><span class="ln">  <i class="k">if</i> a, b := s.<i class="f">read</i>(<i class="s">"a"</i>).value, s.<i class="f">read</i>(<i class="s">"b"</i>).value; a != <i class="s">"680"</i> || b != <i class="s">"1320"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"an update was lost:"</i>, a, b)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestExpiry</i>(t *testing.T) {
+</span><span class="ln">  now := time.<i class="f">Unix</i>(<i class="n">0</i>, <i class="n">0</i>)
+</span><span class="ln">  s := <i class="f">NewStore</i>()
+</span><span class="ln">  s.now = <i class="k">func</i>() time.Time { <i class="k">return</i> now }
+</span><span class="ln">  s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">SetFor</i>(<i class="s">"otp"</i>, <i class="s">"1234"</i>, time.Minute); <i class="k">return</i> <i class="y">nil</i> })
+</span><span class="ln">  tx := s.<i class="f">Begin</i>()
+</span><span class="ln">  tx.<i class="f">Get</i>(<i class="s">"otp"</i>)
+</span><span class="ln">  now = now.<i class="f">Add</i>(time.Minute)
+</span><span class="ln">  <i class="k">if</i> s.<i class="f">read</i>(<i class="s">"otp"</i>).version != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"should be over"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> tx.<i class="f">Commit</i>() != ErrConflict {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"what the transaction read is no longer true"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  s.<i class="f">Sweep</i>()
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(s.items) != <i class="n">0</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"still in memory"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">TestLog</i>(t *testing.T) {
+</span><span class="ln">  path := filepath.<i class="f">Join</i>(t.<i class="f">TempDir</i>(), <i class="s">"log"</i>)
+</span><span class="ln">  s, err := <i class="f">Open</i>(path)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  set := <i class="k">func</i>(k, v <i class="y">string</i>) {
+</span><span class="ln">    <i class="k">if</i> err := s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Set</i>(k, v); <i class="k">return</i> <i class="y">nil</i> }); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(err)
+</span><span class="ln">    }
+</span><span class="ln">  }
+</span><span class="ln">  <i class="f">set</i>(<i class="s">"a"</i>, <i class="s">"1"</i>)
+</span><span class="ln">  <i class="f">set</i>(<i class="s">"b"</i>, <i class="s">"2"</i>)
+</span><span class="ln">  s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Delete</i>(<i class="s">"a"</i>); t.<i class="f">Set</i>(<i class="s">"c"</i>, <i class="s">"3\nthree"</i>); <i class="k">return</i> <i class="y">nil</i> })
+</span><span class="ln">  failed := errors.<i class="f">New</i>(<i class="s">"no"</i>)
+</span><span class="ln">  <i class="k">if</i> s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Set</i>(<i class="s">"d"</i>, <i class="s">"4"</i>); <i class="k">return</i> failed }) != failed {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"should pass the error on"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  s.<i class="f">Close</i>()
+</span><span class="ln">  whole, _ := os.<i class="f">ReadFile</i>(path)
+</span><span class="ln">  <i class="c">// Cut the file at every possible place, as a crash could.</i>
+</span><span class="ln">  states := <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{}
+</span><span class="ln">  <i class="k">for</i> cut := <i class="n">0</i>; cut &lt;= <i class="y">len</i>(whole); cut++ {
+</span><span class="ln">    os.<i class="f">WriteFile</i>(path, whole[:cut], 0o600)
+</span><span class="ln">    <i class="k">if</i> s, err = <i class="f">Open</i>(path); err != <i class="y">nil</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(cut, err)
+</span><span class="ln">    }
+</span><span class="ln">    states[fmt.<i class="f">Sprint</i>(s.<i class="f">read</i>(<i class="s">"a"</i>).value, <i class="s">"|"</i>, s.<i class="f">read</i>(<i class="s">"b"</i>).value, <i class="s">"|"</i>, s.<i class="f">read</i>(<i class="s">"c"</i>).value, <i class="s">"|"</i>, s.<i class="f">read</i>(<i class="s">"d"</i>).value)] = <i class="y">true</i>
+</span><span class="ln">    <i class="f">set</i>(<i class="s">"z"</i>, <i class="s">"26"</i>) <i class="c">// must still be able to write</i>
+</span><span class="ln">    s.<i class="f">Close</i>()
+</span><span class="ln">    <i class="k">if</i> s, err = <i class="f">Open</i>(path); err != <i class="y">nil</i> || s.<i class="f">read</i>(<i class="s">"z"</i>).value != <i class="s">"26"</i> {
+</span><span class="ln">      t.<i class="f">Fatal</i>(cut, err)
+</span><span class="ln">    }
+</span><span class="ln">    s.<i class="f">Close</i>()
+</span><span class="ln">  }
+</span><span class="ln">  want := <i class="k">map</i>[<i class="y">string</i>]<i class="y">bool</i>{<i class="s">"| | |"</i>: <i class="y">true</i>, <i class="s">"1 | | |"</i>: <i class="y">true</i>, <i class="s">"1 | 2 | |"</i>: <i class="y">true</i>, <i class="s">" | 2 | 3\nthree |"</i>: <i class="y">true</i>}
+</span><span class="ln">  <i class="k">if</i> <i class="y">len</i>(states) != <i class="y">len</i>(want) {
+</span><span class="ln">    t.<i class="f">Fatalf</i>(<i class="s">"a half commit became visible: %v"</i>, states)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Reading through many layers against one layer.</i>
+</span><span class="ln"><i class="c">// After a failed write nothing more is accepted, even if the disk works again.</i>
+</span><span class="ln"><i class="c">// Otherwise a good commit could stand behind half a line and vanish at the next start.</i>
+</span><span class="ln"><i class="k">func</i> <i class="f">TestBrokenLog</i>(t *testing.T) {
+</span><span class="ln">  path := filepath.<i class="f">Join</i>(t.<i class="f">TempDir</i>(), <i class="s">"log"</i>)
+</span><span class="ln">  s, err := <i class="f">Open</i>(path)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  set := <i class="k">func</i>(key <i class="y">string</i>) <i class="y">error</i> {
+</span><span class="ln">    <i class="k">return</i> s.<i class="f">Update</i>(<i class="k">func</i>(t *Tx) <i class="y">error</i> { t.<i class="f">Set</i>(key, <i class="s">"1"</i>); <i class="k">return</i> <i class="y">nil</i> })
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> err := <i class="f">set</i>(<i class="s">"a"</i>); err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  good := s.log
+</span><span class="ln">  <i class="k">if</i> s.log, err = os.<i class="f">Open</i>(path); err != <i class="y">nil</i> { <i class="c">// read only, so writing fails</i>
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> <i class="f">set</i>(<i class="s">"b"</i>) == <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"the write must fail"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  s.log = good
+</span><span class="ln">  <i class="k">if</i> <i class="f">set</i>(<i class="s">"c"</i>) == <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"no commits after a failed one"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> _, ok := s.<i class="f">Begin</i>().<i class="f">Get</i>(<i class="s">"b"</i>); ok {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"b is not in the log, so it must not be in memory"</i>)
+</span><span class="ln">  }
+</span><span class="ln">  again, err := <i class="f">Open</i>(path)
+</span><span class="ln">  <i class="k">if</i> err != <i class="y">nil</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(err)
+</span><span class="ln">  }
+</span><span class="ln">  <i class="k">if</i> v, _ := again.<i class="f">Begin</i>().<i class="f">Get</i>(<i class="s">"a"</i>); v != <i class="s">"1"</i> {
+</span><span class="ln">    t.<i class="f">Fatal</i>(<i class="s">"a is lost"</i>)
+</span><span class="ln">  }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">func</i> <i class="f">BenchmarkGet</i>(b *testing.B) {
+</span><span class="ln">  <i class="k">for</i> _, depth := <i class="k">range</i> []<i class="y">int</i>{<i class="n">0</i>, <i class="n">10</i>, <i class="n">100</i>} {
+</span><span class="ln">    d := <i class="f">NewDB</i>()
+</span><span class="ln">    d.<i class="f">Set</i>(<i class="s">"k"</i>, <i class="s">"v"</i>)
+</span><span class="ln">    <i class="k">for</i> <i class="k">range</i> depth {
+</span><span class="ln">      d.<i class="f">Begin</i>()
+</span><span class="ln">    }
+</span><span class="ln">    b.<i class="f">Run</i>(fmt.<i class="f">Sprint</i>(depth, <i class="s">" layers"</i>), <i class="k">func</i>(b *testing.B) {
+</span><span class="ln">      <i class="k">for</i> b.<i class="f">Loop</i>() {
+</span><span class="ln">        d.<i class="f">Get</i>(<i class="s">"k"</i>)
+</span><span class="ln">      }
+</span><span class="ln">    })
+</span><span class="ln">  }
+</span><span class="ln">}
+</span></pre></div></details></div><p class="note">All tests pass, also with the race detector: <code>go test -race ./kv</code>.</p></section><section class="topic plain" id="close"><h2>End on purpose, not because the time is up</h2><div class="talk"><p class="iv"><b>Interviewer</b><span>Anything you would like to add?</span></p><p class="me"><b>You</b><span>We have a store with nested transactions. All changes live in layers, so a rollback costs nothing, and deleted keys stay hidden. For many clients, each one gets its own transaction, and versions catch conflicts at the commit. A log makes it survive a restart. Next I would collect several commits for one sync, and write snapshots, so that the log does not grow for ever.</span></p></div><p class="tip"><b>Say it once aloud today.</b> Three sentences: what you built, what you would do next, and what you left out on purpose.</p></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="lld-lru-cache.html">LRU cache</a><a href="visual-go-concurrency.html">Go concurrency, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code was compiled and tested with Go 1.27, also with the race detector. Times were measured on a small cloud machine and will be different on yours. The interview times are a suggestion.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=30816701"></script>
+<script src="assets/visual/kv.js?v=adf6ae58"></script>
+</body>
+</html>
