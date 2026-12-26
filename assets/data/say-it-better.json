@@ -1,0 +1,3720 @@
+{
+ "groups": [
+  {
+   "id": "corporate",
+   "name": "Phrases for work",
+   "about": "For standups, planning and messages to other teams",
+   "phrases": [
+    {
+     "id": "align-on",
+     "text": "Align on",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To reach a shared agreement or understanding about something.",
+     "examples": [
+      "Let's *align on* the scope before we write any code.",
+      "Are we *aligned on* the launch date?",
+      "I'd like ten minutes to *align on* who owns what.",
+      "Product and engineering weren't *aligned on* priorities, and it showed.",
+      "Once we *align on* the goal, the design is the easy part."
+     ],
+     "tip": "Stronger than “agree”, because it means everyone will act the same way afterwards."
+    },
+    {
+     "id": "get-buy-in",
+     "text": "Get buy-in",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To win people's support before you go ahead with a plan.",
+     "examples": [
+      "We need to *get buy-in* from security before we start.",
+      "She *got buy-in* by showing a small working demo.",
+      "It's easier to *get buy-in* when you explain the cost of doing nothing.",
+      "I spoke to each lead separately to *get buy-in*.",
+      "Without *getting buy-in* from support, the new process will fail."
+     ],
+     "tip": "Excellent for leadership stories: “I got buy-in from three teams by…”"
+    },
+    {
+     "id": "loop-in",
+     "text": "Loop in",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To add someone to a conversation so that they stay informed.",
+     "examples": [
+      "Let me *loop in* Priya, who owns that service.",
+      "Please *loop in* the finance team on this thread.",
+      "I should have *looped you in* earlier, sorry about that.",
+      "Can you *loop me in* when the client replies?",
+      "We *looped in* legal as soon as the contract changed."
+     ],
+     "tip": "The person can sit in the middle: “loop her in”."
+    },
+    {
+     "id": "circle-back",
+     "text": "Circle back",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To return to a topic later.",
+     "examples": [
+      "Let me check the numbers and *circle back* by evening.",
+      "Can we *circle back* to the pricing question?",
+      "I'll *circle back* once I've spoken to the vendor.",
+      "We parked that idea in June and *circled back* to it in October.",
+      "I'm *circling back* on my earlier message about access."
+     ],
+     "tip": "Heavily used, and some people roll their eyes. Add a time (“by 5 pm”) and it sounds reliable."
+    },
+    {
+     "id": "take-ownership",
+     "text": "Take ownership",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To accept full responsibility for a result, not only for your own task.",
+     "examples": [
+      "She *took ownership* of the outage and wrote the review herself.",
+      "I'd like to *take ownership* of the onboarding flow.",
+      "We need someone to *take ownership* of this end to end.",
+      "*Taking ownership* means following up even when it isn't your ticket.",
+      "He *took ownership* of the mistake and fixed it the same day."
+     ],
+     "tip": "In interviews, show it with a story rather than claiming it."
+    },
+    {
+     "id": "move-the-needle",
+     "text": "Move the needle",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To make a noticeable difference to a result that matters.",
+     "examples": [
+      "Changing the button colour won't *move the needle*.",
+      "Which of these three projects will actually *move the needle*?",
+      "Faster search *moved the needle* on sales.",
+      "We tried five campaigns, and only one *moved the needle*.",
+      "I want to spend my time on work that *moves the needle*."
+     ],
+     "tip": "Always be ready for the follow-up question: “Which needle, and by how much?”"
+    },
+    {
+     "id": "low-hanging-fruit",
+     "text": "Low-hanging fruit",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Easy wins that need little effort.",
+     "examples": [
+      "Let's pick off the *low-hanging fruit* first.",
+      "Compressing images was *low-hanging fruit*, and it cut the load time a lot.",
+      "Most of the *low-hanging fruit* is gone, so the next gains will be harder.",
+      "Unused servers are *low-hanging fruit* when you want to cut cloud costs.",
+      "She started with the *low-hanging fruit* to build some momentum."
+     ],
+     "tip": "Never call a colleague's hard work low-hanging fruit."
+    },
+    {
+     "id": "bandwidth",
+     "text": "Bandwidth",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The time and energy you have available for more work.",
+     "examples": [
+      "I don't have the *bandwidth* for this until Tuesday.",
+      "Who has *bandwidth* to review a small change?",
+      "The team is at full *bandwidth* this sprint.",
+      "If I take this on, I'll need *bandwidth* freed up elsewhere.",
+      "She made *bandwidth* to help the new joiner."
+     ],
+     "tip": "A polite no: “I don't have the bandwidth this week, but I can start on Monday.”"
+    },
+    {
+     "id": "stakeholder",
+     "text": "Stakeholder",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Anyone who is affected by a project or has a say in it.",
+     "examples": [
+      "Who are the key *stakeholders* for this release?",
+      "I send *stakeholders* a short update every Friday.",
+      "We interviewed five *stakeholders* before fixing the scope.",
+      "The support team is a *stakeholder* too, so invite them.",
+      "Managing *stakeholders* is half of a senior engineer's job."
+     ],
+     "tip": "Name them when you can. “Finance and support” is clearer than “stakeholders”."
+    },
+    {
+     "id": "action-item",
+     "text": "Action item",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A specific task agreed in a meeting, with an owner.",
+     "examples": [
+      "Let's end with clear *action items*.",
+      "My *action item* is to share the design by Thursday.",
+      "Every *action item* needs a name and a date.",
+      "We had a great discussion but no *action items*.",
+      "I'll send the notes and *action items* after the call."
+     ],
+     "tip": "Be the person who summarises these at the end. People notice."
+    },
+    {
+     "id": "take-this-offline",
+     "text": "Take this offline",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To discuss something separately, outside the current meeting.",
+     "examples": [
+      "This is getting detailed, so let's *take this offline*.",
+      "Can we *take this offline* and give everyone their time back?",
+      "Good question, but I'd rather *take this offline* with you and Rahul.",
+      "We *took this offline* and solved it in five minutes.",
+      "If it only concerns two people, *take it offline*."
+     ],
+     "tip": "Name who will continue it and when, or it sounds like you're avoiding the topic."
+    },
+    {
+     "id": "at-a-high-level",
+     "text": "At a high level",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "In general terms, without the details.",
+     "examples": [
+      "*At a high level*, the system has three parts.",
+      "Can you explain *at a high level* how the checkout works?",
+      "*At a high level*, we're on track, but one risk needs attention.",
+      "Let me start *at a high level* and then go deeper where you like.",
+      "The document covers the plan *at a high level*."
+     ],
+     "tip": "The best opener for any system design answer."
+    },
+    {
+     "id": "deep-dive",
+     "text": "Deep dive",
+     "kind": "noun, verb",
+     "say": "",
+     "meaning": "A detailed look into one topic.",
+     "examples": [
+      "Let's do a *deep dive* into the checkout errors.",
+      "I did a *deep dive* on our cloud bill last week.",
+      "Next session is a *deep dive* on Kafka partitions.",
+      "We don't have time for a *deep dive*, so just give me the summary.",
+      "She *deep-dived* into the logs and found the pattern."
+     ],
+     "tip": "Pairs perfectly with “at a high level”: overview first, deep dive second."
+    },
+    {
+     "id": "scope-creep",
+     "text": "Scope creep",
+     "kind": "noun",
+     "say": "",
+     "meaning": "When a project keeps growing because small extras are added.",
+     "examples": [
+      "The project is two months late because of *scope creep*.",
+      "To avoid *scope creep*, let's put new ideas in phase two.",
+      "One small extra field sounds harmless, but that's how *scope creep* starts.",
+      "A clear brief is the best defence against *scope creep*.",
+      "Our home renovation suffered from serious *scope creep*."
+     ],
+     "tip": "A calm way to say no: “I'm worried about scope creep. Can we park this for phase two?”"
+    },
+    {
+     "id": "blocker",
+     "text": "Blocker",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Something that stops you from making progress.",
+     "examples": [
+      "My only *blocker* is database access.",
+      "Do you have any *blockers* today?",
+      "The missing API key was a *blocker* for two days.",
+      "It's annoying, but it isn't a *blocker*.",
+      "Raise a *blocker* early, not on the last day."
+     ],
+     "tip": "Say what you need as well: “I'm blocked on X, and I need Y from Z.”"
+    },
+    {
+     "id": "escalate",
+     "text": "Escalate",
+     "kind": "verb",
+     "say": "ES-kuh-late",
+     "meaning": "To take an issue to someone more senior. Also: to become more serious.",
+     "examples": [
+      "If we don't hear back by noon, I'll *escalate* it.",
+      "She *escalated* the issue with full context and a proposed fix.",
+      "The argument *escalated* quickly.",
+      "*Escalating* isn't complaining if you've already tried to solve it.",
+      "Tell me before you *escalate* it, so I'm not caught by surprise."
+     ],
+     "tip": "Tell the person first: “I'll need to escalate this, and I wanted you to know.”"
+    },
+    {
+     "id": "streamline",
+     "text": "Streamline",
+     "kind": "verb",
+     "say": "STREEM-line",
+     "meaning": "To make a process simpler and faster by removing steps.",
+     "examples": [
+      "We *streamlined* onboarding from nine steps to four.",
+      "This template will *streamline* our weekly reports.",
+      "I'm looking for ways to *streamline* the release process.",
+      "The new form *streamlines* how customers ask for a refund.",
+      "Her first project was to *streamline* approvals."
+     ],
+     "tip": "A strong CV verb when you add before and after numbers."
+    },
+    {
+     "id": "ballpark",
+     "text": "Ballpark",
+     "kind": "noun, adjective",
+     "say": "",
+     "meaning": "A rough estimate.",
+     "examples": [
+      "Can you give me a *ballpark* figure?",
+      "My *ballpark* is three weeks, plus testing.",
+      "We're in the same *ballpark* on salary.",
+      "I only need a *ballpark*, not an exact number.",
+      "*Ballpark*, how many users would this affect?"
+     ],
+     "tip": "Label it clearly, because rough numbers have a habit of becoming deadlines."
+    },
+    {
+     "id": "deprioritize",
+     "text": "Deprioritize",
+     "kind": "verb",
+     "say": "dee-pry-OR-uh-tize",
+     "meaning": "To move something lower on the list so that other work comes first.",
+     "examples": [
+      "We *deprioritized* dark mode to fix the login bugs.",
+      "If this is urgent, what should I *deprioritize*?",
+      "The project wasn't cancelled, only *deprioritized*.",
+      "I've learnt to *deprioritize* messages that can wait.",
+      "Let's *deprioritize* anything that doesn't help the launch."
+     ],
+     "tip": "“What should I deprioritize?” is the smartest reply to a sudden new task."
+    },
+    {
+     "id": "cadence",
+     "text": "Cadence",
+     "kind": "noun",
+     "say": "KAY-dunce",
+     "meaning": "The regular rhythm of a meeting, release or update.",
+     "examples": [
+      "We release on a two-week *cadence*.",
+      "What's the right *cadence* for these check-ins?",
+      "A monthly *cadence* felt too slow during the launch.",
+      "Once we found a steady *cadence*, the stress went down.",
+      "The team sends updates on a weekly *cadence*."
+     ],
+     "tip": "Sounds more polished than “how often”."
+    },
+    {
+     "id": "timebox",
+     "text": "Timebox",
+     "kind": "verb",
+     "say": "TIME-boks",
+     "meaning": "To set a fixed limit on how long you'll spend on something.",
+     "examples": [
+      "Let's *timebox* this discussion to ten minutes.",
+      "I *timeboxed* the research to one day.",
+      "If you don't *timebox* it, debugging can eat the whole week.",
+      "We *timeboxed* the experiment and stopped when the time was up.",
+      "I *timebox* my social media to twenty minutes."
+     ],
+     "tip": "Very useful live in a meeting that is drifting."
+    },
+    {
+     "id": "push-back",
+     "text": "Push back",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To disagree or resist politely. Also: to delay a date.",
+     "examples": [
+      "I'd like to *push back* on that assumption.",
+      "She *pushed back* on the deadline and offered a smaller scope.",
+      "Good engineers *push back* with reasons, not with emotion.",
+      "The client *pushed back* on the price.",
+      "Can we *push back* the review to Thursday?"
+     ],
+     "tip": "“Can I push back on that a little?” is firm and friendly at once."
+    },
+    {
+     "id": "sign-off",
+     "text": "Sign-off",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Official approval to go ahead.",
+     "examples": [
+      "We're waiting for *sign-off* from legal.",
+      "Has the client given *sign-off* on the design?",
+      "I need your *sign-off* before I deploy.",
+      "Get *sign-off* in writing, even if it's just a short message.",
+      "We got final *sign-off* on Friday evening, naturally."
+     ],
+     "tip": "As a verb, it's two words: “Can you sign off on this?”"
+    },
+    {
+     "id": "heads-up",
+     "text": "Heads-up",
+     "kind": "noun",
+     "say": "",
+     "meaning": "An early warning or a piece of advance notice.",
+     "examples": [
+      "Just a *heads-up*, the staging server will be down at four.",
+      "Thanks for the *heads-up* about the traffic.",
+      "I wanted to give you a *heads-up* before the meeting.",
+      "A quick *heads-up* would have saved us a lot of confusion.",
+      "*Heads-up*: I'm on leave from Thursday."
+     ],
+     "tip": "Bad news travels better with a heads-up. Send it early."
+    },
+    {
+     "id": "visibility",
+     "text": "Visibility",
+     "kind": "noun",
+     "say": "viz-uh-BIL-uh-tee",
+     "meaning": "How clearly people can see what is happening, or how noticed your work is.",
+     "examples": [
+      "The dashboard gives leadership *visibility* into delays.",
+      "We had no *visibility* into why the jobs were failing.",
+      "I share a weekly note to give my manager *visibility*.",
+      "Presenting the demo gave her good *visibility* across the company.",
+      "More *visibility* early on would have prevented the surprise."
+     ],
+     "tip": "Great work without visibility often goes unnoticed, so share short updates."
+    },
+    {
+     "id": "touch-base",
+     "text": "Touch base",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To have a short conversation to catch up.",
+     "examples": [
+      "Let's *touch base* on Thursday.",
+      "I wanted to *touch base* about the contract.",
+      "We *touch base* every Monday for ten minutes.",
+      "Can we *touch base* before the client call?",
+      "I'll *touch base* with the design team."
+     ],
+     "tip": "Slightly old-fashioned but friendly. Say what it's about."
+    },
+    {
+     "id": "on-the-same-page",
+     "text": "On the same page",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Having the same understanding.",
+     "examples": [
+      "I want to be sure we're *on the same page*.",
+      "Once everyone was *on the same page*, things moved quickly.",
+      "My manager and I aren't *on the same page* about priorities.",
+      "Let me summarise so that we're all *on the same page*.",
+      "Couples need to be *on the same page* about money."
+     ],
+     "tip": "A softer, more everyday version of aligned."
+    },
+    {
+     "id": "bottom-line",
+     "text": "Bottom line",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The most important fact, or a company's final profit.",
+     "examples": [
+      "The *bottom line* is that we need two more weeks.",
+      "What's the *bottom line*?",
+      "Cloud costs are hurting our *bottom line*.",
+      "Give me the *bottom line* first, then the details.",
+      "The *bottom line*: users don't trust the page."
+     ],
+     "tip": "Busy leaders love it when you start with the bottom line."
+    },
+    {
+     "id": "north-star",
+     "text": "North star",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The one main goal that guides every decision.",
+     "examples": [
+      "Customer trust is our *north star*.",
+      "What's the *north star* for this product?",
+      "Our *north star* metric is weekly active users.",
+      "When we disagree, we go back to the *north star*.",
+      "A team without a *north star* just finishes tickets."
+     ],
+     "tip": "Often used as “north star metric”: the single number that matters most."
+    },
+    {
+     "id": "hand-off",
+     "text": "Hand off",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To pass work to someone else.",
+     "examples": [
+      "I'll *hand off* the project to Meera next week.",
+      "Please write notes before you *hand off* the task.",
+      "The night team *hands off* to us at nine.",
+      "I *handed off* everything before my leave.",
+      "It's hard to *hand off* work you care about."
+     ],
+     "tip": "As a noun, write handoff or handover: “a clean handoff”."
+    },
+    {
+     "id": "deliverable",
+     "text": "Deliverable",
+     "kind": "noun",
+     "say": "di-LIV-er-uh-bul",
+     "meaning": "A finished thing you've promised to produce.",
+     "examples": [
+      "What are the *deliverables* for this sprint?",
+      "The main *deliverable* is a working prototype.",
+      "Each *deliverable* has a clear owner.",
+      "The client asked for one more *deliverable*.",
+      "Let's agree on the *deliverables* before we discuss dates."
+     ],
+     "tip": "A discussion isn't a deliverable. A document, a design or a release is."
+    },
+    {
+     "id": "roadmap",
+     "text": "Roadmap",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A plan of what will be built, and roughly when.",
+     "examples": [
+      "It's on the *roadmap* for next quarter.",
+      "Can you share the product *roadmap*?",
+      "That feature isn't on our *roadmap*.",
+      "The *roadmap* changed after we spoke to customers.",
+      "Our tech *roadmap* covers the next twelve months."
+     ],
+     "tip": "“It's on the roadmap” can mean soon or never, so ask for a date."
+    },
+    {
+     "id": "milestone",
+     "text": "Milestone",
+     "kind": "noun",
+     "say": "",
+     "meaning": "An important point in a project.",
+     "examples": [
+      "We hit our first *milestone* on time.",
+      "The next *milestone* is the beta launch.",
+      "Break the project into four *milestones*.",
+      "A thousand users is a big *milestone* for us.",
+      "Turning thirty felt like a *milestone*."
+     ],
+     "tip": "You hit, reach or miss a milestone."
+    },
+    {
+     "id": "kick-off",
+     "text": "Kick off",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To start a project or a meeting.",
+     "examples": [
+      "We *kick off* the project on Monday.",
+      "Shall I *kick off* the introductions?",
+      "The campaign *kicked off* last week.",
+      "Let's *kick off* with a quick demo.",
+      "She *kicked off* the meeting with a story."
+     ],
+     "tip": "As a noun: “the kickoff” or “a kickoff call”."
+    },
+    {
+     "id": "follow-up",
+     "text": "Follow up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To check on something or continue it later.",
+     "examples": [
+      "I'll *follow up* with the vendor tomorrow.",
+      "Did anyone *follow up* on that bug?",
+      "I'm *following up* on my message from Tuesday.",
+      "She *followed up* with a thank-you note.",
+      "If you don't hear back, *follow up* after three days."
+     ],
+     "tip": "Noun and adjective take a hyphen: “a follow-up email”."
+    },
+    {
+     "id": "run-it-by",
+     "text": "Run it by",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To share an idea with someone to get their opinion.",
+     "examples": [
+      "Let me *run it by* my manager first.",
+      "Can I *run something by* you?",
+      "I *ran it by* legal, and they're fine with it.",
+      "You should *run it by* the security team.",
+      "Before we announce it, *run it by* Anita."
+     ],
+     "tip": "“Can I run something by you?” is a warm way to ask for five minutes."
+    },
+    {
+     "id": "drill-down",
+     "text": "Drill down",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To look at something in more detail.",
+     "examples": [
+      "Let's *drill down* into the numbers for March.",
+      "You can *drill down* from the country to the city.",
+      "When we *drilled down*, only one region was slow.",
+      "The dashboard lets managers *drill down* by team.",
+      "I'd like to *drill down* on the second point."
+     ],
+     "tip": "Good for data. For a whole topic, use deep dive."
+    },
+    {
+     "id": "double-down",
+     "text": "Double down",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To put even more effort into something.",
+     "examples": [
+      "The short tutorials are working, so let's *double down* on them.",
+      "We're *doubling down* on reliability this quarter.",
+      "Instead of quitting, she *doubled down*.",
+      "He *doubled down* on a bad decision.",
+      "When something works, *double down*."
+     ],
+     "tip": "It can also be negative: refusing to admit you were wrong."
+    },
+    {
+     "id": "pivot",
+     "text": "Pivot",
+     "kind": "verb, noun",
+     "say": "PIV-ut",
+     "meaning": "To change direction in a big way.",
+     "examples": [
+      "The startup *pivoted* from food to logistics.",
+      "If this fails, what's our *pivot*?",
+      "We had to *pivot* when the rules changed.",
+      "She *pivoted* from marketing to data science.",
+      "Don't *pivot* every time one customer complains."
+     ],
+     "tip": "A real change of direction, not a small adjustment."
+    },
+    {
+     "id": "ramp-up",
+     "text": "Ramp up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To increase, or to become fully productive in a new role.",
+     "examples": [
+      "It takes three months to *ramp up* here.",
+      "We're *ramping up* hiring in January.",
+      "How can I help you *ramp up* faster?",
+      "Production *ramped up* before the festival.",
+      "I *ramped up* on Kubernetes in a few weeks."
+     ],
+     "tip": "“How long do new engineers take to ramp up?” is a smart interview question."
+    },
+    {
+     "id": "roll-out",
+     "text": "Roll out",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To release something gradually or officially.",
+     "examples": [
+      "We'll *roll out* the change to ten percent of users.",
+      "The new policy *rolls out* next month.",
+      "They *rolled out* the update region by region.",
+      "Let's *roll it out* quietly first.",
+      "We're *rolling out* the new checkout to every store."
+     ],
+     "tip": "The noun is one word: “a phased rollout”."
+    },
+    {
+     "id": "sunset",
+     "text": "Sunset",
+     "kind": "verb",
+     "say": "",
+     "meaning": "To slowly shut down a product or a feature.",
+     "examples": [
+      "We're *sunsetting* the old API in June.",
+      "The company *sunset* its chat app last year.",
+      "When do you plan to *sunset* version one?",
+      "Give users six months before you *sunset* anything.",
+      "It's hard to *sunset* a product people love."
+     ],
+     "tip": "A gentle word for ending something. The formal opposite is launch."
+    },
+    {
+     "id": "value-add",
+     "text": "Value add",
+     "kind": "noun",
+     "say": "",
+     "meaning": "An extra benefit that you bring.",
+     "examples": [
+      "What's the *value add* of this tool?",
+      "Her biggest *value add* is that she knows the customers.",
+      "The report has no real *value add*.",
+      "Free training is a nice *value add*.",
+      "Think about your *value add* before the interview."
+     ],
+     "tip": "Some people dislike it. “What does this add?” is plainer."
+    },
+    {
+     "id": "pain-point",
+     "text": "Pain point",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A specific problem that bothers people.",
+     "examples": [
+      "What's the biggest *pain point* for your users?",
+      "Slow checkout was a major *pain point*.",
+      "We built this tool to solve our own *pain point*.",
+      "The team listed its top three *pain points*.",
+      "Parking is a *pain point* in this area."
+     ],
+     "tip": "Ask interviewers: “What are the team's biggest pain points right now?”"
+    },
+    {
+     "id": "quick-win",
+     "text": "Quick win",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A small success you can get fast.",
+     "examples": [
+      "Let's find a *quick win* for the first week.",
+      "Fixing the error message was a *quick win*.",
+      "*Quick wins* build trust with a new team.",
+      "We have two *quick wins* and one long project.",
+      "It's not a *quick win*, but it's worth it."
+     ],
+     "tip": "Good in a “first 90 days” answer."
+    },
+    {
+     "id": "due-diligence",
+     "text": "Due diligence",
+     "kind": "noun",
+     "say": "DOO DIL-i-junss",
+     "meaning": "Careful checking before you decide.",
+     "examples": [
+      "We did our *due diligence* on the vendor.",
+      "Do your *due diligence* before you invest.",
+      "The *due diligence* took six weeks.",
+      "I didn't do enough *due diligence* on that company.",
+      "Asking about the team is part of my *due diligence*."
+     ],
+     "tip": "In business deals it's a formal process. In daily talk, it means do your homework."
+    },
+    {
+     "id": "key-takeaway",
+     "text": "Key takeaway",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The main thing to remember.",
+     "examples": [
+      "The *key takeaway* is to test early.",
+      "What was your *key takeaway* from the talk?",
+      "I'll share the *key takeaways* by email.",
+      "My *key takeaway*: users don't read long pages.",
+      "Each session ends with three *key takeaways*."
+     ],
+     "tip": "End your own presentations with this. People remember the last line."
+    },
+    {
+     "id": "in-the-pipeline",
+     "text": "In the pipeline",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Being planned or worked on now.",
+     "examples": [
+      "We have three deals *in the pipeline*.",
+      "There are some exciting features *in the pipeline*.",
+      "What's *in the pipeline* for next year?",
+      "Two more hires are *in the pipeline*.",
+      "Nothing is confirmed, but a sequel is *in the pipeline*."
+     ],
+     "tip": "For engineers, a pipeline is also CI/CD or data, so context matters."
+    },
+    {
+     "id": "on-track",
+     "text": "On track",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Going as planned.",
+     "examples": [
+      "We're *on track* for a Friday release.",
+      "Is everything *on track*?",
+      "The project is back *on track* after a slow start.",
+      "I'm *on track* to finish the course this month.",
+      "Two items are *on track*, and one is at risk."
+     ],
+     "tip": "Pair it with “at risk” and “off track” for clear status updates."
+    },
+    {
+     "id": "fall-through-the-cracks",
+     "text": "Fall through the cracks",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To be forgotten or missed by mistake.",
+     "examples": [
+      "I don't want this to *fall through the cracks*.",
+      "Your request *fell through the cracks*, and I'm sorry.",
+      "Small tasks *fall through the cracks* without an owner.",
+      "Use a checklist so that nothing *falls through the cracks*.",
+      "Several emails *fell through the cracks* last week."
+     ],
+     "tip": "A kind way to remind someone: “I know it's busy, and I don't want this to fall through the cracks.”"
+    },
+    {
+     "id": "get-ahead-of",
+     "text": "Get ahead of",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To deal with something before it becomes a problem.",
+     "examples": [
+      "Let's *get ahead of* the December traffic.",
+      "We need to *get ahead of* this story before customers hear it.",
+      "I'm trying to *get ahead of* my deadlines.",
+      "She *got ahead of* the issue by calling the client.",
+      "You can't *get ahead of* every risk."
+     ],
+     "tip": "Shows you plan instead of react."
+    },
+    {
+     "id": "set-expectations",
+     "text": "Set expectations",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To tell people clearly what will and won't happen.",
+     "examples": [
+      "Let's *set expectations* with the client early.",
+      "I should have *set expectations* about the timeline.",
+      "A good manager *sets clear expectations*.",
+      "To *set expectations*: this is a draft, not a final version.",
+      "*Setting expectations* prevents most arguments."
+     ],
+     "tip": "Under-promise, then deliver a little more."
+    },
+    {
+     "id": "manage-up",
+     "text": "Manage up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To help your manager help you, by keeping them informed.",
+     "examples": [
+      "Weekly notes are a simple way to *manage up*.",
+      "She *manages up* well, so her team gets resources.",
+      "Learning to *manage up* changed my career.",
+      "If your boss is busy, *manage up* with short updates.",
+      "*Managing up* isn't flattery; it's communication."
+     ],
+     "tip": "Bring solutions with your problems. That's most of it."
+    },
+    {
+     "id": "cross-functional",
+     "text": "Cross-functional",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Involving people from different departments.",
+     "examples": [
+      "I led a *cross-functional* project with product and legal.",
+      "We work in small *cross-functional* teams.",
+      "The launch needed *cross-functional* support.",
+      "*Cross-functional* work teaches you patience.",
+      "Security is a *cross-functional* responsibility."
+     ],
+     "tip": "A valuable word for senior roles. Name the functions you worked with."
+    },
+    {
+     "id": "silo",
+     "text": "Silo",
+     "kind": "noun",
+     "say": "SY-loh",
+     "meaning": "A team or system that works alone and doesn't share.",
+     "examples": [
+      "The teams work in *silos*.",
+      "We need to break down these *silos*.",
+      "Customer data was stuck in five *silos*.",
+      "Working in a *silo* feels fast until you integrate.",
+      "The new channel helped remove the *silos*."
+     ],
+     "tip": "Adjective: siloed. “The data is siloed across teams.”"
+    },
+    {
+     "id": "accountability",
+     "text": "Accountability",
+     "kind": "noun",
+     "say": "uh-kown-tuh-BIL-uh-tee",
+     "meaning": "Being responsible for results and answering for them.",
+     "examples": [
+      "There's no *accountability* when everyone owns it.",
+      "I like a culture of *accountability* without blame.",
+      "Clear roles create *accountability*.",
+      "A gym partner gives me *accountability*.",
+      "She took full *accountability* for the delay."
+     ],
+     "tip": "Responsibility is doing the task. Accountability is owning the outcome."
+    },
+    {
+     "id": "turnaround-time",
+     "text": "Turnaround time",
+     "kind": "noun",
+     "say": "",
+     "meaning": "How long it takes to complete a request.",
+     "examples": [
+      "What's the *turnaround time* for a review?",
+      "Our *turnaround time* is two working days.",
+      "Automation cut the *turnaround time* in half.",
+      "The lab has a quick *turnaround time*.",
+      "Can we get a faster *turnaround time* on approvals?"
+     ],
+     "tip": "Ask for it instead of “when will it be done?” with new vendors or teams."
+    },
+    {
+     "id": "contingency-plan",
+     "text": "Contingency plan",
+     "kind": "noun",
+     "say": "kun-TIN-jun-see",
+     "meaning": "A backup plan in case things go wrong.",
+     "examples": [
+      "What's our *contingency plan* if the vendor fails?",
+      "We need a *contingency plan* for the launch.",
+      "Our *contingency plan* was to move the event indoors.",
+      "Every release has a *contingency plan*.",
+      "Hope isn't a *contingency plan*."
+     ],
+     "tip": "A more formal Plan B."
+    },
+    {
+     "id": "greenlight",
+     "text": "Greenlight",
+     "kind": "verb",
+     "say": "",
+     "meaning": "To approve a project so that it can start.",
+     "examples": [
+      "Leadership *greenlit* the project yesterday.",
+      "Who can *greenlight* this budget?",
+      "We're waiting for them to *greenlight* the design.",
+      "The studio *greenlit* a second season.",
+      "It was *greenlit* in one meeting."
+     ],
+     "tip": "Past tense is greenlit or greenlighted. As a noun: “We got the green light.”"
+    },
+    {
+     "id": "park-it",
+     "text": "Park it",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To set a topic aside for later.",
+     "examples": [
+      "Good idea, but let's *park it* for now.",
+      "We *parked it* until the budget is clear.",
+      "Can we *park that* and finish the first item?",
+      "I've *parked it* in the backlog.",
+      "If we can't decide in five minutes, *park it*."
+     ],
+     "tip": "Write it down when you park it, or people feel ignored."
+    },
+    {
+     "id": "flag",
+     "text": "Flag",
+     "kind": "verb",
+     "say": "",
+     "meaning": "To point out something that needs attention.",
+     "examples": [
+      "I want to *flag* a risk with this approach.",
+      "Thanks for *flagging* that.",
+      "She *flagged* the issue before anyone noticed.",
+      "Please *flag* anything that looks wrong.",
+      "I *flagged* it in the last meeting too."
+     ],
+     "tip": "Short, calm and professional. Much better than “there's a big problem”."
+    },
+    {
+     "id": "weigh-in",
+     "text": "Weigh in",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To give your opinion in a discussion.",
+     "examples": [
+      "Would you like to *weigh in* on this?",
+      "Security should *weigh in* before we decide.",
+      "Everyone *weighed in*, and it took an hour.",
+      "I'll let the experts *weigh in*.",
+      "She only *weighs in* when it matters."
+     ],
+     "tip": "A good way to invite a quiet colleague: “Riya, do you want to weigh in?”"
+    },
+    {
+     "id": "step-up",
+     "text": "Step up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To take on more responsibility when it's needed.",
+     "examples": [
+      "He *stepped up* when the lead went on leave.",
+      "Someone has to *step up* and own this.",
+      "You really *stepped up* during the outage.",
+      "This is a chance for you to *step up*.",
+      "She *stepped up* without being asked."
+     ],
+     "tip": "“I stepped up when…” is a natural opening for a leadership story."
+    },
+    {
+     "id": "delegate",
+     "text": "Delegate",
+     "kind": "verb",
+     "say": "DEL-uh-gate",
+     "meaning": "To give a task to someone else, with trust.",
+     "examples": [
+      "Learn to *delegate* before you burn out.",
+      "I *delegated* the testing to Karan.",
+      "She *delegates* well because she explains the goal.",
+      "You can *delegate* the task but not the responsibility.",
+      "He struggles to *delegate*."
+     ],
+     "tip": "For lead roles, be ready to say what you delegated and why."
+    },
+    {
+     "id": "empower",
+     "text": "Empower",
+     "kind": "verb",
+     "say": "em-POW-er",
+     "meaning": "To give someone the power or confidence to act.",
+     "examples": [
+      "Good tools *empower* developers.",
+      "She *empowers* her team to make decisions.",
+      "We wanted to *empower* teams to deploy on their own.",
+      "Feeling *empowered* matters more than free snacks.",
+      "The new policy *empowers* support to give refunds."
+     ],
+     "tip": "Often used vaguely. Say what people can now do."
+    },
+    {
+     "id": "retrospective",
+     "text": "Retrospective",
+     "kind": "noun",
+     "say": "ret-ruh-SPEK-tiv",
+     "meaning": "A meeting to look back at what went well and what didn't.",
+     "examples": [
+      "We hold a *retrospective* every two weeks.",
+      "That came up in our last *retrospective*.",
+      "A good *retrospective* ends with one change.",
+      "The *retrospective* was honest but kind.",
+      "Let's save that for the *retrospective*."
+     ],
+     "tip": "Usually shortened to “retro”."
+    },
+    {
+     "id": "benchmark",
+     "text": "Benchmark",
+     "kind": "noun, verb",
+     "say": "",
+     "meaning": "A standard you compare against. As a verb: to measure against it.",
+     "examples": [
+      "What's the industry *benchmark*?",
+      "We *benchmarked* the new service against the old one.",
+      "This result sets a new *benchmark*.",
+      "*Benchmark* it before you optimise it.",
+      "Their support team is the *benchmark* for us."
+     ],
+     "tip": "In engineering, always say what you measured and under what load."
+    },
+    {
+     "id": "dependency",
+     "text": "Dependency",
+     "kind": "noun",
+     "say": "di-PEN-dun-see",
+     "meaning": "Something you need from someone else before you can finish.",
+     "examples": [
+      "We have a *dependency* on the payments team.",
+      "List every *dependency* before you give a date.",
+      "That *dependency* slowed us down by a week.",
+      "Is there a *dependency* between these two tasks?",
+      "We removed the *dependency* on the old library."
+     ],
+     "tip": "Raise dependencies in planning, not on the last day."
+    },
+    {
+     "id": "moving-target",
+     "text": "Moving target",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A goal that keeps changing.",
+     "examples": [
+      "The requirements are a *moving target*.",
+      "Security is a *moving target*.",
+      "It's hard to hit a *moving target*.",
+      "The launch date became a *moving target*.",
+      "Fashion is a *moving target*, so buy what you like."
+     ],
+     "tip": "A polite way to say “you keep changing your mind”."
+    },
+    {
+     "id": "iterate",
+     "text": "Iterate",
+     "kind": "verb",
+     "say": "IT-uh-rate",
+     "meaning": "To improve something through repeated small changes.",
+     "examples": [
+      "Ship it, learn, and *iterate*.",
+      "We *iterated* on the design five times.",
+      "Let's start simple and *iterate*.",
+      "The team *iterates* quickly based on feedback.",
+      "I'd rather *iterate* than wait for perfect."
+     ],
+     "tip": "Goes with “on”: iterate on the design."
+    },
+    {
+     "id": "actionable",
+     "text": "Actionable",
+     "kind": "adjective",
+     "say": "AK-shun-uh-bul",
+     "meaning": "Clear enough that someone can act on it.",
+     "examples": [
+      "Give me *actionable* feedback, not just “good job”.",
+      "The report has no *actionable* insights.",
+      "Every alert should be *actionable*.",
+      "Her advice was simple and *actionable*.",
+      "Make the summary *actionable*: who does what, by when."
+     ],
+     "tip": "“Every alert should be actionable” is gold in an on-call discussion."
+    },
+    {
+     "id": "close-the-loop",
+     "text": "Close the loop",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To give the final update so that nothing is left open.",
+     "examples": [
+      "Let me *close the loop* on yesterday's issue.",
+      "I *closed the loop* with the customer this morning.",
+      "Always *close the loop* after you solve something.",
+      "She's great at *closing the loop*.",
+      "Just *closing the loop*: the refund went through."
+     ],
+     "tip": "People who close loops get trusted with bigger things."
+    },
+    {
+     "id": "sense-check",
+     "text": "Sense check",
+     "kind": "noun, verb",
+     "say": "",
+     "meaning": "A quick look to see if something is reasonable.",
+     "examples": [
+      "Can you do a *sense check* on these numbers?",
+      "I'd like a *sense check* before I send this.",
+      "Let's *sense-check* the plan with support.",
+      "A quick *sense check* saved us from an embarrassing mistake.",
+      "Give my email a *sense check*, please."
+     ],
+     "tip": "A humble way to ask for a fast review."
+    },
+    {
+     "id": "on-my-radar",
+     "text": "On my radar",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something I know about and am watching.",
+     "examples": [
+      "Thanks, it's *on my radar*.",
+      "That bug wasn't *on my radar* until today.",
+      "Put this *on your radar* for next quarter.",
+      "Your company has been *on my radar* for a while.",
+      "Costs are *on the CEO's radar* now."
+     ],
+     "tip": "“On my radar” means I know. It doesn't promise that I'll do it."
+    },
+    {
+     "id": "hard-stop",
+     "text": "Hard stop",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A fixed time when you must leave.",
+     "examples": [
+      "I have a *hard stop* at four.",
+      "Do you have a *hard stop*?",
+      "Let's be quick, since she has a *hard stop* at noon.",
+      "We have a *hard stop* in ten minutes.",
+      "He mentioned his *hard stop* at the start, which helped."
+     ],
+     "tip": "Say it at the beginning of the call, not at the end."
+    }
+   ]
+  },
+  {
+   "id": "interview",
+   "name": "Interview terms",
+   "about": "Words that make a technical answer precise",
+   "phrases": [
+    {
+     "id": "trade-off",
+     "text": "Trade-off",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Giving up one benefit to get another.",
+     "examples": [
+      "The main *trade-off* was freshness against speed.",
+      "Every architecture choice is a *trade-off*, so I like to name it early.",
+      "The cache gave us very fast reads, and the *trade-off* was slightly old data.",
+      "What *trade-offs* did you consider before choosing a NoSQL database?",
+      "Living near the office is a *trade-off*: less travel, more rent."
+     ],
+     "tip": "If you learn only one word from this section, make it this one. Interviewers listen for it."
+    },
+    {
+     "id": "bottleneck",
+     "text": "Bottleneck",
+     "kind": "noun",
+     "say": "BOT-ul-nek",
+     "meaning": "The slowest part, which limits the whole system.",
+     "examples": [
+      "The image service was the *bottleneck*.",
+      "We profiled the service first to find the real *bottleneck*.",
+      "Once you fix one *bottleneck*, the next one appears.",
+      "Manual approvals were the *bottleneck* in our release process.",
+      "I don't want to become a *bottleneck* for the team."
+     ],
+     "tip": "Say how you found it. “We measured it” is what makes the answer senior."
+    },
+    {
+     "id": "root-cause",
+     "text": "Root cause",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The deepest reason a problem happened, not only its symptom.",
+     "examples": [
+      "Restarting the server helped, but it didn't fix the *root cause*.",
+      "It took two days to find the *root cause*.",
+      "The *root cause* was a missing index, not the traffic spike.",
+      "Our review focused on the *root cause*, not on who made the change.",
+      "The *root cause* of my bad sleep was coffee at 7 pm."
+     ],
+     "tip": "Pair it with a structure: symptom, root cause, fix, prevention."
+    },
+    {
+     "id": "end-to-end",
+     "text": "End to end",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "From the very beginning to the very end.",
+     "examples": [
+      "I owned the project *end to end*, from design to on-call.",
+      "We tested the payment flow *end to end*.",
+      "She manages the hiring process *end to end*.",
+      "*End to end*, a request takes about forty milliseconds.",
+      "I like seeing a feature *end to end* and not only the API."
+     ],
+     "tip": "Add a hyphen before a noun: “an end-to-end test”."
+    },
+    {
+     "id": "spearhead",
+     "text": "Spearhead",
+     "kind": "verb",
+     "say": "SPEER-hed",
+     "meaning": "To lead something from the front, especially its early stage.",
+     "examples": [
+      "I *spearheaded* the move to automated testing.",
+      "She *spearheaded* the company's first hackathon.",
+      "Who is *spearheading* the security review?",
+      "He was asked to *spearhead* the Singapore launch.",
+      "The campaign was *spearheaded* by two interns."
+     ],
+     "tip": "Use it only where you truly led. A follow-up question will test it."
+    },
+    {
+     "id": "quantify",
+     "text": "Quantify",
+     "kind": "verb",
+     "say": "KWON-tuh-fy",
+     "meaning": "To express something as a number.",
+     "examples": [
+      "Can you *quantify* the improvement?",
+      "I always try to *quantify* the impact before I ask for resources.",
+      "To *quantify* it, the page used to load in four seconds and now loads in one.",
+      "It's hard to *quantify* trust, but you notice when it's gone.",
+      "We *quantified* the cost of the delay, and that changed the decision."
+     ],
+     "tip": "“To quantify that…” is a great bridge into your metrics."
+    },
+    {
+     "id": "mitigate",
+     "text": "Mitigate",
+     "kind": "verb",
+     "say": "MIT-uh-gate",
+     "meaning": "To reduce the harm or the risk of something.",
+     "examples": [
+      "We *mitigated* the risk by rolling out in small phases.",
+      "What can we do to *mitigate* the impact on users?",
+      "Feature flags *mitigate* the danger of a bad release.",
+      "First we *mitigated* the incident, then we looked for the cause.",
+      "Insurance doesn't remove risk; it only *mitigates* it."
+     ],
+     "tip": "In incidents, mitigate comes before fix: stop the pain first, then investigate."
+    },
+    {
+     "id": "decouple",
+     "text": "Decouple",
+     "kind": "verb",
+     "say": "dee-KUP-ul",
+     "meaning": "To separate parts so that a change in one doesn't break the other.",
+     "examples": [
+      "A queue lets us *decouple* the order service from the email service.",
+      "We *decoupled* billing from the old monolith.",
+      "*Decoupling* deployment from release makes launches calmer.",
+      "The two teams are finally *decoupled* and can ship on their own.",
+      "I try to *decouple* my mood from my inbox."
+     ],
+     "tip": "Be ready for “What did decoupling cost you?” Often it's extra complexity and delay in the data."
+    },
+    {
+     "id": "idempotent",
+     "text": "Idempotent",
+     "kind": "adjective",
+     "say": "eye-dem-POH-tunt",
+     "meaning": "Safe to repeat: doing it twice has the same effect as doing it once.",
+     "examples": [
+      "The same webhook can arrive twice, so the handler must be *idempotent*.",
+      "An *idempotent* consumer can safely process the same Kafka message again.",
+      "PUT is designed to be *idempotent*, while POST usually isn't.",
+      "We make retries safe by using an *idempotent* API with a unique request key.",
+      "A lift button is *idempotent*: pressing it five times changes nothing."
+     ],
+     "tip": "The lift button example is a wonderful way to explain it to a non-engineer."
+    },
+    {
+     "id": "eventual-consistency",
+     "text": "Eventual consistency",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Copies of the data may differ for a moment but will match in the end.",
+     "examples": [
+      "We accepted *eventual consistency* for the like counter to keep it fast.",
+      "With *eventual consistency*, a user might not see their own update for a second.",
+      "*Eventual consistency* is fine for a profile page but risky for a bank balance.",
+      "How did you handle *eventual consistency* on the user interface?",
+      "WhatsApp ticks are a friendly example of *eventual consistency*."
+     ],
+     "tip": "Always say how long “eventual” is, and what the user sees in the meantime."
+    },
+    {
+     "id": "fault-tolerant",
+     "text": "Fault-tolerant",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Able to keep working even when some parts fail.",
+     "examples": [
+      "The pipeline is *fault-tolerant*: if one consumer dies, another takes over.",
+      "Running in two data centres makes a system more *fault-tolerant*, but not automatically.",
+      "How *fault-tolerant* is this design if the cache goes down?",
+      "A *fault-tolerant* system assumes that things will break.",
+      "We tested whether it was *fault-tolerant* by switching off a node."
+     ],
+     "tip": "Back it with one specific failure and what happens next."
+    },
+    {
+     "id": "degrade-gracefully",
+     "text": "Degrade gracefully",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To lose some features under stress rather than fail completely.",
+     "examples": [
+      "If recommendations fail, the page should *degrade gracefully* and show popular items.",
+      "We designed search to *degrade gracefully* under heavy load.",
+      "A system that *degrades gracefully* keeps the core flow alive.",
+      "When the reviews service was slow, the product page *degraded gracefully* and left the reviews out.",
+      "An escalator *degrades gracefully*: when it stops, it becomes stairs."
+     ],
+     "tip": "Noun form: graceful degradation. The escalator line gets a smile every time."
+    },
+    {
+     "id": "blast-radius",
+     "text": "Blast radius",
+     "kind": "noun",
+     "say": "",
+     "meaning": "How much is affected when something goes wrong.",
+     "examples": [
+      "We released to one region first to limit the *blast radius*.",
+      "What's the *blast radius* if this config is wrong?",
+      "Splitting the service reduced the *blast radius* of each failure.",
+      "Shared libraries have a large *blast radius*, so we test them heavily.",
+      "Keep the *blast radius* small, and mistakes become cheap."
+     ],
+     "tip": "A favourite of platform and SRE teams. It shows you think about risk before shipping."
+    },
+    {
+     "id": "single-point-of-failure",
+     "text": "Single point of failure",
+     "kind": "noun",
+     "say": "",
+     "meaning": "One part whose failure brings down the whole system.",
+     "examples": [
+      "That one database is a *single point of failure*.",
+      "We added a second node to remove the *single point of failure*.",
+      "If only Amit knows the deploy steps, Amit is a *single point of failure*.",
+      "A shared config server can easily become a *single point of failure*.",
+      "Where is the *single point of failure* in this diagram?"
+     ],
+     "tip": "Point it out in your own design before the interviewer does."
+    },
+    {
+     "id": "backward-compatible",
+     "text": "Backward compatible",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Works with older versions, so that existing users don't break.",
+     "examples": [
+      "The new API is *backward compatible*, so clients can upgrade when they like.",
+      "We kept the change *backward compatible* by adding a field instead of renaming one.",
+      "Is the new event schema *backward compatible*?",
+      "*Backward-compatible* changes let you deploy without coordinating every team.",
+      "The new console is *backward compatible* with older games."
+     ],
+     "tip": "Key vocabulary for any migration story."
+    },
+    {
+     "id": "edge-case",
+     "text": "Edge case",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A rare or extreme situation that a design must still handle.",
+     "examples": [
+      "What happens in the *edge case* where the user has no email?",
+      "We missed one *edge case*, and it caused the bug.",
+      "Let me cover the main flow first and then the *edge cases*.",
+      "Leap years are a classic *edge case*.",
+      "Don't let *edge cases* delay the first version."
+     ],
+     "tip": "In coding rounds, list two or three edge cases aloud before you start typing."
+    },
+    {
+     "id": "happy-path",
+     "text": "Happy path",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The normal flow where nothing goes wrong.",
+     "examples": [
+      "The demo only covers the *happy path*.",
+      "Let me walk through the *happy path* first.",
+      "Anyone can design the *happy path*; the failures are the hard part.",
+      "The *happy path* takes three clicks.",
+      "Our tests covered the *happy path* and very little else."
+     ],
+     "tip": "Try: “That's the happy path. Now let's look at what can break.”"
+    },
+    {
+     "id": "technical-debt",
+     "text": "Technical debt",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Future work created by choosing a quick solution now.",
+     "examples": [
+      "We took on some *technical debt* to meet the launch date.",
+      "I set aside a day each sprint to pay down *technical debt*.",
+      "Not all *technical debt* is bad if you take it on knowingly.",
+      "The old billing code was our biggest source of *technical debt*.",
+      "Explain *technical debt* to business people as interest on a loan."
+     ],
+     "tip": "Verbs that go with it: take on, accumulate, pay down."
+    },
+    {
+     "id": "source-of-truth",
+     "text": "Source of truth",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The one place where the correct data lives.",
+     "examples": [
+      "The database is our *source of truth*, and the search index is a copy.",
+      "If the two systems disagree, which one is the *source of truth*?",
+      "In GitOps, the Git repository is the *source of truth*.",
+      "Make the shared calendar the *source of truth* for leave.",
+      "Three spreadsheets and no *source of truth* is a recipe for chaos."
+     ],
+     "tip": "Naming it early makes any data design answer clearer."
+    },
+    {
+     "id": "over-engineer",
+     "text": "Over-engineer",
+     "kind": "verb",
+     "say": "",
+     "meaning": "To build something more complex than the problem needs.",
+     "examples": [
+      "Let's not *over-engineer* this; a cron job is enough.",
+      "I *over-engineered* my first project and learned from it.",
+      "The solution feels *over-engineered* for fifty users.",
+      "It's easy to *over-engineer* when you're excited about a tool.",
+      "We chose a simple queue because Kafka would have been *over-engineered*."
+     ],
+     "tip": "Admitting you once over-engineered something is a great “what did you learn” answer."
+    },
+    {
+     "id": "mission-critical",
+     "text": "Mission-critical",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "So important that the business stops if it fails.",
+     "examples": [
+      "Checkout is *mission-critical*, since nobody can buy without it.",
+      "We don't deploy *mission-critical* services on a Friday.",
+      "Is this report *mission-critical*, or just nice to have?",
+      "*Mission-critical* systems need a tested rollback plan.",
+      "For a food delivery app, payments are *mission-critical*."
+     ],
+     "tip": "Say what stops when the system is down. That proves the word is fair."
+    },
+    {
+     "id": "observability",
+     "text": "Observability",
+     "kind": "noun",
+     "say": "ub-zur-vuh-BIL-uh-tee",
+     "meaning": "How well you can understand a system from its logs, metrics and traces.",
+     "examples": [
+      "Good *observability* turned a two-hour hunt into ten minutes.",
+      "We built *observability* in from day one instead of adding it later.",
+      "Monitoring tells you something is wrong; *observability* helps you ask why.",
+      "With good *observability*, even a new engineer can debug the service.",
+      "Without *observability*, every incident starts with guessing."
+     ],
+     "tip": "The monitoring versus observability line is a common interview question. Learn it well."
+    },
+    {
+     "id": "throughput",
+     "text": "Throughput",
+     "kind": "noun",
+     "say": "THROO-poot",
+     "meaning": "How much work a system completes in a given time.",
+     "examples": [
+      "The service handles high *throughput* at peak hours.",
+      "Batching improved *throughput* but added a little latency.",
+      "What's the expected *throughput* in requests per second?",
+      "More partitions can increase *throughput* for a Kafka topic.",
+      "A wider road increases *throughput*, not the speed of each car."
+     ],
+     "tip": "Don't mix it up with latency, which is the time for one request."
+    },
+    {
+     "id": "under-the-hood",
+     "text": "Under the hood",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "How something works inside, below what the user sees.",
+     "examples": [
+      "*Under the hood*, the app calls three separate services.",
+      "It looks simple, but there's a lot happening *under the hood*.",
+      "Can you explain what happens *under the hood* when I log in?",
+      "I like tools more once I know how they work *under the hood*.",
+      "The app looks the same, but we changed everything *under the hood*."
+     ],
+     "tip": "A natural way to signal that you're about to go deeper."
+    },
+    {
+     "id": "first-principles",
+     "text": "First principles",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "The most basic facts, from which you reason instead of copying others.",
+     "examples": [
+      "Let me think about this from *first principles*.",
+      "From *first principles*, a cache needs three things: a key, a value and a limit.",
+      "He solves problems from *first principles* instead of copying big companies.",
+      "I didn't know the tool, so I reasoned from *first principles*.",
+      "Going back to *first principles*, why do we need this step at all?"
+     ],
+     "tip": "Say it, then really do it: state the basic needs one by one."
+    },
+    {
+     "id": "rule-out",
+     "text": "Rule out",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To remove something from the list of possible causes or options.",
+     "examples": [
+      "First, I'd *rule out* the network.",
+      "We *ruled out* a memory leak after checking the graphs.",
+      "I wouldn't *rule out* moving to another city.",
+      "The logs helped us *rule out* the load balancer.",
+      "Cost alone *ruled out* the second option."
+     ],
+     "tip": "Makes any debugging answer sound methodical: “I'd start by ruling out…”"
+    },
+    {
+     "id": "in-hindsight",
+     "text": "In hindsight",
+     "kind": "phrase",
+     "say": "HIND-site",
+     "meaning": "Looking back now, with what you know today.",
+     "examples": [
+      "*In hindsight*, I would have added alerts before the launch.",
+      "*In hindsight*, the warning signs were obvious.",
+      "It was a good decision then, but *in hindsight* we moved too fast.",
+      "*In hindsight*, I should have asked for help on day two.",
+      "What would you do differently *in hindsight*?"
+     ],
+     "tip": "The perfect opening for “What would you change?”, which is asked in almost every project round."
+    },
+    {
+     "id": "non-negotiable",
+     "text": "Non-negotiable",
+     "kind": "adjective, noun",
+     "say": "non-nuh-GOH-shuh-bul",
+     "meaning": "Something you won't compromise on.",
+     "examples": [
+      "Security reviews are *non-negotiable* for us.",
+      "My *non-negotiable* is one hour of exercise a day.",
+      "Correctness is *non-negotiable* in payments; speed comes second.",
+      "Tell me your *non-negotiables* before we discuss the offer.",
+      "Daily backups are *non-negotiable* for this database."
+     ],
+     "tip": "Helps in design rounds: separate the non-negotiables from the nice-to-haves."
+    },
+    {
+     "id": "latency",
+     "text": "Latency",
+     "kind": "noun",
+     "say": "LAY-tun-see",
+     "meaning": "The time it takes to get one response.",
+     "examples": [
+      "*Latency* dropped from 800 to about 200 milliseconds after we added an index.",
+      "Users in Brazil saw high *latency* because the servers were in Japan.",
+      "What *latency* does the business actually need?",
+      "A cache lowers *latency* but adds the risk of old data.",
+      "Video calls feel strange when *latency* is high."
+     ],
+     "tip": "Latency is one request's wait. Throughput is how many you finish per second."
+    },
+    {
+     "id": "scale-horizontally",
+     "text": "Scale horizontally",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To handle more load by adding more machines.",
+     "examples": [
+      "Stateless services are easy to *scale horizontally*.",
+      "We *scaled horizontally* because bigger machines cost too much.",
+      "Databases are harder to *scale horizontally* than web servers.",
+      "Can this design *scale horizontally*?",
+      "Opening more counters in a bank is *scaling horizontally*."
+     ],
+     "tip": "Scaling vertically means buying one bigger machine."
+    },
+    {
+     "id": "high-availability",
+     "text": "High availability",
+     "kind": "noun",
+     "say": "uh-vay-luh-BIL-uh-tee",
+     "meaning": "The ability to stay up almost all the time.",
+     "examples": [
+      "Checkout needs *high availability*, because every sale depends on it.",
+      "We run in several zones for *high availability*.",
+      "*High availability* costs money, so ask how much is needed.",
+      "Does this service need *high availability* or just good backups?",
+      "Hospitals need *high availability* for power too."
+     ],
+     "tip": "Back it with a number, such as 99.9 percent, about 43 minutes of downtime a month."
+    },
+    {
+     "id": "redundancy",
+     "text": "Redundancy",
+     "kind": "noun",
+     "say": "ri-DUN-dun-see",
+     "meaning": "Extra copies kept so that one failure doesn't hurt.",
+     "examples": [
+      "We added *redundancy* at the database layer.",
+      "*Redundancy* is useless if both copies fail together.",
+      "There's no *redundancy* in this part of the system.",
+      "A spare tyre is *redundancy* for your car.",
+      "How much *redundancy* can we afford?"
+     ],
+     "tip": "In systems it's good. In writing it means needless repetition."
+    },
+    {
+     "id": "failover",
+     "text": "Failover",
+     "kind": "noun",
+     "say": "FAYL-oh-ver",
+     "meaning": "Switching automatically to a backup when something fails.",
+     "examples": [
+      "The *failover* took less than a minute.",
+      "Have you ever tested the *failover*?",
+      "An untested *failover* is only a hope.",
+      "*Failover* between regions is hard when the data lives in only one of them.",
+      "During *failover*, some requests may be lost."
+     ],
+     "tip": "Noun: one word. Verb: two words, “the database failed over”."
+    },
+    {
+     "id": "roll-back",
+     "text": "Roll back",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To return to the previous working version.",
+     "examples": [
+      "If errors rise, we *roll back* first and investigate later.",
+      "We *rolled back* in under five minutes.",
+      "Can we *roll back* a database change safely?",
+      "Decide when to *roll back* before you deploy.",
+      "The team *rolled back* the update after complaints."
+     ],
+     "tip": "Interviewers love “what was your rollback plan?” Have one ready."
+    },
+    {
+     "id": "canary-release",
+     "text": "Canary release",
+     "kind": "noun",
+     "say": "kuh-NAIR-ee",
+     "meaning": "Giving a new version to a few users first, to spot trouble early.",
+     "examples": [
+      "We used a *canary release* with five percent of traffic.",
+      "A *canary release* limits the damage of a bad change.",
+      "The *canary release* showed higher error rates, so we stopped.",
+      "What metrics do you watch during a *canary release*?",
+      "A *canary release* is like tasting the soup before you serve it."
+     ],
+     "tip": "Named after the canaries that warned miners about dangerous gas."
+    },
+    {
+     "id": "feature-flag",
+     "text": "Feature flag",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A switch that turns a feature on or off without a new deploy.",
+     "examples": [
+      "The feature sits behind a *feature flag*.",
+      "We turned it off with a *feature flag* in seconds.",
+      "Old *feature flags* become technical debt if you never remove them.",
+      "A *feature flag* separates deploying code from releasing it.",
+      "Let's use a *feature flag* for the new checkout."
+     ],
+     "tip": "Mention cleaning up old flags. It shows real experience."
+    },
+    {
+     "id": "backfill",
+     "text": "Backfill",
+     "kind": "noun, verb",
+     "say": "",
+     "meaning": "To fill in missing or old data after the fact.",
+     "examples": [
+      "We ran a *backfill* for the last six months.",
+      "The new column needs a *backfill*.",
+      "A *backfill* should be safe to run twice.",
+      "We *backfilled* the search index before switching traffic.",
+      "Run the *backfill* slowly so that it doesn't hurt the live database."
+     ],
+     "tip": "In HR, a backfill is a person hired to replace someone who left."
+    },
+    {
+     "id": "back-pressure",
+     "text": "Back-pressure",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A way for a slow part to tell a fast part to slow down.",
+     "examples": [
+      "Without *back-pressure*, the queue grows until memory runs out.",
+      "The consumer applies *back-pressure* when it falls behind.",
+      "How does your system handle *back-pressure*?",
+      "Dropping requests early is a simple form of *back-pressure*.",
+      "A “please wait to be seated” sign is *back-pressure* for a restaurant."
+     ],
+     "tip": "A senior-level word. Use it when you discuss queues and streams."
+    },
+    {
+     "id": "rate-limiting",
+     "text": "Rate limiting",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Restricting how many requests someone can make in a period.",
+     "examples": [
+      "*Rate limiting* protects the login endpoint from attacks.",
+      "We added *rate limiting* per user and per IP.",
+      "Where would you put the *rate limiting*?",
+      "*Rate limiting* should return a clear error, not silence.",
+      "One free sample per person is *rate limiting*."
+     ],
+     "tip": "The HTTP status for it is 429, Too Many Requests."
+    },
+    {
+     "id": "circuit-breaker",
+     "text": "Circuit breaker",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A guard that stops calls to a failing service for a while.",
+     "examples": [
+      "The *circuit breaker* opened after ten failures.",
+      "A *circuit breaker* gives the failing service time to recover.",
+      "Without a *circuit breaker*, one slow service slowed everything.",
+      "What does the user see when the *circuit breaker* is open?",
+      "It works like the *circuit breaker* in your home."
+     ],
+     "tip": "Open means calls are blocked. Closed means everything is normal."
+    },
+    {
+     "id": "exponential-backoff",
+     "text": "Exponential backoff",
+     "kind": "noun",
+     "say": "ek-spuh-NEN-shul",
+     "meaning": "Waiting longer after each failed retry.",
+     "examples": [
+      "We retry with *exponential backoff* and some randomness.",
+      "*Exponential backoff* stops clients from attacking a weak server.",
+      "The first retry waits one second, then two, then four: *exponential backoff*.",
+      "Does the client use *exponential backoff*?",
+      "Texting someone less often when they don't reply is *exponential backoff*."
+     ],
+     "tip": "Add the word jitter (small random delay) to sound complete."
+    },
+    {
+     "id": "race-condition",
+     "text": "Race condition",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A bug where the result depends on which action happens first.",
+     "examples": [
+      "Two people booked the same seat because of a *race condition*.",
+      "The *race condition* only appeared under heavy load.",
+      "A database lock fixed the *race condition*.",
+      "*Race conditions* are hard to reproduce.",
+      "Go has a built-in tool to detect *race conditions*."
+     ],
+     "tip": "Go's tool is the race detector: run tests with the -race flag."
+    },
+    {
+     "id": "sharding",
+     "text": "Sharding",
+     "kind": "noun",
+     "say": "SHAR-ding",
+     "meaning": "Splitting data across several databases.",
+     "examples": [
+      "*Sharding* lets us store more than one machine can hold.",
+      "We avoided *sharding* until we truly needed it.",
+      "What key would you use for *sharding*?",
+      "*Sharding* makes joins and reports harder.",
+      "Sorting exam papers by surname into piles is *sharding*."
+     ],
+     "tip": "Say what you'd try first: indexes, caching and read replicas."
+    },
+    {
+     "id": "partition-key",
+     "text": "Partition key",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The field that decides where a piece of data goes.",
+     "examples": [
+      "We use the order ID as the *partition key*.",
+      "A bad *partition key* sends all traffic to one place.",
+      "In Kafka, messages with the same *partition key* stay in order.",
+      "Changing the *partition key* later is painful.",
+      "How did you choose the *partition key*?"
+     ],
+     "tip": "One of the likeliest follow-up questions on Kafka and DynamoDB."
+    },
+    {
+     "id": "replication-lag",
+     "text": "Replication lag",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The delay before a copy of the data catches up.",
+     "examples": [
+      "Users saw old data because of *replication lag*.",
+      "We monitor *replication lag* and alert above five seconds.",
+      "*Replication lag* grows during heavy writes.",
+      "How do you hide *replication lag* from the user?",
+      "One trick for *replication lag* is to read your own writes from the primary."
+     ],
+     "tip": "The practical side of eventual consistency."
+    },
+    {
+     "id": "hot-spot",
+     "text": "Hot spot",
+     "kind": "noun",
+     "say": "",
+     "meaning": "One part that gets far more traffic than the rest.",
+     "examples": [
+      "A celebrity account can create a *hot spot*.",
+      "The date-based key created a *hot spot* every morning.",
+      "We spread the load to remove the *hot spot*.",
+      "Do you expect any *hot spots* in this design?",
+      "The coffee machine is the *hot spot* at 11 am."
+     ],
+     "tip": "Raise it right after you choose a partition key."
+    },
+    {
+     "id": "cache-invalidation",
+     "text": "Cache invalidation",
+     "kind": "noun",
+     "say": "in-val-uh-DAY-shun",
+     "meaning": "Removing or updating old data in a cache.",
+     "examples": [
+      "*Cache invalidation* is famously one of the hardest problems in computing.",
+      "How do you handle *cache invalidation* when a price changes?",
+      "We use a short expiry, so *cache invalidation* stays simple.",
+      "A *cache invalidation* bug showed users old names.",
+      "An event can trigger *cache invalidation*."
+     ],
+     "tip": "If you say “add a cache”, this is the next question."
+    },
+    {
+     "id": "cold-start",
+     "text": "Cold start",
+     "kind": "noun",
+     "say": "",
+     "meaning": "The delay when a service starts from nothing.",
+     "examples": [
+      "Serverless functions can suffer from *cold starts*.",
+      "We reduced *cold starts* by making the package smaller.",
+      "Do *cold starts* matter for a checkout page?",
+      "A new app has a *cold start* problem: no users, no content.",
+      "The first request was slow because of a *cold start*."
+     ],
+     "tip": "It has two meanings: slow serverless startup, and a product with no data yet."
+    },
+    {
+     "id": "dead-letter-queue",
+     "text": "Dead-letter queue",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A place for messages that keep failing.",
+     "examples": [
+      "Bad messages go to a *dead-letter queue* after three tries.",
+      "Someone must watch the *dead-letter queue*.",
+      "We replayed the *dead-letter queue* after fixing the bug.",
+      "Without a *dead-letter queue*, one bad message can block the rest.",
+      "An alert fires when the *dead-letter queue* isn't empty."
+     ],
+     "tip": "Say who looks at it and how you replay it. That's the senior part."
+    },
+    {
+     "id": "stateless",
+     "text": "Stateless",
+     "kind": "adjective",
+     "say": "STAYT-lus",
+     "meaning": "Not remembering anything between requests.",
+     "examples": [
+      "Our API servers are *stateless*, so any one can answer.",
+      "Keep the service *stateless* and store sessions elsewhere.",
+      "*Stateless* services are easy to replace.",
+      "Is this component truly *stateless*?",
+      "A vending machine is nearly *stateless*: it doesn't remember you."
+     ],
+     "tip": "Stateless plus load balancer is the classic start of a scaling answer."
+    },
+    {
+     "id": "dual-write",
+     "text": "Dual write",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Writing the same change to two systems separately, which can go wrong.",
+     "examples": [
+      "Saving to the database and then publishing to Kafka is a *dual write*.",
+      "The danger of a *dual write* is that only one side succeeds.",
+      "An outbox table solves the *dual write* problem.",
+      "Did you consider the *dual write* issue here?",
+      "We should avoid a *dual write* and stream changes from the database."
+     ],
+     "tip": "If you mention a database and Kafka together, expect this question. Know the outbox pattern and change data capture."
+    },
+    {
+     "id": "fail-fast",
+     "text": "Fail fast",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To stop early with a clear error instead of struggling on.",
+     "examples": [
+      "If the config is missing, the service should *fail fast*.",
+      "Short timeouts help the system *fail fast*.",
+      "It's better to *fail fast* than to hang for thirty seconds.",
+      "Startups like to *fail fast* and learn.",
+      "Validation at the edge lets us *fail fast*."
+     ],
+     "tip": "In business, it means testing ideas cheaply."
+    },
+    {
+     "id": "fail-open",
+     "text": "Fail open",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "When a check breaks, let everyone through. Fail closed blocks everyone.",
+     "examples": [
+      "Should the security check *fail open* or closed?",
+      "If the spam filter is down, we could *fail open* and deliver the email.",
+      "A payment check should never *fail open*.",
+      "Choosing to *fail open* is a business decision too.",
+      "Emergency exits should *fail open*, so people can escape."
+     ],
+     "tip": "A strong point to raise yourself in any design about security or access."
+    },
+    {
+     "id": "least-privilege",
+     "text": "Least privilege",
+     "kind": "noun",
+     "say": "PRIV-lij",
+     "meaning": "Giving only the access that is truly needed.",
+     "examples": [
+      "We follow *least privilege* for every service role.",
+      "*Least privilege* limits the damage of a stolen key.",
+      "Giving everyone admin rights breaks *least privilege*.",
+      "How do you enforce *least privilege* in AWS?",
+      "A hotel key card is *least privilege*: it opens only your room."
+     ],
+     "tip": "Full name: the principle of least privilege."
+    },
+    {
+     "id": "defence-in-depth",
+     "text": "Defence in depth",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Using several layers of security, so that one failure isn't fatal.",
+     "examples": [
+      "We use *defence in depth*, not just one firewall.",
+      "*Defence in depth* means assuming each layer can fail.",
+      "Passwords, one-time codes and login alerts together give *defence in depth*.",
+      "The audit praised our *defence in depth*.",
+      "A fort with a moat, a wall and guards is *defence in depth*."
+     ],
+     "tip": "American spelling: defense in depth."
+    },
+    {
+     "id": "audit-trail",
+     "text": "Audit trail",
+     "kind": "noun",
+     "say": "AW-dit",
+     "meaning": "A record of who did what, and when.",
+     "examples": [
+      "Every price change leaves an *audit trail*.",
+      "The *audit trail* helped us find what happened.",
+      "Payments need a complete *audit trail*.",
+      "Can users delete the *audit trail*? They shouldn't.",
+      "Git history is an *audit trail* for code."
+     ],
+     "tip": "Mention it for anything about money, identity or permissions."
+    },
+    {
+     "id": "tail-latency",
+     "text": "Tail latency",
+     "kind": "noun",
+     "say": "",
+     "meaning": "How slow the slowest few requests are.",
+     "examples": [
+      "Average speed looked fine, but *tail latency* was terrible.",
+      "We track *tail latency* at the 99th percentile.",
+      "One slow dependency raised our *tail latency*.",
+      "*Tail latency* hurts your most active users first.",
+      "Do you know the *tail latency* of that endpoint?"
+     ],
+     "tip": "Be ready to say whether your latency figure is an average, p50 or p99."
+    },
+    {
+     "id": "service-level-objective",
+     "text": "Service-level objective",
+     "kind": "noun",
+     "say": "ub-JEK-tiv",
+     "meaning": "A target for how reliable a service should be.",
+     "examples": [
+      "Our *service-level objective* is 99.9 percent of requests succeeding.",
+      "Without a *service-level objective*, every error feels urgent.",
+      "We missed our *service-level objective* in March.",
+      "Set the *service-level objective* with the business, not alone.",
+      "What's the *service-level objective* for this API?"
+     ],
+     "tip": "Short form: SLO. An SLA is the promise in a contract, with penalties."
+    },
+    {
+     "id": "load-test",
+     "text": "Load test",
+     "kind": "noun, verb",
+     "say": "",
+     "meaning": "A test that shows how a system behaves under heavy traffic.",
+     "examples": [
+      "We ran a *load test* before moving any traffic.",
+      "The *load test* showed a problem with database connections.",
+      "Never skip the *load test* before a big sale.",
+      "How realistic was your *load test*?",
+      "We *load-tested* the new service at twice the normal peak."
+     ],
+     "tip": "Say what you learned from it, not only that you did it."
+    },
+    {
+     "id": "regression",
+     "text": "Regression",
+     "kind": "noun",
+     "say": "ri-GRESH-un",
+     "meaning": "Something that worked before and is now broken.",
+     "examples": [
+      "The update caused a *regression* in search.",
+      "We wrote a test so that this *regression* can't return.",
+      "Is this a new bug or a *regression*?",
+      "A performance *regression* slipped into the last release.",
+      "Good tests catch most *regressions* before a release."
+     ],
+     "tip": "“A performance regression” means it still works, but slower."
+    },
+    {
+     "id": "reproduce",
+     "text": "Reproduce",
+     "kind": "verb",
+     "say": "ree-pruh-DOOS",
+     "meaning": "To make a problem happen again so that you can study it.",
+     "examples": [
+      "I can't *reproduce* the bug on my machine.",
+      "Step one is to *reproduce* the issue.",
+      "We finally *reproduced* it with an old Android phone.",
+      "Can you share the steps to *reproduce* it?",
+      "If you can *reproduce* it, you can fix it."
+     ],
+     "tip": "A good first word in any “how do you debug” answer."
+    },
+    {
+     "id": "instrument",
+     "text": "Instrument",
+     "kind": "verb",
+     "say": "IN-struh-ment",
+     "meaning": "To add measurements to code so that you can see what it's doing.",
+     "examples": [
+      "We *instrumented* every step of the checkout flow.",
+      "If you don't *instrument* it, you're guessing.",
+      "I'd *instrument* the code before I optimise it.",
+      "The service is well *instrumented* with metrics and traces.",
+      "How would you *instrument* this pipeline?"
+     ],
+     "tip": "Shows you measure first. Pairs with observability."
+    },
+    {
+     "id": "post-mortem",
+     "text": "Post-mortem",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A review after an incident, to learn from it.",
+     "examples": [
+      "We wrote a blameless *post-mortem*.",
+      "The *post-mortem* listed three clear actions.",
+      "I led the *post-mortem* after the outage.",
+      "A *post-mortem* asks how, not who.",
+      "Share the *post-mortem* with every team."
+     ],
+     "tip": "“Blameless post-mortem” is the phrase to know."
+    },
+    {
+     "id": "runbook",
+     "text": "Runbook",
+     "kind": "noun",
+     "say": "",
+     "meaning": "Step-by-step instructions for handling a known problem.",
+     "examples": [
+      "The *runbook* explains how to restart the service.",
+      "Every alert should link to a *runbook*.",
+      "I wrote a *runbook* so that anyone can handle it.",
+      "The *runbook* was out of date.",
+      "A recipe is a *runbook* for dinner."
+     ],
+     "tip": "Writing runbooks is proof that you think about your teammates."
+    },
+    {
+     "id": "guardrail",
+     "text": "Guardrail",
+     "kind": "noun",
+     "say": "GARD-rayl",
+     "meaning": "A limit that prevents serious mistakes while leaving people free.",
+     "examples": [
+      "We added *guardrails*, so teams can deploy safely on their own.",
+      "A spending limit is a useful *guardrail*.",
+      "*Guardrails* work better than long approval chains.",
+      "What *guardrails* stop someone deleting the wrong table?",
+      "Good defaults are quiet *guardrails*."
+     ],
+     "tip": "A favourite in platform engineering and in AI."
+    },
+    {
+     "id": "paved-road",
+     "text": "Paved road",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A ready-made, supported way of doing something, so teams don't start from zero.",
+     "examples": [
+      "A good internal platform gives teams a *paved road* to production.",
+      "Teams can leave the *paved road*, but then they own the result.",
+      "A good *paved road* is easier than the alternatives.",
+      "We made the secure option the *paved road*.",
+      "New services follow the *paved road* by default."
+     ],
+     "tip": "Some companies say golden path."
+    },
+    {
+     "id": "proof-of-concept",
+     "text": "Proof of concept",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A small version built to test whether an idea works.",
+     "examples": [
+      "Let's build a *proof of concept* in two days.",
+      "The *proof of concept* convinced the team.",
+      "A *proof of concept* isn't production code.",
+      "We dropped the idea after the *proof of concept*.",
+      "The *proof of concept* answered our biggest question."
+     ],
+     "tip": "Short form: POC. Say what question it was meant to answer."
+    },
+    {
+     "id": "greenfield",
+     "text": "Greenfield",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Built from zero, with no old system to deal with.",
+     "examples": [
+      "It was a *greenfield* project, so we chose the stack.",
+      "*Greenfield* work is fun, but legacy work teaches you more.",
+      "Is this role *greenfield* or maintenance?",
+      "Few engineers get a truly *greenfield* start.",
+      "We treated the mobile app as a *greenfield* build."
+     ],
+     "tip": "The opposite is brownfield: building around what exists."
+    },
+    {
+     "id": "legacy-system",
+     "text": "Legacy system",
+     "kind": "noun",
+     "say": "LEG-uh-see",
+     "meaning": "An old system that is still in use.",
+     "examples": [
+      "The *legacy system* still handles half our orders.",
+      "We wrapped the *legacy system* in a clean API.",
+      "Respect the *legacy system*, since it paid the bills for years.",
+      "Nobody fully understands the *legacy system*.",
+      "Replacing a *legacy system* piece by piece is safer."
+     ],
+     "tip": "Never mock old code in an interview. Speak about it with respect."
+    },
+    {
+     "id": "refactor",
+     "text": "Refactor",
+     "kind": "verb",
+     "say": "ree-FAK-ter",
+     "meaning": "To improve the structure of code without changing what it does.",
+     "examples": [
+      "I *refactored* the module before adding the feature.",
+      "Don't *refactor* and add features in one pull request.",
+      "We *refactored* the billing code step by step.",
+      "It's hard to *refactor* without tests.",
+      "Sometimes I need to *refactor* my whole schedule."
+     ],
+     "tip": "If the behaviour changes, it isn't a refactor."
+    },
+    {
+     "id": "deprecate",
+     "text": "Deprecate",
+     "kind": "verb",
+     "say": "DEP-ruh-kate",
+     "meaning": "To mark something as old and soon to be removed.",
+     "examples": [
+      "We *deprecated* the old endpoint in March.",
+      "This function is *deprecated*, so use the new one.",
+      "Announce it early when you *deprecate* an API.",
+      "The library was *deprecated* without a replacement.",
+      "How do you *deprecate* something that clients still use?"
+     ],
+     "tip": "Deprecated still works. Removed doesn't. Obsolete means nobody should be using it."
+    },
+    {
+     "id": "battle-tested",
+     "text": "Battle-tested",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Proven to work in real, hard conditions.",
+     "examples": [
+      "PostgreSQL is *battle-tested*.",
+      "I prefer *battle-tested* tools for core systems.",
+      "The library is new and not *battle-tested* yet.",
+      "Our deploy process is *battle-tested* after two hundred releases.",
+      "Her *battle-tested* advice saved us weeks."
+     ],
+     "tip": "A good reason for choosing boring technology."
+    },
+    {
+     "id": "back-of-the-envelope",
+     "text": "Back-of-the-envelope",
+     "kind": "adjective",
+     "say": "EN-vuh-lohp",
+     "meaning": "A quick, rough calculation.",
+     "examples": [
+      "Let me do a *back-of-the-envelope* calculation.",
+      "*Back-of-the-envelope* maths says one server is enough.",
+      "A *back-of-the-envelope* estimate is fine for now.",
+      "My *back-of-the-envelope* number was close to the real one.",
+      "Do some *back-of-the-envelope* maths before you pick a database."
+     ],
+     "tip": "Say it, then do it aloud in system design: users, requests, storage."
+    },
+    {
+     "id": "constraint",
+     "text": "Constraint",
+     "kind": "noun",
+     "say": "kun-STRAYNT",
+     "meaning": "A limit you must work within.",
+     "examples": [
+      "The main *constraint* was time, not money.",
+      "Let me check the *constraints* before I design anything.",
+      "Creativity often comes from *constraints*.",
+      "What *constraints* did the old system create?",
+      "Budget is a *constraint*, but not a blocker."
+     ],
+     "tip": "“What are the constraints?” is a strong first question in any design round."
+    },
+    {
+     "id": "assumption",
+     "text": "Assumption",
+     "kind": "noun",
+     "say": "uh-SUMP-shun",
+     "meaning": "Something you accept as true without proof yet.",
+     "examples": [
+      "Let me state my *assumptions* first.",
+      "That's a risky *assumption*.",
+      "My *assumption* is that reads are far more common than writes.",
+      "We tested our biggest *assumption* in week one.",
+      "The plan failed because one *assumption* was wrong."
+     ],
+     "tip": "Saying your assumptions aloud lets the interviewer correct you early."
+    },
+    {
+     "id": "hypothesis",
+     "text": "Hypothesis",
+     "kind": "noun",
+     "say": "hy-POTH-uh-sis",
+     "meaning": "A possible explanation that you plan to test.",
+     "examples": [
+      "My first *hypothesis* was a slow query.",
+      "Let's form a *hypothesis* before we change anything.",
+      "The data didn't support our *hypothesis*.",
+      "What's your *hypothesis* for the drop in signups?",
+      "Each test should confirm or reject one *hypothesis*."
+     ],
+     "tip": "Plural: hypotheses (hy-POTH-uh-seez). Makes debugging sound scientific, because it is."
+    },
+    {
+     "id": "sanity-check",
+     "text": "Sanity check",
+     "kind": "noun",
+     "say": "",
+     "meaning": "A quick test that something basic is right.",
+     "examples": [
+      "Let me do a quick *sanity check* on that number.",
+      "The *sanity check* failed, so we stopped the release.",
+      "As a *sanity check*, compare it with last month.",
+      "Run a *sanity check* after every deploy.",
+      "Can you *sanity-check* my design?"
+     ],
+     "tip": "Some teams now prefer “quick check” or “confidence check”."
+    },
+    {
+     "id": "granular",
+     "text": "Granular",
+     "kind": "adjective",
+     "say": "GRAN-yuh-ler",
+     "meaning": "Broken into small, detailed parts.",
+     "examples": [
+      "We need more *granular* permissions.",
+      "Can you make the logs more *granular*?",
+      "The report is too *granular* for the CEO.",
+      "*Granular* metrics showed which step was slow.",
+      "Let's get more *granular* about the timeline."
+     ],
+     "tip": "“Fine-grained” means the same in access control."
+    },
+    {
+     "id": "overhead",
+     "text": "Overhead",
+     "kind": "noun",
+     "say": "OH-ver-hed",
+     "meaning": "The extra cost of doing something, beyond the work itself.",
+     "examples": [
+      "Microservices add network *overhead*.",
+      "The logging *overhead* is small.",
+      "Too many tools create mental *overhead*.",
+      "Is the performance gain worth the *overhead*?",
+      "Meetings are communication *overhead*."
+     ],
+     "tip": "Use it to explain why you did not split a service."
+    },
+    {
+     "id": "orchestrate",
+     "text": "Orchestrate",
+     "kind": "verb",
+     "say": "OR-kuh-strate",
+     "meaning": "To coordinate many parts so that they work together.",
+     "examples": [
+      "The scheduler *orchestrates* hundreds of small jobs.",
+      "A workflow engine *orchestrates* the daily data jobs.",
+      "She *orchestrated* the move of three offices.",
+      "Kubernetes *orchestrates* containers.",
+      "He *orchestrated* a surprise party perfectly."
+     ],
+     "tip": "Orchestration has one conductor. In choreography, each part reacts on its own."
+    },
+    {
+     "id": "champion",
+     "text": "Champion",
+     "kind": "verb",
+     "say": "",
+     "meaning": "To actively support and push for an idea.",
+     "examples": [
+      "I *championed* better testing in my team.",
+      "She *championed* short code reviews.",
+      "Who will *champion* this idea with leadership?",
+      "He *championed* accessibility from the start.",
+      "Good ideas die when nobody *champions* them."
+     ],
+     "tip": "Softer than spearhead: you pushed for it, even if others built it."
+    },
+    {
+     "id": "mentor",
+     "text": "Mentor",
+     "kind": "verb, noun",
+     "say": "",
+     "meaning": "To guide someone with less experience.",
+     "examples": [
+      "I *mentor* two junior engineers.",
+      "My *mentor* taught me to ask better questions.",
+      "*Mentoring* others showed me the gaps in my own knowledge.",
+      "She *mentored* him through his first on-call week.",
+      "Everyone needs a *mentor*, even seniors."
+     ],
+     "tip": "For senior roles, prepare one real story of someone you helped."
+    }
+   ]
+  },
+  {
+   "id": "connectors",
+   "name": "Connectors",
+   "about": "Short links that make you easy to follow",
+   "phrases": [
+    {
+     "id": "that-being-said",
+     "text": "That being said",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Despite what I just said. Used to introduce a contrast.",
+     "examples": [
+      "The tool is expensive. *That being said*, it saves us hours every week.",
+      "I like the plan. *That being said*, the timeline worries me.",
+      "He's new to Go. *That being said*, he learns very fast.",
+      "The first version was rough. *That being said*, customers loved it.",
+      "I'm no expert. *That being said*, something here looks wrong."
+     ],
+     "tip": "A calmer “but”. It keeps your first point alive."
+    },
+    {
+     "id": "let-me-walk-you-through",
+     "text": "Let me walk you through",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'll explain this step by step.",
+     "examples": [
+      "*Let me walk you through* the checkout flow.",
+      "*Let me walk you through* what happened on Tuesday night.",
+      "I'll share my screen and *walk you through* it.",
+      "Could you *walk me through* your thinking?",
+      "*Let me walk you through* the three options we looked at."
+     ],
+     "tip": "It promises structure, so follow with clear steps: first, then, finally."
+    },
+    {
+     "id": "it-boils-down-to",
+     "text": "It boils down to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "The most important point is this.",
+     "examples": [
+      "*It boils down to* cost and speed.",
+      "In the end, *it boils down to* trust.",
+      "There are ten arguments, but *it all boils down to* one question.",
+      "Good design *boils down to* understanding the user.",
+      "The choice *boils down to* how much delay we can accept."
+     ],
+     "tip": "Use it to cut through a long discussion and sound like the clearest person in the room."
+    },
+    {
+     "id": "to-put-it-in-perspective",
+     "text": "To put it in perspective",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To help you understand how big or small this really is.",
+     "examples": [
+      "*To put it in perspective*, that's one failure in a million requests.",
+      "*To put it in perspective*, a build used to take an hour and now takes five minutes.",
+      "*To put it in perspective*, the fix cost less than one day of downtime.",
+      "The number sounds big, so let me *put it in perspective*.",
+      "*To put it in perspective*, that's a full stadium of people every hour."
+     ],
+     "tip": "Say it right before a comparison, never before another raw number."
+    },
+    {
+     "id": "with-that-in-mind",
+     "text": "With that in mind",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Considering what was just said.",
+     "examples": [
+      "Traffic triples in December. *With that in mind*, let's test now.",
+      "The client values speed. *With that in mind*, I'd skip the second review.",
+      "We have two weeks left. *With that in mind*, what can we drop?",
+      "She's vegetarian, so book somewhere *with that in mind*.",
+      "*With that in mind*, here's what I'd recommend."
+     ],
+     "tip": "The cleanest bridge from facts to a recommendation."
+    },
+    {
+     "id": "if-i-understand-correctly",
+     "text": "If I understand correctly",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Let me check that I've got this right.",
+     "examples": [
+      "*If I understand correctly*, you want reads to be fast even during a failure.",
+      "*If I understand correctly*, the deadline is fixed but the scope isn't.",
+      "So, *if I understand correctly*, nobody has tested this yet?",
+      "*If I understand correctly*, this only affects new users.",
+      "*If I understand correctly*, you're asking about scale and not about cost."
+     ],
+     "tip": "Repeat an interviewer's question with this. It prevents wrong answers and gives you thinking time."
+    },
+    {
+     "id": "let-me-take-a-step-back",
+     "text": "Let me take a step back",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Let me leave the details and look at the bigger picture.",
+     "examples": [
+      "*Let me take a step back* and explain why we built this.",
+      "We're lost in details, so *let's take a step back*.",
+      "*Let me take a step back*; I think I answered the wrong question.",
+      "She *took a step back* and asked what the user really needed.",
+      "Before we choose a tool, *let's take a step back*."
+     ],
+     "tip": "A graceful reset when an answer is going badly. Interviewers respect it."
+    },
+    {
+     "id": "i-d-lean-towards",
+     "text": "I'd lean towards",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I prefer this option, though I'm not completely fixed on it.",
+     "examples": [
+      "*I'd lean towards* PostgreSQL, unless we expect huge write volume.",
+      "Between the two, *I'd lean towards* the simpler one.",
+      "*I'm leaning towards* accepting the offer.",
+      "*I'd lean towards* waiting a week, but I'm open to other views.",
+      "The team is *leaning towards* a phased rollout."
+     ],
+     "tip": "Shows a clear opinion with an open mind, which is exactly the senior tone."
+    },
+    {
+     "id": "to-your-point",
+     "text": "To your point",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Connecting what I'm about to say with what you said.",
+     "examples": [
+      "*To your point* about cost, we could run it only at night.",
+      "*To Neha's point*, the users never asked for this.",
+      "*To your point*, speed matters more than polish here.",
+      "*To your earlier point*, I checked, and the data supports it.",
+      "Going back *to your point* on hiring, I think we need one senior person."
+     ],
+     "tip": "Proves you listened, so people like you for it. Don't start every sentence with it."
+    },
+    {
+     "id": "correct-me-if-i-m-wrong",
+     "text": "Correct me if I'm wrong",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I believe this is true, but I'm open to being corrected.",
+     "examples": [
+      "*Correct me if I'm wrong*, but isn't that service being retired?",
+      "*Correct me if I'm wrong*, we agreed on two reviewers.",
+      "*Correct me if I'm wrong*, but the traffic drops on Sundays.",
+      "You know this area better, so *correct me if I'm wrong*.",
+      "*Correct me if I'm wrong*, this would double the cost."
+     ],
+     "tip": "Use it when you're fairly sure. It softens a correction of someone senior."
+    },
+    {
+     "id": "off-the-top-of-my-head",
+     "text": "Off the top of my head",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "From memory, without checking.",
+     "examples": [
+      "*Off the top of my head*, I'd say around two thousand requests a second.",
+      "I can't recall the exact date *off the top of my head*.",
+      "*Off the top of my head*, three things could go wrong.",
+      "Can you name a good restaurant nearby *off the top of your head*?",
+      "That's just *off the top of my head*; let me confirm it."
+     ],
+     "tip": "Protects you when you give a quick number. Follow up with the checked one."
+    },
+    {
+     "id": "by-and-large",
+     "text": "By and large",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Mostly true, with a few exceptions.",
+     "examples": [
+      "*By and large*, the migration went well.",
+      "*By and large*, users prefer the new design.",
+      "The feedback was positive, *by and large*.",
+      "*By and large*, small teams move faster.",
+      "The food was good, *by and large*, but the service was slow."
+     ],
+     "tip": "A more elegant “mostly” or “overall”."
+    },
+    {
+     "id": "as-opposed-to",
+     "text": "As opposed to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Instead of; in contrast with.",
+     "examples": [
+      "We send events in real time, *as opposed to* once a night.",
+      "I prefer talking on a call *as opposed to* long threads.",
+      "The limits live in config, *as opposed to* being hard-coded.",
+      "This is a design problem *as opposed to* a performance problem.",
+      "She rents *as opposed to* owning, and she loves the freedom."
+     ],
+     "tip": "Good for making a design choice sharp: X, as opposed to Y, because Z."
+    },
+    {
+     "id": "bear-with-me",
+     "text": "Bear with me",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Please be patient for a moment.",
+     "examples": [
+      "*Bear with me* while I share my screen.",
+      "*Bear with me*, this diagram looks scarier than it is.",
+      "*Bear with me* for a second; I'm pulling up the numbers.",
+      "This story has a point, so *bear with me*.",
+      "The system is slow today. Please *bear with me*."
+     ],
+     "tip": "It's “bear”, not “bare”. Much better than an awkward silence."
+    },
+    {
+     "id": "let-me-think-out-loud",
+     "text": "Let me think out loud",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'll share my reasoning as I work through it.",
+     "examples": [
+      "*Let me think out loud* for a minute.",
+      "I haven't solved this before, so *let me think out loud*.",
+      "*Let me think out loud*: if the queue fails, we lose nothing, because the data is already saved.",
+      "I'm just *thinking out loud* here, so nothing is final.",
+      "*Let me think out loud* about the failure cases."
+     ],
+     "tip": "Interviewers score your reasoning, and this invites them into it."
+    },
+    {
+     "id": "the-way-i-see-it",
+     "text": "The way I see it",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "In my opinion.",
+     "examples": [
+      "*The way I see it*, we have two real options.",
+      "*The way I see it*, this is a people problem and not a tool problem.",
+      "*The way I see it*, a small delay beats a bad launch.",
+      "*The way I see it*, he meant well.",
+      "That's *the way I see it*, but I'd love your view."
+     ],
+     "tip": "Fresher than “I think” and more relaxed than “in my opinion”."
+    },
+    {
+     "id": "to-be-fair",
+     "text": "To be fair",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Considering the other side honestly.",
+     "examples": [
+      "The launch was late, but *to be fair*, the scope doubled.",
+      "*To be fair*, the old system did work for ten years.",
+      "*To be fair* to the team, nobody warned them.",
+      "I didn't enjoy the film, but *to be fair*, I was half asleep.",
+      "*To be fair*, that's a harder problem than it looks."
+     ],
+     "tip": "Shows balance. Very useful when you talk about a previous employer or an old codebase."
+    },
+    {
+     "id": "could-you-elaborate-on",
+     "text": "Could you elaborate on",
+     "kind": "phrase",
+     "say": "ee-LAB-uh-rate",
+     "meaning": "Please tell me more about this.",
+     "examples": [
+      "*Could you elaborate on* the scale you have in mind?",
+      "*Could you elaborate on* what “fast” means here?",
+      "That's interesting; *could you elaborate on* the second point?",
+      "*Could you elaborate on* how the team is structured?",
+      "She asked me to *elaborate on* my role in the project."
+     ],
+     "tip": "A polished clarifying question for the first five minutes of a design round."
+    },
+    {
+     "id": "on-top-of-that",
+     "text": "On top of that",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "In addition, usually something stronger.",
+     "examples": [
+      "The app was slow. *On top of that*, it crashed twice.",
+      "She leads the team, and *on top of that*, she writes code.",
+      "The hotel was cheap. *On top of that*, breakfast was free.",
+      "We missed the date and, *on top of that*, went over budget.",
+      "He speaks four languages. *On top of that*, he's humble."
+     ],
+     "tip": "A more natural “also” or “moreover” when you speak."
+    },
+    {
+     "id": "in-other-words",
+     "text": "In other words",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Saying the same thing in a simpler way.",
+     "examples": [
+      "It's eventually consistent. *In other words*, there may be a short delay.",
+      "He's “between jobs”. *In other words*, he's unemployed.",
+      "The budget is frozen; *in other words*, no new hires.",
+      "*In other words*, we need to choose one.",
+      "So, *in other words*, you're saying no?"
+     ],
+     "tip": "Use it after any technical sentence to bring everyone along."
+    },
+    {
+     "id": "more-importantly",
+     "text": "More importantly",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Introducing the point that matters most.",
+     "examples": [
+      "It's cheaper and, *more importantly*, it's safer.",
+      "*More importantly*, are you okay?",
+      "We hit the target. *More importantly*, users are happy.",
+      "The code is shorter and, *more importantly*, easier to test.",
+      "Who did it doesn't matter. *More importantly*, how do we prevent it?"
+     ],
+     "tip": "Tells listeners which half of your sentence to remember."
+    },
+    {
+     "id": "on-the-flip-side",
+     "text": "On the flip side",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Looking at the opposite side.",
+     "examples": [
+      "Remote work saves time. *On the flip side*, it can feel lonely.",
+      "*On the flip side*, we'd have to train everyone.",
+      "It's faster, but *on the flip side*, it's harder to debug.",
+      "*On the flip side*, a smaller team decides quickly.",
+      "The pay is great. *On the flip side*, the hours are long."
+     ],
+     "tip": "More relaxed than “on the other hand”."
+    },
+    {
+     "id": "in-the-meantime",
+     "text": "In the meantime",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "While we wait for something else.",
+     "examples": [
+      "The fix ships on Monday. *In the meantime*, please use this link.",
+      "*In the meantime*, I'll start on the tests.",
+      "We're waiting for approval; *in the meantime*, let's write the docs.",
+      "Dinner needs an hour. *In the meantime*, have some tea.",
+      "*In the meantime*, call me if anything breaks."
+     ],
+     "tip": "Bad news plus “in the meantime” shows you're still helping."
+    },
+    {
+     "id": "as-far-as-i-know",
+     "text": "As far as I know",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "This is true based on what I know now.",
+     "examples": [
+      "*As far as I know*, the release is still on Friday.",
+      "*As far as I know*, nobody has tried this before.",
+      "He's still in Pune, *as far as I know*.",
+      "*As far as I know*, the API has no limit, but let me check.",
+      "*As far as I'm aware*, that's correct."
+     ],
+     "tip": "Honest and safe. In chat, it becomes AFAIK."
+    },
+    {
+     "id": "in-my-experience",
+     "text": "In my experience",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "From what I have personally seen.",
+     "examples": [
+      "*In my experience*, small releases cause fewer problems.",
+      "*In my experience*, people read the first line only.",
+      "That rarely works, *in my experience*.",
+      "*In my experience*, the simplest fix is usually right.",
+      "*In my experience*, trust takes about three months to build."
+     ],
+     "tip": "Stronger than “I think”, so only use it for things you've really lived."
+    },
+    {
+     "id": "what-i-mean-is",
+     "text": "What I mean is",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Let me explain that more clearly.",
+     "examples": [
+      "It's risky. *What I mean is*, we can't undo it.",
+      "*What I mean is* that the timing is wrong, not the idea.",
+      "*What I meant was* that we need help, not blame.",
+      "You're overqualified. *What I mean is*, you might get bored.",
+      "*What I mean is* simple: ship less, but ship it well."
+     ],
+     "tip": "A calm repair when someone looks confused or hurt."
+    },
+    {
+     "id": "the-short-answer-is",
+     "text": "The short answer is",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Giving the direct answer first.",
+     "examples": [
+      "*The short answer is* yes, with one condition.",
+      "*The short answer is* no. The longer answer is “not yet”.",
+      "*The short answer is* that it depends on traffic.",
+      "*The short answer is* money.",
+      "Did it work? *The short answer is* yes."
+     ],
+     "tip": "One of the best interview habits. Answer first, explain after."
+    },
+    {
+     "id": "the-reason-i-ask-is",
+     "text": "The reason I ask is",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Explaining why you're asking.",
+     "examples": [
+      "*The reason I ask is* that the design changes with scale.",
+      "Do you use Kafka? *The reason I ask is* that ordering may matter.",
+      "Are you free on Sunday? *The reason I ask is*, we're moving house.",
+      "*The reason I ask is* that I've seen this fail before.",
+      "How big is the team? *The reason I ask is* to understand ownership."
+     ],
+     "tip": "Turns a question that feels like a test into a friendly one."
+    },
+    {
+     "id": "just-to-clarify",
+     "text": "Just to clarify",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Making sure something is clear.",
+     "examples": [
+      "*Just to clarify*, is this for all users or only new ones?",
+      "*Just to clarify*, I support the idea.",
+      "*Just to clarify*, the discount ends today.",
+      "*Just to clarify* my role, I built the backend.",
+      "Can I ask something, *just to clarify*?"
+     ],
+     "tip": "Ask it early. A clarifying question at minute two beats a wrong design at minute thirty."
+    },
+    {
+     "id": "to-give-you-some-context",
+     "text": "To give you some context",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Sharing background before the main point.",
+     "examples": [
+      "*To give you some context*, we had three weeks and two engineers.",
+      "*To give you some context*, this client has been with us for ten years.",
+      "*To give you some context*, the old system was built in 2009.",
+      "Let me *give you some context* before the demo.",
+      "*To give you some context*, she had never led a team before."
+     ],
+     "tip": "Keep the context to two sentences, then move to the story."
+    },
+    {
+     "id": "building-on-that",
+     "text": "Building on that",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Adding to what someone just said.",
+     "examples": [
+      "*Building on that*, we could also save the results.",
+      "*Building on Asha's idea*, what if we made it weekly?",
+      "*Building on that*, I'd test it with real users.",
+      "I agree, and *building on that*, let's add an alert.",
+      "*Building on what you said*, the same applies to support."
+     ],
+     "tip": "Shows teamwork in one phrase. Excellent in group discussions."
+    },
+    {
+     "id": "speaking-of-which",
+     "text": "Speaking of which",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Connecting to a related topic.",
+     "examples": [
+      "*Speaking of which*, did you book the tickets?",
+      "The audit is close. *Speaking of which*, are the logs ready?",
+      "We need more reviewers. *Speaking of which*, Dev is free now.",
+      "I love that café. *Speaking of which*, shall we go?",
+      "*Speaking of which*, how did your interview go?"
+     ],
+     "tip": "A smooth way to change the subject without a jump."
+    },
+    {
+     "id": "worst-case",
+     "text": "Worst case",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "In the least good situation.",
+     "examples": [
+      "*Worst case*, we roll back and lose ten minutes.",
+      "*Worst case*, they say no.",
+      "What happens in the *worst case*?",
+      "*Worst case*, I'll take a later train.",
+      "Plan for the *worst case*, and you'll sleep better."
+     ],
+     "tip": "“Worst case, we…” calms people because it shows the risk has a limit."
+    },
+    {
+     "id": "ideally",
+     "text": "Ideally",
+     "kind": "adverb",
+     "say": "eye-DEE-uh-lee",
+     "meaning": "In a perfect situation.",
+     "examples": [
+      "*Ideally*, we'd have two weeks to test.",
+      "*Ideally*, the user never notices the change.",
+      "I'd like to start in March, *ideally*.",
+      "*Ideally*, each team owns one service.",
+      "*Ideally* I'd wait, but we don't have the time."
+     ],
+     "tip": "Say the ideal, then the realistic option. It shows judgment."
+    },
+    {
+     "id": "for-what-it-s-worth",
+     "text": "For what it's worth",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I offer this gently; you decide its value.",
+     "examples": [
+      "*For what it's worth*, I think you handled it well.",
+      "*For what it's worth*, I'd choose the first option.",
+      "*For what it's worth*, we tried that last year.",
+      "*For what it's worth*, she speaks highly of you.",
+      "I'm no expert, but *for what it's worth*, it looks good to me."
+     ],
+     "tip": "Kind and humble. In chat, it becomes FWIW."
+    },
+    {
+     "id": "i-see-where-you-re-coming-from",
+     "text": "I see where you're coming from",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I understand your view, even if I don't share it.",
+     "examples": [
+      "*I see where you're coming from*, but the risk worries me.",
+      "*I see where you're coming from*, and I'd feel the same.",
+      "*I see where he's coming from*, though I disagree.",
+      "Okay, now *I see where you're coming from*.",
+      "*I see where you're coming from*. Can I share another angle?"
+     ],
+     "tip": "Say it and mean it. It lowers the temperature in any argument."
+    },
+    {
+     "id": "i-stand-corrected",
+     "text": "I stand corrected",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I was wrong, and I accept it.",
+     "examples": [
+      "You're right, *I stand corrected*.",
+      "*I stand corrected*: the meeting is at three.",
+      "I said it was impossible, and *I stand corrected*.",
+      "*I stand corrected*. Thanks for checking.",
+      "If I'm wrong about the date, *I'll stand corrected*."
+     ],
+     "tip": "The most elegant way to be wrong. People respect it."
+    },
+    {
+     "id": "fair-enough",
+     "text": "Fair enough",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I accept your reason.",
+     "examples": [
+      "*Fair enough*, let's do it your way.",
+      "You need more time? *Fair enough*.",
+      "*Fair enough*, I hadn't thought of that.",
+      "If you don't want to come, *fair enough*.",
+      "That's *fair enough*, given the budget."
+     ],
+     "tip": "Ends small disagreements quickly and kindly."
+    },
+    {
+     "id": "let-s-say",
+     "text": "Let's say",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Imagining an example.",
+     "examples": [
+      "*Let's say* a million users log in at once.",
+      "*Let's say* the payment fails. What happens next?",
+      "*Let's say* we start with ten customers.",
+      "*Let's say* you get both offers. Which one wins?",
+      "Meet me at, *let's say*, seven?"
+     ],
+     "tip": "Perfect for walking through a scenario in a design round."
+    },
+    {
+     "id": "it-s-worth-noting",
+     "text": "It's worth noting",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "This detail deserves attention.",
+     "examples": [
+      "*It's worth noting* that these are test results.",
+      "*It's worth noting* that costs doubled last year.",
+      "*It's worth noting* the exception for older devices.",
+      "*It's worth noting* that he joined only in June.",
+      "*It's also worth noting* that the tool is free."
+     ],
+     "tip": "Good in writing and in talks. Use it once, not in every paragraph."
+    },
+    {
+     "id": "long-story-short",
+     "text": "Long story short",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Skipping the details to give the result.",
+     "examples": [
+      "*Long story short*, we got the contract.",
+      "*Long story short*, never deploy on a Friday.",
+      "*Long story short*, I missed the flight.",
+      "We tried four vendors. *Long story short*, we built it ourselves.",
+      "*Long story short*, they're friends again."
+     ],
+     "tip": "Friendly and informal. In formal talks, say “in short”."
+    },
+    {
+     "id": "to-sum-up",
+     "text": "To sum up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Giving a short final summary.",
+     "examples": [
+      "*To sum up*, we need people, time and a clear owner.",
+      "*To sum up*, the test worked, but the cost is high.",
+      "Let me *sum up* before we vote.",
+      "*To sum up* the discussion, we agree on two points.",
+      "*To sum up*, it's faster, safer and cheaper."
+     ],
+     "tip": "End long interview answers with this. It leaves a clean last impression."
+    },
+    {
+     "id": "moving-on-to",
+     "text": "Moving on to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Changing to the next topic.",
+     "examples": [
+      "*Moving on to* the budget, we have good news.",
+      "*Moving on to* the next slide.",
+      "Before *moving on to* questions, one last point.",
+      "If there's nothing else, let's *move on to* item three.",
+      "*Moving on to* the failure cases, there are two I'd worry about."
+     ],
+     "tip": "A clear signpost. Listeners relax when they know where you are."
+    },
+    {
+     "id": "what-stood-out-to-me",
+     "text": "What stood out to me",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "The part I noticed most.",
+     "examples": [
+      "*What stood out to me* was how calm the team stayed.",
+      "*What stood out to me* is your focus on reliability.",
+      "*What stood out to me* in the data was the Sunday drop.",
+      "Of all the talks, *what stood out to me* was the last one.",
+      "*What stood out to me* about her CV was the side project."
+     ],
+     "tip": "A strong start for “Why do you want to work here?”"
+    },
+    {
+     "id": "if-it-were-up-to-me",
+     "text": "If it were up to me",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "If I could decide.",
+     "examples": [
+      "*If it were up to me*, I'd launch in two cities first.",
+      "*If it were up to me*, we'd skip this meeting.",
+      "*If it were up to me*, she'd get the promotion.",
+      "*If it were up to me*, I'd keep the old logo.",
+      "It's your call, but *if it were up to me*, I'd wait."
+     ],
+     "tip": "It's “were”, not “was”, in careful English. Gives an opinion while respecting the decider."
+    },
+    {
+     "id": "given-that",
+     "text": "Given that",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Because of this fact.",
+     "examples": [
+      "*Given that* we have two weeks, let's cut the scope.",
+      "*Given that* most users are on phones, start there.",
+      "*Given that* it's his first month, he's doing well.",
+      "*Given that* reads are far more common, I'd add a cache.",
+      "*Given* the weather, we moved the event indoors."
+     ],
+     "tip": "The best word pair for system design: “Given that X, I'd choose Y.”"
+    },
+    {
+     "id": "not-to-mention",
+     "text": "Not to mention",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "And also, as an extra strong point.",
+     "examples": [
+      "It's slow, *not to mention* expensive.",
+      "She runs the team, *not to mention* two side projects.",
+      "The food was great, *not to mention* the view.",
+      "It saves time, *not to mention* a lot of stress.",
+      "He's talented, *not to mention* very kind."
+     ],
+     "tip": "Adds weight at the end of a list."
+    },
+    {
+     "id": "in-the-grand-scheme-of-things",
+     "text": "In the grand scheme of things",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Compared with everything that matters.",
+     "examples": [
+      "*In the grand scheme of things*, one late day is nothing.",
+      "*In the grand scheme of things*, the logo doesn't matter.",
+      "It felt huge then, but *in the grand scheme of things*, it was small.",
+      "*In the grand scheme of things*, health comes first.",
+      "Is this worth a fight, *in the grand scheme of things*?"
+     ],
+     "tip": "Good for calming yourself and others."
+    },
+    {
+     "id": "let-me-rephrase-that",
+     "text": "Let me rephrase that",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'll say it again in a better way.",
+     "examples": [
+      "*Let me rephrase that*, because it came out wrong.",
+      "*Let me rephrase the question*.",
+      "Sorry, *let me rephrase that* in simpler words.",
+      "*Let me rephrase that*: I like it, but not for this project.",
+      "He *rephrased it*, and suddenly it made sense."
+     ],
+     "tip": "No apology needed. Fluent speakers do this all the time."
+    },
+    {
+     "id": "let-me-come-back-to-that",
+     "text": "Let me come back to that",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'll answer this a little later.",
+     "examples": [
+      "Good question. *Let me come back to that* in a minute.",
+      "*Let me come back to that* after I explain the data flow.",
+      "I don't have the number here, so *let me come back to that*.",
+      "Can I *come back to that* once we've seen the demo?",
+      "*Let me come back to that* point about cost."
+     ],
+     "tip": "Only works if you really do come back. Write it down."
+    },
+    {
+     "id": "my-understanding-is",
+     "text": "My understanding is",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "This is what I believe, and it may be incomplete.",
+     "examples": [
+      "*My understanding is* that the team owns three services.",
+      "*My understanding is* that we agreed on Friday.",
+      "*My understanding was* that you'd send the file.",
+      "*My understanding is* that the gateway handles that part.",
+      "*My understanding is* that the policy changed in May."
+     ],
+     "tip": "A gentle way to remind someone what they promised."
+    },
+    {
+     "id": "does-that-answer-your-question",
+     "text": "Does that answer your question",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Checking that your answer was useful.",
+     "examples": [
+      "*Does that answer your question*, or shall I go deeper?",
+      "*Does that answer your question?*",
+      "I hope *that answers your question*.",
+      "So that's why we chose a queue. *Does that answer your question*?",
+      "*Does that answer your question* about the timeline?"
+     ],
+     "tip": "End technical answers with it. It hands control back politely."
+    },
+    {
+     "id": "with-all-due-respect",
+     "text": "With all due respect",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'm about to disagree, politely.",
+     "examples": [
+      "*With all due respect*, I don't think that's accurate.",
+      "*With all due respect*, the users disagree.",
+      "*With all due respect* to the team, the plan needs work.",
+      "*With all due respect*, that's not what the contract says.",
+      "*With all due respect*, sir, the numbers are wrong."
+     ],
+     "tip": "Handle with care. Many people hear it as a warning. “I see it differently” is safer."
+    }
+   ]
+  }
+ ],
+ "lineGroups": [
+  {
+   "id": "work",
+   "name": "At work"
+  },
+  {
+   "id": "interview",
+   "name": "In an interview"
+  },
+  {
+   "id": "slips",
+   "name": "Common slips"
+  }
+ ],
+ "lines": [
+  {
+   "id": "line-i-m-very-busy",
+   "group": "work",
+   "before": "I'm very busy.",
+   "after": "I'm at capacity this week. I can pick it up on Monday.",
+   "why": "A date tells people more than “busy” does."
+  },
+  {
+   "id": "line-i-ll-try",
+   "group": "work",
+   "before": "I'll try.",
+   "after": "I'll have an answer for you by 4 pm.",
+   "why": "“Try” leaves people unsure whether it will happen."
+  },
+  {
+   "id": "line-that-s-not-my-job",
+   "group": "work",
+   "before": "That's not my job.",
+   "after": "That sits with the platform team. Let me connect you.",
+   "why": "You still say no, but the person knows where to go next."
+  },
+  {
+   "id": "line-i-can-t-do-it",
+   "group": "work",
+   "before": "I can't do it.",
+   "after": "I can't do it by Friday, but I can by Tuesday.",
+   "why": "Give the limit and the option in one line."
+  },
+  {
+   "id": "line-any-update",
+   "group": "work",
+   "before": "Any update?",
+   "after": "Is this still on track for Thursday?",
+   "why": "A question with a date is easy to answer in one word."
+  },
+  {
+   "id": "line-send-it-asap",
+   "group": "work",
+   "before": "Send it ASAP.",
+   "after": "Could you send it by 3 pm? The client call is at four.",
+   "why": "A time and a reason work better than pressure."
+  },
+  {
+   "id": "line-it-s-not-working",
+   "group": "work",
+   "before": "It's not working.",
+   "after": "Login fails with a timeout for about one in ten users since 3 pm.",
+   "why": "What, how many, since when. Now someone can start on it."
+  },
+  {
+   "id": "line-the-code-is-bad",
+   "group": "work",
+   "before": "The code is bad.",
+   "after": "This will be hard to maintain. I'd suggest splitting it into two parts.",
+   "why": "Name the problem and offer a way out. Leave the person out of it."
+  },
+  {
+   "id": "line-this-is-wrong",
+   "group": "work",
+   "before": "This is wrong.",
+   "after": "I'm not sure this covers the failure case. Can we check it together?",
+   "why": "Point at the gap, not at the mistake."
+  },
+  {
+   "id": "line-that-s-a-bad-idea",
+   "group": "work",
+   "before": "That's a bad idea.",
+   "after": "I see the appeal. My worry is the maintenance cost.",
+   "why": "Show you understood the idea before you disagree."
+  },
+  {
+   "id": "line-i-think-you-re-wrong",
+   "group": "work",
+   "before": "I think you're wrong.",
+   "after": "I see it a little differently. Can I share why?",
+   "why": "It keeps the other person listening."
+  },
+  {
+   "id": "line-why-did-you-do-it-like-this",
+   "group": "work",
+   "before": "Why did you do it like this?",
+   "after": "What was the thinking behind this approach?",
+   "why": "The first one sounds like blame, even when it isn't."
+  },
+  {
+   "id": "line-you-didn-t-send-the-file",
+   "group": "work",
+   "before": "You didn't send the file.",
+   "after": "I don't think I've received the file yet. Could you resend it?",
+   "why": "It says what you need without accusing anyone."
+  },
+  {
+   "id": "line-as-i-already-told-you",
+   "group": "work",
+   "before": "As I already told you…",
+   "after": "To recap what we agreed on Monday…",
+   "why": "Same reminder, no irritation."
+  },
+  {
+   "id": "line-sorry-for-the-late-reply",
+   "group": "work",
+   "before": "Sorry for the late reply.",
+   "after": "Thanks for your patience.",
+   "why": "Fine for a small delay. For a big one, do apologise."
+  },
+  {
+   "id": "line-hi-then-silence-in-chat",
+   "group": "work",
+   "before": "Hi. (then silence in chat)",
+   "after": "Hi Neha, quick question about the login API: is the timeout five seconds?",
+   "why": "Put the question in the first message, so nobody has to wait."
+  },
+  {
+   "id": "line-i-think-maybe-we-could-possibly-try",
+   "group": "work",
+   "before": "I think maybe we could possibly try…",
+   "after": "I suggest we try this.",
+   "why": "One “maybe” is polite. Three make the idea disappear."
+  },
+  {
+   "id": "line-i-feel-like-it-s-good",
+   "group": "work",
+   "before": "I feel like it's good.",
+   "after": "It works well, and here's why.",
+   "why": "A reason is stronger than a feeling."
+  },
+  {
+   "id": "line-a-lot-of-problems",
+   "group": "work",
+   "before": "A lot of problems.",
+   "after": "Several problems. The main one is speed.",
+   "why": "Lead with the one that matters most."
+  },
+  {
+   "id": "line-things-and-stuff-like-that",
+   "group": "work",
+   "before": "Things and stuff like that.",
+   "after": "Logs, metrics and alerts.",
+   "why": "Name the things. It's shorter too."
+  },
+  {
+   "id": "line-basically-like-what-we-did-was",
+   "group": "work",
+   "before": "Basically, like, what we did was…",
+   "after": "We did three things.",
+   "why": "A number tells people how long to listen."
+  },
+  {
+   "id": "line-very-very-important",
+   "group": "work",
+   "before": "Very, very important.",
+   "after": "Critical.",
+   "why": "One strong word beats two weak ones."
+  },
+  {
+   "id": "line-what",
+   "group": "work",
+   "before": "What?",
+   "after": "Sorry, could you say that again?",
+   "why": "Short is fine with friends. On a call it can sound sharp."
+  },
+  {
+   "id": "line-no-problem",
+   "group": "work",
+   "before": "No problem.",
+   "after": "Happy to help.",
+   "why": "Both are fine. This one is warmer."
+  },
+  {
+   "id": "line-i-did-the-backend-work",
+   "group": "interview",
+   "before": "I did the backend work.",
+   "after": "I owned the backend end to end, from design to production support.",
+   "why": "Say what you were responsible for, if it's true."
+  },
+  {
+   "id": "line-we-made-it-faster",
+   "group": "interview",
+   "before": "We made it faster.",
+   "after": "We cut the page load time from four seconds to one.",
+   "why": "Before and after numbers make it real. Use your own."
+  },
+  {
+   "id": "line-i-don-t-know",
+   "group": "interview",
+   "before": "I don't know.",
+   "after": "I haven't worked with that directly, but here's how I'd approach it.",
+   "why": "Honest about the gap, and it still shows how you think."
+  },
+  {
+   "id": "line-it-depends",
+   "group": "interview",
+   "before": "It depends.",
+   "after": "It depends on two things: how fresh the data must be, and how much traffic we expect.",
+   "why": "“It depends” is only half an answer. Say on what."
+  },
+  {
+   "id": "line-it-was-a-team-effort",
+   "group": "interview",
+   "before": "It was a team effort.",
+   "after": "The team was four people. My part was the search page.",
+   "why": "Give credit, then make your own part clear."
+  },
+  {
+   "id": "line-i-fixed-many-bugs",
+   "group": "interview",
+   "before": "I fixed many bugs.",
+   "after": "I found the root cause and added a test, so it can't come back.",
+   "why": "One bug told well beats “many”."
+  },
+  {
+   "id": "line-my-boss-told-me-to-do-it",
+   "group": "interview",
+   "before": "My boss told me to do it.",
+   "after": "It was a priority for the business, so I took it on.",
+   "why": "Explain why the work mattered, not who asked."
+  },
+  {
+   "id": "line-i-worked-on-microservices",
+   "group": "interview",
+   "before": "I worked on microservices.",
+   "after": "I built and ran the orders service, which three other teams depend on.",
+   "why": "Name one service and who needs it."
+  },
+  {
+   "id": "line-the-system-was-very-big",
+   "group": "interview",
+   "before": "The system was very big.",
+   "after": "The system handled two million orders a month.",
+   "why": "Replace “big” with your real number."
+  },
+  {
+   "id": "line-i-have-good-knowledge-of-aws",
+   "group": "interview",
+   "before": "I have good knowledge of AWS.",
+   "after": "I run production workloads on AWS, mostly containers and queues.",
+   "why": "What you have done says more than how well you know it."
+  },
+  {
+   "id": "line-i-m-a-fast-learner",
+   "group": "interview",
+   "before": "I'm a fast learner.",
+   "after": "I learnt a new language on the job and shipped a service in it three months later.",
+   "why": "Show it with one example instead of claiming it."
+  },
+  {
+   "id": "line-i-m-weak-at-communication",
+   "group": "interview",
+   "before": "I'm weak at communication.",
+   "after": "I'm working on being more concise. I now lead with the conclusion.",
+   "why": "Name one habit and what you changed."
+  },
+  {
+   "id": "line-my-weakness-is-that-i-work-too-hard",
+   "group": "interview",
+   "before": "My weakness is that I work too hard.",
+   "after": "I used to explain too much detail. Now I give the summary first.",
+   "why": "A real, small weakness is more believable."
+  },
+  {
+   "id": "line-i-left-because-of-my-manager",
+   "group": "interview",
+   "before": "I left because of my manager.",
+   "after": "I'm looking for harder problems and more ownership.",
+   "why": "Talk about where you're going, not who you're leaving."
+  },
+  {
+   "id": "line-can-you-repeat-the-question",
+   "group": "interview",
+   "before": "Can you repeat the question?",
+   "after": "Just so I answer the right thing, are you asking about scale or cost?",
+   "why": "It shows you followed most of it."
+  },
+  {
+   "id": "line-i-have-no-questions",
+   "group": "interview",
+   "before": "I have no questions.",
+   "after": "What would success look like in my first six months?",
+   "why": "Always have one ready. It shows interest."
+  },
+  {
+   "id": "line-please-do-the-needful",
+   "group": "slips",
+   "before": "Please do the needful.",
+   "after": "Could you please approve this by Thursday?",
+   "why": "Say exactly what you need. Many readers outside India won't know the phrase."
+  },
+  {
+   "id": "line-kindly-revert-back",
+   "group": "slips",
+   "before": "Kindly revert back.",
+   "after": "Please let me know by tomorrow.",
+   "why": "Outside India, “revert” means going back to an earlier state."
+  },
+  {
+   "id": "line-we-ll-prepone-the-meeting",
+   "group": "slips",
+   "before": "We'll prepone the meeting.",
+   "after": "We'll move the meeting earlier, to 3 pm.",
+   "why": "“Prepone” is normal in India but unknown to many people elsewhere."
+  },
+  {
+   "id": "line-let-s-discuss-about-this",
+   "group": "slips",
+   "before": "Let's discuss about this.",
+   "after": "Let's discuss this.",
+   "why": "“Discuss” doesn't take “about”."
+  },
+  {
+   "id": "line-i-have-a-doubt",
+   "group": "slips",
+   "before": "I have a doubt.",
+   "after": "I have a question about the second step.",
+   "why": "Elsewhere, a doubt means you don't believe something."
+  },
+  {
+   "id": "line-i-am-having-ten-years-of-experience",
+   "group": "slips",
+   "before": "I am having ten years of experience.",
+   "after": "I have ten years of experience.",
+   "why": "Use “have”, not “having”, for things you possess."
+  },
+  {
+   "id": "line-since-three-years-i-m-working-here",
+   "group": "slips",
+   "before": "Since three years I'm working here.",
+   "after": "I've worked here for three years.",
+   "why": "“For” goes with a length of time, “since” with a starting point."
+  },
+  {
+   "id": "line-i-passed-out-in",
+   "group": "slips",
+   "before": "I passed out in 2019.",
+   "after": "I graduated in 2019.",
+   "why": "In most countries, passing out means fainting."
+  },
+  {
+   "id": "line-today-morning-i-checked-it",
+   "group": "slips",
+   "before": "Today morning I checked it.",
+   "after": "I checked it this morning.",
+   "why": "It's “this morning”, “this afternoon”, but “tonight”."
+  },
+  {
+   "id": "line-i-ll-do-it-by-tomorrow-itself",
+   "group": "slips",
+   "before": "I'll do it by tomorrow itself.",
+   "after": "I'll do it by tomorrow.",
+   "why": "“Itself” adds nothing here."
+  },
+  {
+   "id": "line-only-two-people-came-only",
+   "group": "slips",
+   "before": "Only two people came only.",
+   "after": "Only two people came.",
+   "why": "One “only” is enough."
+  },
+  {
+   "id": "line-do-one-thing-restart-it",
+   "group": "slips",
+   "before": "Do one thing, restart it.",
+   "after": "Try restarting it.",
+   "why": "Go straight to the suggestion."
+  },
+  {
+   "id": "line-i-will-intimate-you",
+   "group": "slips",
+   "before": "I will intimate you.",
+   "after": "I'll let you know.",
+   "why": "“Intimate” usually means something very different."
+  },
+  {
+   "id": "line-please-find-the-attached-file-for-your-kind-perusal",
+   "group": "slips",
+   "before": "Please find the attached file for your kind perusal.",
+   "after": "I've attached the file.",
+   "why": "Short and plain is polite enough."
+  },
+  {
+   "id": "line-can-i-take-your-two-minutes",
+   "group": "slips",
+   "before": "Can I take your two minutes?",
+   "after": "Do you have two minutes?",
+   "why": "Ask for the time instead of taking it."
+  },
+  {
+   "id": "line-i-m-not-getting-you",
+   "group": "slips",
+   "before": "I'm not getting you.",
+   "after": "I didn't quite follow that. Could you give me an example?",
+   "why": "It puts the problem on the explanation, not the person."
+  },
+  {
+   "id": "line-myself-rahul",
+   "group": "slips",
+   "before": "Myself Rahul.",
+   "after": "I'm Rahul.",
+   "why": "Start with “I'm”."
+  },
+  {
+   "id": "line-what-is-your-good-name",
+   "group": "slips",
+   "before": "What is your good name?",
+   "after": "What's your name?",
+   "why": "A direct translation that only works in India."
+  },
+  {
+   "id": "line-he-is-out-of-station",
+   "group": "slips",
+   "before": "He is out of station.",
+   "after": "He's out of town.",
+   "why": "“Out of station” is rarely understood elsewhere."
+  },
+  {
+   "id": "line-it-got-over",
+   "group": "slips",
+   "before": "It got over.",
+   "after": "It's finished.",
+   "why": "For meetings, “it's over” works too."
+  },
+  {
+   "id": "line-mention-not",
+   "group": "slips",
+   "before": "Mention not.",
+   "after": "You're welcome.",
+   "why": "The everyday reply to “thank you”."
+  }
+ ],
+ "easy": [
+  {
+   "word": "Synergy",
+   "why": "It has become a joke in most offices.",
+   "use": "working well together"
+  },
+  {
+   "word": "Leverage",
+   "why": "Fine once in a while, tiring in every sentence.",
+   "use": "use"
+  },
+  {
+   "word": "Utilize",
+   "why": "Longer than “use” and rarely means more.",
+   "use": "use"
+  },
+  {
+   "word": "Think outside the box",
+   "why": "The phrase itself is inside the box.",
+   "use": "try a different approach"
+  },
+  {
+   "word": "Per my last email",
+   "why": "Reads as annoyed.",
+   "use": "as I mentioned on Tuesday"
+  },
+  {
+   "word": "Game-changer",
+   "why": "Overused in ads and launch posts.",
+   "use": "say what changed, with a number"
+  },
+  {
+   "word": "At the end of the day",
+   "why": "Filler in most sentences.",
+   "use": "what matters most is"
+  },
+  {
+   "word": "Rockstar, ninja, guru",
+   "why": "Sounds dated on a CV.",
+   "use": "say what you built"
+  },
+  {
+   "word": "Low-hanging fruit",
+   "why": "Fine in your own team, rude about someone else's work.",
+   "use": "an easy win"
+  },
+  {
+   "word": "Circle back",
+   "why": "People have heard it too often.",
+   "use": "I'll reply by 5 pm"
+  },
+  {
+   "word": "Deep dive",
+   "why": "Three in one meeting is two too many.",
+   "use": "a closer look"
+  },
+  {
+   "word": "Holistic",
+   "why": "Often covers up a missing plan.",
+   "use": "name the parts"
+  },
+  {
+   "word": "Seamless",
+   "why": "In every product launch since 2010.",
+   "use": "it takes one click"
+  },
+  {
+   "word": "Passionate about",
+   "why": "Every CV says it.",
+   "use": "show a project you did for fun"
+  },
+  {
+   "word": "Best-in-class",
+   "why": "Sounds like an advert.",
+   "use": "give the comparison"
+  },
+  {
+   "word": "Move fast and break things",
+   "why": "Worrying when you handle payments or logins.",
+   "use": "ship small, ship often"
+  },
+  {
+   "word": "Family (for a team)",
+   "why": "Makes some candidates nervous.",
+   "use": "a close team"
+  },
+  {
+   "word": "To be honest",
+   "why": "Makes people wonder about the rest.",
+   "use": "just say it"
+  },
+  {
+   "word": "Actually",
+   "why": "At the start of a sentence, it can sound like a correction.",
+   "use": "leave it out"
+  },
+  {
+   "word": "Basically",
+   "why": "Usually filler while you think.",
+   "use": "a short pause"
+  }
+ ]
+}

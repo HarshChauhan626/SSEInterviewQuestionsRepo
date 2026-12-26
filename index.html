@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/shell.css?v=303fdd99">
 <link rel="stylesheet" href="assets/site.css?v=4d1fd7dd">
-<script src="assets/site.js?v=c5ada141"></script>
+<script src="assets/site.js?v=2f4e6705"></script>
 </head>
 <body>
 <script>CM.header('')</script>
@@ -40,6 +40,7 @@
   <div>
     <a class="item" href="codechecker.html"><b>Write code from memory</b><span>Solve a DSA problem against the clock, then compare with the reference solution.</span></a>
     <a class="item" href="golang-fill-blanks.html"><b>Go syntax drills</b><span id="gonote"></span></a>
+    <a class="item" href="say-it-better.html"><b>Say it better</b><span id="saynote"></span></a>
     <a class="item" href="scenariobasedsystemdesignquestions.html"><b>System design scenarios</b><span>38 real-world failures and the decisions that fix them.</span></a>
   </div>
 </section>
@@ -64,7 +65,7 @@
 </div></section>
 </main>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=667ad15e"></script>
+<script src="assets/catalog.js?v=479edc36"></script>
 <script src="assets/vendor/marked.js?v=d7931d1c"></script>
 <script src="assets/vendor/purify.js?v=89e1fa76"></script>
 <script src="assets/vendor/highlight.js?v=57fc8222"></script>
@@ -166,6 +167,7 @@ $('#visual').innerHTML = CM.visuals(CATALOG.visual);
 $('#dsanote').textContent = `${totals.dsa} problems in ${dsa.length} sets. Each gauge fills as you go.`;
 $('#testnote').textContent = `Mix ${num(totals.mcq)} multiple-choice questions with open questions and DSA problems. You get a score and a list of what to fix.`;
 $('#gonote').textContent = `${totals.go} snippets with the keyword missing. Channels, mutexes, goroutines.`;
+$('#saynote').textContent = `Turn weak lines into clear ones. ${totals.lines} lines and ${totals.phrases} phrases for work and interviews.`;
 $('#reset button').onclick = () => { if (confirm('Clear all your progress, scores and review list in this browser? This cannot be undone.')) progress.reset(); };
 if (location.hash) document.querySelector(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
 }

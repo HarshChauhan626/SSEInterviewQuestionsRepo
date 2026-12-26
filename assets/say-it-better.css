@@ -1,0 +1,24 @@
+/* Say it better: the line card, the gap quiz and the phrase list. Needs site.css. */
+.sib .hero h1{max-width:12ch}
+.sib .qcard .was{color:var(--mute);margin-top:14px}
+.sib .qcard .was q{text-decoration:line-through;text-decoration-thickness:1px;quotes:none}
+.sib .qcard .now{font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:6px 0 14px}
+.sib .qcard .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sib .qcard .btn.line{background:none;border-color:var(--ink);color:var(--ink)}
+.sib .daily h3+p{margin-bottom:10px}
+.sib .hero .meter{margin-top:10px}
+.sib mark{background:var(--sun);color:var(--on-sun);border-radius:4px;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sib .ex{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px;max-width:70ch}
+.sib .gap{display:inline-block;width:4.5em;border-bottom:3px solid var(--rain)}
+.sib .sentence{font-size:clamp(21px,2.4vw,26px);line-height:1.4;font-weight:600;margin:14px 0 8px}
+.sib #gapbox{min-height:470px}
+.sib .daily{align-self:start}
+.sib .daily h3{font-size:26px;letter-spacing:-.02em;font-weight:800;margin:4px 0 6px}
+.sib details.q summary{display:grid;gap:2px;list-style:none;position:relative;padding-right:44px;font-size:19px}
+.sib details.q summary::-webkit-details-marker{display:none}
+.sib details.q summary::after{content:"+";position:absolute;right:8px;top:14px;font-size:26px;font-weight:500;line-height:1;color:var(--mute)}
+.sib details.q[open] summary::after{content:"\2212"}
+.sib details.q summary span{font-weight:400;font-size:16px;color:var(--mute)}
+.sib details.q summary .tag{justify-self:start;color:var(--good);font-size:14px;font-weight:500}
+.sib .easy b{display:block;font-size:18px;font-weight:650}
+@media(max-width:860px){.sib #gapbox{min-height:0}.sib .hero h1{max-width:none}.sib .daily{order:-1}}

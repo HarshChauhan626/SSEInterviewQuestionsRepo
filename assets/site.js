@@ -58,7 +58,7 @@
   function footer() {
     const el = document.createElement('footer');
     el.className = 'cm-foot';
-    el.innerHTML = '<div><span>Code Monsoon. Interview practice for software engineers.</span><a href="scenariobasedsystemdesignquestions.html">Scenarios</a><a href="systemdesign.html">System design examples</a><a href="systemdesignterminology.html">Glossary</a><a href="golang-fill-blanks.html">Go drills</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>';
+    el.innerHTML = '<div><span>Code Monsoon. Interview practice for software engineers.</span><a href="scenariobasedsystemdesignquestions.html">Scenarios</a><a href="systemdesign.html">System design examples</a><a href="systemdesignterminology.html">Glossary</a><a href="golang-fill-blanks.html">Go drills</a><a href="say-it-better.html">Say it better</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>';
     document.currentScript.replaceWith(el);
   }
 
