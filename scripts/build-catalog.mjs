@@ -106,7 +106,7 @@ const dsa = DSA.map(([file, name]) => ({ id: file, name, n: count('dsa-questions
 const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
 const totals = { qa: sum(topics, 'qa'), mcq: sum(topics, 'mcq'), dsa: sum(dsa, 'n'), go: json('golang-project/go-challenges.json').length };
 const say = json('assets/data/say-it-better.json');
-totals.phrases = sum(say.groups.map((g) => ({ n: g.phrases.length })), 'n'); totals.lines = say.lines.length;
+for (const unit of ['word', 'phrase']) totals[unit + 's'] = sum(say.groups.filter((g) => g.unit === unit).map((g) => ({ n: g.phrases.length })), 'n'); totals.lines = say.lines.length;
 totals.all = totals.qa + totals.mcq + totals.dsa;
 
 const used = new Set(topics.flatMap((t) => t.files));

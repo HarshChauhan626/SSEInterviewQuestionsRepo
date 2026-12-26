@@ -5,8 +5,9 @@ window.CATALOG = {
   "mcq": 2136,
   "dsa": 445,
   "go": 348,
-  "phrases": 210,
-  "lines": 61,
+  "words": 163,
+  "phrases": 375,
+  "lines": 85,
   "all": 4282
  },
  "topics": [

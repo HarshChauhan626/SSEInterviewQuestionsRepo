@@ -65,7 +65,7 @@
 </div></section>
 </main>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=479edc36"></script>
+<script src="assets/catalog.js?v=f010d8f8"></script>
 <script src="assets/vendor/marked.js?v=d7931d1c"></script>
 <script src="assets/vendor/purify.js?v=89e1fa76"></script>
 <script src="assets/vendor/highlight.js?v=57fc8222"></script>
@@ -167,7 +167,7 @@ $('#visual').innerHTML = CM.visuals(CATALOG.visual);
 $('#dsanote').textContent = `${totals.dsa} problems in ${dsa.length} sets. Each gauge fills as you go.`;
 $('#testnote').textContent = `Mix ${num(totals.mcq)} multiple-choice questions with open questions and DSA problems. You get a score and a list of what to fix.`;
 $('#gonote').textContent = `${totals.go} snippets with the keyword missing. Channels, mutexes, goroutines.`;
-$('#saynote').textContent = `Turn weak lines into clear ones. ${totals.lines} lines and ${totals.phrases} phrases for work and interviews.`;
+$('#saynote').textContent = `Turn weak lines into clear ones. ${totals.lines} lines, ${totals.words} words and ${totals.phrases} phrases for work and interviews.`;
 $('#reset button').onclick = () => { if (confirm('Clear all your progress, scores and review list in this browser? This cannot be undone.')) progress.reset(); };
 if (location.hash) document.querySelector(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
 }

@@ -1,10 +1,10 @@
-/* Say it better: stronger lines, a gap quiz and a phrase list. The content is in assets/data/say-it-better.json. */
+/* Say it better: stronger lines, a gap quiz and a list of words and phrases. The content is in assets/data/say-it-better.json. */
 (async function () {
   'use strict';
   const { $, $$, esc, shuffle, plural, progress } = CM, app = $('#app');
   app.className = 'sib';
-  app.innerHTML = '<div class="wrap empty" role="status">Loading phrases…</div>';
-  let D; try { D = await CM.get('assets/data/say-it-better.json'); } catch (e) { app.innerHTML = '<div class="wrap empty"><h1>The phrases did not load</h1><p>Check your connection, then reload the page.</p></div>'; return; }
+  app.innerHTML = '<div class="wrap empty" role="status">Loading words and phrases…</div>';
+  let D; try { D = await CM.get('assets/data/say-it-better.json'); } catch (e) { app.innerHTML = '<div class="wrap empty"><h1>The words did not load</h1><p>Check your connection, then reload the page.</p></div>'; return; }
 
   // ── What is remembered: l = level 0 to 3 (3 is learnt), d = the day it is next due, s = saved ──
   const phrases = D.groups.flatMap((g) => g.phrases.map((p) => ({ ...p, group: g }))), byId = Object.fromEntries(phrases.map((p) => [p.id, p]));
@@ -22,23 +22,23 @@
   const order = (list) => { const a = shuffle(list), seen = (x) => state[x.id] && 'd' in state[x.id]; return [...a.filter((x) => seen(x) && due(x.id)), ...a.filter((x) => !seen(x)), ...a.filter((x) => seen(x) && !due(x.id))]; };
   const mark = (s) => esc(s).replace(/\*(.+?)\*/g, '<mark>$1</mark>'), plain = (s) => s.replace(/\*/g, '');
   const speech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  const daily = phrases[today % phrases.length];
+  const daily = phrases[today * 211 % phrases.length]; // 211 jumps between the groups and still reaches every entry
 
   app.innerHTML = `<section class="sun"><div class="wrap hero"><div><h1>Say it better</h1>
-      <p class="lead">Swap a weak line for a stronger one. Short practice for standups, reviews and interviews.</p>
+      <p class="lead">Swap a weak line for a stronger one, and learn the exact word for it. For standups, reviews and interviews.</p>
       <p style="font-weight:650;margin:26px 0 10px" id="pick">What do you want to practise?</p><div class="chips" id="sets" role="group" aria-labelledby="pick"></div>
       <p style="margin-top:28px;font-weight:650" id="count"></p><div class="meter"><i id="line"></i></div></div>
       <div class="qcard" id="card" aria-live="polite"></div></div></section>
     <section class="wrap sec two"><div id="gapbox" aria-live="polite"></div><div class="note daily" id="daily"></div></section>
-    <section class="wrap sec" id="phrases" style="padding-top:0"><div class="row between" style="align-items:end"><h2>All phrases</h2>
-      <label class="field" style="flex:0 1 380px"><span>Search phrases and meanings</span><input type="search" id="find" placeholder="Try deadline or trade-off" autocomplete="off"></label></div>
+    <section class="wrap sec" id="phrases" style="padding-top:0"><div class="row between" style="align-items:end"><h2>Words and phrases</h2>
+      <label class="field" style="flex:0 1 380px"><span>Search words and meanings</span><input type="search" id="find" placeholder="Try deadline or trade-off" autocomplete="off"></label></div>
       <div class="chips" id="groups" style="margin:22px 0 6px"></div><p class="mute" id="about" style="margin:12px 0 18px" role="status"></p><div id="list"></div><button class="btn quiet" id="more" style="margin-top:20px"></button></section>
     <section style="background:var(--soft)" id="easy"><div class="wrap sec"><h2>Go easy on these</h2><p class="mute" style="margin:10px 0 28px">Understand them when others use them, but pick the plainer choice yourself.</p>
       <div class="three easy">${D.easy.map((x) => `<div><b>${esc(x.word)}</b><span class="mute">${esc(x.why)}</span><br>Try: ${esc(x.use)}</div>`).join('')}</div></div></section>`;
 
   function counts() {
     const n = phrases.filter((p) => learnt(p.id)).length;
-    $('#count').textContent = `${n} of ${phrases.length} phrases learnt`; $('#line').style.width = n / phrases.length * 100 + '%';
+    $('#count').textContent = `${n} of ${phrases.length} words and phrases learnt`; $('#line').style.width = n / phrases.length * 100 + '%';
   }
 
   // ── The card at the top: a weak line, your own try, then a stronger one ──
@@ -61,25 +61,26 @@
   }
 
   // ── Fill the gap ──
-  let quiz = null, right = 0, asked = 0;
+  let quiz = null, right = 0, asked = 0, from = '';
   function ask() {
     // The phrase of the day is on the page already, with its answer.
-    const last = quiz && quiz.p.id, p = order(phrases.filter((x) => x.id !== last && x !== daily))[0], others = shuffle(p.group.phrases.filter((x) => x.id !== p.id));
+    const last = quiz && quiz.p.id, p = order(phrases.filter((x) => (!from || x.group.id === from) && x.id !== last && x !== daily))[0], others = shuffle(p.group.phrases.filter((x) => x.id !== p.id));
     others.sort((a, b) => (b.kind === p.kind) - (a.kind === p.kind));
     quiz = { p, ex: shuffle(p.examples)[0], opts: shuffle([p, ...others.slice(0, 3)]), pick: null }; drawGap();
   }
   function drawGap() {
     const { p, ex, opts, pick } = quiz, ok = pick === p.id;
     $('#gapbox').innerHTML = `<div class="row between"><h2>Fill the gap</h2><span class="mute">${asked ? `${right} of ${asked} right` : ''}</span></div>
+      <label class="field from"><span>Practise</span><select id="from"><option value="">Everything</option>${D.groups.map((g) => `<option value="${g.id}" ${g.id === from ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
       <p class="sentence">${pick ? mark(ex) : esc(ex).replace(/\*(.+?)\*/g, '<span class="gap" role="img" aria-label="blank"></span>')}</p><p class="mute">Meaning: ${esc(p.meaning)}</p>
       <div class="opts" style="margin:20px 0">${opts.map((o) => { const c = !pick ? '' : o.id === p.id ? ' right' : o.id === pick ? ' wrong' : ''; return `<button class="opt${c}" data-opt="${o.id}" style="grid-template-columns:minmax(0,1fr) auto" ${pick ? 'disabled' : ''}>${esc(o.text)}${c === ' right' ? '<em>Correct answer</em>' : c ? '<em>Your answer</em>' : ''}</button>`; }).join('')}</div>
-      ${pick ? `<p><b>${ok ? 'Yes.' : 'Not quite.'}</b> ${esc(p.tip)}</p><button class="btn" data-next style="margin-top:16px">Next</button>` : '<p class="mute small">The ending of the phrase may change in the sentence.</p>'}`;
+      ${pick ? `<p><b>${ok ? 'Yes.' : 'Not quite.'}</b> ${esc(p.tip)}</p><button class="btn" data-next style="margin-top:16px">Next</button>` : '<p class="mute small">The ending may change in the sentence.</p>'}`;
   }
 
   // ── One phrase in full ──
   const buttons = (p) => `<div class="row" data-for="${p.id}" style="gap:8px">${speech ? `<button class="btn line sm" data-hear="${p.id}">Hear it</button>` : ''}<button class="btn line sm" data-save="${p.id}" aria-pressed="${!!of(p.id).s}">${of(p.id).s ? 'Saved' : 'Save'}</button><button class="btn line sm" data-know="${p.id}" aria-pressed="${learnt(p.id)}">${learnt(p.id) ? 'Learnt' : 'I know this'}</button></div>`;
   const body = (p) => `<p class="mute">${esc(p.kind)}${p.say ? `. Say: ${esc(p.say)}` : ''}</p><ul class="ex">${p.examples.map((x) => `<li>${mark(x)}</li>`).join('')}</ul><p style="margin-bottom:16px;max-width:70ch"><b>Tip:</b> ${esc(p.tip)}</p>${buttons(p)}`;
-  $('#daily').innerHTML = `<p class="mute">Phrase of the day</p><h3>${esc(daily.text)}</h3><p>${esc(daily.meaning)}</p>${body({ ...daily, examples: daily.examples.slice(0, 3) })}`;
+  $('#daily').innerHTML = `<p class="mute">${daily.group.unit === 'word' ? 'Word' : 'Phrase'} of the day</p><h3>${esc(daily.text)}</h3><p>${esc(daily.meaning)}</p>${body({ ...daily, examples: daily.examples.slice(0, 3) })}`;
 
   // ── The list ──
   const PAGE = 20; let group = D.groups[0].id, text = '', max = PAGE;
@@ -92,7 +93,7 @@
   function drawList() {
     const rows = match(), g = D.groups.find((x) => x.id === group);
     $('#groups').innerHTML = [...D.groups.map((x) => [x.id, x.name]), ['saved', 'Saved']].map(([v, n]) => `<button class="chip" data-group="${v}" aria-pressed="${!text && v === group}">${esc(n)}</button>`).join('');
-    $('#about').textContent = text ? (rows.length ? plural(rows.length, 'match', 'matches') : `Nothing matches “${text}”. Try a shorter word.`) : g ? `${plural(rows.length, 'phrase')}. ${g.about}.` : rows.length ? plural(rows.length, 'saved phrase') : 'Nothing saved yet. Press Save on any phrase and it will wait for you here.';
+    $('#about').textContent = text ? (rows.length ? plural(rows.length, 'match', 'matches') : `Nothing matches “${text}”. Try a shorter word.`) : g ? `${plural(rows.length, g.unit)}. ${g.about}.` : rows.length ? `${rows.length} saved` : 'Nothing saved yet. Press Save on any word and it will wait for you here.';
     $('#list').innerHTML = rows.slice(0, max).map(item).join('');
     $('#more').hidden = rows.length <= max; $('#more').textContent = `Show ${Math.min(PAGE, rows.length - max)} more`;
   }
@@ -129,6 +130,7 @@
     else if ('know' in d) { put(d.know, learnt(d.know) ? { l: 0, d: today } : { l: 3, d: today + 14 }); refresh(d.know, 'know'); }
     else if ('hear' in d) hear(b, byId[d.hear]);
   });
+  app.addEventListener('change', (e) => { if (e.target.id !== 'from') return; from = e.target.value; ask(); $('#from').focus({ preventScroll: true }); });
   $('#find').addEventListener('input', (e) => { text = e.target.value.trim().toLowerCase(); max = PAGE; drawList(); });
   addEventListener('hashchange', openHash); addEventListener('pagehide', () => speech && speechSynthesis.cancel());
 
