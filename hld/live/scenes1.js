@@ -10,7 +10,7 @@ SC.play = {
       s.step('Four seconds later, the next piece. Every phone asks for it, but only once per city does the question reach the origin.', null, () => { GO(s, C, E, '2', 'val', .4, .1); GO(s, E, O, '2', 'val', .4, .6); down('2', 'val', 1.1); s.txt(org, '3 questions', 1.2); s.w(2.2); });
       s.step('That is why it works for 25 million people. The origin has the same work for twelve phones as for a whole country.', null, () => { s.show(late, .1); s.cls(late, 'run', .4); s.txt(foot, 'one file, copied close to everyone', .5); s.w(.9); });
     } else if (x === 'a wicket falls') {
-      s.step('A wicket! A message goes to millions of phones: “Kohli is coming to bat.” Within a minute, the number of viewers doubles.', null, () => { s.txt(msg, 'message sent', .1); late.forEach((t, i) => s.show(t, .3 + (i % 6) * .12)); s.w(1.3); });
+      s.step('A wicket! A message goes to millions of phones: “The captain is coming to bat.” Within a minute, the number of viewers doubles.', null, () => { s.txt(msg, 'message sent', .1); late.forEach((t, i) => s.show(t, .3 + (i % 6) * .12)); s.w(1.3); });
       s.step('They all want the same piece. It is already in every city, so the origin does not even notice.', null, () => { D.forEach(d => s.pkt([d.cx, 192], [d.cx, 226], '2', 'val', .4, .2)); s.cls(late, 'run', .7); s.txt(org, 'still 3 questions', .5); s.w(1.2); });
       s.step('The hard part is the login and “may this person watch?”, because that answer is different for everyone. These servers were started before the match.', null, () => { s.txt(msg, 'login, subscription, playlist', .1); s.txt(foot, 'same for all is easy, personal is hard', .6); s.w(1); });
     } else if (x === 'a slow phone') {

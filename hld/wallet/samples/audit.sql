@@ -9,9 +9,9 @@ SELECT payment_id, sum(paise)
 HAVING sum(paise) <> 0;
 
 -- and is each balance the sum of its entries?
-SELECT a.id, a.balance, sum(e.paise)
+SELECT a.id, a.balance, coalesce(sum(e.paise), 0)
   FROM accounts a
-  JOIN entries e ON e.account_id = a.id
+  LEFT JOIN entries e ON e.account_id = a.id
  GROUP BY a.id, a.balance
-HAVING a.balance <> sum(e.paise);
+HAVING a.balance <> coalesce(sum(e.paise), 0);
 -- end

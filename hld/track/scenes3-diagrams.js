@@ -1,9 +1,9 @@
 DG.bigpicture = PLAN([['0', 'Ask and count', 'how often? who may see it?', 'message-square'], ['8', 'Draw', 'phones, stream, map, matching', 'boxes'], ['18', 'Go deep', 'positions, nearby, the right moment', 'layers'], ['35', 'Harder questions', 'rain, fake positions, batteries', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
-DG.picture = ARCH(446, 'Rider app to position service. Newest to Redis, all to the log. Matching and tracking read them', {
-  rid: [56, 50, 'smartphone', 'rider app'], pos: [200, 50, 'server', 'positions', null, 'mbox'], red: [344, 50, 'zap', 'newest', 'memory', 'chan'],
-  ord: [56, 164, 'shopping-cart', 'orders', 'database', 'chan'], mat: [200, 164, 'workflow', 'matching', 'by zone', 'mbox'], log: [344, 164, 'inbox', 'event log', null, 'chan'],
-  ch: [200, 272, 'list-ordered', 'channels', 'by order', 'chan'], eta: [344, 272, 'clock', 'arrival time', null, 'mbox', 100], gw: [200, 376, 'network', 'connections', null, 'mbox', 100], cus: [56, 376, 'user', 'customer'], his: [344, 376, 'chart-line', 'history'] },
-  [['rid', 'pos', 1], ['pos', 'red', 2], ['red', 'mat', 4], ['mat', 'ord', 5], ['mat', 'rid', 6], ['red', 'log', 3], ['log', 'eta'], ['eta', 'ch', 7], ['ch', 'gw', 8], ['gw', 'cus'], ['eta', 'his']], 'positions never touch the orders database');
+DG.picture = ARCH(446, 'Rider app to position service, which writes the newest to memory and all to the log. Matching and arrival time read the memory', {
+  rid: [56, 50, 'smartphone', 'rider app'], pos: [200, 50, 'server', 'positions', null, 'mbox'], log: [344, 50, 'inbox', 'event log', null, 'chan'],
+  mat: [56, 164, 'workflow', 'matching', 'by zone', 'mbox'], red: [200, 164, 'zap', 'newest', 'memory', 'chan'], his: [344, 164, 'chart-line', 'history'],
+  ord: [56, 272, 'shopping-cart', 'orders', 'database', 'chan'], eta: [200, 272, 'clock', 'arrival time', null, 'mbox', 100], ch: [344, 272, 'list-ordered', 'channels', 'by order', 'chan'], gw: [344, 376, 'network', 'connections', null, 'mbox', 100], cus: [200, 376, 'user', 'customer'] },
+  [['rid', 'pos', 1], ['pos', 'red', 2], ['pos', 'log', 3], ['red', 'mat', 4], ['mat', 'ord', 5], ['mat', 'rid', 6], ['log', 'his'], ['red', 'eta'], ['eta', 'ch', 7], ['ch', 'gw', 8], ['gw', 'cus']], 'positions never touch the orders database');
 DG.pings = { h: 246, alt: 'Who needs which positions and how fresh',
   draw(s) {
     [['map of the customer', 'newest', '4 s old', 'run'], ['finding a rider', 'newest', '10 s old', 'run'], ['pay for kilometres', 'all', 'tonight', 'ready'], ['learn the traffic', 'all', 'tomorrow', 'ready'], ['a complaint', 'all, one order', '30 days', 'ready']].forEach(([a, b, c, k], i) => { const y = 32 + i * 38; s.tok('', 18, y - 5, k, 6); s.t(34, y, a, 'nm sm', 'start'); s.t(236, y, b, 'lb', 'start'); s.t(388, y, c, 'mono', 'end'); }); s.t(200, 230, 'yellow: memory. Blue: log', 'nm sm');

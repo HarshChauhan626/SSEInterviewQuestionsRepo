@@ -1,6 +1,9 @@
 # show
 GET /sale/phone-x          from the CDN, same for all
-  {"opens_at": "12:00:00", "now": "11:58:20"}
+  {"opens_at": "12:00:00"}
+
+GET /time                  never from a copy
+  {"now": "11:58:20"}
 
 POST /v1/sale/phone-x/queue
   202 {"ticket": "q_88", "ask_again_in": 30}
@@ -10,7 +13,8 @@ GET /v1/queue/q_88
 
 POST /v1/sale/phone-x/hold     Pass: …
   201 {"hold": "h_7", "pay_before": "12:10:31"}
-  410 {"state": "sold_out"}
+  409 {"state": "all_reserved"}   some may come back
+  410 {"state": "sold_out"}       all are paid for
 
 POST /v1/holds/h_7/pay         Idempotency-Key: 7f3a
 # end

@@ -278,7 +278,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });

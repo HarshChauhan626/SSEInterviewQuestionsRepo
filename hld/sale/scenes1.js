@@ -38,7 +38,7 @@ SC.start = {
     s.step('First, the page. It is the same for everybody, so the CDN can deliver it. Our servers only see the real clicks.', null, () => { s.txt(n, ''); all(b, .6, .2); s.txt(lab, 'without pages and pictures', .2); s.w(1.1); });
     s.step('Still too high. So the app does not send all clicks in the same second. It adds a random wait of up to four seconds.', null, () => { all(c, .7, .2); s.cls(C[4], 'run', .6); s.txt(lab, 'and with a random wait', .2); s.w(1.2); });
     s.step('Now the whole crowd passes below the line. Nobody loses a chance, because the place in the line is drawn by lot anyway.', null, () => { s.pop(cl, .1); s.txt(foot, 'move the crowd, do not fight it', .3); s.w(.8); });
-    s.step('One more thing: the countdown uses the time of our server, not of the phone. A phone with a wrong clock would open too early.', null, () => { s.txt(n, 'open = server time, not phone time', .1); s.w(.7); });
+    s.step('One more thing: the countdown uses the time of our server, not of the phone. A phone with a wrong clock would open too early.', null, () => { s.txt(n, 'open = server time, never from a copy', .1); s.w(.7); });
   }
 };
 

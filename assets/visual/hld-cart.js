@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 400, alt: 'A cart with three items, a coupon and a total, and the check when ordering',
@@ -451,6 +466,37 @@ SC.viral = {
     s.step('There is also a switch to turn off a coupon at once. Orders that already have it keep it. We promised it to them.', null, () => { s.txt(msg, 'switch off: no new uses, old orders stay', .2); s.txt(m2, '', .1); s.txt(foot, 'every gift needs a limit', .5); s.w(.8); });
   }
 };
+const KN = { app: [56, 50, 'smartphone', 'app'], cart: [200, 50, 'shopping-cart', 'cart', 'what, how many', 'mbox', 108], st: [344, 50, 'zap', 'cart store', null, 'chan'], calc: [200, 164, 'sigma', 'total', 'calculates', 'pbox'], pr: [344, 164, 'coins', 'prices', null, 'chan'], cu: [56, 164, 'sparkles', 'coupon rules', null, 'chan', 100], ord: [200, 272, 'server', 'order', 'checks again', 'mbox'], use: [56, 272, 'database', 'coupon uses', 'the truth', 'chan', 100], sk: [344, 272, 'boxes', 'stock', null, 'chan'], pay: [200, 376, 'credit-card', 'payment'], ev: [344, 376, 'inbox', 'events', null, 'chan'] };
+SC.grow = GROW('The cart drawing grows from three boxes to eleven', KN, [
+  { cap: 'A cart is a small list: which product, how many. It is stored for each person, and it can be read on every device.', add: ['app', 'cart', 'st'], link: [['app', 'cart'], ['cart', 'st']], go: [['app', 'cart', '2 × milk'], ['cart', 'st', '2 × milk']], foot: 'no prices in the cart' },
+  { cap: 'Problem: prices change. So the total is calculated each time, on the server, with fresh prices.', add: ['calc', 'pr'], link: [['cart', 'calc'], ['pr', 'calc']], go: [['pr', 'calc', '₹ 499', 'ready'], ['calc', 'cart', '₹ 998', 'ready']], foot: 'one opinion for app and website' },
+  { cap: 'Problem: marketing makes new coupons every week. So a coupon is a row with rules, not a piece of code.', add: ['cu'], link: [['cu', 'calc']], go: [['cu', 'calc', 'DIWALI', 'ready'], ['calc', 'cart', '₹ 898', 'ready']], foot: 'may be a minute old' },
+  { cap: 'Now the order button. From here on, everything must be right. The same calculation runs again, with the true prices.', add: ['ord'], link: [['calc', 'ord']], go: [['calc', 'ord', '₹ 898']], foot: 'seen total = real total? then go on' },
+  { cap: 'Problem: only 5,000 uses, and only so many goods. Both are taken with a condition, and held for some minutes.', add: ['use', 'sk'], link: [['ord', 'use'], ['ord', 'sk']], go: [['ord', 'use', '−1 use'], ['ord', 'sk', '−2']], foot: 'held, not yet used' },
+  { cap: 'Then the payment. If it works, held becomes used. If not, coupon and goods go back. Everything else follows from events.', add: ['pay', 'ev'], link: [['ord', 'pay'], ['pay', 'ev']], go: [['ord', 'pay', '₹ 898'], ['pay', 'ev', 'paid', 'done']], foot: 'mails, invoice, statistics: later' }]);
+SC.fails = FAILS('A part of the shop fails, and three things that people do go on, wait or stop', { app: [56, 50, 'smartphone', 'app'], cart: [200, 50, 'shopping-cart', 'cart', null, 'mbox'], st: [344, 50, 'zap', 'cart store', null, 'chan'], cu: [56, 164, 'database', 'coupon uses', null, 'chan', 100], ord: [200, 164, 'server', 'order', null, 'mbox'], pr: [344, 164, 'coins', 'prices', null, 'chan'] },
+  [['app', 'cart'], ['cart', 'st'], ['cart', 'ord'], ['ord', 'cu'], ['pr', 'ord'], ['pr', 'cart']], ['look at the cart', 'order with a coupon', 'order without one'], {
+  'the coupon uses': [
+    { cap: 'Nobody can say how many uses are left. The cart still shows the discount, from the cached rules. But an order with a coupon cannot be confirmed.', dead: ['cu'], rows: ['works', 'stops', 'works'], foot: 'showing and giving are two things' },
+    { cap: 'Do not guess. A wrong yes costs money, a wrong no costs a customer. Let the person choose: order now without it, or wait a moment.', rows: ['works', 'waits', 'works'], foot: 'the cart is kept' },
+    { cap: 'The copy takes over. Uses that were held but never paid go back after 15 minutes, as always.', back: ['cu'], go: [['ord', 'cu', '−1 use']], rows: ['works', 'works', 'works'], foot: 'the end time cleans up' }],
+  'the cart store': [
+    { cap: 'The stored carts cannot be read. The app shows its last copy. Changes and orders have to wait.', dead: ['st'], rows: ['old', 'waits', 'waits'], foot: 'keep the last cart on the phone' },
+    { cap: 'The copy takes over. The app sends the last changes again: “set milk to 3”. Doing this twice changes nothing.', back: ['st'], go: [['app', 'cart', 'milk = 3'], ['cart', 'st', 'milk = 3']], rows: ['works', 'works', 'works'], foot: '“set to 3”, never “one more”' }],
+  'the prices': [
+    { cap: 'The price service is down. The cart shows the last known prices from its cache. An order needs a price that counts, so it stops.', dead: ['pr'], rows: ['old', 'stops', 'stops'], foot: 'which price would be on the bill?' },
+    { cap: 'A decision made before: for ten minutes, a cached price counts as well. If it was wrong, the shop pays the difference, not the customer.', hot: ['ord'], rows: ['old', 'works', 'works'], foot: 'the business decides this, not the code' }] });
+SC.rules = { h: 416, alt: 'Four coupons meet a cart of 1,200 rupees. One does not fit, the best normal one wins, a bank coupon may join. With a bigger cart the result changes',
+  build(s) {
+    const y = i => 28 + i * 48, C = [['MEGA', '200 off, from 1,500'], ['DIWALI', '100 off, from 500'], ['TWENTY', '20 %, at most 150'], ['BANK5', '5 %, at most 50, may join']], B = C.map((_, i) => s.box(8, y(i) - 14, 384, 42, null, null, 'pbox')); C.forEach(([c, t], i) => { s.t(22, y(i) + 12, c, 'nm sm', 'start'); s.t(98, y(i) + 12, t, 'lb', 'start'); });
+    const r = C.map((_, i) => s.t(378, y(i) + 12, '', 'mono', 'end')), R = s.box(60, 216, 280, 124, null, null, 'chan'), L = ['cart', '', '', 'to pay'].map((t, i) => s.t(80, 244 + i * 27, t, 'nm sm', 'start')), V = ['1,200', '', '', '1,200'].map((t, i) => s.t(320, 244 + i * 27, t, i === 3 ? 'nm' : 'mono', 'end')), msg = s.t(200, 364, '', 'nm sm'), foot = s.t(200, 400, '', 'nm');
+    s.step('A cart of 1,200 rupees, and four coupons are running today. The server tries them. Nobody has to type a code.', null, () => { B.forEach((b, i) => s.pop(b, i * .1, 1.03)); s.pop(V[0], .5); s.w(.9); });
+    s.step('First question: who fits? MEGA needs 1,500. It stays in the list, with the reason: 300 more, and you get it.', 'cart.total >= c.min', () => { s.cls(B[0], 'pbox warn', .2); s.txt(r[0], '300 missing', .3); s.pop(r[0], .3); s.w(.9); });
+    s.step('Only one normal coupon is allowed. DIWALI gives 100. TWENTY would give 240, but at most 150. That is still more, so TWENTY wins.', '.sort((a, b) =>', () => { s.txt(r[1], '100', .2); s.txt(r[2], '150', .5); s.cls(B[1], 'pbox', .8); s.cls(B[2], 'pbox ok', .9); s.txt(L[1], 'TWENTY', 1); s.txt(V[1], '−150', 1); s.txt(V[3], '1,050', 1.2); s.w(1.6); });
+    s.step('The bank coupon may join. It counts from what is left: 5 percent of 1,050 is 52.50, but at most 50.', 'left -= off', () => { s.txt(r[3], '50', .3); s.cls(B[3], 'pbox ok', .4); s.txt(L[2], 'BANK5', .5); s.txt(V[2], '−50', .5); s.txt(V[3], '1,000', .8); s.pop(V[3], .8); s.txt(msg, 'the order of the rules is written down', .6); s.w(1.2); });
+    s.step('She adds a pen for 300. Now MEGA fits and gives 200, more than 150. The best coupon changes, without a click.', "code: 'MEGA'", () => { s.txt(V[0], '1,500', .2); s.pop(V[0], .2); s.txt(r[0], '200', .6); s.cls(B[0], 'pbox ok', .7); s.cls(B[2], 'pbox', .7); s.txt(L[1], 'MEGA', .8); s.txt(V[1], '−200', .8); s.txt(V[3], '1,250', 1.1); s.pop(V[3], 1.1); s.txt(msg, '1,500 − 200 − 50', 1.1); s.w(1.6); });
+    s.step('So nothing is stored in the cart except the wish. The offer is found again each time, and once more when she orders.', null, () => { s.txt(msg, '', .1); s.txt(foot, 'rules are data, the calculation is code', .3); s.w(.9); });
+  } };
 
 DG.bigpicture = PLAN([['0', 'Ask and count', 'which rules? who pays for it?', 'message-square'], ['8', 'Draw', 'cart, prices, coupons, order', 'boxes'], ['18', 'Go deep', 'merging, prices, limits, returns', 'layers'], ['35', 'Harder questions', 'families, cashback, a sale', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'App to cart service, which asks prices, coupons and stock. The order checks everything again', {

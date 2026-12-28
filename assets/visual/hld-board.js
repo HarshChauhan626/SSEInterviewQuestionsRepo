@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 396, alt: 'A table of players sorted by points. After a six, rows change their places',
@@ -378,16 +393,16 @@ SC.play = {
       s.step(six ? 'A six! The batsman is in the team of Meera, and he is her captain. That gives her twelve points.' : 'A boundary. Meera gets two points and now has 208, exactly like Ravi.', null, () => { s.cls(E, 'mbox on', .1); s.pop(E, .1); s.pkt([306, 74], [292, y(2)], six ? '+12' : '+2', 'val', .5, .4); s.txt(P[2], six ? 215 : 208, 1); s.pop(P[2], 1); s.cls(B[2], 'pbox on', 1); s.w(1.4); });
       if (six) { s.step('She passes Ravi and Asha. The places are not stored. They follow from the order of the points.', null, () => { row(0, 1, .1); row(1, 2, .1); row(2, 0, .1); s.w(.9); });
         s.step('But the same batsman is in the teams of three million others. One ball changes three million rows at once. That is the hard part of this question.', null, () => { s.cls([B[0], B[3]], 'pbox warn', .2); s.txt(P[0], 218, .3); s.txt(P[3], 196, .3); row(2, 1, .7); row(0, 0, .7); s.txt(foot, 'one event, three million changes', .8); s.w(1.5); });
-      } else { s.step('Who is higher? “By chance” is a bad answer, because the table would jump. And in the end there is money for one place only.', null, () => { s.cls([B[1], B[2]], 'pbox warn', .1); s.shake(B[1], .2); s.shake(B[2], .2); s.txt(msg, '208 = 208', .3); s.w(.9); });
+      } else { s.step('Who is higher? “By chance” is a bad answer, because the table would jump. And in the end there is a prize for one place only.', null, () => { s.cls([B[1], B[2]], 'pbox warn', .1); s.shake(B[1], .2); s.shake(B[2], .2); s.txt(msg, '208 = 208', .3); s.w(.9); });
         s.step('So there is a second rule, and it was written down before the match: who joined earlier is higher. Meera was first.', null, () => { row(1, 2, .1); row(2, 1, .1); s.cls(B[2], 'pbox ok', .7); s.cls(B[1], 'pbox', .7); s.txt(msg, 'Meera 10:02, Ravi 11:40', .3); s.txt(foot, 'decide ties before the match', .8); s.w(1.2); }); }
     } else if (x === 'where am I?') {
       s.step('The first ten are the same for everybody. Your own place is only interesting for you: 1,204,331.', null, () => { s.show([me, ...mt, dots], .2); s.txt(mt[1], 611 - 440, .2); s.txt(mt[2], '1.2 M', .2); s.pop(me, .4, 1.05); s.w(1); });
       s.step('Counting everybody who is better takes too long if five million people ask. But we know how many have 172 points, 173, 174 … Adding up these numbers gives your place.', null, () => { s.txt(msg, 'place = 1 + all with more points', .2); s.w(.9); });
       s.step('Next to it, you see who is just above and just below you. That is more fun than the first ten, whom you will never reach.', null, () => { s.txt(foot, 'the top for all, the middle for you', .3); s.w(.8); });
     } else {
-      s.step('The last ball. No points can change any more. But now everybody looks, because there is money.', null, () => { s.cls(E, 'mbox ok', .2); s.txt(msg, 'preliminary', .3); s.w(.8); });
+      s.step('The last ball. No points can change any more. But now everybody looks, because there are prizes.', null, () => { s.cls(E, 'mbox ok', .2); s.txt(msg, 'preliminary', .3); s.w(.8); });
       s.step('We wait. Sometimes a run is corrected ten minutes later. So first the points are checked and fixed.', null, () => { s.shake(P[1], .2); s.txt(P[1], 209, .5); s.pop(P[1], .5); s.txt(msg, 'corrected: Ravi 209', .5); s.w(1); });
-      s.step('Then all points are calculated once more from the events, places and prizes are written into the database, and nobody can change them.', null, () => { s.cls(B, 'pbox ok', .1); s.txt(msg, 'final', .4); s.txt(foot, 'live for the fun, final for the money', .7); s.w(1); });
+      s.step('Then all points are calculated once more from the events, places and prizes are written into the database, and nobody can change them.', null, () => { s.cls(B, 'pbox ok', .1); s.txt(msg, 'final', .4); s.txt(foot, 'live for the fun, final for the prizes', .7); s.w(1); });
     }
   }
 };
@@ -401,7 +416,7 @@ SC.sorted = {
     s.step('A trick: put a faster lane on top that only stops at every second score. And another one that stops at every fourth.', null, () => { s.cls(N[0].filter((_, i) => i !== 7), 'idle', .1); s.show([lane[1], ...N[1], ...dn[0]], .2); s.show([lane[2], ...N[2], ...dn[1]], .6); s.txt(n, '', .1); s.txt(nl, '', .1); s.w(1); });
     s.step('Now start at the top. 76 is still higher than 58, so ride on. 52 would be too far. Go down one lane.', 'ZREVRANK', () => { s.show(me, .1); s.mv(me, X(0), Y[2] - 24, .2, .1); s.mv(me, X(4), Y[2] - 24, .5, .5); s.cls(N[2][1], 'val', .9); s.mv(me, X(4), Y[1] - 24, .3, 1.2); s.txt(sk, '4 skipped', 1); s.w(1.6); });
     s.step('Here 64 is fine, then down again, and one step to 58. Each jump knows how many it has skipped: 4 + 2 + 1. So the place is 8.', null, () => { s.mv(me, X(6), Y[1] - 24, .4, .1); s.cls(N[1][3], 'val', .5); s.mv(me, X(6), Y[0] - 24, .3, .7); s.mv(me, X(7), Y[0] - 24, .3, 1.1); s.txt(sk, '4 + 2 + 1 = 7 are better', 1.2); s.txt(n, '3', 1.2); s.txt(nl, 'jumps instead of 8 steps', 1.2); s.w(1.6); });
-    s.step('With a million players, about 20 levels are enough. That is what a sorted set in Redis does. We measured 170,000 such questions a second.', null, () => { s.txt(msg, 'twice as many players: one more jump', .2); s.txt(foot, 'sorted at every moment, not when asked', .6); s.w(.9); });
+    s.step('With a million players, about 30 jumps are enough. That is how a sorted set in Redis works. We measured 170,000 such questions a second.', null, () => { s.txt(msg, 'twice as many players: one or two more', .2); s.txt(foot, 'sorted at every moment, not when asked', .6); s.w(.9); });
   }
 };
 
@@ -456,16 +471,45 @@ SC.around = {
     s.step('The app does not ask by itself every second. It asks when somebody looks, and at most every few seconds. In your pocket, nobody needs a table.', null, () => { s.cls(P.slice(2), 'idle', .2); s.txt(foot, 'same for all: a file. Personal: a small sum', .4); s.w(.8); });
   }
 };
+const BN = { mat: [56, 50, 'target', 'match'], ev: [200, 50, 'inbox', 'events', 'each once', 'chan'], db: [344, 50, 'database', 'database', 'teams, events', 'chan', 100], rs: [200, 164, 'zap', 'sorted set', 'Redis', 'chan', 100], s1: [68, 164, 'cpu', 'scorer 1', '500,000 teams', 'pbox', 112], s2: [232, 164, 'cpu', 'scorer 10', '500,000 teams', 'pbox', 112], pl: [200, 272, 'sigma', 'places', '2,000 numbers', 'mbox', 108], cdn: [56, 272, 'globe', 'CDN'], me: [200, 376, 'server', 'my place', null, 'mbox'], app: [56, 376, 'smartphone', 'players'], fin: [344, 272, 'credit-card', 'prizes'] };
+SC.grow = GROW('The leaderboard drawing begins with a sorted set, which is then replaced by scorers', BN, [
+  { cap: 'For a normal game, this is the whole answer. One event changes one score, and the sorted set always knows the place.', add: ['mat', 'ev', 'rs', 'me', 'app'], link: [['mat', 'ev'], ['ev', 'rs'], ['rs', 'me'], ['me', 'app']], go: [['ev', 'rs', '+6'], ['rs', 'me', 'place 3', 'ready']], foot: 'one event, one score' },
+  { cap: 'Problem: in fantasy cricket, one six changes three million scores. So the teams lie in memory, and scorers calculate all of them again.', add: ['db', 's1', 's2'], drop: ['rs'], cut: [['ev', 'rs'], ['rs', 'me']], link: [['ev', 'db'], ['db', 's2'], ['ev', 's1'], ['ev', 's2']], go: [['db', 's2', 'teams', 'ready'], ['ev', 's1', '+6'], ['ev', 's2', '+6']], foot: 'the event travels, not the scores' },
+  { cap: 'Problem: which place is mine? Each scorer counts how many teams have each score. These short lists are added up.', add: ['pl'], link: [['s1', 'pl'], ['s2', 'pl'], ['pl', 'me']], go: [['s1', 'pl', 'list'], ['s2', 'pl', 'list'], ['pl', 'me', 'list', 'ready']], foot: 'exact, without sorting' },
+  { cap: 'Problem: after a wicket, two million people look. The top ten are the same for all, so they become a file in the CDN.', add: ['cdn'], link: [['pl', 'cdn'], ['cdn', 'app']], go: [['pl', 'cdn', 'top 10'], ['cdn', 'app', 'top 10', 'ready']], foot: 'only “my place” is personal' },
+  { cap: 'At the end, there are prizes. A job of its own reads teams and events from the database and calculates everything once more.', add: ['fin'], link: [['db', 'fin']], go: [['db', 'fin', 'all events', 'ready']], foot: 'nothing from the live system is used' }]);
+SC.fails = FAILS('A part of the leaderboard fails. The table gets old, but the prizes stay right', { mat: [56, 50, 'target', 'match data'], ev: [200, 50, 'inbox', 'events', null, 'chan'], sc: [344, 50, 'cpu', 'a scorer', null, 'mbox'], db: [56, 164, 'database', 'database', null, 'chan'], pl: [200, 164, 'sigma', 'places', null, 'mbox'], cdn: [344, 164, 'globe', 'CDN'] },
+  [['mat', 'ev'], ['ev', 'sc'], ['ev', 'db'], ['sc', 'pl'], ['pl', 'cdn']], ['see the top ten', 'see my place', 'get the right prize'], {
+  'the match data': [
+    { cap: 'No points come in. The ranking stands still, and it says so: “last update 20:15”.', dead: ['mat'], rows: ['old', 'old', 'works'], foot: 'an honest old number is fine' },
+    { cap: 'The source is back, and all missed events come at once. Each has an ID, so none counts twice. One calculation, and everything is right again.', back: ['mat'], go: [['mat', 'ev', '9 events'], ['ev', 'sc', '9 events']], rows: ['works', 'works', 'works'], foot: 'we calculate from the sum, not from steps' }],
+  'a scorer': [
+    { cap: 'One of ten scorers dies. Half a million teams get no new points. Their last points are still shown, marked as old.', dead: ['sc'], rows: ['old', 'old', 'works'], foot: 'the other nine go on' },
+    { cap: 'Another machine loads the same teams and all events from the database and calculates. That takes some seconds.', back: ['sc'], go: [['ev', 'sc', 'events', 'ready'], ['sc', 'pl', 'list']], rows: ['works', 'works', 'works'], foot: 'it had nothing that was not stored elsewhere' }],
+  'the places': [
+    { cap: 'Nobody adds up the lists. Each server still has the last list in its memory, and the file in the CDN stays as it was.', dead: ['pl'], rows: ['old', 'old', 'works'], foot: 'old, but not empty' },
+    { cap: 'A new one starts and asks all scorers for their lists. Ten lists with 2,000 numbers: done at once.', back: ['pl'], go: [['sc', 'pl', 'list'], ['pl', 'cdn', 'top 10']], rows: ['works', 'works', 'works'], foot: 'nothing had to be saved' }] });
+SC.final = { h: 412, alt: 'After the match a catch is corrected, everything is calculated again from the events, compared with the live result, and prizes are given out once',
+  build(s) {
+    const L = s.box(8, 14, 184, 152, 'live', null, 'chan'), F = s.box(208, 14, 184, 152, 'final', null, 'donebox'), y = [66, 104, 142], who = ['Asha', 'Ravi', 'Tara'], n = who.map((w, i) => s.t(24, y[i], w, 'nm sm', 'start')), p = [912, 910, 905].map((v, i) => s.t(176, y[i], v, 'mono', 'end')), fn = ['Tara', 'Ravi', 'Asha'].map((w, i) => s.t(224, y[i], `${i + 1}. ${w}`, 'nm sm', 'start')), fp = [913, 910, 904].map((v, i) => s.t(376, y[i], v, 'mono', 'end')); s.hide([...fn, ...fp, F]);
+    const D = s.node(72, 226, 'database', 'events', null, 'chan', 100, 64), J = s.node(200, 226, 'sigma', 'final job', null, 'mbox', 100, 64), G = s.node(328, 226, 'credit-card', 'prizes', null, 'pbox', 100, 64), k = [0, 1].map(i => s.t(328, 282 + i * 22, '', 'mono')), msg = s.t(150, 330, '', 'nm sm'), foot = s.t(200, 394, '', 'nm'); const W = [LINK(s, D, J, 'ar'), LINK(s, J, G, 'ar')]; s.hide([J, G, ...W]);
+    s.step('The last ball. Asha is first, with 912 points. The app says “preliminary”, and nobody has won anything yet.', null, () => { s.pop(n[0], .2); s.pop(p[0], .2); s.txt(msg, 'preliminary', .4); s.w(.9); });
+    s.step('Ten minutes later, a correction: a catch belongs to another fielder. Two new events come in, minus 8 and plus 8. The old event is not changed.', null, () => { s.cls(D, 'chan on', .1); s.pkt([72, 192], [150, 100], '−8', 'err', .5, .3); s.pkt([72, 192], [150, 140], '+8', 'val', .5, .7); s.txt(p[0], '904', .9); s.pop(p[0], .9); s.txt(p[2], '913', 1.3); s.pop(p[2], 1.3); const mv = (i, k, at) => { s.mv(n[i], null, y[k], .5, at); s.mv(p[i], null, y[k], .5, at); }; mv(0, 2, 1.8); mv(2, 0, 1.8); s.txt(msg, 'that is why we wait', 1.8); s.w(2.4); });
+    s.step('The match is official. The final job begins: all events from the first ball, a simple query, and nothing from the live system.', 'sum(points)', () => { s.cls(D, 'chan', .1); s.show([J, G, ...W], .1); s.cls(J, 'mbox on', .2); GO(s, D, J, 'all', 'ready', .5, .4); s.show(F, .8); s.show([...fn, ...fp], 1.1); s.txt(msg, 'slow, simple, easy to check', .3); s.w(1.6); });
+    s.step('Compare both. Every team must have the same points and the same place. If not, stop, and a person looks for the reason.', null, () => { s.cls([L, F], 'donebox on', .3); s.txt(msg, '913 = 913, 910 = 910, 904 = 904', .3); s.w(1); });
+    s.step('Now the prizes, each with a key from contest and user. The job stops after the first one, in the middle of its work.', null, () => { s.cls(L, 'chan', .1); s.cls(F, 'donebox', .1); GO(s, J, G, 'Tara', 'done', .5, .2); s.txt(k[0], '9:tara', .8); s.cls(J, 'mbox err', 1.1); s.shake(J, 1.1); s.txt(msg, 'who has already got one?', 1.2); s.w(1.6); });
+    s.step('It starts again from the beginning. Tara’s key is already there, so she gets nothing more. Ravi gets his. Nobody is forgotten, nobody gets two.', 'a second run', () => { s.cls(J, 'mbox on', .1); GO(s, J, G, 'Tara', 'err', .5, .3); s.pop(k[0], .8); GO(s, J, G, 'Ravi', 'done', .5, 1.1); s.txt(k[1], '9:ravi', 1.6); s.txt(msg, '', .1); s.cls(G, 'pbox ok', 1.7); s.txt(foot, 'live for the fun, final for the prizes', 1.8); s.w(2.1); });
+  } };
 
-DG.bigpicture = PLAN([['0', 'Ask and count', 'what kind of game? is there money?', 'message-square'], ['8', 'Draw', 'events, scores, places', 'boxes'], ['18', 'Go deep', 'sorted sets, one six, counting', 'layers'], ['35', 'Harder questions', 'friends, cheating, last week', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
+DG.bigpicture = PLAN([['0', 'Ask and count', 'what kind of game? are there prizes?', 'message-square'], ['8', 'Draw', 'events, scores, places', 'boxes'], ['18', 'Go deep', 'sorted sets, one six, counting', 'layers'], ['35', 'Harder questions', 'friends, cheating, last week', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'Events from the match go to scorers, which hold the teams in memory. Places come from added lists', {
-  mat: [56, 50, 'target', 'match'], ev: [200, 50, 'inbox', 'events', 'each once', 'chan'], db: [344, 50, 'database', 'teams', null, 'chan'],
-  s1: [104, 164, 'cpu', 'scorer 1', '500,000 teams', 'pbox on', 112], s2: [296, 164, 'cpu', 'scorer 10', '500,000 teams', 'pbox on', 112], pl: [200, 272, 'sigma', 'places', '2,000 numbers', 'mbox', 108],
+  mat: [56, 50, 'target', 'match'], ev: [200, 50, 'inbox', 'events', 'each once', 'chan'], db: [344, 50, 'database', 'database', 'teams, events', 'chan', 100],
+  s1: [68, 164, 'cpu', 'scorer 1', '500,000 teams', 'pbox on', 112], s2: [232, 164, 'cpu', 'scorer 10', '500,000 teams', 'pbox on', 112], pl: [200, 272, 'sigma', 'places', '2,000 numbers', 'mbox', 108],
   cdn: [56, 272, 'globe', 'CDN'], me: [200, 376, 'server', 'my place', null, 'mbox'], app: [56, 376, 'smartphone', 'players'], fin: [344, 272, 'credit-card', 'prizes'] },
-  [['mat', 'ev', 1], ['db', 's2', 2], ['ev', 's1', 3], ['ev', 's2', 3], ['s1', 'pl', 4], ['s2', 'pl', 4], ['pl', 'cdn', 5], ['pl', 'me', 6], ['me', 'app'], ['cdn', 'app'], ['pl', 'fin', 7]], 'teams stay still, 22 numbers move');
+  [['mat', 'ev', 1], ['ev', 'db'], ['db', 's2', 2], ['ev', 's1', 3], ['ev', 's2', 3], ['s1', 'pl', 4], ['s2', 'pl', 4], ['pl', 'cdn', 5], ['pl', 'me', 6], ['me', 'app'], ['cdn', 'app'], ['db', 'fin', 7]], 'teams stay still, 22 numbers move');
 DG.sorted = { h: 236, alt: 'Three questions and how long they take with a million players',
   draw(s) {
-    s.t(250, 26, 'table with index', 'lb', 'middle'); s.t(356, 26, 'sorted set', 'lb', 'middle'); [['top ten', 'fast', 'fast', 0], ['my place', 'counts half a million', '20 jumps', 1], ['one new score', 'fast', 'fast', 0], ['everybody at once', 'slow', 'slow', 2]].forEach(([a, b, c, k], i) => { const y = 40 + i * 42; s.box(8, y, 384, 36, null, null, k === 1 ? 'pbox on' : k === 2 ? 'pbox err' : 'pbox'); s.t(20, y + 23, a, 'nm sm', 'start'); s.t(250, y + 23, b, 'lb'); s.t(356, y + 23, c, 'lb'); }); s.t(200, 224, 'the last line leads to the next topic', 'nm sm');
+    s.t(250, 26, 'table with index', 'lb', 'middle'); s.t(356, 26, 'sorted set', 'lb', 'middle'); [['top ten', 'fast', 'fast', 0], ['my place', 'counts half a million', '30 jumps', 1], ['one new score', 'fast', 'fast', 0], ['everybody at once', 'slow', 'slow', 2]].forEach(([a, b, c, k], i) => { const y = 40 + i * 42; s.box(8, y, 384, 36, null, null, k === 1 ? 'pbox on' : k === 2 ? 'pbox err' : 'pbox'); s.t(20, y + 23, a, 'nm sm', 'start'); s.t(250, y + 23, b, 'lb'); s.t(356, y + 23, c, 'lb'); }); s.t(200, 224, 'the last line leads to the next topic', 'nm sm');
   } };
 DG.event = { h: 240, alt: 'Push the change to all teams, or keep teams and calculate from 22 numbers',
   draw(s) {

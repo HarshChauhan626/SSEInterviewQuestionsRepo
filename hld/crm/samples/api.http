@@ -4,9 +4,9 @@ POST /v1/contacts          Idempotency-Key: 7f3a
    "custom": {"car_model": "Nexon"}}
   201 {"id": "c_81", "version": 1}
 
-PATCH /v1/deals/d_42       If-Match: 6
+PATCH /v1/deals/d_42       If-Match: "6"
   {"stage": "won"}
-  409 somebody else changed it first
+  412 somebody else changed it first
 
 GET /v1/contacts?owner=me&after=c_81&limit=50
 POST /v1/imports           202 {"job": "j_9"}

@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 396, alt: 'A payment from the wallet of Asha to a shop, with two entries that add up to zero',
@@ -455,6 +470,38 @@ SC.recon = {
     s.step('r5 has different amounts: 80 and 8. Such a thing is never repaired by a program alone. A person looks, and then there is a new entry.', "'different amount'", () => { s.cls([a[3], b[3]], 'block', .1); s.txt(T[3], '80 or 8 ?', .2); s.txt(foot, 'two lists, and nothing can hide', .6); s.w(1); });
   }
 };
+const WN = { app: [56, 50, 'smartphone', 'app'], pay: [200, 50, 'server', 'payments', 'states', 'mbox'], upi: [344, 50, 'network', 'UPI, banks'], risk: [56, 164, 'shield-check', 'risk check', null, 'mbox'], led: [200, 164, 'database', 'ledger', 'the truth', 'chan'], ask: [344, 164, 'refresh-cw', 'ask again', null, 'mbox'], out: [200, 272, 'inbox', 'events', null, 'chan'], file: [344, 272, 'file-text', 'bank file'], msg: [56, 272, 'bell', 'messages'], rec: [344, 376, 'scale', 'compare', null, 'mbox'], ppl: [200, 376, 'users', 'finance team', null, 'pbox', 104] };
+SC.grow = GROW('The wallet drawing grows from three boxes to eleven', WN, [
+  { cap: 'Start with the wallet. The app sends a payment with a key, and one transaction writes minus and plus. Three boxes, and it is complete.', add: ['app', 'pay', 'led'], link: [['app', 'pay'], ['pay', 'led']], go: [['app', 'pay', '250'], ['pay', 'led', '−250 +250']], foot: 'both entries, or none' },
+  { cap: 'Problem: stolen phones and fraud. A quick check comes before the booking. It answers yes, no, or “please confirm”.', add: ['risk'], link: [['pay', 'risk']], go: [['pay', 'risk', '?'], ['risk', 'pay', 'yes', 'done']], foot: 'a few milliseconds' },
+  { cap: 'Now UPI. Here banks decide, and we wait for them. The payment is “pending” until there is an answer.', add: ['upi'], link: [['pay', 'upi']], go: [['pay', 'led', 'on the way'], ['pay', 'upi', '250']], foot: 'book first, then ask' },
+  { cap: 'Problem: sometimes no answer comes. A job asks again, with the same reference, until it knows.', add: ['ask'], link: [['ask', 'upi']], go: [['ask', 'upi', 'p_10?'], ['upi', 'ask', 'paid', 'done']], foot: 'a timeout is not a “no”' },
+  { cap: 'Problem: messages and history must not slow down a payment. They follow from events, a moment later.', add: ['out', 'msg'], link: [['led', 'out'], ['out', 'msg']], go: [['led', 'out', 'booked'], ['out', 'msg', 'booked', 'ready']], foot: 'the event is written with the booking' },
+  { cap: 'Problem: how do you know that nothing was lost? The bank sends its own list. Compare it every day. People look at what does not fit.', add: ['file', 'rec', 'ppl'], link: [['file', 'rec'], ['rec', 'ppl']], go: [['file', 'rec', 'list', 'ready'], ['rec', 'ppl', '1 case', 'err']], foot: 'two independent lists' }]);
+SC.fails = FAILS('A part of the payment system fails, and three things people do go on, wait or stop', { app: [56, 50, 'smartphone', 'app'], pay: [200, 50, 'server', 'payments', null, 'mbox'], upi: [344, 50, 'landmark', 'a bank'], risk: [56, 164, 'shield-check', 'risk check', null, 'mbox'], led: [200, 164, 'database', 'ledger', null, 'chan'], cp: [344, 164, 'database', 'its copy', null, 'chan'] },
+  [['app', 'pay'], ['pay', 'upi'], ['pay', 'risk'], ['pay', 'led'], ['led', 'cp']], ['pay from the wallet', 'pay by UPI', 'look at the history'], {
+  'the ledger': [
+    { cap: 'The ledger dies. Nobody can pay, also not by UPI, because nothing could be booked. The history has its own store and still works.', dead: ['led'], rows: ['stops', 'stops', 'works'], foot: 'better closed than wrong' },
+    { cap: 'The copy takes over. Every booking was already there before we said “paid”. So no paid rupee is missing.', back: ['cp'], rows: ['works', 'works', 'works'], foot: 'that is why each yes waits for the copy' },
+    { cap: 'Some payments got no answer in that moment. The app sends them again with the same key. Either it was booked, or it is booked now.', go: [['app', 'pay', '7f3a'], ['pay', 'app', 'paid', 'done']], foot: 'once, in both cases' }],
+  'one bank': [
+    { cap: 'One bank does not answer. Payments that need it stay “pending”. All others go on, and the wallet does not notice at all.', dead: ['upi'], rows: ['works', 'waits', 'works'], foot: 'nobody writes “failed” here' },
+    { cap: 'Stop sending new payments to this bank for some minutes, and say so before people pay. Waiting calls would block our servers as well.', hot: ['pay'], foot: 'warn before, not after' },
+    { cap: 'The bank is back. Ask for each open payment with its reference. Some have worked, others go back. Only facts end a payment.', back: ['upi'], go: [['pay', 'upi', 'p_10?'], ['upi', 'pay', 'paid', 'done']], rows: ['works', 'works', 'works'], foot: 'the bank file finds the rest' }],
+  'the risk check': [
+    { cap: 'The risk check is down. Nobody should be able to use this moment. So only small amounts pass, with fixed limits for each day.', dead: ['risk'], go: [['pay', 'led', '₹ 200', 'done']], rows: ['only small', 'only small', 'works'], foot: 'decided before, not during the failure' },
+    { cap: 'It is back. Larger amounts work again, and it also looks at everything that passed in between.', back: ['risk'], go: [['pay', 'risk', 'check'], ['risk', 'pay', 'yes', 'done']], rows: ['works', 'works', 'works'], foot: 'late checks are better than none' }] });
+SC.across = { h: 416, alt: 'Asha and the shop live in two databases. The money first goes to an account on the way, then to the shop, exactly once',
+  build(s) {
+    const L = s.box(8, 20, 184, 172, 'database 1', null, 'chan'), R = s.box(208, 20, 184, 172, 'database 2', null, 'chan'), rowt = (x, y, t) => s.t(x, y, t, 'nm sm', 'start'), val = (x, y, v) => s.t(x, y, v, 'mono', 'end'); rowt(24, 86, 'Asha'); rowt(24, 126, 'on the way'); rowt(224, 86, 'shop'); rowt(224, 126, 'from db 1');
+    const a = val(178, 86, '500'), w = val(178, 126, '0'), h = val(378, 86, '0'), f = val(378, 126, '0'), J = s.node(200, 248, 'refresh-cw', 'job', null, 'mbox', 84, 64), note = s.t(60, 252, '', 'mono'), key = s.t(340, 252, '', 'mono'), msg = s.t(200, 318, '', 'nm sm'), foot = s.t(200, 396, '', 'nm'); LINK(s, L, J, 'ar'); LINK(s, J, R, 'ar');
+    s.step('Asha pays 250. Her wallet is in database 1, the shop is in database 2. One transaction cannot simply cover both.', null, () => { s.pop(a, .2); s.pop(h, .5); s.w(.9); });
+    s.step('First step, only in database 1: Asha minus 250, “on the way” plus 250. In the same transaction, a note for the job.', "'on_the_way'", () => { s.cls(L, 'chan on', .1); s.txt(a, '250', .3); s.pop(a, .3); s.txt(w, '+250', .5); s.pop(w, .5); s.txt(note, 'send p_9', .8); s.pop(note, .8); s.txt(msg, 'Asha cannot spend it twice', .8); s.w(1.3); });
+    s.step('What if everything stops right now? Nothing is lost. The money is on an account with a name, and the note is still there.', null, () => { s.cls(J, 'mbox err', .1); s.shake(J, .2); s.txt(msg, '250 are on the way, and we can see it', .3); s.pop(w, .5); s.w(1.1); });
+    s.step('The job starts again, reads the note and calls database 2. There, the shop gets 250, and the key p_9 is written down.', "'p_9'", () => { s.cls(L, 'chan', .1); s.cls(J, 'mbox on', .1); s.pkt([166, 214], [178, 222], '9', 'val', .3, .1); s.pkt([236, 226], [290, 196], 'p_9', 'val', .5, .5); s.cls(R, 'chan on', .9); s.txt(h, '250', 1); s.pop(h, 1); s.txt(f, '−250', 1.1); s.txt(key, 'key p_9', 1.2); s.txt(msg, 'again two entries, together zero', 1.2); s.w(1.6); });
+    s.step('The answer gets lost, so the job sends it a second time. But p_9 is already there. Nothing is booked, and the answer is “done”.', 'already there?', () => { s.cls(R, 'chan', .1); s.pkt([236, 226], [290, 196], 'p_9', 'err', .5, .2); s.cls(key, 'warn', .7); s.pop(key, .7); s.pkt([290, 196], [236, 226], 'done', 'done', .5, .9); s.txt(note, '', 1.5); s.txt(msg, 'twice sent, once booked', .8); s.w(1.8); });
+    s.step('The nightly check looks at both: plus 250 on one side, minus 250 on the other. Together zero, so nothing is stuck between them.', null, () => { s.cls(J, 'mbox', .1); s.cls(key, '', .1); s.pop([w, f], .3); s.txt(msg, '+250 − 250 = 0', .4); s.txt(foot, 'not at once, but never lost', .7); s.w(1.2); });
+  } };
 
 DG.bigpicture = PLAN([['0', 'Ask and count', 'own money, or between banks?', 'message-square'], ['8', 'Draw', 'payments, ledger, bank', 'boxes'], ['18', 'Go deep', 'entries, locks, no answer', 'layers'], ['35', 'Harder questions', 'refunds, a big shop, fraud', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'App to payment service, ledger in the middle, UPI and banks on the right, checks below', {

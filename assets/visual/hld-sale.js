@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 392, alt: 'Ten people want three phones. A gate lets some in, a counter gives out holds, payment turns them into orders',
@@ -406,7 +421,7 @@ SC.start = {
     s.step('First, the page. It is the same for everybody, so the CDN can deliver it. Our servers only see the real clicks.', null, () => { s.txt(n, ''); all(b, .6, .2); s.txt(lab, 'without pages and pictures', .2); s.w(1.1); });
     s.step('Still too high. So the app does not send all clicks in the same second. It adds a random wait of up to four seconds.', null, () => { all(c, .7, .2); s.cls(C[4], 'run', .6); s.txt(lab, 'and with a random wait', .2); s.w(1.2); });
     s.step('Now the whole crowd passes below the line. Nobody loses a chance, because the place in the line is drawn by lot anyway.', null, () => { s.pop(cl, .1); s.txt(foot, 'move the crowd, do not fight it', .3); s.w(.8); });
-    s.step('One more thing: the countdown uses the time of our server, not of the phone. A phone with a wrong clock would open too early.', null, () => { s.txt(n, 'open = server time, not phone time', .1); s.w(.7); });
+    s.step('One more thing: the countdown uses the time of our server, not of the phone. A phone with a wrong clock would open too early.', null, () => { s.txt(n, 'open = server time, never from a copy', .1); s.w(.7); });
   }
 };
 
@@ -461,6 +476,37 @@ SC.truth = {
     s.step('Then the counter is built again from the database: total, minus held, minus sold. The gate is closed for these few seconds.', null, () => { s.pkt([280, 92], [212, 92], '0', 'done', .5, .2); s.txt(rn, 'left: 0', .7); s.cls(R, 'chan ok', .7); s.txt(msg, 'left = total − held − sold', .3); s.txt(foot, 'Redis is a copy, not the truth', .8); s.w(1.2); });
   }
 };
+const SALEN = { app: [56, 50, 'smartphone', 'app'], cdn: [200, 50, 'globe', 'CDN'], gate: [56, 160, 'filter', 'waiting room', null, 'mbox', 100], sale: [200, 160, 'server', 'sale service', null, 'mbox', 100], red: [344, 160, 'zap', 'Redis', 'counter', 'chan'], db: [200, 270, 'database', 'database', 'holds', 'chan'], job: [344, 270, 'timer', 'give back'], pay: [56, 270, 'credit-card', 'payment'], ord: [200, 372, 'box', 'orders'], msg: [344, 372, 'bell', 'messages'] };
+SC.grow = GROW('The flash sale drawing grows from three boxes to ten', SALEN, [
+  { cap: 'Three boxes: app, service, database. On a normal day this is enough. Now five million people come at twelve.', add: ['app', 'sale', 'db'], link: [['app', 'sale'], ['sale', 'db']], go: [['app', 'sale', 'buy'], ['sale', 'db', '1']], foot: 'start with what must be right' },
+  { cap: 'Problem: 250,000 page views a second. The page is the same for all, so the CDN gives it out.', add: ['cdn'], link: [['app', 'cdn']], go: [['cdn', 'app', 'page', 'ready'], ['cdn', 'app', 'page', 'ready']], foot: 'the page never reaches us' },
+  { cap: 'Problem: 100,000 clicks a second. Nobody goes straight to the service any more. The waiting room lets in only as many as we can serve.', add: ['gate'], cut: [['app', 'sale']], link: [['app', 'gate'], ['gate', 'sale']], go: [['app', 'gate', 'ticket'], ['gate', 'sale', 'pass']], foot: 'people wait, errors do not happen' },
+  { cap: 'Problem: everybody inside still wants the same row. Redis checks and takes in one step, and says “no” very quickly.', add: ['red'], link: [['sale', 'red']], go: [['sale', 'red', 'take'], ['red', 'sale', 'YOURS', 'ready'], ['sale', 'db', 'hold']], foot: 'the database still has the last word' },
+  { cap: 'Problem: paying takes minutes, and some people never pay. So a phone is only held, and a job gives it back after ten minutes.', add: ['pay', 'job'], link: [['pay', 'db'], ['job', 'db']], go: [['pay', 'db', 'paid', 'done'], ['job', 'db', 'back', 'ready']], foot: 'held is not sold' },
+  { cap: 'After payment, it is an order like any other. Messages and invoices can wait a minute.', add: ['ord', 'msg'], link: [['db', 'ord'], ['ord', 'msg']], go: [['db', 'ord', 'sold', 'done']], foot: 'the sale ends here' }]);
+SC.fails = FAILS('A part of the sale fails, and three things buyers do keep working, wait or stop', { gate: [60, 50, 'filter', 'waiting room', null, 'mbox', 104], sale: [204, 50, 'server', 'sale service', null, 'mbox', 100], red: [344, 50, 'zap', 'Redis', null, 'chan'], pay: [60, 164, 'credit-card', 'payment', null, 'pbox', 104], db: [204, 164, 'database', 'database', null, 'chan', 100], cp: [344, 164, 'database', 'its copy', null, 'chan'] },
+  [['gate', 'sale'], ['sale', 'red'], ['sale', 'db'], ['pay', 'db'], ['db', 'cp']], ['wait in the line', 'take a phone', 'pay for a held phone'], {
+  'the database': [
+    { cap: 'The database dies. No hold can be written, so nobody may hear “yours”, even if Redis would say so. Close the gate.', dead: ['db'], rows: ['works', 'stops', 'waits'], foot: 'no yes without a written hold' },
+    { cap: 'The copy takes over. In a sale, each hold is only confirmed when the copy has it too. So no hold is lost.', back: ['cp'], go: [['sale', 'cp', 'hold']], rows: ['works', 'stops', 'works'], foot: '170 holds a second: waiting is fine' },
+    { cap: 'Set the counter in Redis again from the holds. Then open the gate. The people in the line have only seen that it stood still for a moment.', hot: ['red'], go: [['sale', 'red', 'left']], rows: ['works', 'works', 'works'], foot: 'left = total − held − sold' }],
+  'Redis': [
+    { cap: 'The fast counter is gone. Nobody can take a phone. Whoever has one can still pay, because holds are in the database.', dead: ['red'], go: [['pay', 'db', 'paid', 'done']], rows: ['works', 'stops', 'works'], foot: 'Redis is needed for taking, not for paying' },
+    { cap: 'A second Redis takes over. It may be a moment behind. So the gate stays closed until the counter is set from the database.', back: ['red'], go: [['sale', 'red', 'left']], rows: ['works', 'works', 'works'], foot: 'the database knows the right number' }],
+  'the payment service': [
+    { cap: 'Nobody can pay. If nothing is done, all holds end after ten minutes, and people lose their phones without a fault of their own.', dead: ['pay'], rows: ['works', 'works', 'stops'], foot: 'not their fault' },
+    { cap: 'Move the end of all open holds by five minutes, with one update. Close the gate and tell people why.', hot: ['db'], rows: ['works', 'waits', 'waits'], foot: 'be fair to those who hold one' },
+    { cap: 'Payments work again. Late ones are matched by the hold number. If a hold has ended, try to take a phone again, or send the money back.', back: ['pay'], go: [['pay', 'db', 'paid', 'done']], rows: ['works', 'works', 'works'], foot: 'no money without a phone' }] });
+SC.cities = { h: 392, alt: 'Three warehouses with their own counters. Mumbai is empty, so Pune delivers, and a hold goes back to where it came from',
+  build(s) {
+    const X = [72, 200, 328], N = ['Mumbai', 'Pune', 'Delhi'].map((t, i) => s.box(X[i] - 58, 20, 116, 92, t, null, 'chan')), n = [1, 2, 3].map((v, i) => s.t(X[i], 90, v, 'huge')), P = s.node(72, 210, 'user', 'Asha', null, 'pbox', 88, 66), Q = s.node(200, 210, 'user', 'Ravi', null, 'pbox', 88, 66), who = s.t(136, 270, 'both live in Mumbai', 'lb'), H = s.box(268, 176, 124, 92, 'holds', null, 'parkbox'), h1 = s.t(280, 224, '', 'mono', 'start'), h2 = s.t(280, 248, '', 'mono', 'start'), msg = s.t(200, 312, '', 'nm sm'), foot = s.t(200, 372, '', 'nm'), all = s.t(200, 144, 'together: 6', 'nm sm');
+    s.step('The phones are in three warehouses. Each one has its own counter. The nearest one with a phone should deliver.', null, () => { n.forEach((t, i) => s.pop(t, i * .15)); s.w(.8); });
+    s.step('Asha lives in Mumbai. The script begins with the nearest counter. There is one left, so she gets it.', 'DECR', () => { GO(s, P, N[0], 'take', 'val', .5, .1); s.txt(n[0], '0', .6); s.pop(n[0], .6); s.txt(h1, 'Asha: Mumbai', .8); s.txt(all, 'together: 5', .7); s.cls(P, 'pbox ok', .8); s.w(1.2); });
+    s.step('Ravi also lives in Mumbai. That counter is at 0. The script goes on to Pune, in the same step, and takes one there.', 'for i = 2, #KEYS do', () => { GO(s, Q, N[0], '0', 'err', .5, .1); GO(s, Q, N[1], 'take', 'val', .5, .8); s.txt(n[1], '1', 1.3); s.pop(n[1], 1.3); s.txt(h2, 'Ravi: Pune', 1.5); s.txt(all, 'together: 4', 1.4); s.cls(Q, 'pbox ok', 1.5); s.w(1.9); });
+    s.step('The hold remembers the warehouse. It decides who packs the phone, and where it goes back to.', 'the hold remembers it', () => { s.cls(H, 'parkbox on', .1); s.pop([h1, h2], .3, 1.08); s.txt(msg, 'a hold = person + warehouse + end time', .2); s.w(.9); });
+    s.step('Ravi does not pay. His phone goes back to Pune, not to Mumbai. Otherwise Mumbai would promise a phone that is not there.', null, () => { s.cls(H, 'parkbox', .1); s.txt(h2, '', .3); s.cls(Q, 'pbox', .3); s.pkt([286, 176], [226, 114], '+1', 'ready', .5, .3); s.txt(n[1], '2', .9); s.pop(n[1], .9); s.txt(all, 'together: 5', .9); s.txt(msg, 'back to where it came from', .1); s.w(1.4); });
+    s.step('“Sold out” is only true when all counters are at 0. And the rule “one for each person” is checked once, for all warehouses together.', 'ONE PER PERSON', () => { s.txt(msg, '', .1); s.pop(all, .2); s.txt(foot, 'many counters, one rule for people', .4); s.w(1); });
+  } };
 
 DG.bigpicture = PLAN([['0', 'Ask and count', 'how many phones, how many people?', 'message-square'], ['8', 'Draw', 'gate, counter, holds, orders', 'boxes'], ['18', 'Go deep', 'the first second, the last phone', 'layers'], ['35', 'Harder questions', 'bots, a crash, ten cities', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(444, 'App to CDN and gate, then sale service with Redis and database, then payment', {
@@ -469,7 +515,7 @@ DG.picture = ARCH(444, 'App to CDN and gate, then sale service with Redis and da
   [['app', 'cdn', 1], ['app', 'gate', 2], ['gate', 'sale', 3], ['sale', 'red', 4], ['sale', 'db', 5], ['pay', 'db', 6], ['job', 'db', 7], ['db', 'ord', 8], ['ord', 'msg']], 'each box sees fewer people than the one before');
 DG.start = { h: 262, alt: 'Which part of the page comes from where',
   draw(s) {
-    [['page, pictures, price', 'CDN', 'the same for all, 60 seconds old is fine', 'ready', 360], ['when does it open?', 'CDN', 'server time in the answer', 'ready', 360], ['give me a ticket', 'waiting room', 'one short write', 'run', 150], ['take a phone', 'sale service', 'only with a pass', 'block', 14]].forEach(([a, b, c, k, w], i) => { const y = 14 + i * 52; s.t(12, y + 12, a, 'nm sm', 'start'); s.t(388, y + 12, b, 'lb', 'end'); s.bar(12, y + 22, w, 9, k === 'block' ? 'hot' : k === 'run' ? '' : 'ready', 376); }); s.t(200, 244, 'long bar: many requests, simple answer', 'nm sm');
+    [['page, pictures, price', 'CDN', 'the same for all, 60 seconds old is fine', 'ready', 360], ['what time is it?', 'time server', 'never from a copy', 'ready', 200], ['give me a ticket', 'waiting room', 'one short write', 'run', 150], ['take a phone', 'sale service', 'only with a pass', 'block', 14]].forEach(([a, b, c, k, w], i) => { const y = 14 + i * 52; s.t(12, y + 12, a, 'nm sm', 'start'); s.t(388, y + 12, b, 'lb', 'end'); s.bar(12, y + 22, w, 9, k === 'block' ? 'hot' : k === 'run' ? '' : 'ready', 376); }); s.t(200, 244, 'long bar: many requests, simple answer', 'nm sm');
   } };
 DG.queue = { h: 250, alt: 'With and without a waiting room',
   draw(s) {

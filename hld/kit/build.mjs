@@ -60,12 +60,13 @@ const topic = it => {
 ${talk(it.talk)}${explain(it.explain, it.id)}<div class="grid"><div class="player" data-scene="${sc}"></div><div class="rt">${right || pts(it.pts).replace('pts', 'pts one')}</div></div>
 ${it.explain && right && it.pts?.length ? '<h3 class="sub">Good to know</h3>' : ''}${right ? `<div class="more${both ? ' wide' : ''}">${pts(it.pts)}${both ? `<div class="sd">${it.side}</div>` : ''}</div>` : ''}</section>`;
 };
-const plain = a => { use(a.id); a.html = a.html.replace(/\{\{code:([^}|]+)(\|long)?\}\}/g, (_, f, l) => block(f, l)).replace(/\{\{talk:(\[.*?\])\}\}/gs, (_, j) => talk(JSON.parse(j))).replace(/\{\{diagram:([a-z0-9-]+)(?:\|([^}]*))?\}\}/g, (_, i, c) => dia(i, c)); return `<section class="topic plain" id="${a.id}">${a.html}</section>`; };
-let nav = `<ul><li><a href="#playground" data-t="1">${C.hero.nav || 'Overview'}</a></li></ul>`, main = ''; ids.add('playground'); let count = 1;
+const plain = a => { use(a.id); for (const m of a.html.matchAll(/data-scene="([^"]+)"/g)) { if (!has(m[1])) fail.push(`section "${a.id}" has no scene SC["${m[1]}"]`); count++; } a.html = a.html.replace(/\{\{code:([^}|]+)(\|long)?\}\}/g, (_, f, l) => block(f, l)).replace(/\{\{talk:(\[.*?\])\}\}/gs, (_, j) => talk(JSON.parse(j))).replace(/\{\{diagram:([a-z0-9-]+)(?:\|([^}]*))?\}\}/g, (_, i, c) => dia(i, c)); return `<section class="topic plain" id="${a.id}">${a.html}</section>`; };
+let count = 1; const dt = a => a.html.includes('data-scene="' + a.id + '"') ? ' data-t="1"' : '';
+let nav = `<ul><li><a href="#playground" data-t="1">${C.hero.nav || 'Overview'}</a></li></ul>`, main = ''; ids.add('playground');
 for (const g of C.parts) {
   main += `<header class="chap"><h2 class="ct">${g.ch}</h2><p>${g.intro}</p></header>`; nav += `<h3>${g.ch}</h3><ul>`;
-  for (const it of g.items || []) { main += topic(it); count++; nav += `<li><a href="#${it.id}" data-t="1">${it.nav}</a></li>`; for (const a of [].concat(it.after || [])) { main += plain(a); nav += `<li><a href="#${a.id}">${a.nav}</a></li>`; } }
-  for (const a of g.extra || []) { main += plain(a); nav += `<li><a href="#${a.id}">${a.nav}</a></li>`; } nav += '</ul>';
+  for (const it of g.items || []) { main += topic(it); count++; nav += `<li><a href="#${it.id}" data-t="1">${it.nav}</a></li>`; for (const a of [].concat(it.after || [])) { main += plain(a); nav += `<li><a href="#${a.id}"${dt(a)}>${a.nav}</a></li>`; } }
+  for (const a of g.extra || []) { main += plain(a); nav += `<li><a href="#${a.id}"${dt(a)}>${a.nav}</a></li>`; } nav += '</ul>';
 }
 if (!has(C.hero.scene)) fail.push(`hero scene missing: SC["${C.hero.scene}"]`);
 const COL = { active: 'run', ready: 'ready', waiting: 'block', done: 'done', broken: 'err', other: 'vio' };

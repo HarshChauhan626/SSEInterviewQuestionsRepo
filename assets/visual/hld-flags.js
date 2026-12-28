@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 392, alt: 'A user passes a list of rules from top to bottom. The first rule that fits decides',
@@ -449,6 +464,34 @@ SC.down = {
     s.step('Choose the default for the worst day: new things off, security checks on. Test it by blocking the flag service once a month.', null, () => { s.txt(msg, 'memory → file → storage → code', .1); s.txt(foot, 'four places before we have no answer', .4); s.w(.8); });
   }
 };
+const FN = { ppl: [56, 50, 'user', 'developer'], ui: [200, 50, 'monitor', 'website', 'rights, reasons', 'mbox', 104], db: [344, 50, 'database', 'flags', 'history', 'chan'], pub: [344, 164, 'git-branch', 'publisher', null, 'mbox'], st: [200, 164, 'hard-drive', 'storage', 'a file', 'chan'], gw: [344, 272, 'network', 'open lines', null, 'mbox'], a: [200, 272, 'server', 'services', 'with memory', 'pbox'], ph: [56, 272, 'smartphone', 'phones'], mon: [200, 376, 'chart-line', 'errors'], gd: [344, 376, 'shield-check', 'guard', null, 'mbox'] };
+SC.grow = GROW('The feature flag drawing grows from four boxes to ten', FN, [
+  { cap: 'The first idea: people change a table, and all services ask it. But that would be six million questions a second.', add: ['ppl', 'ui', 'db', 'a'], link: [['ppl', 'ui'], ['ui', 'db'], ['a', 'db']], go: [['ui', 'db', 'on'], ['a', 'db', '?', 'err'], ['a', 'db', '?', 'err']], foot: 'every page would depend on us' },
+  { cap: 'So turn it around. A publisher writes all rules into one file, and each service keeps them in its own memory.', add: ['pub', 'st'], cut: [['a', 'db']], link: [['db', 'pub'], ['pub', 'st'], ['st', 'a']], go: [['db', 'pub', 'v42'], ['pub', 'st', 'v42'], ['st', 'a', 'v42', 'ready']], foot: 'a check needs no network' },
+  { cap: 'Problem: an emergency switch must work within seconds. So the servers keep a line open and hear about each new version.', add: ['gw'], link: [['pub', 'gw'], ['gw', 'a']], go: [['pub', 'gw', 'v43'], ['gw', 'a', 'v43']], foot: 'push to be fast, ask to be sure' },
+  { cap: 'Problem: a bad value is everywhere just as fast. So errors are counted with and without the flag, and a guard goes back by itself.', add: ['mon', 'gd'], link: [['a', 'mon'], ['mon', 'gd']], go: [['a', 'mon', 'errors', 'err'], ['mon', 'gd', '4 %', 'err']], foot: 'a setting can break as much as code' },
+  { cap: 'Later: phones want flags too. They only get results, on or off. The rules stay on our side.', add: ['ph'], link: [['a', 'ph']], go: [['a', 'ph', 'on', 'done']], foot: 'rules contain names of secret projects' }]);
+SC.fails = FAILS('A part of the flag system fails. Users keep getting answers, only changing may stop', { ui: [56, 50, 'monitor', 'website', null, 'mbox'], db: [200, 50, 'database', 'flags', null, 'chan'], pub: [344, 50, 'git-branch', 'publisher', null, 'mbox'], st: [56, 164, 'hard-drive', 'storage', null, 'chan'], a: [200, 164, 'server', 'services', null, 'pbox'], gw: [344, 164, 'network', 'open lines', null, 'mbox'] },
+  [['ui', 'db'], ['db', 'pub'], ['pub', 'gw'], ['gw', 'a'], ['st', 'a'], ['pub', 'st']], ['users get their pages', 'a new server starts', 'change a flag'], {
+  'the flag database': [
+    { cap: 'The database with the flags dies. All servers go on with the rules in their memory. New ones read the file. Only changing stops.', dead: ['db'], go: [['st', 'a', 'v42', 'ready']], rows: ['works', 'works', 'stops'], foot: 'no user notices' },
+    { cap: 'The copy of the database takes over, and changes work again. For an emergency in between, keep a second way by hand, and practise it.', back: ['db'], go: [['ui', 'db', 'off']], rows: ['works', 'works', 'works'], foot: 'practised, not only written down' }],
+  'the open lines': [
+    { cap: 'The short messages do not arrive any more. But every server also asks by itself every 30 seconds. So changes only become slower.', dead: ['gw'], go: [['a', 'st', 'new?', 'ready'], ['st', 'a', 'v43', 'ready']], rows: ['works', 'works', 'slower'], foot: 'half a minute instead of three seconds' },
+    { cap: 'The lines are back. 10,000 servers connect again after a random wait. Each says its version and gets what it has missed.', back: ['gw'], go: [['gw', 'a', 'v44']], rows: ['works', 'works', 'works'], foot: 'one number is enough to catch up' }],
+  'the storage': [
+    { cap: 'The storage with the file is gone. Running servers do not notice. A server that restarts takes the last file from its own disk.', dead: ['st'], rows: ['works', 'old', 'works'], foot: 'memory, own file, storage, default' },
+    { cap: 'A completely new server has no file. It uses the default that the team has written into the code. Later it loads the rules and reports “fresh”.', back: ['st'], go: [['st', 'a', 'v42', 'ready']], rows: ['works', 'works', 'works'], foot: 'every check names a default' }] });
+SC.test = { h: 410, alt: 'People are divided into A and B, only those who saw the button are counted, and more people make the result certain',
+  build(s) {
+    const A = s.box(8, 96, 184, 104, 'A: blue button', null, 'chan'), B = s.box(208, 96, 184, 104, 'B: green button', null, 'chan'), P = Array.from({ length: 8 }, (_, i) => s.tok(i + 1, 46 + i * 44, 44, 'ready', 13)), side = [0, 1, 1, 0, 0, 1, 0, 1], cnt = [0, 0], spot = side.map(d => [(d ? 238 : 38) + cnt[d]++ * 40, 162]), ra = s.t(100, 226, '', 'mono'), rb = s.t(300, 226, '', 'mono'), a = s.bar(20, 246, 0, 16, 'ready', 160), b = s.bar(220, 246, 0, 16, 'done', 160), pa = s.t(100, 288, '', 'nm'), pb = s.t(300, 288, '', 'nm'), msg = s.t(200, 326, '', 'nm sm'), foot = s.t(200, 390, '', 'nm'); s.hide([a, b]);
+    s.step('Does a green button sell more than a blue one? The same calculation as before puts half of the people on each side.', "place('green-button'", () => { P.forEach((p, i) => { s.mv(p, ...spot[i], .5, .2 + i * .08); }); s.txt(msg, 'the same person always sees the same one', .9); s.w(1.5); });
+    s.step('Person 5 never opens this page. So write down who has really seen a button, once for each person. Only those count.', null, () => { s.cls(P[4], 'idle', .3); s.cls(P.filter((_, i) => i !== 4), 'run', .3); s.txt(msg, 'seen, not only chosen', .3); s.w(1); });
+    s.step('After a day, 1,000 people on each side have seen it. 50 bought with blue, 58 with green. Is green better?', null, () => { s.show([a, b], .1); s.wd(a, 100, .6, .2); s.wd(b, 116, .6, .2); s.txt(ra, '50 of 1,000', .3); s.txt(rb, '58 of 1,000', .3); s.txt(pa, '5.0 %', .7); s.txt(pb, '5.8 %', .7); s.txt(msg, '', .1); s.w(1.2); });
+    s.step('Nobody can say yet. If you flip coins twice, you also get different numbers. A difference like this often happens by chance.', 'chance(50, 58, 1000)', () => { s.cls([A, B], 'chan warn', .2); s.txt(msg, 'by chance alone: in 43 of 100 tests', .3); s.w(1); });
+    s.step('Now with 20,000 people on each side. The shares are the same, 5.0 and 5.8 percent. But now chance is a very bad explanation.', 'chance(1000, 1160, 20000)', () => { s.txt(ra, '1,000 of 20,000', .2); s.txt(rb, '1,160 of 20,000', .2); s.cls(A, 'chan', .4); s.cls(B, 'chan ok', .4); s.txt(msg, 'by chance alone: less than 1 in 1,000', .5); s.pop(pb, .6); s.w(1.2); });
+    s.step('So decide before the start how many people you need. And do not stop early only because you like today’s number.', null, () => { s.txt(foot, 'here: about 12,500 on each side', .3); s.pop(foot, .4); s.w(.9); });
+  } };
 
 DG.bigpicture = PLAN([['0', 'Ask and count', 'who changes them? how fast?', 'message-square'], ['8', 'Draw', 'one place to edit, many copies', 'boxes'], ['18', 'Go deep', 'local checks, percent, bad values', 'layers'], ['35', 'Harder questions', 'phones, experiments, old flags', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'People edit flags on the left. The change goes through database and publisher to all servers', {

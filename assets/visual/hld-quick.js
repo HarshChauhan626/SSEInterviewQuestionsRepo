@@ -281,7 +281,7 @@ class Player {
     el.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if (e.target.closest('.stage')) this.toggle(); return; }
-      if (b.dataset.k) { this.params[b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
+      if (b.dataset.k) { this.params[b.dataset.k] = this.def.params.find(q => q.k === b.dataset.k).opts.find(v => String(v) === b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); this.build(); this.play(); return; }
       if (b.dataset.seg) { this.goto(+b.dataset.seg); return; }
       this[b.dataset.a]?.();
     });
@@ -365,6 +365,21 @@ const ARCH = (h, alt, N, L, foot) => ({ h, alt, draw(s) { const B = {};
   for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); }
   for (const [a, b, n, c] of L) { LINK(s, B[a], B[b], c || 'ar'); if (n) { const [p, q] = EDGE(B[a], B[b], 5); s.tok(n, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'ready', 9); } }
   if (foot) s.t(200, h - 14, foot, 'nm sm'); } });
+/* the big drawing, box by box. N as in ARCH. stages: {cap, add: [ids], cut: [[a, b]], drop: [ids], link: [[a, b, cls]], go: [[a, b, label, cls]], foot} */
+const GROW = (alt, N, stages, h = 446) => ({ h, alt, build(s) { const B = {}, W = {}, base = {}, foot = s.t(200, h - 14, '', 'nm sm');
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.hide(s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64)); }
+  stages.forEach(g => (g.link || []).forEach(([a, b, c]) => { W[a + b] ||= s.hide(LINK(s, B[a], B[b], c || 'ar')); }));
+  let last = []; stages.forEach(g => s.step(g.cap, null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); last = g.add || [];
+    s.txt(foot, g.foot || '', .1); (g.cut || []).forEach(([a, b]) => s.fade(W[a + b], 0, .3, .1)); (g.drop || []).forEach(k => s.fade(B[k], 0, .3, .1)); last.forEach((k, i) => { s.show(B[k], .2 + i * .25); s.pop(B[k], .25 + i * .25, 1.08); s.cls(B[k], (base[k].startsWith('chan') ? 'chan' : base[k].startsWith('mbox') ? 'mbox' : 'pbox') + ' on', .2); });
+    const n = .3 + last.length * .25; (g.link || []).forEach(([a, b], i) => s.show(W[a + b], n + i * .12)); const m = n + (g.link || []).length * .12 + .1; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .55)); s.w(m + (g.go || []).length * .55 + .3); }));
+  s.step('This is the whole drawing. Every box is there because of a problem that you can name.', null, () => { last.forEach(k => s.cls(B[k], base[k], .02)); s.txt(foot, 'no box without a reason', .1); s.pop(foot, .2, 1.08); s.w(.8); }); } });
+/* one box fails. rows: what people do. cases: {label: [{cap, dead: [ids], back: [ids], hot: [ids], go: [[a, b, label, cls]], rows: ['works' | 'slower' | 'waits' | 'old' | 'stops'], foot}]} */
+const FAILS = (alt, N, L, rows, cases, ok = 'All is well. Remember these three lines and watch what happens to them.', h = 442) => ({ h, alt, params: [{ k: 'x', label: 'What fails?', opts: Object.keys(cases), def: Object.keys(cases)[0] }], build(s) { const B = {}, base = {}, CL = { works: 'pbox ok', stops: 'pbox err', slower: 'pbox warn', waits: 'pbox warn', old: 'pbox warn', hidden: 'pbox warn', empty: 'pbox warn', 'only small': 'pbox warn' };
+  for (const k in N) { const [x, y, i, t, sub, c = 'pbox', w = 88] = N[k]; base[k] = c; B[k] = s.node(x, y, i, t, sub ?? null, c, w, sub ? 76 : 64); } L.forEach(([a, b, c]) => LINK(s, B[a], B[b], c || 'ar'));
+  const y0 = h - 192, R = rows.map((t, i) => { const y = y0 + i * 48, b = s.box(12, y, 376, 40, null, null, 'pbox ok'); s.t(28, y + 25, t, 'nm sm', 'start'); return [b, s.t(372, y + 25, 'works', 'mono', 'end')]; }), foot = s.t(200, h - 18, '', 'nm'); let now = rows.map(() => 'works');
+  s.step(ok, null, () => { R.forEach(([b], i) => s.pop(b, .1 + i * .15, 1.04)); s.w(.8); });
+  cases[s.p.x].forEach(g => s.step(g.cap, null, () => { s.txt(foot, g.foot || '', .1); (g.dead || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' err', .1); s.shake(B[k], .15); }); (g.back || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' ok', .2); s.pop(B[k], .2, 1.08); }); (g.hot || []).forEach(k => { s.cls(B[k], base[k].split(' ')[0] + ' on', .1); });
+    const m = g.dead || g.back ? .7 : .3; (g.go || []).forEach(([a, b, l, c], i) => GO(s, B[a], B[b], l, c || 'val', .5, m + i * .5)); const e = m + (g.go || []).length * .5; if (g.rows) g.rows.forEach((r, i) => { if (r !== now[i]) { s.cls(R[i][0], CL[r], e + i * .15); s.txt(R[i][1], r, e + i * .15); s.pop(R[i][1], e + i * .15); } }), now = g.rows; s.w(e + .8); })); } });
 
 SC.play = {
   h: 396, alt: 'An order travels from the phone to a small store, is picked, packed and brought home within ten minutes',
@@ -456,6 +471,37 @@ SC.refill = {
     s.step('Rice is easy: a big reserve costs only space. The formula is the same, but the limit is far away.', null, () => { s.txt(msg, 'rice: enough for two days, order 0', .2); s.txt(foot, 'too little costs a sale, too much costs milk', .5); s.w(.8); });
   }
 };
+const QN = { app: [56, 50, 'smartphone', 'app'], area: [200, 50, 'map-pin', 'area', 'cell → store', 'mbox', 100], cat: [344, 50, 'zap', 'products', 'cache', 'chan'], ord: [56, 164, 'shopping-cart', 'orders', null, 'mbox'], stk: [200, 164, 'database', 'stock', 'the truth', 'chan'], ref: [344, 164, 'chart-line', 'refill'], pay: [56, 272, 'credit-card', 'payment'], pick: [200, 272, 'list-ordered', 'picking', null, 'mbox'], wh: [344, 272, 'building', 'warehouse'], rid: [200, 376, 'route', 'riders'], track: [56, 376, 'bell', 'messages'] };
+SC.grow = GROW('The ten-minute delivery drawing grows from three boxes to eleven', QN, [
+  { cap: 'Three boxes: the app, the orders, and the stock of each store. An order reserves all its things in one step.', add: ['app', 'ord', 'stk'], link: [['app', 'ord'], ['ord', 'stk']], go: [['app', 'ord', 'basket'], ['ord', 'stk', 'reserve']], foot: 'store 12, never “the city”' },
+  { cap: 'Problem: which store? An address becomes a cell, and a table knows the store for each cell.', add: ['area'], link: [['app', 'area']], go: [['app', 'area', 'where?'], ['area', 'app', 'store 12', 'ready']], foot: 'calculated at night, looked up by day' },
+  { cap: 'Problem: lists ask 75,000 times a second “is it there?”. A cache answers that. It follows the stock, some seconds behind.', add: ['cat'], link: [['stk', 'cat']], go: [['stk', 'cat', 'eggs: no']], foot: 'exact only at the order button' },
+  { cap: 'Problem: some people do not pay. Payment has five minutes. After that, everything goes back to the shelf.', add: ['pay'], link: [['ord', 'pay']], go: [['ord', 'pay', '₹ 412'], ['pay', 'ord', 'paid', 'done']], foot: 'reserved is not sold' },
+  { cap: 'Problem: ten minutes are won in the store. The list is sorted by shelf, and the rider is called while the bag is being packed.', add: ['pick', 'rid', 'track'], link: [['stk', 'pick'], ['pick', 'rid'], ['rid', 'track']], go: [['pick', 'rid', 'come']], foot: 'people are slower than databases' },
+  { cap: 'Problem: the shelves are empty tomorrow. All movements feed a forecast, and the warehouse sends the truck.', add: ['ref', 'wh'], link: [['stk', 'ref'], ['ref', 'wh']], go: [['stk', 'ref', 'sales', 'ready'], ['ref', 'wh', '40 eggs']], foot: 'what was sold decides what comes' }]);
+SC.fails = FAILS('A part of the system fails, and three things that happen every minute go on, wait or stop', { app: [56, 50, 'smartphone', 'app'], cat: [200, 50, 'zap', 'lists', 'cache', 'chan'], st: [344, 50, 'building', 'store 12', 'tablets', 'mbox'], ord: [56, 164, 'shopping-cart', 'orders', null, 'mbox'], db: [200, 164, 'database', 'stock', null, 'chan'], cp: [344, 164, 'database', 'its copy', null, 'chan'] },
+  [['app', 'cat'], ['app', 'ord'], ['ord', 'db'], ['db', 'cat'], ['db', 'cp'], ['db', 'st']], ['look at products', 'place an order', 'pack the bags'], {
+  'the stock database': [
+    { cap: 'The stock database dies. Lists still come from the cache. Nobody can reserve, so nobody can order. Packing goes on, because the tablets have their lists.', dead: ['db'], rows: ['old', 'stops', 'works'], foot: 'no order without a reservation' },
+    { cap: 'The copy takes over. The app sends the same basket again, with the same key. So there is one order, even if the first try had worked.', back: ['cp'], go: [['app', 'ord', 'basket']], rows: ['works', 'works', 'works'], foot: 'then compare reserved with open orders' }],
+  'the list cache': [
+    { cap: 'The cache is empty. Do not send 75,000 questions a second to the stock table instead. Show the products without “available”.', dead: ['cat'], rows: ['old', 'works', 'works'], foot: 'protect the truth from the crowd' },
+    { cap: 'Orders still work, because the order button always asks the stock table. Meanwhile, fill the cache again, busy stores first.', back: ['cat'], go: [['db', 'cat', 'store 12'], ['db', 'cat', 'store 40']], rows: ['works', 'works', 'works'], foot: 'five million small answers' }],
+  'the line to store 12': [
+    { cap: 'Store 12 is offline. The tablets go on with the loaded lists and remember each scan. After a minute, new orders for this store are stopped.', dead: ['st'], rows: ['works', 'stops', 'works'], foot: 'only store 12, not the city' },
+    { cap: 'Its cells go to the neighbour. People there can order again, but the way is longer, and the app says so.', rows: ['works', 'slower', 'works'], foot: '“16 minutes instead of 9”' },
+    { cap: 'The line is back. The tablets send the stored scans. Each has an ID, so none counts twice.', back: ['st'], go: [['st', 'db', 'scans']], rows: ['works', 'works', 'works'], foot: 'first the scans, then new orders' }] });
+SC.shown = { h: 400, alt: 'The stock table changes often, the cache only when the answer changes from yes to no. The order button asks the table',
+  build(s) {
+    s.box(8, 20, 180, 128, 'stock table, free', null, 'chan'); const C = s.box(212, 20, 180, 128, 'cache for lists', null, 'chan'), nm = (x, y, t) => s.t(x, y, t, 'nm sm', 'start'); nm(24, 82, 'milk'); nm(24, 122, 'eggs'); nm(228, 82, 'milk'); nm(228, 122, 'eggs');
+    const m = s.t(170, 84, '3', 'big', 'end'), e = s.t(170, 124, '1', 'big', 'end'), cm = s.t(374, 82, 'yes', 'mono', 'end'), ce = s.t(374, 122, 'yes', 'mono', 'end'), A = s.node(62, 236, 'user', 'Asha', null, 'pbox', 88, 66), R = s.node(338, 236, 'user', 'Ravi', null, 'pbox', 88, 66), ta = s.t(62, 296, '', 'lb'), tr = s.t(338, 296, '', 'lb'), msg = s.t(200, 336, '', 'nm sm'), foot = s.t(200, 380, '', 'nm');
+    s.step('Three packs of milk and one of eggs are free. The lists in the app do not read these numbers. They read a yes or a no from the cache.', null, () => { s.pop([m, e], .1); s.pop([cm, ce], .4); s.w(.9); });
+    s.step('Asha buys milk. Three becomes two. The answer is still “yes”, so nobody has to be told.', null, () => { GO(s, A, { cx: 98, cy: 84, w: 40, h: 128 }, 'milk', 'val', .5, .1); s.txt(m, '2', .6); s.pop(m, .6); s.txt(ta, 'milk: reserved', .8); s.txt(msg, 'yes → yes: no message', .8); s.w(1.2); });
+    s.step('Then she buys the last eggs. One becomes zero. Now the answer changes, and one short message is on its way to the cache.', null, () => { GO(s, A, { cx: 98, cy: 84, w: 40, h: 128 }, 'eggs', 'val', .5, .1); s.txt(e, '0', .6); s.pop(e, .6); s.cls(e, 'warn', .6); s.txt(msg, 'yes → no: one message', .8); s.w(1.2); });
+    s.step('The message needs a moment. Exactly then, Ravi looks at the list. He still reads “yes” and puts eggs into his basket.', null, () => { s.pkt([300, 150], [326, 202], 'yes', 'ready', .5, .2); s.txt(tr, 'sees: eggs, available', .7); s.txt(msg, 'the list is one second old', .7); s.w(1.2); });
+    s.step('He presses “order”. This button does not trust the list. It asks the stock table, and the answer is: no eggs.', null, () => { GO(s, R, { cx: 98, cy: 84, w: 180, h: 128 }, 'eggs?', 'val', .6, .1); s.cls(R, 'pbox warn', .8); s.txt(tr, 'eggs: just gone', .8); s.txt(msg, '409, before he pays', .8); s.pkt([188, 122], [214, 122], 'no', 'err', .4, 1); s.txt(ce, 'no', 1.4); s.pop(ce, 1.4); s.w(1.8); });
+    s.step('In the evening, 24 packs arrive. No becomes yes, and again one message is enough. From 24 to 23, nobody is told.', null, () => { s.cls(R, 'pbox', .1); s.txt(tr, '', .1); s.txt(ta, '', .1); s.txt(e, '24', .3); s.pop(e, .3); s.cls(e, '', .3); s.pkt([188, 122], [214, 122], 'yes', 'ready', .4, .6); s.txt(ce, 'yes', 1); s.pop(ce, 1); s.txt(msg, '', .1); s.txt(foot, 'the list may be old, the button may not', 1.1); s.w(1.5); });
+  } };
 
 DG.bigpicture = PLAN([['0', 'Ask and count', 'which area? what if it is missing?', 'message-square'], ['8', 'Draw', 'many small stores, one app', 'boxes'], ['18', 'Go deep', 'area, basket, picking, wrong stock', 'layers'], ['35', 'Harder questions', 'rain, new year, medicine', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'App to area service, catalogue and orders. Orders go to stock, picking and riders. Moves feed refill', {

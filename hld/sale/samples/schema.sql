@@ -8,7 +8,7 @@ CREATE TABLE sale_items (
 );
 
 CREATE TABLE holds (
-  id         BIGSERIAL PRIMARY KEY,
+  id         TEXT PRIMARY KEY,   -- same as in Redis
   item_id    BIGINT NOT NULL REFERENCES sale_items,
   user_id    BIGINT NOT NULL,
   state      TEXT NOT NULL DEFAULT 'held',

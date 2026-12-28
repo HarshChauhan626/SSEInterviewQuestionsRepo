@@ -1,10 +1,11 @@
 # show
-PUT /v1/flags/new-checkout        If-Match: 41
+PUT /v1/flags/new-checkout        If-Match: "41"
   {"on": true, "rules": [
      {"if": {"group": "testers"}, "then": true},
      {"if": {"country": "IN"},    "percent": 10}],
    "otherwise": false}
   200 {"version": 42}
+  412 somebody else was faster
 
 GET /v1/config?after=41           for servers
   {"version": 42, "changed": {"new-checkout": {…}}}

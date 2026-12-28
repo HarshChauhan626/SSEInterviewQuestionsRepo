@@ -898,7 +898,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 10
   },
   {
    "href": "hld-flash-sale.html",
@@ -907,7 +907,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-live-streaming.html",
@@ -916,7 +916,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 10
   },
   {
    "href": "hld-quick-commerce.html",
@@ -925,7 +925,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-delivery-tracking.html",
@@ -934,7 +934,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-feature-flags.html",
@@ -943,7 +943,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-wallet-upi.html",
@@ -952,7 +952,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-ad-clicks.html",
@@ -961,7 +961,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-leaderboard.html",
@@ -970,7 +970,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   },
   {
    "href": "hld-cart-coupons.html",
@@ -979,7 +979,7 @@ window.CATALOG = {
    "topics": [
     "system-design"
    ],
-   "n": 6
+   "n": 9
   }
  ]
 };

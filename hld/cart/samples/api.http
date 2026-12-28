@@ -6,7 +6,7 @@ GET /v1/cart
    "total": 89800, "version": 12,
    "notes": ["Price of p_5 is now 499, was 549"]}
 
-POST /v1/cart/coupons         {"code": "DIWALI"}
+POST /v1/cart/coupons         {"code": "MEGA"}
   200 · or 422 {"why": "needs 1,500, you have 998"}
 
 POST /v1/orders               Idempotency-Key: 7f3a

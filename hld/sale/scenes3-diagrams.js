@@ -5,7 +5,7 @@ DG.picture = ARCH(444, 'App to CDN and gate, then sale service with Redis and da
   [['app', 'cdn', 1], ['app', 'gate', 2], ['gate', 'sale', 3], ['sale', 'red', 4], ['sale', 'db', 5], ['pay', 'db', 6], ['job', 'db', 7], ['db', 'ord', 8], ['ord', 'msg']], 'each box sees fewer people than the one before');
 DG.start = { h: 262, alt: 'Which part of the page comes from where',
   draw(s) {
-    [['page, pictures, price', 'CDN', 'the same for all, 60 seconds old is fine', 'ready', 360], ['when does it open?', 'CDN', 'server time in the answer', 'ready', 360], ['give me a ticket', 'waiting room', 'one short write', 'run', 150], ['take a phone', 'sale service', 'only with a pass', 'block', 14]].forEach(([a, b, c, k, w], i) => { const y = 14 + i * 52; s.t(12, y + 12, a, 'nm sm', 'start'); s.t(388, y + 12, b, 'lb', 'end'); s.bar(12, y + 22, w, 9, k === 'block' ? 'hot' : k === 'run' ? '' : 'ready', 376); }); s.t(200, 244, 'long bar: many requests, simple answer', 'nm sm');
+    [['page, pictures, price', 'CDN', 'the same for all, 60 seconds old is fine', 'ready', 360], ['what time is it?', 'time server', 'never from a copy', 'ready', 200], ['give me a ticket', 'waiting room', 'one short write', 'run', 150], ['take a phone', 'sale service', 'only with a pass', 'block', 14]].forEach(([a, b, c, k, w], i) => { const y = 14 + i * 52; s.t(12, y + 12, a, 'nm sm', 'start'); s.t(388, y + 12, b, 'lb', 'end'); s.bar(12, y + 22, w, 9, k === 'block' ? 'hot' : k === 'run' ? '' : 'ready', 376); }); s.t(200, 244, 'long bar: many requests, simple answer', 'nm sm');
   } };
 DG.queue = { h: 250, alt: 'With and without a waiting room',
   draw(s) {

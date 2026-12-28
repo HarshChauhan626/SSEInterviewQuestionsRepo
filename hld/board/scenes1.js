@@ -10,16 +10,16 @@ SC.play = {
       s.step(six ? 'A six! The batsman is in the team of Meera, and he is her captain. That gives her twelve points.' : 'A boundary. Meera gets two points and now has 208, exactly like Ravi.', null, () => { s.cls(E, 'mbox on', .1); s.pop(E, .1); s.pkt([306, 74], [292, y(2)], six ? '+12' : '+2', 'val', .5, .4); s.txt(P[2], six ? 215 : 208, 1); s.pop(P[2], 1); s.cls(B[2], 'pbox on', 1); s.w(1.4); });
       if (six) { s.step('She passes Ravi and Asha. The places are not stored. They follow from the order of the points.', null, () => { row(0, 1, .1); row(1, 2, .1); row(2, 0, .1); s.w(.9); });
         s.step('But the same batsman is in the teams of three million others. One ball changes three million rows at once. That is the hard part of this question.', null, () => { s.cls([B[0], B[3]], 'pbox warn', .2); s.txt(P[0], 218, .3); s.txt(P[3], 196, .3); row(2, 1, .7); row(0, 0, .7); s.txt(foot, 'one event, three million changes', .8); s.w(1.5); });
-      } else { s.step('Who is higher? “By chance” is a bad answer, because the table would jump. And in the end there is money for one place only.', null, () => { s.cls([B[1], B[2]], 'pbox warn', .1); s.shake(B[1], .2); s.shake(B[2], .2); s.txt(msg, '208 = 208', .3); s.w(.9); });
+      } else { s.step('Who is higher? “By chance” is a bad answer, because the table would jump. And in the end there is a prize for one place only.', null, () => { s.cls([B[1], B[2]], 'pbox warn', .1); s.shake(B[1], .2); s.shake(B[2], .2); s.txt(msg, '208 = 208', .3); s.w(.9); });
         s.step('So there is a second rule, and it was written down before the match: who joined earlier is higher. Meera was first.', null, () => { row(1, 2, .1); row(2, 1, .1); s.cls(B[2], 'pbox ok', .7); s.cls(B[1], 'pbox', .7); s.txt(msg, 'Meera 10:02, Ravi 11:40', .3); s.txt(foot, 'decide ties before the match', .8); s.w(1.2); }); }
     } else if (x === 'where am I?') {
       s.step('The first ten are the same for everybody. Your own place is only interesting for you: 1,204,331.', null, () => { s.show([me, ...mt, dots], .2); s.txt(mt[1], 611 - 440, .2); s.txt(mt[2], '1.2 M', .2); s.pop(me, .4, 1.05); s.w(1); });
       s.step('Counting everybody who is better takes too long if five million people ask. But we know how many have 172 points, 173, 174 … Adding up these numbers gives your place.', null, () => { s.txt(msg, 'place = 1 + all with more points', .2); s.w(.9); });
       s.step('Next to it, you see who is just above and just below you. That is more fun than the first ten, whom you will never reach.', null, () => { s.txt(foot, 'the top for all, the middle for you', .3); s.w(.8); });
     } else {
-      s.step('The last ball. No points can change any more. But now everybody looks, because there is money.', null, () => { s.cls(E, 'mbox ok', .2); s.txt(msg, 'preliminary', .3); s.w(.8); });
+      s.step('The last ball. No points can change any more. But now everybody looks, because there are prizes.', null, () => { s.cls(E, 'mbox ok', .2); s.txt(msg, 'preliminary', .3); s.w(.8); });
       s.step('We wait. Sometimes a run is corrected ten minutes later. So first the points are checked and fixed.', null, () => { s.shake(P[1], .2); s.txt(P[1], 209, .5); s.pop(P[1], .5); s.txt(msg, 'corrected: Ravi 209', .5); s.w(1); });
-      s.step('Then all points are calculated once more from the events, places and prizes are written into the database, and nobody can change them.', null, () => { s.cls(B, 'pbox ok', .1); s.txt(msg, 'final', .4); s.txt(foot, 'live for the fun, final for the money', .7); s.w(1); });
+      s.step('Then all points are calculated once more from the events, places and prizes are written into the database, and nobody can change them.', null, () => { s.cls(B, 'pbox ok', .1); s.txt(msg, 'final', .4); s.txt(foot, 'live for the fun, final for the prizes', .7); s.w(1); });
     }
   }
 };
@@ -33,7 +33,7 @@ SC.sorted = {
     s.step('A trick: put a faster lane on top that only stops at every second score. And another one that stops at every fourth.', null, () => { s.cls(N[0].filter((_, i) => i !== 7), 'idle', .1); s.show([lane[1], ...N[1], ...dn[0]], .2); s.show([lane[2], ...N[2], ...dn[1]], .6); s.txt(n, '', .1); s.txt(nl, '', .1); s.w(1); });
     s.step('Now start at the top. 76 is still higher than 58, so ride on. 52 would be too far. Go down one lane.', 'ZREVRANK', () => { s.show(me, .1); s.mv(me, X(0), Y[2] - 24, .2, .1); s.mv(me, X(4), Y[2] - 24, .5, .5); s.cls(N[2][1], 'val', .9); s.mv(me, X(4), Y[1] - 24, .3, 1.2); s.txt(sk, '4 skipped', 1); s.w(1.6); });
     s.step('Here 64 is fine, then down again, and one step to 58. Each jump knows how many it has skipped: 4 + 2 + 1. So the place is 8.', null, () => { s.mv(me, X(6), Y[1] - 24, .4, .1); s.cls(N[1][3], 'val', .5); s.mv(me, X(6), Y[0] - 24, .3, .7); s.mv(me, X(7), Y[0] - 24, .3, 1.1); s.txt(sk, '4 + 2 + 1 = 7 are better', 1.2); s.txt(n, '3', 1.2); s.txt(nl, 'jumps instead of 8 steps', 1.2); s.w(1.6); });
-    s.step('With a million players, about 20 levels are enough. That is what a sorted set in Redis does. We measured 170,000 such questions a second.', null, () => { s.txt(msg, 'twice as many players: one more jump', .2); s.txt(foot, 'sorted at every moment, not when asked', .6); s.w(.9); });
+    s.step('With a million players, about 30 jumps are enough. That is how a sorted set in Redis works. We measured 170,000 such questions a second.', null, () => { s.txt(msg, 'twice as many players: one or two more', .2); s.txt(foot, 'sorted at every moment, not when asked', .6); s.w(.9); });
   }
 };
 

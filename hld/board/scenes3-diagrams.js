@@ -1,12 +1,12 @@
-DG.bigpicture = PLAN([['0', 'Ask and count', 'what kind of game? is there money?', 'message-square'], ['8', 'Draw', 'events, scores, places', 'boxes'], ['18', 'Go deep', 'sorted sets, one six, counting', 'layers'], ['35', 'Harder questions', 'friends, cheating, last week', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
+DG.bigpicture = PLAN([['0', 'Ask and count', 'what kind of game? are there prizes?', 'message-square'], ['8', 'Draw', 'events, scores, places', 'boxes'], ['18', 'Go deep', 'sorted sets, one six, counting', 'layers'], ['35', 'Harder questions', 'friends, cheating, last week', 'triangle-alert'], ['42', 'Close', 'what can still go wrong', 'circle-check']]);
 DG.picture = ARCH(446, 'Events from the match go to scorers, which hold the teams in memory. Places come from added lists', {
-  mat: [56, 50, 'target', 'match'], ev: [200, 50, 'inbox', 'events', 'each once', 'chan'], db: [344, 50, 'database', 'teams', null, 'chan'],
-  s1: [104, 164, 'cpu', 'scorer 1', '500,000 teams', 'pbox on', 112], s2: [296, 164, 'cpu', 'scorer 10', '500,000 teams', 'pbox on', 112], pl: [200, 272, 'sigma', 'places', '2,000 numbers', 'mbox', 108],
+  mat: [56, 50, 'target', 'match'], ev: [200, 50, 'inbox', 'events', 'each once', 'chan'], db: [344, 50, 'database', 'database', 'teams, events', 'chan', 100],
+  s1: [68, 164, 'cpu', 'scorer 1', '500,000 teams', 'pbox on', 112], s2: [232, 164, 'cpu', 'scorer 10', '500,000 teams', 'pbox on', 112], pl: [200, 272, 'sigma', 'places', '2,000 numbers', 'mbox', 108],
   cdn: [56, 272, 'globe', 'CDN'], me: [200, 376, 'server', 'my place', null, 'mbox'], app: [56, 376, 'smartphone', 'players'], fin: [344, 272, 'credit-card', 'prizes'] },
-  [['mat', 'ev', 1], ['db', 's2', 2], ['ev', 's1', 3], ['ev', 's2', 3], ['s1', 'pl', 4], ['s2', 'pl', 4], ['pl', 'cdn', 5], ['pl', 'me', 6], ['me', 'app'], ['cdn', 'app'], ['pl', 'fin', 7]], 'teams stay still, 22 numbers move');
+  [['mat', 'ev', 1], ['ev', 'db'], ['db', 's2', 2], ['ev', 's1', 3], ['ev', 's2', 3], ['s1', 'pl', 4], ['s2', 'pl', 4], ['pl', 'cdn', 5], ['pl', 'me', 6], ['me', 'app'], ['cdn', 'app'], ['db', 'fin', 7]], 'teams stay still, 22 numbers move');
 DG.sorted = { h: 236, alt: 'Three questions and how long they take with a million players',
   draw(s) {
-    s.t(250, 26, 'table with index', 'lb', 'middle'); s.t(356, 26, 'sorted set', 'lb', 'middle'); [['top ten', 'fast', 'fast', 0], ['my place', 'counts half a million', '20 jumps', 1], ['one new score', 'fast', 'fast', 0], ['everybody at once', 'slow', 'slow', 2]].forEach(([a, b, c, k], i) => { const y = 40 + i * 42; s.box(8, y, 384, 36, null, null, k === 1 ? 'pbox on' : k === 2 ? 'pbox err' : 'pbox'); s.t(20, y + 23, a, 'nm sm', 'start'); s.t(250, y + 23, b, 'lb'); s.t(356, y + 23, c, 'lb'); }); s.t(200, 224, 'the last line leads to the next topic', 'nm sm');
+    s.t(250, 26, 'table with index', 'lb', 'middle'); s.t(356, 26, 'sorted set', 'lb', 'middle'); [['top ten', 'fast', 'fast', 0], ['my place', 'counts half a million', '30 jumps', 1], ['one new score', 'fast', 'fast', 0], ['everybody at once', 'slow', 'slow', 2]].forEach(([a, b, c, k], i) => { const y = 40 + i * 42; s.box(8, y, 384, 36, null, null, k === 1 ? 'pbox on' : k === 2 ? 'pbox err' : 'pbox'); s.t(20, y + 23, a, 'nm sm', 'start'); s.t(250, y + 23, b, 'lb'); s.t(356, y + 23, c, 'lb'); }); s.t(200, 224, 'the last line leads to the next topic', 'nm sm');
   } };
 DG.event = { h: 240, alt: 'Push the change to all teams, or keep teams and calculate from 22 numbers',
   draw(s) {
