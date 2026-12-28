@@ -1,0 +1,13 @@
+# show
+POST /v1/riders/me/positions     every 4 seconds
+  {"at": "18:04:12", "lat": 28.4595, "lng": 77.0266,
+   "speed": 6.1, "error_m": 9}
+  204
+
+POST /v1/offers/f_3/answer       {"yes": true}
+  200 · or 409 too late, somebody else has it
+
+GET /v1/orders/o_7/live          WebSocket
+  ← {"rider": {"lat": 28.4601, "lng": 77.0259},
+     "minutes": [11, 14], "state": "on_the_way"}
+# end

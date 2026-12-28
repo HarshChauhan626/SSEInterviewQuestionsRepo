@@ -1,0 +1,15 @@
+# show
+PUT /v1/cart/items/p_5        {"count": 2}
+GET /v1/cart
+  {"items": [{"id": "p_5", "count": 2, "price": 49900}],
+   "coupons": [{"code": "DIWALI", "off": 10000}],
+   "total": 89800, "version": 12,
+   "notes": ["Price of p_5 is now 499, was 549"]}
+
+POST /v1/cart/coupons         {"code": "DIWALI"}
+  200 · or 422 {"why": "needs 1,500, you have 998"}
+
+POST /v1/orders               Idempotency-Key: 7f3a
+  {"cart_version": 12, "total": 89800}
+  409 {"why": "price_changed", "total": 93800}
+# end

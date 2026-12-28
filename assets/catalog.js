@@ -889,5 +889,97 @@ window.CATALOG = {
    ],
    "n": 8
   }
+ ],
+ "hld": [
+  {
+   "href": "hld-crm.html",
+   "name": "Customer management (CRM)",
+   "about": "Like Salesforce or Zoho: many companies, own fields, tickets",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-flash-sale.html",
+   "name": "Flash sale",
+   "about": "Like Flipkart: a waiting room, the last phone, holds",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-live-streaming.html",
+   "name": "Live match streaming",
+   "about": "Like Hotstar: pieces, CDN, viewer count, sudden crowds",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-quick-commerce.html",
+   "name": "Ten-minute delivery",
+   "about": "Like Blinkit: small stores, baskets, wrong stock",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-delivery-tracking.html",
+   "name": "Live delivery tracking",
+   "about": "Like Zomato: positions, nearby riders, arrival time",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-feature-flags.html",
+   "name": "Feature flags",
+   "about": "Live settings: percentages, bad values, being down",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-wallet-upi.html",
+   "name": "Wallet and UPI",
+   "about": "Like PhonePe: a ledger, trying again, no answer",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-ad-clicks.html",
+   "name": "Ad click counter",
+   "about": "Late clicks, a famous advert, exact bills",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-leaderboard.html",
+   "name": "Live leaderboard",
+   "about": "Fantasy cricket: one six, three million scores",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  },
+  {
+   "href": "hld-cart-coupons.html",
+   "name": "Cart and coupons",
+   "about": "Changing prices, limits, returns to the paisa",
+   "topics": [
+    "system-design"
+   ],
+   "n": 6
+  }
  ]
 };

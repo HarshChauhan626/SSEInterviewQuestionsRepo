@@ -1,0 +1,44 @@
+SC.play = {
+  h: 392, alt: 'A user passes a list of rules from top to bottom. The first rule that fits decides',
+  params: [{ k: 'x', label: 'Who comes?', opts: ['Tara, tester', 'Asha, India', 'Ravi, India', 'John, USA', 'switch is off'], def: 'Asha, India' }],
+  build(s) {
+    const x = s.p.x, off = x === 'switch is off', who = off ? 'Asha' : x.split(',')[0], U = s.tok(who[0], 42, 44, 'ready', 17), un = s.t(68, 49, off ? 'Asha, India' : x, 'nm', 'start'), R = [['is the flag on?', off ? 'no' : 'yes'], ['group is “testers”', 'on'], ['country is India', '10 of 100'], ['everybody else', 'off']], B = R.map(([a], i) => s.box(86, 82 + i * 52, 226, 42, null, null, 'pbox')), T = R.map(([a, b], i) => [s.t(100, 108 + i * 52, a, 'nm sm', 'start'), s.t(300, 108 + i * 52, b, 'mono', 'end')]), out = s.box(324, 180, 68, 60, null, null, 'chip'), ot = s.t(358, 215, '?', 'nm'), ln = Array.from({ length: 20 }, (_, i) => s.item('', 24 + i * 18.5, 312, i < 2 ? 'done' : 'idle', 15)), lt = s.t(200, 342, '', 'lb'), foot = s.t(200, 376, '', 'big'), dot = s.tok('', 24, 290, 'run', 6); s.hide([...ln, dot]);
+    const at = (i, t, ok) => { s.mv(U, 42, 103 + i * 52, .4, t); s.cls(B[i], ok === true ? 'pbox on' : 'pbox warn', t + .4); }, res = (v, i, t) => { s.pkt([312, 103 + i * 52], [330, 210], v, v === 'ON' ? 'done' : 'idle', .4, t); s.txt(ot, v, t + .4); s.cls(out, v === 'ON' ? 'chip ok' : 'chip err', t + .4); s.pop(ot, t + .4); };
+    s.step('The new checkout is hidden behind a flag. The flag has a list of rules, and they are read from top to bottom.', null, () => { B.forEach((b, i) => s.pop(b, i * .1, 1.05)); s.w(.8); });
+    if (off) { s.step('First of all: is the flag on at all? No. So nobody gets the new checkout, whatever the other rules say.', null, () => { at(0, .1, true); res('OFF', 0, .7); s.w(1.3); });
+      s.step('This is the switch for bad days. One click, and a few seconds later everybody is back on the old checkout, without a new release.', null, () => { s.txt(foot, 'off beats every rule', .2); s.w(.7); }); return; }
+    s.step('The flag is on, so we go on to the rules. Is this user a tester?', null, () => { at(0, .1, true); at(1, .8, who === 'Tara'); if (who === 'Tara') res('ON', 1, 1.4); s.w(1.9); });
+    if (who === 'Tara') { s.step('Yes. The first rule that fits decides, and the others are not read any more. Tara sees the new checkout everywhere in the world.', null, () => { s.fade([B[2], ...T[2], B[3], ...T[3]], .3, .3, .1); s.txt(foot, 'the first match wins', .4); s.w(.8); }); return; }
+    if (who === 'John') { s.step('Not a tester, and not in India. So the last line counts: off. John does not notice that something new exists.', null, () => { at(2, .1, false); at(3, .8, true); res('OFF', 3, 1.4); s.txt(foot, 'the first match wins', 1.8); s.w(2); }); return; }
+    const p = who === 'Asha' ? 1 : 13;
+    s.step('Not a tester, but in India. Here the new checkout is for 10 of 100 people. Do we throw a dice?', null, () => { at(2, .1, true); s.show(ln, .6); s.txt(lt, 'places 0 to 99, green gets it', .7); s.w(1.2); });
+    s.step(who === 'Asha' ? 'No dice. A calculation turns the user number into a place, and it is always the same. Asha’s place is 7, so she gets it, today and tomorrow.' : 'No dice. A calculation turns the user number into a place, and it is always the same. Ravi’s place is 68, so he does not get it yet.', null, () => { s.show(dot, .1); s.mv(dot, 24 + p * 18.5, 290, .7, .2); s.pop(ln[p], 1); s.txt(lt, who === 'Asha' ? 'place 7 is below 10' : 'place 68 is not below 10', .9); res(who === 'Asha' ? 'ON' : 'OFF', 2, 1.1); s.txt(foot, 'same person, same answer', 1.4); s.w(1.7); });
+  }
+};
+
+SC.local = {
+  h: 362, alt: 'Asking a flag service thirty times takes sixty milliseconds, reading from memory takes almost nothing',
+  build(s) {
+    const S = s.box(8, 34, 172, 116, 'checkout service', null, 'pbox'), F = s.node(330, 92, 'settings', 'flag service', null, 'mbox', 108, 74), M = s.box(24, 82, 140, 52, null, null, 'chan'), mt = s.t(94, 113, 'all flags, 1 MB', 'nm sm'), lab = [s.t(12, 196, 'ask each time', 'nm sm', 'start'), s.t(12, 244, 'read from memory', 'nm sm', 'start')], tk = Array.from({ length: 30 }, (_, i) => s.bar(12 + i * 11, 206, 0, 16, 'hot')), b2 = s.bar(12, 254, 0, 16, 'done'), v = [s.t(388, 219, '', 'mono', 'end'), s.t(388, 267, '', 'mono', 'end')], msg = s.t(200, 304, '', 'nm sm'), foot = s.t(200, 344, '', 'big'); LINK(s, S, F, 'dash'); s.hide([M, mt]);
+    s.step('One page of the shop asks about thirty flags. The simple way: ask the flag service each time.', null, () => { s.pop(S, .1, 1.04); s.pop(F, .3); s.w(.7); });
+    s.step('Each question takes two milliseconds on the network. Thirty of them make the page 60 milliseconds slower.', null, () => { for (let i = 0; i < 5; i++) s.pkt([182, 92], [274, 92], '?', 'ready', .3, .1 + i * .28); tk.forEach((t, i) => s.wd(t, 9, .05, .1 + i * .05)); s.count(v[0], 0, 60, 1.5, .1, q => Math.round(q) + ' ms'); s.w(1.8); });
+    s.step('And it is worse: if the flag service is down, every other service is down as well. A helper has become the most important part.', null, () => { s.cls(F, 'mbox err', .1); s.shake(F, .1); s.cls(S, 'pbox err', .6); s.shake(S, .6); s.txt(msg, 'one small service, all others wait', .7); s.w(1.1); });
+    s.step('So turn it around. Each service loads all flags at the start and keeps them in its own memory.', 'next', () => { s.cls(F, 'mbox', .1); s.cls(S, 'pbox', .1); s.txt(msg, '', .1); s.pkt([274, 92], [166, 104], 'all', 'val', .6, .2); s.show([M, mt], .8); s.w(1.2); });
+    s.step('Now a check is a look into a table in the same program. Thirty checks take less than a tenth of a millisecond.', 'c.now.Load()', () => { s.cls(M, 'chan on', .1); s.wd(b2, 2, .1, .3); s.txt(v[1], '0.05 ms', .4); s.pop(v[1], .4); s.w(.9); });
+    s.step('The flag service only has to say when something changes. If it is silent for an hour, nobody notices.', null, () => { s.cls(F, 'mbox ok', .1); s.cls(M, 'chan', .1); s.txt(msg, '6 million checks a second, 0 on the network', .2); s.txt(foot, 'send the rules, not the questions', .5); s.w(.9); });
+  }
+};
+
+SC.rollout = {
+  h: 384, alt: 'Users stand on a line from 0 to 99. Moving the border from 10 to 25 percent only adds users',
+  build(s) {
+    const L = 24, W = 352, X = p => L + p / 100 * W, P = [1, 8, 15, 22, 29, 38, 46, 55, 63, 72, 81, 93], A = P.map((p, i) => s.tok(i + 1, X(p), 74, 'idle', 11)), b1 = s.bar(L, 96, 0, 12, 'done', W), t1 = s.t(L, 40, 'flag “new checkout”', 'nm sm', 'start'), v1 = s.t(X(100), 40, '', 'val', 'end'), Q = [62, 17, 88, 3, 47, 95, 31, 77, 10, 40, 24, 70], B = Q.map((p, i) => s.tok(i + 1, X(p), 206, 'idle', 11)), b2 = s.bar(L, 228, 0, 12, 'ready', W), t2 = s.t(L, 172, 'flag “new search”', 'nm sm', 'start'), v2 = s.t(X(100), 172, '', 'val', 'end'), msg = s.t(200, 288, '', 'nm sm'), m2 = s.t(200, 314, '', 'mono'), foot = s.t(200, 366, '', 'big'); s.hide([...B, b2, t2]); [0, 25, 50, 75].forEach(p => s.t(X(p) + (p ? 0 : 6), 128, p, 'lb'));
+    const on = (T, pos, a, b, c, at) => pos.forEach((p, i) => { if (p >= a && p < b) { s.cls(T[i], c, at + i * .04); s.pop(T[i], at + i * .04); } });
+    s.step('We want to show the new checkout to a few people first. Each user gets a place between 0 and 99.', 'function place', () => { A.forEach((t, i) => s.pop(t, i * .05)); s.txt(m2, 'hash(“new checkout:7”) → 46', .4); s.w(1); });
+    s.step('Ten percent: everybody whose place is below 10 gets it. Here, these are users 1 and 2.', null, () => { s.wd(b1, X(10) - L, .5, .1); s.txt(v1, '10 %', .1); on(A, P, 0, 10, 'done', .5); s.w(1); });
+    s.step('It works well, so we go to 25. Users 3 and 4 are new. Users 1 and 2 keep it. Nobody loses something they already had.', 'r.percent', () => { s.wd(b1, X(25) - L, .6, .1); s.txt(v1, '25 %', .1); on(A, P, 10, 25, 'done', .6); s.txt(m2, '', .1); s.txt(msg, 'the border moves, the people stay', .5); s.w(1.2); });
+    s.step('With a dice, user 1 would see the new page now and the old one after the next click. And your numbers would mean nothing.', null, () => { [0, 1, 2, 3].forEach(i => { s.cls(A[i], i % 2 ? 'done' : 'err', .1 + i * .1); s.shake(A[i], .3 + i * .1); }); s.cls(A.slice(0, 4), 'done', 1.2); s.txt(msg, 'dice: new, old, new, old …', .2); s.w(1.4); });
+    s.step('A second flag puts the same people in another order, because its name is part of the calculation.', "flag + ':' + userId", () => { s.show([...B, b2, t2], .1); s.wd(b2, X(25) - L, .5, .4); s.txt(v2, '25 %', .4); on(B, Q, 0, 25, 'vio', .7); s.txt(msg, 'here: users 2, 4, 9 and 11', .6); s.w(1.3); });
+    s.step('Without that, the same people would always be first. They would get every bug, and you could not tell which flag has caused it.', null, () => { s.txt(msg, 'we tried 100,000: about 1 in 100 is in both', .1); s.txt(foot, 'no list of users, only a calculation', .5); s.w(.9); });
+  }
+};

@@ -1,0 +1,17 @@
+# show
+PUT /v1/flags/new-checkout        If-Match: 41
+  {"on": true, "rules": [
+     {"if": {"group": "testers"}, "then": true},
+     {"if": {"country": "IN"},    "percent": 10}],
+   "otherwise": false}
+  200 {"version": 42}
+
+GET /v1/config?after=41           for servers
+  {"version": 42, "changed": {"new-checkout": {…}}}
+
+GET /v1/config/stream             stays open
+  ← {"version": 42}
+
+# in the code of a service, no network
+flags.on("new-checkout", user)
+# end

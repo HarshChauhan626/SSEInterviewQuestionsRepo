@@ -18,6 +18,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `questions-viewer.html`, `dsa-questions-viewer.html` | Practice view for questions and DSA problems (`assets/practice.js`) |
 | `dsa-pattern-map.html` | 98 DSA patterns with step-through diagrams (`assets/pattern-map.js`, `assets/pattern-map.css`) |
 | `visual-*.html` | Animated guides. Each has its own script in `assets/visual/`; they share `assets/visual-guide.css` |
+| `hld-*.html` | System design interview questions, one per page. Their sources and tests are in `hld/`, see `hld/README.md` |
 | `lld-*.html` | Low-level design interview questions, one per page. The Go code they show is in `lld/`, with tests: `cd lld && go test -race ./...` |
 | `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |
 | `codechecker.html`, `golang-fill-blanks.html` | Code from memory, Go drills |

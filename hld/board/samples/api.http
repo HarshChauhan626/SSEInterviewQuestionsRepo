@@ -1,0 +1,13 @@
+# show
+GET /v1/contests/m_9/top?n=10          from the CDN
+  {"at": "20:15:04", "top": [
+     {"place": 1, "name": "Asha", "points": 912}, …]}
+
+GET /v1/contests/m_9/me                Login: …
+  {"place": 1204331, "of": 5000000, "points": 611,
+   "around": [{"place": 1204330, …}, …],
+   "final": false}
+
+POST /v1/matches/m_9/events            only from us
+  {"id": "e_481", "player": "p_18", "points": 6}
+# end

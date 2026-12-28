@@ -1,0 +1,6 @@
+# 20 clients, baskets with the same two products in different order: no deadlock, never below zero
+P="psql -h 127.0.0.1 -p 5499 -U postgres -q -At"; $P -c 'drop database if exists t' -c 'create database t' 2>/dev/null; $P -d t -f schema.sql; $P -d t -c "insert into stock values (12,5,200,0,'A'),(12,7,150,0,'B')"
+$P -d t -c "create function basket(a int, b int) returns bool language sql as \$\$ with wanted(product_id,n) as (values (a,1),(b,1)), locked as (select s.product_id, w.n, s.on_shelf - s.reserved >= w.n as ok from stock s join wanted w using (product_id) where s.store_id=12 order by s.product_id for update of s), u as (update stock s set reserved = reserved + l.n from locked l where s.store_id=12 and s.product_id=l.product_id and (select count(*)=2 and bool_and(ok) from locked) returning 1) select count(*)=2 from u \$\$"
+printf '\\set r random(0,1)\nSELECT CASE WHEN :r = 0 THEN basket(5,7) ELSE basket(7,5) END;\n' > /tmp/b.sql
+/usr/lib/postgresql/16/bin/pgbench -n -h 127.0.0.1 -p 5499 -U postgres -c 20 -j 2 -t 50 -f /tmp/b.sql t 2>&1 | grep -E "failed|processed"
+$P -d t -c "select 'reserved '||string_agg(product_id||':'||reserved||' of '||on_shelf, ', ') from stock"; grep -c deadlock /tmp/pg16/log

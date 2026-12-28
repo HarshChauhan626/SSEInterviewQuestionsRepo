@@ -1,0 +1,39 @@
+SC.assign = {
+  h: 384, alt: 'Timeline of cooking and driving. The rider is asked so that both are ready together',
+  build(s) {
+    const X = m => 92 + m * 18.4, row = (y, t) => s.t(84, y + 5, t, 'nm sm', 'end'), lab = [row(70, 'kitchen'), row(112, 'rider A'), row(154, 'rider B')], B = [s.bar(X(0), 60, 0, 20, 'hot'), s.bar(X(0), 102, 0, 20, 'ready'), s.bar(X(0), 144, 0, 20, 'vio')], W = s.bar(X(4), 102, 0, 20, 'idle'), ticks = [0, 4, 8, 12, 16].map(m => s.t(X(m), 40, m ? m : '0 min', 'lb')), rdy = s.over(s.wire(`M${X(12)} 50V176`, 'dash')), msg = s.t(200, 214, '', 'nm sm'), Z = [s.box(8, 240, 184, 70, 'zone north', null, 'pbox'), s.box(208, 240, 184, 70, 'zone south', null, 'pbox')], r5 = s.tok('5', 200, 288, 'ready', 13), zt = [s.t(24, 294, '', 'mono', 'start'), s.t(376, 294, '', 'mono', 'end')], foot = s.t(200, 366, '', 'big'); s.hide([rdy, ...Z, r5]);
+    s.step('A biryani needs twelve minutes. Rider A is four minutes away from the kitchen.', null, () => { s.wd(B[0], 12 * 18.4, .8, .1); s.show(rdy, .7); s.w(1.1); });
+    s.step('If A is asked at once, A is there after four minutes and waits for eight. During this time, A could have brought another order.', null, () => { s.wd(B[1], 4 * 18.4, .5, .1); s.wd(W, 8 * 18.4, .7, .7); s.txt(msg, '8 minutes of waiting', .9); s.w(1.6); });
+    s.step('If we ask only when the food is ready, it stands there and gets cold for four minutes.', null, () => { s.wd(W, 0, .1, 0); s.wd(B[1], 0, .1, 0); s.mv(B[1], X(12), null, .01, .15); s.wd(B[1], 4 * 18.4, .5, .3); s.txt(msg, '4 minutes in a cold bag', .5); s.w(1); });
+    s.step('Better: ask so that the rider arrives with the food. B needs seven minutes, so B is asked after five. The order waits for its best moment.', null, () => { s.wd(B[1], 0, .1, 0); s.mv(B[2], X(5), null, .01, .1); s.wd(B[2], 7 * 18.4, .8, .3); s.pop(rdy, 1.1, 1.03); s.txt(msg, 'both at minute 12', 1); s.w(1.5); });
+    s.step('Orders are assigned zone by zone, every few seconds, one program for each zone. Rider 5 stands exactly on the border, and both zones want 5.', null, () => { s.txt(msg, ''); s.show([...Z, r5], .1); s.pop(r5, .3); s.w(.8); });
+    s.step('The database decides: “asked” is only set if the rider is free. North is first. South changes no row and takes its second choice.', "AND (state = 'free'", () => { s.txt(zt[0], '1 row: mine', .3); s.mv(r5, 156, 288, .4, .4); s.cls(r5, 'run', .5); s.cls(Z[0], 'pbox ok', .5); s.txt(zt[1], '0 rows: next one', .8); s.cls(Z[1], 'pbox warn', .8); s.txt(foot, 'the right moment, and one owner', 1); s.w(1.4); });
+  }
+};
+
+SC.push = {
+  h: 380, alt: 'Many connection servers, one message. The channel of the order finds the right server',
+  build(s) {
+    const R = s.node(48, 60, 'route', 'rider 3', null, 'chip', 78, 64), C = s.box(120, 26, 96, 200, 'channels', null, 'chan'), ch = ['order 7', 'order 8', 'order 9'].map((t, i) => s.item(t, 168, 78 + i * 54, i ? 'idle' : 'ready', 78)), G = [0, 1, 2].map(i => s.box(244, 26 + i * 70, 64, 60, 'S' + (i + 1), null, 'mbox', { c: 1 })), P = [0, 1, 2].map(i => s.node(358, 56 + i * 70, 'smartphone', ['Ravi', 'Asha', 'Meera'][i], null, 'pbox', 68, 60)), msg = s.t(200, 268, '', 'nm sm'), m2 = s.t(200, 294, '', 'lb'), foot = s.t(200, 362, '', 'big'); G.forEach((g, i) => LINK(s, g, P[i], '')); LINK(s, R, { cx: 168, cy: 126, w: 96, h: 200 }, 'dash');
+    const sub = s.over(s.wire(`M${168 + 39} 78L242 126`, 'on')); s.drawable(sub, 0);
+    s.step('Asha wants to see the point move. Her app keeps a connection open, so that we can send without being asked.', null, () => { s.pop(P[1], .2); s.cls(P[1], 'pbox on', .2); s.w(.7); });
+    s.step('80,000 people are watching, on many servers. Asha’s connection is on server S2. How does the position of rider 3 find S2?', null, () => { s.cls(G[1], 'mbox on', .3); s.pop(G[1], .3); s.txt(msg, 'rider 3 → order 7 → Asha → S2 ?', .3); s.w(.9); });
+    s.step('When Asha opens the order, S2 says: I want to hear about order 7. That is a channel. Nobody needs a list of all people.', null, () => { s.draw1(sub, 1, .6, .2); s.cls(ch[0], 'run', .7); s.txt(msg, 'S2 listens to “order 7”', .4); s.w(1.1); });
+    s.step('Now a position arrives. It is put into the channel of the order, and only the servers that listen will get it.', null, () => { s.flow([[88, 60], [129, 78]], '•', 'val', .5, .1); s.pkt([207, 78], [242, 126], '•', 'val', .4, .7); s.pkt([308, 126], [324, 126], '•', 'val', .3, 1.2); s.pop(P[1], 1.5); s.w(1.8); });
+    s.step('S2 crashes. Asha’s app connects again and lands on S3. S3 listens to the channel, and first she gets the newest position from memory.', null, () => { s.cls(G[1], 'mbox err', .1); s.shake(G[1], .1); s.fade(sub, 0, .2, .3); const w = s.over(s.wire('M207 82L242 196', 'on')); s.drawable(w, 0); s.draw1(w, 1, .4, .7); s.cls(G[2], 'mbox on', 1); s.pkt([324, 126], [308, 190], 'hello', 'ready', .4, .5); s.txt(msg, 'new connection, same channel', .7); s.w(1.5); });
+    s.step('A lost message is no problem here. Four seconds later there is a new one. So we do not store and repeat, we just send.', null, () => { s.txt(m2, 'if the app is closed: nobody listens, nothing is sent', .2); s.txt(foot, 'newest wins, old ones are worthless', .5); s.w(.9); });
+  }
+};
+
+SC.eta = {
+  h: 384, alt: 'The arrival time is the longer of cooking and driving to the kitchen, plus the way home. The shown number moves calmly',
+  build(s) {
+    const X = m => 116 + m * 12, row = (y, t) => s.t(108, y + 14, t, 'nm sm', 'end'), a = [row(36, 'cooking'), row(68, 'to kitchen'), row(100, 'handing over'), row(132, 'way home')], B = [s.bar(X(0), 36, 0, 20, 'hot'), s.bar(X(0), 68, 0, 20, 'ready'), s.bar(X(8), 100, 0, 20, 'vio'), s.bar(X(9), 132, 0, 20, '')], n = s.t(200, 204, '', 'huge'), nl = s.t(200, 226, '', 'lb'), T = [22, 21, 23, 20, 28, 27, 14, 13], sh = [22, 22, 22, 20, 28, 28, 26, 24], cx = i => 60 + i * 40, cy = v => 330 - v * 3, tr = T.map((v, i) => s.tok('', cx(i) - 11, cy(v), 'idle', 4)), st = sh.map((v, i) => s.tok('', cx(i), cy(v), 'run', 6)), k1 = s.t(60, 338, 'calculated', 'lb', 'start'), k2 = s.t(340, 338, 'shown', 'val', 'end'), foot = s.t(200, 368, '', 'big'); s.hide([...tr, ...st, k1, k2]);
+    s.step('“When will it be here?” is a sum, but not of everything. The kitchen needs eight minutes. The rider needs five to get there.', null, () => { s.wd(B[0], 96, .5, .1); s.wd(B[1], 60, .4, .3); s.w(.9); });
+    s.step('Both happen at the same time. So the longer one counts: eight, not thirteen.', 'Math.max(cooking', () => { s.cls(B[0], 'hot', .1); s.pop(B[0], .2, 1.04); s.count(n, 0, 8, .4, .2, v => Math.round(v) + ' min'); s.txt(nl, 'food and rider are ready', .2); s.w(.9); });
+    s.step('Then a minute to hand it over, and twelve minutes home: ten by the map, times 1.2 for the traffic at this hour.', 'ride * traffic', () => { s.wd(B[2], 12, .2, .1); s.wd(B[3], 144, .6, .4); s.count(n, 8, 21, .8, .2, v => Math.round(v) + ' min'); s.txt(nl, '8 + 1 + 12', .6); s.w(1.3); });
+    s.step('Each new position changes the result a little. If we show it as it is, the number jumps: 21, 23, 20. People stop believing it.', null, () => { s.show([k1], .1); tr.slice(0, 4).forEach((t, i) => s.show(t, .1 + i * .15)); s.w(1); });
+    s.step('So the shown number is calm. Small changes are ignored. If it gets much later, we say so at once.', 'return now;', () => { s.show([k2], .1); tr.slice(4, 6).forEach((t, i) => s.show(t, .1 + i * .15)); st.slice(0, 6).forEach((t, i) => s.show(t, .3 + i * .12)); s.w(1.3); });
+    s.step('If it suddenly gets much earlier, we go down slowly. Coming before the promised time makes people happy. Coming after it does not.', 'Math.min(2, -diff)', () => { tr.slice(6).forEach((t, i) => s.show(t, .1 + i * .15)); st.slice(6).forEach((t, i) => s.show(t, .3 + i * .2)); s.txt(foot, 'bad news at once, good news slowly', .6); s.w(1.1); });
+  }
+};

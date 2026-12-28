@@ -1,0 +1,38 @@
+SC.shard = {
+  h: 384, alt: 'Bars show how many teams have each score. A place is one plus everything to the right. Two machines add up their bars',
+  build(s) {
+    const A = [6, 12, 22, 34, 44, 38, 26, 14, 6, 2], B = [4, 14, 26, 30, 40, 42, 22, 12, 8, 1], X = i => 38 + i * 36, base = 178, a = A.map((v, i) => s.col(X(i), base, 26, 0, 'ready')), b = B.map((v, i) => s.col(X(i), base, 26, 0, 'vio')), lab = A.map((_, i) => s.t(X(i), base + 18, 500 + i * 20, 'lb')), me = s.tok('you', X(5), 28, 'run', 15), msg = s.t(200, 232, '', 'nm sm'), n = s.t(200, 278, '', 'huge'), nl = s.t(200, 300, '', 'lb'), foot = s.t(200, 366, '', 'big'), M = [s.t(20, 332, '', 'nm sm', 'start'), s.t(380, 332, '', 'nm sm', 'end')]; s.wire(`M14 ${base}H386`); s.hide(me);
+    s.step('We do not need a sorted list of five million teams. We count: how many teams have 500 points, how many 520, and so on.', 'func histogram', () => { a.forEach((c, i) => s.ht(c, A[i] * 1.5, .4, .1 + i * .06)); s.txt(nl, 'points', .1); s.w(1.1); });
+    s.step('You have 600 points. Everybody to the right of you is better. Add up these bars, plus one. That is your place.', 'above + 1', () => { s.txt(nl, '', .1); s.show(me, .1); s.pop(me, .3); s.cls(a.slice(6), 'hot', .5); s.pop(a.slice(6), .6, 1.05); s.txt(msg, '26 + 14 + 6 + 2 = 48 are better', .7); s.txt(n, 'place 49', .9); s.w(1.3); });
+    s.step('It is exact, not guessed. There are at most 2,000 different scores, so the list is tiny. Counting five million teams took 8 milliseconds.', null, () => { s.pop(n, .2); s.txt(nl, '2,000 numbers instead of 5 million rows', .3); s.w(.8); });
+    s.step('Now the contest gets too big for one machine. The violet teams live on a second one. It makes the same list.', null, () => { a.forEach((c, i) => { s.ht(c, A[i] * 1.25, .3, .1); }); b.forEach((c, i) => { s.mv(c, null, base - A[i] * 1.25, .01, .35); s.ht(c, B[i] * 1.25, .4, .4 + i * .03); }); s.txt(M[0], 'machine 1', .3); s.txt(M[1], 'machine 2', .5); s.txt(n, '', .1); s.txt(nl, '', .1); s.txt(msg, '', .1); s.w(1.1); });
+    s.step('Lists can simply be added up. Better than you: 48 here and 43 there. So you are on place 92, over all machines.', 'func places', () => { s.cls(b.slice(6), 'hot', .2); s.txt(msg, '48 + 43 = 91 are better', .4); s.txt(n, 'place 92', .7); s.pop(n, .7); s.w(1.1); });
+    s.step('Each machine calculates its own teams, and only 2,000 numbers travel. Ten times as many players need ten machines, and nothing gets slower.', null, () => { s.txt(nl, 'only the small lists travel', .2); s.txt(foot, 'count together, do not sort together', .5); s.w(.9); });
+  }
+};
+
+SC.ties = {
+  h: 356, alt: 'Points and joining time become one number, so that sorting needs no second question',
+  build(s) {
+    const y = i => 54 + i * 46, D = [['Ravi', '611', '11:40'], ['Meera', '611', '10:02'], ['Kabir', '612', '18:55']], B = D.map((_, i) => s.box(8, y(i) - 18, 384, 38, null, null, 'pbox')), T = D.map((r, i) => [s.t(24, y(i) + 6, r[0], 'nm sm', 'start'), s.t(130, y(i) + 6, r[1], 'val', 'end'), s.t(200, y(i) + 6, r[2], 'mono', 'end')]), K = ['611 | 08:50', '611 | 09:28', '612 | 00:35'].map((t, i) => s.item(t, 306, y(i) + 1, 'ready', 130)), h = [s.t(24, 24, 'name', 'lb', 'start'), s.t(130, 24, 'points', 'lb', 'end'), s.t(200, 24, 'joined', 'lb', 'end'), s.t(306, 24, 'one number for sorting', 'lb')], msg = s.t(200, 226, '', 'nm sm'), m2 = s.t(200, 256, '', 'mono'), foot = s.t(200, 338, '', 'big'); s.hide([...K, h[3]]); const row = (i, k, at) => { [B[i], K[i]].forEach(o => s.mv(o, null, y(k) + 1, .6, at)); T[i].forEach(o => s.mv(o, null, y(k) + 6, .6, at)); };
+    s.step('Ravi and Meera both have 611 points. The rule says: who joined earlier is higher. The match begins at 19:30.', null, () => { B.forEach((b, i) => s.pop(b, i * .1, 1.04)); s.w(.9); });
+    s.step('A sorted set knows only one number for each player. With equal numbers, Redis sorts by name. Nobody has asked for that.', null, () => { s.cls([B[0], B[1]], 'pbox warn', .2); s.txt(msg, 'equal points: sorted by the letters of the name', .3); s.w(.9); });
+    s.step('So we put both into one number. In front the points, behind them how long before the start somebody joined.', 'points * 1000 * HOUR_MS', () => { s.txt(msg, '', .1); s.cls([B[0], B[1]], 'pbox', .1); s.show([...K, h[3]], .2); s.txt(m2, 'points × big + earliness', .4); s.w(1); });
+    s.step('Now sort by this one number. Points decide first, because they stand in front. Only if they are equal, the time has a say.', null, () => { row(2, 0, .1); row(0, 2, .1); row(1, 1, .1); s.cls(K, 'val', .8); s.w(1.2); });
+    s.step('Kabir joined late, but one point more is enough. Meera is above Ravi, because 9 hours and 28 minutes is more than 8 hours and 50.', null, () => { s.txt(msg, 'Kabir, Meera, Ravi', .2); s.w(.7); });
+    s.step('Watch the size. JavaScript and the scores in Redis are only exact up to 9 million billion. Calculate once whether your biggest number fits.', null, () => { s.txt(m2, '2 to the power of 53', .2); s.txt(foot, 'one number, one order, no surprise', .5); s.w(.8); });
+  }
+};
+
+SC.around = {
+  h: 384, alt: 'The top list is one file for everyone. The own place is a small personal question',
+  build(s) {
+    const T = s.box(8, 34, 118, 128, 'top 10', null, 'chan'), r = [1, 2, 3].map(i => s.t(22, 62 + i * 26, `${i}  ${['Asha', 'Ravi', 'Tara'][i - 1]}`, 'nm sm', 'start')), C = s.node(200, 98, 'globe', 'CDN', null, 'pbox', 84, 66), P = Array.from({ length: 6 }, (_, i) => s.tok('', 300 + (i % 3) * 36, 72 + (i / 3 | 0) * 52, 'ready', 11)), S = s.node(67, 252, 'sigma', 'place', null, 'mbox', 92, 66), me = s.box(202, 196, 190, 116, null, null, 'pbox on'), mt = [['1,204,330', 'Lila', '612'], ['1,204,331', 'you', '611'], ['1,204,332', 'Omar', '611']].map((q, i) => [s.t(292, 226 + i * 30, q[0], i === 1 ? 'val' : 'mono', 'end'), s.t(304, 226 + i * 30, q[1], 'nm sm', 'start'), s.t(384, 226 + i * 30, q[2], 'mono', 'end')]), foot = s.t(200, 366, '', 'big'), msg = s.t(200, 340, '', 'nm sm'); s.hide([me, ...mt.flat()]); s.wire('M128 98H154', 'ar'); s.wire('M244 98H284', 'ar'); const w = s.wire('M115 252H198', 'ar');
+    s.step('Five million people open the table after each six. What do they want to see? First, the best ten.', null, () => { P.forEach((p, i) => s.pop(p, i * .06)); s.pop(T, .3, 1.05); s.w(.9); });
+    s.step('These are the same for everybody. So we write them into a file every two seconds, and the CDN gives it to all.', 'from the CDN', () => { s.pkt([128, 98], [156, 98], '10', 'val', .3, .1); P.forEach((p, i) => s.pkt([244, 98], [p.v.x, p.v.y], '10', 'done', .4, .5 + i * .06)); s.cls(P, 'done', 1); s.w(1.3); });
+    s.step('Second, their own place. This is personal, but it is a small question: your points, and one look into the list with the bars.', 'contests/m_9/me', () => { s.cls(S, 'mbox on', .1); s.show(me, .3); s.show(mt[1], .4); s.pop(mt[1], .6); s.w(1); });
+    s.step('And the neighbours: Lila is one point ahead, Omar is just behind. That is why people come back after each ball.', null, () => { s.show(mt[0], .1); s.show(mt[2], .3); s.w(.8); });
+    s.step('Must place 1,204,331 be exact? For somebody in the middle, “better than 76 percent” is enough. For those near a prize, we calculate it exactly.', null, () => { s.txt(msg, 'exact near a prize, about right elsewhere', .2); s.w(.8); });
+    s.step('The app does not ask by itself every second. It asks when somebody looks, and at most every few seconds. In your pocket, nobody needs a table.', null, () => { s.cls(P.slice(2), 'idle', .2); s.txt(foot, 'same for all: a file. Personal: a small sum', .4); s.w(.8); });
+  }
+};

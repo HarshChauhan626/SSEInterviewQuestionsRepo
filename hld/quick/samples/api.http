@@ -1,0 +1,15 @@
+# show
+GET /v1/store?lat=28.45&lng=77.02
+  {"store": 12, "minutes": 9}      or: not here yet
+
+GET /v1/stores/12/products?category=milk
+  [{"id": 5, "price": 3300, "available": true}]
+
+POST /v1/orders                Idempotency-Key: 7f3a
+  {"store": 12, "address": "a_2",
+   "items": [{"id": 5, "n": 2}, {"id": 9, "n": 1}]}
+  201 {"order": "o_7", "pay_before": "18:06"}
+  409 {"missing": [{"id": 9, "left": 0}]}
+
+POST /v1/picks/o_7/items/9     {"result": "not_found"}
+# end

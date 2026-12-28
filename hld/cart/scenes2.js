@@ -1,0 +1,38 @@
+SC.limit = {
+  h: 372, alt: 'A coupon with three uses. It is held when ordering, used when paid, and given back if not',
+  build(s) {
+    const T = [0, 1, 2].map(i => s.item('100 off', 74 + i * 126, 52, 'ready', 84)), P = ['Asha', 'Ravi', 'Meera', 'Kabir'].map((n, i) => s.node(52 + i * 99, 156, 'user', n, null, 'pbox', 82, 64)), st = P.map(p => s.t(p.cx, 206, '', 'lb')), n = s.t(200, 24, 'DIWALI: 3 uses left', 'nm'), msg = s.t(200, 258, '', 'nm sm'), m2 = s.t(200, 286, '', 'mono'), foot = s.t(200, 354, '', 'big'); const take = (t, p, at) => { s.mv(T[t], P[p].cx, 104, .5, at); s.cls(T[t], 'hot', at + .3); s.cls(P[p], 'pbox warn', at + .3); s.txt(st[p], 'held', at + .4); };
+    s.step('A coupon for 100 rupees that may be used three times. Four people want it.', null, () => { T.forEach((t, i) => s.pop(t, i * .1)); P.forEach((p, i) => s.pop(p, .4 + i * .08)); s.w(1); });
+    s.step('Typing the code costs nothing. Many people type it and never order. If we counted now, all three would be gone, and nobody would have bought anything.', null, () => { P.forEach((p, i) => s.flow([[p.cx, 122], [p.cx, 80]], '?', 'ready', .3, .1 + i * .12)); s.txt(msg, 'typed: only checked, not counted', .5); s.w(1); });
+    s.step('Counting begins with the order. Asha, Ravi and Meera each get one, for fifteen minutes. In the same step, the number goes down.', 'uses_left - 1', () => { [0, 1, 2].forEach(i => { take(i, i, .1 + i * .3); s.txt(n, `DIWALI: ${2 - i} uses left`, .4 + i * .3); }); s.txt(msg, '', .1); s.w(1.5); });
+    s.step('Kabir is too late. The condition “more than zero” does not fit, no row changes, and he sees it before he pays.', 'uses_left > 0', () => { s.cls(P[3], 'pbox err', .2); s.shake(P[3], .2); s.txt(st[3], 'used up', .3); s.w(.9); });
+    s.step('Asha pays, and her coupon is used. Ravi closes the app. After fifteen minutes, his goes back, and the number goes up again.', "interval '15 minutes'", () => { s.cls(T[0], 'done', .2); s.cls(P[0], 'pbox ok', .2); s.txt(st[0], 'used', .2); s.mv(T[1], 200, 52, .6, .8); s.cls(T[1], 'ready', 1.1); s.cls(P[1], 'pbox', .8); s.txt(st[1], 'gone', .8); s.txt(n, 'DIWALI: 1 use left', 1.3); s.pop(n, 1.3); s.w(1.7); });
+    s.step('And Meera wants a second one? For her, there may be only one row that is held or used. The table itself says no.', 'second time for this user', () => { s.cls(T[2], 'done', .1); s.cls(P[2], 'pbox ok', .1); s.txt(st[2], 'used', .1); s.txt(m2, 'unique: coupon + user', .4); s.txt(msg, 'one for each person', .4); s.txt(foot, 'held, used, or given back', .7); s.w(1.1); });
+  }
+};
+
+SC.split = {
+  h: 384, alt: 'A discount of 100 rupees is spread over three items, to the last paisa, so that one can be returned',
+  build(s) {
+    const I = [['shirt', 499, 50.05], ['cap', 249, 24.98], ['socks', 249, 24.97]], y = i => 66 + i * 46, nm = I.map(([n], i) => s.t(16, y(i) + 5, n, 'nm sm', 'start')), b = I.map(([, p], i) => s.bar(76, y(i) - 9, 0, 20, 'ready')), d = I.map(([, p, q], i) => s.bar(76 + (p - q) * .4, y(i) - 9, 0, 20, 'hot')), pv = I.map(([, p], i) => s.t(384, y(i) + 5, p + '.00', 'mono', 'end')), D = s.bar(76, 194, 0, 20, 'hot'), dl = s.t(16, 209, 'coupon', 'nm sm', 'start'), dv = s.t(384, 209, '−100.00', 'mono', 'end'), msg = s.t(200, 262, '', 'nm sm'), m2 = s.t(200, 290, '', 'mono'), foot = s.t(200, 366, '', 'big'), m3 = s.t(200, 318, '', 'nm sm');
+    s.step('Shirt, cap and socks for 997 rupees, minus 100 with a coupon. She pays 897.', null, () => { I.forEach(([, p], i) => s.wd(b[i], p * .4, .5, .1 + i * .15)); s.wd(D, 40, .4, .7); s.w(1.2); });
+    s.step('Three days later, she sends the cap back. How much money does she get? 249 would be too much, because then the coupon would have paid for it.', null, () => { s.cls(b[1], 'hot', .2); s.pop(nm[1], .2); s.txt(msg, '249? 249 minus something?', .3); s.w(.9); });
+    s.step('This must be decided when ordering, not when returning. So we spread the 100 rupees over the three items, by their price.', 'Math.floor(off * p / total)', () => { s.cls(b[1], 'ready', .1); s.wd(D, 0, .4, .1); I.forEach(([, p, q], i) => { s.wd(b[i], (p - q) * .4, .3, .2); s.wd(d[i], q * .4, .3, .4); s.txt(pv[i], '−' + ['50.05', '24.97', '24.97'][i], .6); }); s.txt(msg, 'rounded down', .5); s.w(1.1); });
+    s.step('Add it up: 50.05 and 24.97 and 24.97 are 99.99. One paisa is missing. In a million orders, that makes accountants very unhappy.', null, () => { s.txt(m2, '50.05 + 24.97 + 24.97 = 99.99', .2); s.shake(m2, .4); s.txt(msg, 'where is the last paisa?', .4); s.w(1); });
+    s.step('The lost paise go to the items with the largest fractions behind the point. Now it fits exactly.', 'parts[i]++', () => { s.txt(pv[1], '−24.98', .2); s.pop(pv[1], .2); s.txt(m2, '50.05 + 24.98 + 24.97 = 100.00', .5); s.pop(m2, .5); s.txt(msg, '', .1); s.w(1); });
+    s.step('For the cap she paid 224.02, and exactly that goes back. The parts are stored in the order, so nobody has to calculate again.', null, () => { s.fade([nm[1], b[1], d[1], pv[1]], .3, .3, .2); s.txt(m3, 'back: 249.00 − 24.98 = 224.02', .3); s.txt(foot, 'spread it when you give it', .7); s.w(1.1); });
+  }
+};
+
+SC.viral = {
+  h: 380, alt: 'Money spent on a coupon over the day. After it is posted in a group the curve explodes, and the limit stops it',
+  build(s) {
+    const f = p => p < .5 ? p * .22 : .11 + (1 - Math.exp(-(p - .5) * 6)) * 1.35, g = p => Math.min(f(p), .62), a = s.plot(30, 40, 350, 180, f, { y1: 1.5, hidden: true, n: 160, cls: 'warn' }), b = s.plot(30, 40, 350, 180, g, { y1: 1.5, hidden: true, n: 200, axes: false }), cap = s.over(s.wire(`M30 ${b.py(.62)}H380`, 'dash bad')), ct = s.t(376, b.py(.62) + 18, 'budget: 5 lakh', 'lb', 'end'), W = s.over(s.wire(`M30 ${b.py(.4)}H380`, 'dash')), wt = s.t(36, b.py(.4) - 7, '65 %: tell a person', 'lb', 'start'), ev = s.tok('!', a.px(.5), a.py(.11) + 24, 'vio', 11), lab = ['8 h', '12 h', '16 h', '20 h'].map((t, i) => s.t([40, 146, 252, 366][i], 238, t, 'lb')), tt = s.t(36, 30, 'money given away', 'nm sm', 'start'), msg = s.t(200, 276, '', 'nm sm'), m2 = s.t(200, 304, '', 'lb'), foot = s.t(200, 362, '', 'big'); s.hide([cap, ct, W, wt, ev]); [a, b].forEach(q => s.over(q.line));
+    s.step('A coupon for new customers: 100 rupees off. Planned for a few hundred people, it runs quietly all morning.', null, () => { s.draw1(a.line, .42, 1, .1); s.w(1.3); });
+    s.step('Then somebody posts the code in a big group, together with a trick to be “new” again and again. Within an hour, the curve goes through the roof.', null, () => { s.show(ev, .1); s.pop(ev, .2); s.draw1(a.line, 1, 1.2, .3); s.txt(msg, 'posted in a group with 200,000 people', .3); s.w(1.7); });
+    s.step('Nobody has done anything wrong in the code. What was missing is a limit for the money, not only for the number of uses.', 'money_left', () => { s.fade(a.line, .25, .3, .1); s.show([cap, ct], .3); s.txt(msg, 'uses and money: two limits', .3); s.w(.9); });
+    s.step('With a budget, each order takes its discount out of it, in the same step as the use. When it is empty, the coupon ends by itself.', 'CHECK (money_left >= 0)', () => { s.draw1(b.line, 1, 1.4, .1); s.txt(msg, 'the limit is part of the UPDATE', .4); s.w(1.7); });
+    s.step('And long before, a person gets a message. A coupon that uses in an hour what it should use in a day is a reason to look.', null, () => { s.show([W, wt], .1); s.pop(wt, .3); s.txt(m2, 'alarm by speed, not only by amount', .3); s.w(.9); });
+    s.step('There is also a switch to turn off a coupon at once. Orders that already have it keep it. We promised it to them.', null, () => { s.txt(msg, 'switch off: no new uses, old orders stay', .2); s.txt(m2, '', .1); s.txt(foot, 'every gift needs a limit', .5); s.w(.8); });
+  }
+};

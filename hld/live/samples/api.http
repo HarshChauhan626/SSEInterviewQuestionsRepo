@@ -1,0 +1,16 @@
+# show
+POST /v1/matches/m_9/play        Login: …
+  200 {"playlist": "https://cdn…/m_9/master.m3u8",
+       "token": "…", "valid_for": "6 h",
+       "beat_every": 30}
+
+GET cdn…/m_9/720p/live.m3u8      a new one every 4 s
+GET cdn…/m_9/720p/piece_5121.ts  never changes
+
+POST /v1/beat                    {"match": "m_9",
+  "session": "s_4f", "quality": "720p", "stalls": 0}
+  204
+
+GET cdn…/m_9/stats.json
+  {"watching": 25300000}
+# end

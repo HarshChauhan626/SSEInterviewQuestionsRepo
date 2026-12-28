@@ -1,0 +1,13 @@
+# show
+GET /c/ad_7?click=c_81f3&t=…&sig=…
+  302 Location: https://shop.example/phone
+      # answer first, count later
+
+# what goes into the log, about 200 bytes
+{"click": "c_81f3", "ad": "ad_7", "user": "u_5",
+ "at": "20:15:04.120", "city": "Pune", "app": "tv"}
+
+GET /v1/ads/ad_7/clicks?from=20:00&to=21:00&by=minute
+  {"minutes": [{"at": "20:15", "clicks": 1204}],
+   "complete_until": "20:17"}
+# end

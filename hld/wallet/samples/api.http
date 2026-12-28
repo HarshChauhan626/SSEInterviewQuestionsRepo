@@ -1,0 +1,15 @@
+# show
+POST /v1/payments             Idempotency-Key: 7f3a
+  {"from": "w_asha", "to": "w_shop", "paise": 25000}
+  201 {"id": "p_9", "state": "success"}
+  409 {"error": "not_enough_money"}
+
+POST /v1/upi/payments         Idempotency-Key: 91cc
+  {"from": "w_asha", "to": "shop@bank",
+   "paise": 25000}
+  202 {"id": "p_10", "state": "pending"}
+
+GET  /v1/payments/p_10        {"state": "success"}
+GET  /v1/wallets/w_asha/entries?before=…
+POST /v1/payments/p_9/refunds {"paise": 5000}
+# end

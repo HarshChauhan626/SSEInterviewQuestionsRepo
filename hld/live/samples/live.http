@@ -1,0 +1,16 @@
+# show
+#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:5119
+
+#EXTINF:4.0,
+piece_5119.ts
+#EXTINF:4.0,
+piece_5120.ts
+#EXTINF:4.0,
+piece_5121.ts
+
+# four seconds later the same file says
+# 5120, 5121, 5122. Old pieces stay in the CDN,
+# so that you can go back.
+# end
