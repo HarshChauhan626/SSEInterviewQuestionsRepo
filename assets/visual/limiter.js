@@ -526,6 +526,12 @@ DG.redis = { h: 250, alt: 'Where the limit can live, from the edge of the networ
   } };
 
 /* ---------- page ---------- */
+DG.leaky = { h: 268, alt: 'Ten requests at once. The token bucket lets five pass at once and refuses the rest. The leaky bucket lets one out after the other',
+  draw(s) {
+    [['token bucket', 'five pass at once, five get a no', 0], ['leaky bucket', 'all pass, one each second', 1]].forEach(([t, d, k]) => { const y = 14 + k * 112; s.box(8, y, 384, 100, null, null, k ? 'chan' : 'pbox on'); s.t(22, y + 24, t, 'nm sm', 'start'); s.t(378, y + 24, d, 'lb', 'end'); s.wire(`M84 ${y + 80}H380`, 'ar'); s.t(22, y + 66, 'after it', 'lb', 'start');
+      if (k) for (let i = 0; i < 10; i++) s.tok('', 98 + i * 28, y + 58, 'done', 9); else { for (let i = 0; i < 5; i++) s.tok('', 98 + i * 12, y + 58, 'done', 9); for (let i = 0; i < 5; i++) s.tok('', 190 + i * 12, y + 58, 'err', 9); } });
+    s.t(200, 254, 'friendly to the caller, or to the system behind', 'nm sm');
+  } };
 document.querySelectorAll('.dia').forEach(el => { const d = DG[el.dataset.dia]; if (!d) return el.remove(); el.s = new Scene({ h: d.h, alt: d.alt, build: d.draw }); el.append(el.s.svg); el.s.draw(0); });
 document.querySelectorAll('.player').forEach(el => { const d = SC[el.dataset.scene]; if (d) el.p = new Player(el, d); else el.remove(); });
 const away = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && e.target.p.playing) e.target.p.pause(); }), { threshold: 0 });

@@ -930,12 +930,12 @@ window.CATALOG = {
   },
   {
    "href": "hld-delivery-tracking.html",
-   "name": "Live delivery tracking",
-   "about": "Like Zomato: positions, nearby riders, arrival time",
+   "name": "Delivery and taxi",
+   "about": "Like Zomato or Uber: positions, restaurants, trips",
    "topics": [
     "system-design"
    ],
-   "n": 9
+   "n": 11
   },
   {
    "href": "hld-feature-flags.html",
@@ -948,12 +948,12 @@ window.CATALOG = {
   },
   {
    "href": "hld-wallet-upi.html",
-   "name": "Wallet and UPI",
-   "about": "Like PhonePe: a ledger, trying again, no answer",
+   "name": "Wallet, UPI and cards",
+   "about": "Like PhonePe: a ledger, no answer, cards, fraud",
    "topics": [
     "system-design"
    ],
-   "n": 9
+   "n": 11
   },
   {
    "href": "hld-ad-clicks.html",

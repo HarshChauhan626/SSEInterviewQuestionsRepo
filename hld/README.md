@@ -10,4 +10,6 @@ cd .. && python3 hld/to_site.py      # needs all of them built. Writes hld-*.htm
 node scripts/build-catalog.mjs && node scripts/stamp-assets.mjs && node scripts/check-site.mjs
 ```
 
+`posters/` holds the same picture for pages that are not built here. `node hld/scripts/put_posters.mjs` puts them in.
+
 `poster.mjs` in a folder is the large picture of the whole architecture (functions in `kit/poster.mjs`). After `to_site.py`, `python3 hld/scripts/poster.py hld-url-shortener` saves it as a PNG in `images/`.
