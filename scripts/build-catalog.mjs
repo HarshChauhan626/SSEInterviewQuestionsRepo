@@ -76,6 +76,7 @@ const HLD = [
   ['hld-ad-clicks.html', 'Ad click counter', 'Late clicks, a famous advert, exact bills'],
   ['hld-leaderboard.html', 'Live leaderboard', 'Fantasy cricket: one six, three million scores'],
   ['hld-cart-coupons.html', 'Cart and coupons', 'Changing prices, limits, returns to the paisa'],
+  ['hld-url-shortener.html', 'URL shortener', 'Like bit.ly: short codes, 301 or 302, counting clicks'],
 ];
 
 // The DSA sets in the order we suggest studying them.

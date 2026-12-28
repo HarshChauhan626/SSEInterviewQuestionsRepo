@@ -1,0 +1,17 @@
+# show
+POST /v1/links             Idempotency-Key: 7f3a
+  {"url": "https://shop.in/sale?x=9", "name": null, "days": 365}
+  201 {"code": "k3Qz8Pa"}
+  409 {"error": "name_taken"}      only for own names
+  422 {"error": "link_blocked"}    known bad page
+
+GET /k3Qz8Pa                       the call that counts
+  302 Location: https://shop.in/sale?x=9
+  404                              never existed
+  410                              ended or blocked
+
+PATCH /v1/links/k3Qz8Pa
+  {"url": "https://shop.in/sale-2"}
+
+GET /v1/links/k3Qz8Pa/clicks?by=day
+# end

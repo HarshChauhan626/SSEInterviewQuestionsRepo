@@ -6,9 +6,11 @@
   const rich = (s) => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/&lt;br\s*\/?&gt;/g, '<br>').replace(/&amp;(amp|lt|gt);/g, '&$1;').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const items = terms ? TERMS.map((c) => ({ ...c, id: String(c.id), tag: `${c.terms.length} terms` })) : SYSTEMS;
   const page = terms ? ['System design glossary', `${items.reduce((n, c) => n + c.terms.length, 0)} terms in ${items.length} areas.`] : ['System design examples', `${items.length} systems, each with a diagram, the data flow and what breaks.`];
-  let id = new URLSearchParams(location.search).get('s'); if (!items.some((x) => x.id === id)) id = items[0].id;
+  let id = new URLSearchParams(location.search).get('s');
+  // Examples that have become animated guides. Old links go there.
+  const MOVED = { url: 'hld-url-shortener.html' }; if (!terms && Object.hasOwn(MOVED, id)) { location.replace(MOVED[id]); return; } if (!items.some((x) => x.id === id)) id = items[0].id;
 
-  app.innerHTML = `<div class="wrap" style="padding-top:44px"><h1>${page[0]}</h1><p style="font-size:18px;margin-top:12px">${page[1]}</p>${terms ? '' : `<p style="margin-top:8px">Preparing for an interview? <a href="index.html#design">Ten questions, step by step with animations</a></p>`}</div>
+  app.innerHTML = `<div class="wrap" style="padding-top:44px"><h1>${page[0]}</h1><p style="font-size:18px;margin-top:12px">${page[1]}</p>${terms ? '' : `<p style="margin-top:8px">Preparing for an interview? <a href="index.html#design">Eleven questions, step by step with animations</a></p>`}</div>
     <div class="wrap reader" style="grid-template-columns:260px minmax(0,1fr)"><aside aria-label="${terms ? 'Areas' : 'Systems'}">
     ${terms ? '<label class="field" style="margin:3px 3px 14px"><span>Search terms</span><input type="search" id="find" autocomplete="off"></label>' : ''}
     <div class="keys" id="side">${items.map((x) => `<a href="?s=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">${esc(x.name)}</a>`).join('')}</div>

@@ -981,6 +981,15 @@ window.CATALOG = {
     "system-design"
    ],
    "n": 9
+  },
+  {
+   "href": "hld-url-shortener.html",
+   "name": "URL shortener",
+   "about": "Like bit.ly: short codes, 301 or 302, counting clicks",
+   "topics": [
+    "system-design"
+   ],
+   "n": 10
   }
  ]
 };

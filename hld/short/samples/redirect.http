@@ -1,0 +1,12 @@
+# show
+GET /k3Qz8Pa
+
+HTTP/1.1 302 Found
+Location: https://shop.in/sale?x=9
+Cache-Control: private, no-store
+
+# the other way, only for links that never change:
+HTTP/1.1 301 Moved Permanently
+Location: https://shop.in/sale?x=9
+Cache-Control: max-age=86400
+# end
