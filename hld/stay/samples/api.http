@@ -1,0 +1,22 @@
+# show
+GET /v1/hotels?city=goa&in=2027-01-10&out=2027-01-13&guests=2
+  200 [{"id": "h_7", "from_paise": 420000, "seen": "2 min ago"}]
+
+GET /v1/hotels/h_7/rooms?in=2027-01-10&out=2027-01-13
+  200 [{"room": "r_3", "left": 2, "paise": 1290000,
+        "offer": "o_88"}]              price, signed, 15 min
+
+POST /v1/bookings          Idempotency-Key: 7f3a
+  {"offer": "o_88", "guest": "Asha"}
+  201 {"id": "b_5", "state": "held", "pay_before": "12:10"}
+  409 {"error": "sold_out"}
+  409 {"error": "price_changed", "paise": 1350000}
+
+POST /v1/bookings/b_5/pay
+  202 {"state": "paying"}              ask again, or wait
+
+GET  /v1/bookings/b_5
+  200 {"state": "booked"}
+POST /v1/bookings/b_5/cancel
+  200 {"refund_paise": 645000}
+# end

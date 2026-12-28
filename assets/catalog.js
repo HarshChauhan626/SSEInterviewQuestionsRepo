@@ -990,6 +990,15 @@ window.CATALOG = {
     "system-design"
    ],
    "n": 10
+  },
+  {
+   "href": "hld-booking.html",
+   "name": "Hotel and ticket booking",
+   "about": "Like Agoda or BookMyShow: nights, suppliers, a saga",
+   "topics": [
+    "system-design"
+   ],
+   "n": 9
   }
  ]
 };
