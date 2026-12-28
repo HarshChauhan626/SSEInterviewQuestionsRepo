@@ -1,9 +1,1938 @@
 {
  "groups": [
   {
+   "id": "words",
+   "name": "Strong words",
+   "about": "One exact word instead of three vague ones",
+   "unit": "word",
+   "phrases": [
+    {
+     "id": "accommodate",
+     "text": "Accommodate",
+     "kind": "verb",
+     "say": "uh-KOM-uh-date",
+     "meaning": "To make room for someone's needs.",
+     "examples": [
+      "We moved the call to *accommodate* the Tokyo team.",
+      "The design can *accommodate* new payment types.",
+      "I'll try to *accommodate* your request.",
+      "The room *accommodates* twenty people.",
+      "They *accommodated* the change without moving the date."
+     ],
+     "tip": "Two c's and two m's. Many people spell it wrong."
+    },
+    {
+     "id": "accountable",
+     "text": "Accountable",
+     "kind": "adjective",
+     "say": "uh-KOWN-tuh-bul",
+     "meaning": "Responsible for the result and ready to explain it.",
+     "examples": [
+      "I'm *accountable* for the release.",
+      "Who is *accountable* if this fails?",
+      "She holds herself *accountable* for the numbers.",
+      "One *accountable* person is better than a group of five.",
+      "Good teams stay *accountable* without blame."
+     ],
+     "tip": "Many people can be responsible for the work. One person is accountable for the result."
+    },
+    {
+     "id": "acknowledge",
+     "text": "Acknowledge",
+     "kind": "verb",
+     "say": "uk-NOL-ij",
+     "meaning": "To accept that something is true, or show you've received it.",
+     "examples": [
+      "I *acknowledge* that we missed the deadline.",
+      "Please *acknowledge* this email.",
+      "She *acknowledged* the risk and explained her plan.",
+      "He never *acknowledges* other people's work.",
+      "Let's *acknowledge* what went well before we discuss problems."
+     ],
+     "tip": "Acknowledging someone's concern first makes disagreement much easier."
+    },
+    {
+     "id": "adamant",
+     "text": "Adamant",
+     "kind": "adjective",
+     "say": "AD-uh-munt",
+     "meaning": "Refusing to change your mind.",
+     "examples": [
+      "She was *adamant* that we test it twice.",
+      "He is *adamant* about leaving at six.",
+      "The client is *adamant* that the date can't move.",
+      "I'm not *adamant* about the colour, only the size.",
+      "My mother was *adamant* that I eat before leaving."
+     ],
+     "tip": "Softer than stubborn. “I'm not adamant about it” shows you're flexible."
+    },
+    {
+     "id": "adaptable",
+     "text": "Adaptable",
+     "kind": "adjective",
+     "say": "uh-DAP-tuh-bul",
+     "meaning": "Able to change easily when things change.",
+     "examples": [
+      "Our plan has to stay *adaptable*.",
+      "She's *adaptable* and learns new tools quickly.",
+      "Small services are more *adaptable* than one big one, but they cost more to run.",
+      "You need to be *adaptable* in a young company.",
+      "The layout is *adaptable* to any screen."
+     ],
+     "tip": "On a CV, show it with one change you handled."
+    },
+    {
+     "id": "adhere",
+     "text": "Adhere",
+     "kind": "verb",
+     "say": "ud-HEER",
+     "meaning": "To follow a rule or a plan closely.",
+     "examples": [
+      "All services must *adhere* to the same naming rules.",
+      "We *adhered* to the plan until Thursday.",
+      "Please *adhere* to the time limit.",
+      "The API doesn't *adhere* to the standard.",
+      "Teams *adhere* to rules that they understand."
+     ],
+     "tip": "Always followed by “to”. “Stick to” is the relaxed version."
+    },
+    {
+     "id": "advocate",
+     "text": "Advocate",
+     "kind": "verb, noun",
+     "say": "verb AD-vuh-kate, noun AD-vuh-kut",
+     "meaning": "To publicly support an idea. As a noun: someone who does.",
+     "examples": [
+      "I *advocate* for simple designs.",
+      "She *advocated* for better on-call pay.",
+      "He's a strong *advocate* of code reviews.",
+      "You need someone to *advocate* for you in that room.",
+      "I wouldn't *advocate* a rewrite right now."
+     ],
+     "tip": "“I'd advocate for…” is a confident way to recommend something."
+    },
+    {
+     "id": "alleviate",
+     "text": "Alleviate",
+     "kind": "verb",
+     "say": "uh-LEE-vee-ate",
+     "meaning": "To make a pain, pressure or problem less severe.",
+     "examples": [
+      "Caching *alleviated* the pressure on our database.",
+      "A short walk helps *alleviate* stress.",
+      "We hired two contractors to *alleviate* the workload.",
+      "The new flyover should *alleviate* traffic near the office.",
+      "A quick call *alleviated* the client's concerns."
+     ],
+     "tip": "The opposite of exacerbate. Learn the two as a pair."
+    },
+    {
+     "id": "allocate",
+     "text": "Allocate",
+     "kind": "verb",
+     "say": "AL-uh-kate",
+     "meaning": "To give time, money or people to a particular purpose.",
+     "examples": [
+      "We *allocated* two days for testing.",
+      "How much memory does each pod get *allocated*?",
+      "Let's *allocate* one person to support.",
+      "The budget is already *allocated*.",
+      "I *allocate* an hour every morning to deep work."
+     ],
+     "tip": "Works for budgets, people, time and memory."
+    },
+    {
+     "id": "ambiguous",
+     "text": "Ambiguous",
+     "kind": "adjective",
+     "say": "am-BIG-yoo-us",
+     "meaning": "Unclear because it could mean more than one thing.",
+     "examples": [
+      "The requirement is *ambiguous*, so let me confirm it with the product team.",
+      "His reply was deliberately *ambiguous*.",
+      "I'm comfortable working on *ambiguous* problems.",
+      "“Soon” is an *ambiguous* deadline.",
+      "The ending of the film is *ambiguous*, and that's why people still argue about it."
+     ],
+     "tip": "The noun is ambiguity. “I'm comfortable with ambiguity” is a classic senior-engineer line, so keep an example ready."
+    },
+    {
+     "id": "ambivalent",
+     "text": "Ambivalent",
+     "kind": "adjective",
+     "say": "am-BIV-uh-lunt",
+     "meaning": "Having mixed feelings about something.",
+     "examples": [
+      "I'm *ambivalent* about working from home.",
+      "She felt *ambivalent* about leaving her first company.",
+      "Users are *ambivalent* about the redesign.",
+      "He was *ambivalent*, so I didn't push him.",
+      "I'm *ambivalent* about the offer: great role, poor location."
+     ],
+     "tip": "It means pulled both ways. It does not mean “I don't care”."
+    },
+    {
+     "id": "anecdotal",
+     "text": "Anecdotal",
+     "kind": "adjective",
+     "say": "an-ik-DOH-tul",
+     "meaning": "Based on personal stories rather than on proper data.",
+     "examples": [
+      "The evidence is *anecdotal*, so let's run a proper test.",
+      "*Anecdotal* feedback suggests users like the new flow.",
+      "This is purely *anecdotal*, but my build times feel faster.",
+      "He built a whole theory on *anecdotal* evidence.",
+      "We heard a few *anecdotal* complaints, then the data confirmed them."
+     ],
+     "tip": "Use it on your own claims too. It makes you sound careful and honest."
+    },
+    {
+     "id": "anticipate",
+     "text": "Anticipate",
+     "kind": "verb",
+     "say": "an-TIS-uh-pate",
+     "meaning": "To expect something and prepare for it.",
+     "examples": [
+      "We *anticipate* a spike in December.",
+      "A good engineer *anticipates* failure.",
+      "I didn't *anticipate* how long the review would take.",
+      "She *anticipated* the question and had a slide ready.",
+      "What problems do you *anticipate*?"
+     ],
+     "tip": "More active than expect, because you also get ready."
+    },
+    {
+     "id": "arbitrary",
+     "text": "Arbitrary",
+     "kind": "adjective",
+     "say": "AR-buh-trair-ee",
+     "meaning": "Decided without a real reason or system.",
+     "examples": [
+      "The limit of 50 is *arbitrary*; we can change it.",
+      "Why Friday? It feels like an *arbitrary* deadline.",
+      "The rules seem *arbitrary* to new employees.",
+      "I picked an *arbitrary* number just to start the discussion.",
+      "His decisions looked *arbitrary* because he never explained them."
+     ],
+     "tip": "“Is that number arbitrary?” is a polite way to question a target."
+    },
+    {
+     "id": "articulate",
+     "text": "Articulate",
+     "kind": "adjective, verb",
+     "say": "adjective ar-TIK-yuh-lut, verb ar-TIK-yuh-late",
+     "meaning": "Able to express ideas clearly. As a verb: to put a thought into clear words.",
+     "examples": [
+      "She is so *articulate* that even finance people follow her architecture talks.",
+      "I know what I want to build, but I'm struggling to *articulate* it.",
+      "He *articulated* the problem in two lines, and the whole room nodded.",
+      "Being *articulate* is less about big words and more about clear order.",
+      "Take a minute to *articulate* what success looks like before we start."
+     ],
+     "tip": "The verb is the more useful half. “Let me try to articulate that better” buys you time and sounds composed."
+    },
+    {
+     "id": "assertive",
+     "text": "Assertive",
+     "kind": "adjective",
+     "say": "uh-SUR-tiv",
+     "meaning": "Saying what you think in a confident and respectful way.",
+     "examples": [
+      "You can be *assertive* without raising your voice.",
+      "I'm learning to be more *assertive* in meetings.",
+      "Her *assertive* reply ended the confusion.",
+      "Be *assertive* about your time, or others will fill it.",
+      "He was *assertive* but never rude."
+     ],
+     "tip": "Assertive respects both sides. Aggressive respects only one."
+    },
+    {
+     "id": "astute",
+     "text": "Astute",
+     "kind": "adjective",
+     "say": "uh-STOOT",
+     "meaning": "Quick to notice things and judge them well.",
+     "examples": [
+      "That's an *astute* observation.",
+      "She's an *astute* negotiator who listens more than she talks.",
+      "An *astute* reader will spot the assumption in the second paragraph.",
+      "He made some *astute* investments in his twenties.",
+      "It was *astute* of you to ask about the rollback plan."
+     ],
+     "tip": "“Astute observation” is a lovely compliment to give a colleague."
+    },
+    {
+     "id": "candid",
+     "text": "Candid",
+     "kind": "adjective",
+     "say": "KAN-did",
+     "meaning": "Honest and direct, even when the truth is a little uncomfortable.",
+     "examples": [
+      "Can I be *candid* with you about the timeline?",
+      "I appreciated how *candid* she was about what went wrong.",
+      "We had a *candid* conversation about my growth here.",
+      "To be *candid*, I don't think this feature solves the problem.",
+      "His *candid* answer earned more respect than a polished one would have."
+     ],
+     "tip": "Softer than “brutally honest”. It signals respect along with truth."
+    },
+    {
+     "id": "caveat",
+     "text": "Caveat",
+     "kind": "noun",
+     "say": "KAV-ee-at",
+     "meaning": "A warning or limit attached to a statement.",
+     "examples": [
+      "It works, with one *caveat*: it's slow the first time.",
+      "I agree, but let me add a *caveat*.",
+      "The *caveat* is that we only tested it on Chrome.",
+      "Every estimate should come with a *caveat*.",
+      "There's a big *caveat* in the fine print."
+     ],
+     "tip": "“With one caveat” makes you sound precise and honest."
+    },
+    {
+     "id": "clarify",
+     "text": "Clarify",
+     "kind": "verb",
+     "say": "KLAIR-i-fy",
+     "meaning": "To make something easier to understand.",
+     "examples": [
+      "Could you *clarify* what you mean by “soon”?",
+      "Let me *clarify* one point before we vote.",
+      "The diagram *clarified* the whole flow.",
+      "I asked two questions to *clarify* the scope.",
+      "She *clarified* that the date can still move."
+     ],
+     "tip": "“Let me clarify the requirements” is a strong way to begin any design interview."
+    },
+    {
+     "id": "cognizant",
+     "text": "Cognizant",
+     "kind": "adjective",
+     "say": "KOG-nuh-zunt",
+     "meaning": "Aware of something and keeping it in mind.",
+     "examples": [
+      "I'm *cognizant* of the time, so let me wrap up.",
+      "We should be *cognizant* of how this affects the support team.",
+      "She is *cognizant* of the risks and still wants to go ahead.",
+      "Be *cognizant* of time zones when you schedule the call.",
+      "He seemed fully *cognizant* of what he had agreed to."
+     ],
+     "tip": "Slightly formal and followed by “of”. “Mindful of” is the relaxed version."
+    },
+    {
+     "id": "coherent",
+     "text": "Coherent",
+     "kind": "adjective",
+     "say": "koh-HEER-unt",
+     "meaning": "Clear and logical, with parts that fit together.",
+     "examples": [
+      "We need one *coherent* strategy, not five small ones.",
+      "I was so tired that I couldn't form a *coherent* sentence.",
+      "The app doesn't feel *coherent*; each screen looks different.",
+      "She turned messy notes into a *coherent* story.",
+      "His argument was passionate but not *coherent*."
+     ],
+     "tip": "Good for judging a plan, a story or an API. Opposite: incoherent."
+    },
+    {
+     "id": "compelling",
+     "text": "Compelling",
+     "kind": "adjective",
+     "say": "kum-PEL-ing",
+     "meaning": "So convincing or interesting that you want to pay attention or say yes.",
+     "examples": [
+      "She made a *compelling* case for rewriting the billing service.",
+      "There's no *compelling* reason to change vendors right now.",
+      "A good talk needs a *compelling* first minute.",
+      "The data is *compelling*, but the sample is small.",
+      "It's a *compelling* offer, although the location worries me."
+     ],
+     "tip": "Pairs naturally with case, reason, argument, story and evidence."
+    },
+    {
+     "id": "comprehensive",
+     "text": "Comprehensive",
+     "kind": "adjective",
+     "say": "kom-pri-HEN-siv",
+     "meaning": "Complete, covering everything that matters.",
+     "examples": [
+      "We need a *comprehensive* test plan.",
+      "She wrote a *comprehensive* guide for new engineers.",
+      "The report is *comprehensive*, but nobody has time to read it.",
+      "My insurance is *comprehensive*, so accidents are covered.",
+      "This isn't a *comprehensive* list, just a starting point."
+     ],
+     "tip": "“Not a comprehensive list, but…” protects you from “you forgot X”."
+    },
+    {
+     "id": "compromise",
+     "text": "Compromise",
+     "kind": "noun, verb",
+     "say": "KOM-pruh-myze",
+     "meaning": "An agreement where each side gives up something. Also: to weaken something.",
+     "examples": [
+      "We found a *compromise*: ship half now, half in May.",
+      "I'm happy to *compromise* on the colour.",
+      "We won't *compromise* on security.",
+      "The *compromise* was two reviews instead of three.",
+      "A stolen password can *compromise* the whole account."
+     ],
+     "tip": "“Compromise on” means to accept less. A compromised system has been broken into."
+    },
+    {
+     "id": "concise",
+     "text": "Concise",
+     "kind": "adjective",
+     "say": "kun-SICE",
+     "meaning": "Saying a lot in few words, with nothing extra.",
+     "examples": [
+      "Keep the update *concise*: what changed, what's next, what's stuck.",
+      "Her emails are so *concise* that people actually read them.",
+      "I'll be *concise*, since we only have ten minutes.",
+      "A *concise* commit message helps the next person more than a clever one.",
+      "He rewrote the page to be more *concise* and lost nothing important."
+     ],
+     "tip": "“Succinct” (suk-SINKT) means almost the same thing. Swap them for variety."
+    },
+    {
+     "id": "conducive",
+     "text": "Conducive",
+     "kind": "adjective",
+     "say": "kun-DOO-siv",
+     "meaning": "Making something more likely to happen; favourable to it.",
+     "examples": [
+      "A noisy room isn't *conducive* to deep work.",
+      "Blameless reviews are *conducive* to honest discussion.",
+      "The weather was *conducive* to a long drive.",
+      "Late-night releases are not *conducive* to good decisions.",
+      "We want a culture that is *conducive* to learning."
+     ],
+     "tip": "Always followed by “to”, then a noun or an -ing word."
+    },
+    {
+     "id": "conscientious",
+     "text": "Conscientious",
+     "kind": "adjective",
+     "say": "kon-shee-EN-shus",
+     "meaning": "Careful to do your work properly and well.",
+     "examples": [
+      "He's a *conscientious* engineer who writes tests without being asked.",
+      "She is *conscientious* about replying to every message.",
+      "A *conscientious* driver checks the mirror twice.",
+      "The most *conscientious* people often burn out first.",
+      "Being *conscientious* matters more than being brilliant."
+     ],
+     "tip": "Excellent in a recommendation letter. It suggests care and duty together."
+    },
+    {
+     "id": "consensus",
+     "text": "Consensus",
+     "kind": "noun",
+     "say": "kun-SEN-sus",
+     "meaning": "General agreement in a group.",
+     "examples": [
+      "We reached a *consensus* after one short call.",
+      "There's no *consensus* on the name yet.",
+      "The *consensus* is that we wait a week.",
+      "You don't need *consensus* for a decision that is easy to undo.",
+      "She builds *consensus* before the meeting, not in it."
+     ],
+     "tip": "It ends in -sensus, like consent, and not in -census."
+    },
+    {
+     "id": "consistent",
+     "text": "Consistent",
+     "kind": "adjective",
+     "say": "kun-SIS-tunt",
+     "meaning": "Always the same, or never contradicting itself.",
+     "examples": [
+      "The error format should be *consistent* across the API.",
+      "She has been *consistent* all year.",
+      "The numbers aren't *consistent* with the logs.",
+      "Small, *consistent* effort beats one big push.",
+      "Keep the names *consistent*, even when they're not perfect."
+     ],
+     "tip": "“Consistent with” means that two things agree."
+    },
+    {
+     "id": "consolidate",
+     "text": "Consolidate",
+     "kind": "verb",
+     "say": "kun-SOL-i-date",
+     "meaning": "To combine several things into one.",
+     "examples": [
+      "We *consolidated* four dashboards into one.",
+      "Let me *consolidate* the feedback and share it.",
+      "She *consolidated* her loans.",
+      "We should *consolidate* these three services.",
+      "I *consolidated* my notes into a single page."
+     ],
+     "tip": "Sounds more deliberate than “merged” or “put together”."
+    },
+    {
+     "id": "counterintuitive",
+     "text": "Counterintuitive",
+     "kind": "adjective",
+     "say": "kown-ter-in-TOO-uh-tiv",
+     "meaning": "The opposite of what you would expect, yet often true.",
+     "examples": [
+      "It's *counterintuitive*, but adding more people can slow a project down.",
+      "The *counterintuitive* fix was to reduce the number of threads.",
+      "It sounds *counterintuitive*, but saying no more often made me more helpful.",
+      "One *counterintuitive* finding was that shorter forms got fewer signups.",
+      "Steering into a skid feels *counterintuitive* the first time."
+     ],
+     "tip": "A natural hook. People lean in after “This is counterintuitive, but…”"
+    },
+    {
+     "id": "credible",
+     "text": "Credible",
+     "kind": "adjective",
+     "say": "KRED-uh-bul",
+     "meaning": "Believable and worthy of trust.",
+     "examples": [
+      "Is this a *credible* source?",
+      "Numbers make your story more *credible*.",
+      "We need a *credible* plan, not a hopeful one.",
+      "She is *credible* because she admits what she doesn't know.",
+      "There's no *credible* evidence for that claim."
+     ],
+     "tip": "Noun: credibility. You build it slowly and lose it quickly."
+    },
+    {
+     "id": "crux",
+     "text": "Crux",
+     "kind": "noun",
+     "say": "kruks",
+     "meaning": "The most important or difficult part of an issue.",
+     "examples": [
+      "The *crux* of the problem is trust.",
+      "Let's get to the *crux* of it.",
+      "The *crux* is whether we can wait two seconds.",
+      "She found the *crux* of the argument in a minute.",
+      "Money isn't the *crux*; time is."
+     ],
+     "tip": "“The crux of the matter” wakes people up. Use it once per talk."
+    },
+    {
+     "id": "cumbersome",
+     "text": "Cumbersome",
+     "kind": "adjective",
+     "say": "KUM-ber-sum",
+     "meaning": "Slow and awkward to use, because it's too big or too complicated.",
+     "examples": [
+      "The approval process is *cumbersome*.",
+      "The old tool was powerful but *cumbersome*.",
+      "Ten clicks for one refund is *cumbersome*.",
+      "We replaced a *cumbersome* form with one question.",
+      "Carrying two laptops is *cumbersome*."
+     ],
+     "tip": "A polite word for a process that everybody hates."
+    },
+    {
+     "id": "cursory",
+     "text": "Cursory",
+     "kind": "adjective",
+     "say": "KUR-suh-ree",
+     "meaning": "Quick and not careful or detailed.",
+     "examples": [
+      "I gave the document a *cursory* look, so I may have missed things.",
+      "A *cursory* review won't catch a security problem.",
+      "Even a *cursory* glance shows that sales are falling.",
+      "He did a *cursory* check and approved it.",
+      "My reading of the contract was *cursory*, so ask a lawyer."
+     ],
+     "tip": "The opposite of thorough. An honest word for how closely you looked."
+    },
+    {
+     "id": "daunting",
+     "text": "Daunting",
+     "kind": "adjective",
+     "say": "DAWN-ting",
+     "meaning": "Making you feel a bit scared because it looks difficult.",
+     "examples": [
+      "A blank page can be *daunting*.",
+      "The codebase looked *daunting* on my first day.",
+      "Moving to a new country is a *daunting* step.",
+      "It's less *daunting* once you break it into parts.",
+      "Speaking to two hundred people is *daunting* for anyone."
+     ],
+     "tip": "A mature way to admit something was scary: “It was daunting at first, but…”"
+    },
+    {
+     "id": "decisive",
+     "text": "Decisive",
+     "kind": "adjective",
+     "say": "di-SY-siv",
+     "meaning": "Able to decide quickly and clearly.",
+     "examples": [
+      "In an outage, you need someone *decisive*.",
+      "She's *decisive*, but she listens first.",
+      "Be *decisive* about small things and careful with big ones.",
+      "It was a *decisive* moment for the project.",
+      "He became more *decisive* once he had the data."
+     ],
+     "tip": "In an interview, add how you decided: what you knew, and what you could undo."
+    },
+    {
+     "id": "detrimental",
+     "text": "Detrimental",
+     "kind": "adjective",
+     "say": "det-ruh-MEN-tul",
+     "meaning": "Causing harm.",
+     "examples": [
+      "Too many meetings are *detrimental* to focus.",
+      "Late nights are *detrimental* to my health.",
+      "Skipping reviews is *detrimental* to quality.",
+      "The policy had a *detrimental* effect on morale.",
+      "Social media can be *detrimental* to sleep."
+     ],
+     "tip": "Followed by “to”. The formal cousin of harmful."
+    },
+    {
+     "id": "deviate",
+     "text": "Deviate",
+     "kind": "verb",
+     "say": "DEE-vee-ate",
+     "meaning": "To do something different from the plan or the usual way.",
+     "examples": [
+      "We *deviated* from the design for one good reason.",
+      "If you *deviate* from the standard, write down why.",
+      "The results *deviate* from what we expected.",
+      "She never *deviates* from her routine.",
+      "Let's not *deviate* from the agenda."
+     ],
+     "tip": "Used with “from”. The noun is deviation."
+    },
+    {
+     "id": "diagnose",
+     "text": "Diagnose",
+     "kind": "verb",
+     "say": "DY-ug-nohz",
+     "meaning": "To find out what is causing a problem.",
+     "examples": [
+      "It took ten minutes to *diagnose* and two to fix.",
+      "Good logs make failures easy to *diagnose*.",
+      "We *diagnosed* a full disk.",
+      "I can't *diagnose* this without more data.",
+      "She is quick to *diagnose* network problems."
+     ],
+     "tip": "The noun is diagnosis. Separate the diagnosis from the fix when you tell a debugging story."
+    },
+    {
+     "id": "diligent",
+     "text": "Diligent",
+     "kind": "adjective",
+     "say": "DIL-i-junt",
+     "meaning": "Working hard and carefully.",
+     "examples": [
+      "He's *diligent* about writing notes after each call.",
+      "A *diligent* reviewer reads the tests too.",
+      "She was *diligent* in following up.",
+      "Thanks to *diligent* cleaning, the data is reliable.",
+      "Being *diligent* matters most when nobody is watching."
+     ],
+     "tip": "A warm word for a colleague in a review."
+    },
+    {
+     "id": "discern",
+     "text": "Discern",
+     "kind": "verb",
+     "say": "di-SURN",
+     "meaning": "To notice or work out something that isn't obvious.",
+     "examples": [
+      "It's hard to *discern* a pattern from two days of data.",
+      "I couldn't *discern* whether he was joking.",
+      "A good reviewer can *discern* a real risk from a style preference.",
+      "You learn to *discern* which meetings matter.",
+      "From the graph, we could *discern* a slow memory leak."
+     ],
+     "tip": "A discerning person has good judgment: “a discerning customer”."
+    },
+    {
+     "id": "discrepancy",
+     "text": "Discrepancy",
+     "kind": "noun",
+     "say": "dis-KREP-un-see",
+     "meaning": "A difference between two things that should match.",
+     "examples": [
+      "There's a *discrepancy* between the two reports.",
+      "The nightly check flagged every *discrepancy* in the orders.",
+      "We found a small *discrepancy* in the billing data.",
+      "Can you explain the *discrepancy*?",
+      "The *discrepancy* came from different time zones."
+     ],
+     "tip": "More professional than “these numbers don't match”."
+    },
+    {
+     "id": "dubious",
+     "text": "Dubious",
+     "kind": "adjective",
+     "say": "DOO-bee-us",
+     "meaning": "Doubtful, or not quite trustworthy.",
+     "examples": [
+      "I'm *dubious* about that estimate.",
+      "The email came from a *dubious* address.",
+      "He made some *dubious* claims in the interview.",
+      "That's a *dubious* way to save money.",
+      "She looked *dubious* when I said I'd cook."
+     ],
+     "tip": "Works for people who feel doubt and for things that cause it."
+    },
+    {
+     "id": "elaborate",
+     "text": "Elaborate",
+     "kind": "verb",
+     "say": "i-LAB-uh-rate",
+     "meaning": "To add more detail.",
+     "examples": [
+      "Could you *elaborate* on the second point?",
+      "I'm happy to *elaborate* if it's useful.",
+      "He didn't *elaborate*, so we asked again.",
+      "She *elaborated* on the risks in the last slide.",
+      "Let me *elaborate* on why we waited."
+     ],
+     "tip": "Use it with “on”. As an adjective (i-LAB-uh-rut), it means detailed and complicated."
+    },
+    {
+     "id": "eloquent",
+     "text": "Eloquent",
+     "kind": "adjective",
+     "say": "EL-uh-kwunt",
+     "meaning": "Speaking or writing beautifully and persuasively.",
+     "examples": [
+      "Her farewell speech was short but *eloquent*.",
+      "He isn't loud, but he is *eloquent* when it matters.",
+      "That was an *eloquent* defence of a very unpopular idea.",
+      "You don't have to be *eloquent* to be clear.",
+      "Sometimes silence is more *eloquent* than words."
+     ],
+     "tip": "Articulate means clear. Eloquent means clear and moving."
+    },
+    {
+     "id": "emulate",
+     "text": "Emulate",
+     "kind": "verb",
+     "say": "EM-yuh-late",
+     "meaning": "To copy someone or something you admire.",
+     "examples": [
+      "I try to *emulate* how calmly she handles pressure.",
+      "Many teams *emulate* how open-source projects write things down.",
+      "He wanted to *emulate* his father's success.",
+      "*Emulate* their habits, not their tools.",
+      "The simulator *emulates* a real phone."
+     ],
+     "tip": "It carries respect, unlike copy or imitate."
+    },
+    {
+     "id": "entail",
+     "text": "Entail",
+     "kind": "verb",
+     "say": "en-TAYL",
+     "meaning": "To involve something as a necessary part.",
+     "examples": [
+      "What does the role *entail*?",
+      "Moving abroad *entails* a lot of paperwork.",
+      "The upgrade *entails* some downtime.",
+      "This job *entails* working with many teams.",
+      "I didn't know what being a lead would *entail*."
+     ],
+     "tip": "“What does a typical week entail?” is a great question for your interviewer."
+    },
+    {
+     "id": "exacerbate",
+     "text": "Exacerbate",
+     "kind": "verb",
+     "say": "ig-ZAS-er-bate",
+     "meaning": "To make a bad situation worse.",
+     "examples": [
+      "Aggressive retries can *exacerbate* an outage.",
+      "Shouting will only *exacerbate* the problem.",
+      "The delay was *exacerbated* by poor communication.",
+      "Skipping lunch *exacerbates* my headaches.",
+      "Hiring in a rush might *exacerbate* the quality issues."
+     ],
+     "tip": "Only for things that are already bad. You can't exacerbate good news."
+    },
+    {
+     "id": "exemplary",
+     "text": "Exemplary",
+     "kind": "adjective",
+     "say": "ig-ZEM-pluh-ree",
+     "meaning": "So good that others should copy it.",
+     "examples": [
+      "Your handling of the incident was *exemplary*.",
+      "She has an *exemplary* attendance record.",
+      "The documentation is *exemplary*; use it as a template.",
+      "His patience with new joiners is *exemplary*.",
+      "The hotel offered *exemplary* service."
+     ],
+     "tip": "A beautiful word for praising a colleague in a review."
+    },
+    {
+     "id": "expedite",
+     "text": "Expedite",
+     "kind": "verb",
+     "say": "EK-spuh-dyte",
+     "meaning": "To make something happen faster.",
+     "examples": [
+      "Can we *expedite* the review?",
+      "They *expedited* the order because of the launch.",
+      "I'll call them to *expedite* the approval.",
+      "Sending the details early will *expedite* things.",
+      "The process can't be *expedited*, so let's start today."
+     ],
+     "tip": "A polite word for “please hurry”. Add the reason."
+    },
+    {
+     "id": "explicit",
+     "text": "Explicit",
+     "kind": "adjective",
+     "say": "ik-SPLIS-it",
+     "meaning": "Said clearly, so that nothing has to be guessed.",
+     "examples": [
+      "Let's make the deadline *explicit*.",
+      "The error message should be *explicit*.",
+      "She was *explicit* that this is only a draft.",
+      "I prefer *explicit* code to clever code.",
+      "Nobody gave *explicit* permission, so I asked."
+     ],
+     "tip": "The opposite is implicit. Making an assumption explicit prevents many arguments."
+    },
+    {
+     "id": "facilitate",
+     "text": "Facilitate",
+     "kind": "verb",
+     "say": "fuh-SIL-uh-tate",
+     "meaning": "To make something easier, or to guide a discussion.",
+     "examples": [
+      "I'll *facilitate* the retrospective this week.",
+      "Clear documents *facilitate* faster onboarding.",
+      "She *facilitated* a difficult conversation between two teams.",
+      "The tool *facilitates* sharing across offices.",
+      "My job was to *facilitate*, not to decide."
+     ],
+     "tip": "Running a meeting without controlling it is facilitating."
+    },
+    {
+     "id": "feasible",
+     "text": "Feasible",
+     "kind": "adjective",
+     "say": "FEE-zuh-bul",
+     "meaning": "Possible to do with the time, money and tools you have.",
+     "examples": [
+      "Is it *feasible* to launch before Diwali?",
+      "Technically it's *feasible*, but the cost is hard to justify.",
+      "We ran a small test to see if the idea was *feasible*.",
+      "A full rewrite isn't *feasible* this quarter.",
+      "The most *feasible* option is to extend the current API."
+     ],
+     "tip": "“Technically feasible, but…” is a mature way to discuss an idea you don't love."
+    },
+    {
+     "id": "formidable",
+     "text": "Formidable",
+     "kind": "adjective",
+     "say": "FOR-mi-duh-bul",
+     "meaning": "Impressively strong, large or difficult.",
+     "examples": [
+      "She is a *formidable* negotiator.",
+      "We faced a *formidable* challenge with only three people.",
+      "Their team is small but *formidable*.",
+      "The mountain looked *formidable* from the base camp.",
+      "He built a *formidable* reputation in ten years."
+     ],
+     "tip": "It mixes respect with a little fear."
+    },
+    {
+     "id": "foster",
+     "text": "Foster",
+     "kind": "verb",
+     "say": "FOS-ter",
+     "meaning": "To encourage something good to grow over time.",
+     "examples": [
+      "Regular one-on-ones *foster* trust.",
+      "We want to *foster* a culture where people ask questions early.",
+      "Pair programming *fosters* shared ownership of the code.",
+      "Good teachers *foster* curiosity.",
+      "The offsite helped *foster* better relationships across teams."
+     ],
+     "tip": "Used with trust, culture, growth, curiosity and collaboration."
+    },
+    {
+     "id": "hinder",
+     "text": "Hinder",
+     "kind": "verb",
+     "say": "HIN-der",
+     "meaning": "To make progress slow or difficult.",
+     "examples": [
+      "Too many approvals *hinder* delivery.",
+      "Poor sleep *hinders* learning.",
+      "The rain *hindered* the rescue work.",
+      "I don't want my process to *hinder* yours.",
+      "Lack of data *hindered* our investigation."
+     ],
+     "tip": "The opposite of facilitate. Noun: hindrance."
+    },
+    {
+     "id": "hone",
+     "text": "Hone",
+     "kind": "verb",
+     "say": "hohn",
+     "meaning": "To improve a skill until it is sharp.",
+     "examples": [
+      "I'm *honing* my system design skills.",
+      "She *honed* her writing by posting every day.",
+      "Mock interviews help you *hone* your answers.",
+      "He spent years *honing* his craft.",
+      "This role will let me *hone* my leadership skills."
+     ],
+     "tip": "You hone a skill. You home in on a target."
+    },
+    {
+     "id": "imminent",
+     "text": "Imminent",
+     "kind": "adjective",
+     "say": "IM-uh-nunt",
+     "meaning": "About to happen very soon.",
+     "examples": [
+      "A decision is *imminent*.",
+      "The clouds suggest that rain is *imminent*.",
+      "With the launch *imminent*, nobody took leave.",
+      "There is no *imminent* danger, but we should plan for it.",
+      "The announcement is *imminent*, so please keep it quiet."
+     ],
+     "tip": "Don't confuse it with eminent, which means famous and respected."
+    },
+    {
+     "id": "impeccable",
+     "text": "Impeccable",
+     "kind": "adjective",
+     "say": "im-PEK-uh-bul",
+     "meaning": "Perfect, with no mistakes.",
+     "examples": [
+      "Her timing was *impeccable*.",
+      "The code was simple and the tests were *impeccable*.",
+      "He speaks *impeccable* French.",
+      "The restaurant has *impeccable* service.",
+      "Your logic is *impeccable*, but the starting assumption is wrong."
+     ],
+     "tip": "Pairs with timing, taste, manners, logic and service."
+    },
+    {
+     "id": "implicit",
+     "text": "Implicit",
+     "kind": "adjective",
+     "say": "im-PLIS-it",
+     "meaning": "Understood without being said.",
+     "examples": [
+      "There's an *implicit* assumption that the network is fast.",
+      "The rule was *implicit*, and new people kept breaking it.",
+      "Her silence was an *implicit* no.",
+      "Watch for *implicit* dependencies between the two jobs.",
+      "The contract has an *implicit* deadline."
+     ],
+     "tip": "“What's the implicit assumption here?” is a strong question in any review."
+    },
+    {
+     "id": "inadvertently",
+     "text": "Inadvertently",
+     "kind": "adverb",
+     "say": "in-ud-VUR-tunt-lee",
+     "meaning": "By accident, without meaning to.",
+     "examples": [
+      "I *inadvertently* replied to everyone on the thread.",
+      "The change *inadvertently* broke the login page for older browsers.",
+      "We may have *inadvertently* made the form harder to use.",
+      "She *inadvertently* revealed the surprise.",
+      "A missing filter *inadvertently* exposed test data to users."
+     ],
+     "tip": "The graceful way to describe a mistake, yours or someone else's, without blame."
+    },
+    {
+     "id": "incremental",
+     "text": "Incremental",
+     "kind": "adjective",
+     "say": "in-kruh-MEN-tul",
+     "meaning": "Happening in small steps.",
+     "examples": [
+      "We prefer *incremental* changes to one big release.",
+      "Her progress was *incremental* but steady.",
+      "*Incremental* savings add up over a year.",
+      "The new phone is only an *incremental* upgrade.",
+      "We took an *incremental* path to the new system."
+     ],
+     "tip": "Calm, low-risk language. It suits migrations and habits."
+    },
+    {
+     "id": "indispensable",
+     "text": "Indispensable",
+     "kind": "adjective",
+     "say": "in-dis-PEN-suh-bul",
+     "meaning": "So useful that you can't do without it.",
+     "examples": [
+      "Good logs are *indispensable* during an outage.",
+      "She became *indispensable* to the team within months.",
+      "My noise-cancelling headphones are *indispensable*.",
+      "No one should be *indispensable*, so share what you know.",
+      "Git is an *indispensable* tool for developers."
+     ],
+     "tip": "Stronger than important or useful."
+    },
+    {
+     "id": "inevitable",
+     "text": "Inevitable",
+     "kind": "adjective",
+     "say": "in-EV-i-tuh-bul",
+     "meaning": "Certain to happen; impossible to avoid.",
+     "examples": [
+      "Some mistakes are *inevitable* when you move fast.",
+      "Change is *inevitable*, but growth is a choice.",
+      "With that much traffic, a crash was *inevitable*.",
+      "It's *inevitable* that someone will ask about the cost.",
+      "Delays seemed *inevitable* after the vendor pulled out."
+     ],
+     "tip": "The adverb is just as useful: “Inevitably, someone forgot the password.”"
+    },
+    {
+     "id": "infer",
+     "text": "Infer",
+     "kind": "verb",
+     "say": "in-FUR",
+     "meaning": "To reach a conclusion from clues.",
+     "examples": [
+      "From the logs, we can *infer* that the job never started.",
+      "I *inferred* from her tone that she was unhappy.",
+      "What can we *infer* from this graph?",
+      "The tool *infers* the type for you.",
+      "Don't *infer* too much from one day of data."
+     ],
+     "tip": "The speaker implies. The listener infers."
+    },
+    {
+     "id": "inherent",
+     "text": "Inherent",
+     "kind": "adjective",
+     "say": "in-HEER-unt",
+     "meaning": "Existing as a natural, permanent part of something.",
+     "examples": [
+      "There's an *inherent* risk in any migration.",
+      "Network calls have *inherent* latency that you can't code away.",
+      "Some uncertainty is *inherent* in startups.",
+      "The *inherent* problem with this design is that everything depends on one queue.",
+      "Bias is *inherent* in how we collect the data."
+     ],
+     "tip": "Pairs with risk, limitation, complexity and value. Adverb: inherently."
+    },
+    {
+     "id": "instrumental",
+     "text": "Instrumental",
+     "kind": "adjective",
+     "say": "in-struh-MEN-tul",
+     "meaning": "Very important in making something happen.",
+     "examples": [
+      "She was *instrumental* in closing the deal.",
+      "Your notes were *instrumental* in finding the bug.",
+      "My first manager was *instrumental* in my growth.",
+      "Automated tests were *instrumental* in a calm release.",
+      "He played an *instrumental* role in the launch."
+     ],
+     "tip": "Use “instrumental in” plus an -ing word. Great for giving credit."
+    },
+    {
+     "id": "intermittent",
+     "text": "Intermittent",
+     "kind": "adjective",
+     "say": "in-ter-MIT-unt",
+     "meaning": "Stopping and starting again, not all the time.",
+     "examples": [
+      "We're seeing *intermittent* errors on the payment page.",
+      "The bug is *intermittent*, so one good run proves nothing.",
+      "The Wi-Fi is *intermittent* in this room.",
+      "*Intermittent* failures are the hardest to debug.",
+      "The rain was *intermittent* all day."
+     ],
+     "tip": "More exact than “sometimes”. Add how often it happens."
+    },
+    {
+     "id": "intricate",
+     "text": "Intricate",
+     "kind": "adjective",
+     "say": "IN-tri-kut",
+     "meaning": "Having many small parts arranged in a complex way.",
+     "examples": [
+      "The pricing logic is surprisingly *intricate*.",
+      "The temple walls are covered in *intricate* carvings.",
+      "It took a week to understand the *intricate* web of dependencies.",
+      "The plot is *intricate* but never confusing.",
+      "She explained an *intricate* process with one simple diagram."
+     ],
+     "tip": "More admiring than “complicated”. Intricate things are often beautiful."
+    },
+    {
+     "id": "intuitive",
+     "text": "Intuitive",
+     "kind": "adjective",
+     "say": "in-TOO-uh-tiv",
+     "meaning": "Easy to understand without being taught.",
+     "examples": [
+      "The new app is so *intuitive* that my grandmother uses it.",
+      "The naming isn't very *intuitive*.",
+      "Make the first screen *intuitive*, and nobody will need a manual.",
+      "She has an *intuitive* sense of what users want.",
+      "Go's error handling isn't *intuitive* at first, but it grows on you."
+     ],
+     "tip": "The opposite is counterintuitive, which is also on this list."
+    },
+    {
+     "id": "isolate",
+     "text": "Isolate",
+     "kind": "verb",
+     "say": "EYE-suh-late",
+     "meaning": "To separate one part so that you can look at it alone.",
+     "examples": [
+      "We *isolated* the problem to one server.",
+      "Try to *isolate* the failing step first.",
+      "She *isolated* the cause by turning features off one by one.",
+      "The test *isolates* the parser from the network.",
+      "It took an hour to *isolate* the slow query."
+     ],
+     "tip": "Say what you isolated it to: a server, a release, one customer."
+    },
+    {
+     "id": "jeopardize",
+     "text": "Jeopardize",
+     "kind": "verb",
+     "say": "JEP-er-dize",
+     "meaning": "To put something important at risk.",
+     "examples": [
+      "One rude email could *jeopardize* the deal.",
+      "I won't *jeopardize* quality for speed.",
+      "Skipping the backup *jeopardizes* the whole migration.",
+      "He *jeopardized* his career with one post.",
+      "We can't do anything that *jeopardizes* user data."
+     ],
+     "tip": "Dramatic, so use it when the stakes are real."
+    },
+    {
+     "id": "justify",
+     "text": "Justify",
+     "kind": "verb",
+     "say": "JUS-ti-fy",
+     "meaning": "To give a good reason for something.",
+     "examples": [
+      "How would you *justify* the extra cost?",
+      "The traffic doesn't *justify* a second region yet.",
+      "He *justified* the delay with clear data.",
+      "I can't *justify* rewriting code that works.",
+      "Be ready to *justify* every box in your diagram."
+     ],
+     "tip": "A useful test for any design: could you justify each part in one sentence?"
+    },
+    {
+     "id": "lucid",
+     "text": "Lucid",
+     "kind": "adjective",
+     "say": "LOO-sid",
+     "meaning": "Very clear and easy to understand.",
+     "examples": [
+      "She gave a *lucid* explanation of how taxes work.",
+      "His writing is *lucid* even on difficult topics.",
+      "At two in the morning, I'm not at my most *lucid*.",
+      "The design document was *lucid* and only two pages long.",
+      "I finally found a *lucid* tutorial on Kafka."
+     ],
+     "tip": "Use it to praise an explanation. It also means thinking clearly."
+    },
+    {
+     "id": "marginal",
+     "text": "Marginal",
+     "kind": "adjective",
+     "say": "MAR-juh-nul",
+     "meaning": "Very small and hardly important.",
+     "examples": [
+      "The gain was *marginal*, so we kept the old version.",
+      "There's only a *marginal* difference in price.",
+      "We saw a *marginal* improvement after the change.",
+      "For a *marginal* cost, you get twice the storage.",
+      "The benefit is *marginal* for small teams."
+     ],
+     "tip": "Marginal is small but there. Negligible is so small that you can ignore it."
+    },
+    {
+     "id": "methodical",
+     "text": "Methodical",
+     "kind": "adjective",
+     "say": "muh-THOD-i-kul",
+     "meaning": "Doing things step by step, in a careful order.",
+     "examples": [
+      "Her debugging is slow but *methodical*.",
+      "We took a *methodical* approach to the migration.",
+      "He is *methodical* even when he packs a suitcase.",
+      "A *methodical* search found the leak in an hour.",
+      "I'm more *methodical* than fast, and it pays off."
+     ],
+     "tip": "Good for describing how you solve problems in an interview."
+    },
+    {
+     "id": "meticulous",
+     "text": "Meticulous",
+     "kind": "adjective",
+     "say": "muh-TIK-yuh-lus",
+     "meaning": "Extremely careful about small details.",
+     "examples": [
+      "He is *meticulous* about testing before a release.",
+      "The migration went smoothly because of *meticulous* planning.",
+      "She keeps *meticulous* notes from every client call.",
+      "You need to be *meticulous* when you touch payment code.",
+      "My mother is *meticulous* about her spice cupboard."
+     ],
+     "tip": "Always a compliment. “Fussy” is the negative version."
+    },
+    {
+     "id": "mundane",
+     "text": "Mundane",
+     "kind": "adjective",
+     "say": "mun-DAYN",
+     "meaning": "Ordinary and a little boring.",
+     "examples": [
+      "I automate the *mundane* tasks first.",
+      "Even a *mundane* bus ride can give you an idea.",
+      "The cause was *mundane*: someone unplugged the cable.",
+      "Great engineers respect *mundane* work like documentation.",
+      "We talked about *mundane* things, and it was lovely."
+     ],
+     "tip": "“Automate the mundane” is a nice line for any engineer."
+    },
+    {
+     "id": "negligible",
+     "text": "Negligible",
+     "kind": "adjective",
+     "say": "NEG-li-juh-bul",
+     "meaning": "So small that it doesn't matter.",
+     "examples": [
+      "The performance cost is *negligible*.",
+      "The difference in price is *negligible*.",
+      "We saw a *negligible* drop in traffic.",
+      "The risk is *negligible*, but let's note it.",
+      "His interest in cricket is *negligible*."
+     ],
+     "tip": "An elegant way to say “almost nothing”. The opposite of substantial."
+    },
+    {
+     "id": "nuanced",
+     "text": "Nuanced",
+     "kind": "adjective",
+     "say": "NOO-ahnst",
+     "meaning": "Having small but important differences; not simply right or wrong.",
+     "examples": [
+      "The answer is more *nuanced* than a yes or a no.",
+      "He gave a *nuanced* view of remote work, with both the gains and the costs.",
+      "Microservices versus monolith is a *nuanced* debate, and team size matters a lot.",
+      "Her feedback was *nuanced*: the idea was strong, but the timing was off.",
+      "Social media is a terrible place for a *nuanced* opinion."
+     ],
+     "tip": "Follow it with the actual nuance. Saying “it's nuanced” and stopping sounds like dodging."
+    },
+    {
+     "id": "obsolete",
+     "text": "Obsolete",
+     "kind": "adjective",
+     "say": "ob-suh-LEET",
+     "meaning": "Out of date and no longer useful.",
+     "examples": [
+      "That library is *obsolete*, so please don't use it.",
+      "My old laptop is practically *obsolete*.",
+      "The fax machine isn't *obsolete* everywhere yet.",
+      "New rules made the old process *obsolete*.",
+      "Learn the basics, because tools become *obsolete*."
+     ],
+     "tip": "For software that still works but is being retired, say deprecated."
+    },
+    {
+     "id": "outlier",
+     "text": "Outlier",
+     "kind": "noun",
+     "say": "OWT-ly-er",
+     "meaning": "A value that is very different from the others.",
+     "examples": [
+      "One *outlier* is pulling the average up.",
+      "Is that spike real or just an *outlier*?",
+      "We removed two *outliers* from the chart.",
+      "Among our customers, this one is an *outlier*.",
+      "Don't design for the *outlier*, but make sure it doesn't break you."
+     ],
+     "tip": "When there are outliers, give the median and not the average."
+    },
+    {
+     "id": "overcomplicate",
+     "text": "Overcomplicate",
+     "kind": "verb",
+     "say": "oh-ver-KOM-pli-kate",
+     "meaning": "To make something harder than it needs to be.",
+     "examples": [
+      "Let's not *overcomplicate* the first version.",
+      "I think we're *overcomplicating* this.",
+      "He *overcomplicated* a simple form.",
+      "The fastest way to *overcomplicate* a design is to plan for every case.",
+      "She has a talent for not *overcomplicating* things."
+     ],
+     "tip": "Say “we” and not “you”, and people will take it well."
+    },
+    {
+     "id": "overlook",
+     "text": "Overlook",
+     "kind": "verb",
+     "say": "oh-ver-LOOK",
+     "meaning": "To fail to notice something.",
+     "examples": [
+      "I *overlooked* the time zone.",
+      "It's an easy detail to *overlook*.",
+      "We *overlooked* one case: an empty list.",
+      "The review caught what I had *overlooked*.",
+      "Don't *overlook* the cost of storage."
+     ],
+     "tip": "“I overlooked it” is an honest, calm way to admit a miss."
+    },
+    {
+     "id": "paramount",
+     "text": "Paramount",
+     "kind": "adjective",
+     "say": "PAR-uh-mount",
+     "meaning": "More important than anything else.",
+     "examples": [
+      "Customer trust is *paramount*.",
+      "In aviation, safety is *paramount*.",
+      "Accuracy is *paramount* when you handle payments.",
+      "For her, family time is *paramount*.",
+      "Speed matters, but correctness is *paramount*."
+     ],
+     "tip": "It already means most important, so don't say “most paramount”."
+    },
+    {
+     "id": "plausible",
+     "text": "Plausible",
+     "kind": "adjective",
+     "say": "PLAW-zuh-bul",
+     "meaning": "Seems reasonable or likely to be true, though not proven.",
+     "examples": [
+      "That's a *plausible* explanation, but let's check the logs.",
+      "A slow query is the most *plausible* cause of the spike.",
+      "His excuse sounded *plausible* until we saw the photos.",
+      "AI tools can give *plausible* answers that are completely wrong.",
+      "Is it *plausible* to finish this by Friday?"
+     ],
+     "tip": "Great in debugging, because it shows you separate a guess from a fact."
+    },
+    {
+     "id": "pragmatic",
+     "text": "Pragmatic",
+     "kind": "adjective",
+     "say": "prag-MAT-ik",
+     "meaning": "Focused on what works in practice rather than on what is perfect in theory.",
+     "examples": [
+      "We took a *pragmatic* approach and shipped the simple version first.",
+      "She is idealistic about design but *pragmatic* about deadlines.",
+      "The *pragmatic* choice was to keep the old database for one more quarter.",
+      "My father gave me *pragmatic* advice: save first, invest later.",
+      "Let's be *pragmatic*, because nobody will read a forty-page document."
+     ],
+     "tip": "One of the best single words to describe yourself as an engineer."
+    },
+    {
+     "id": "preliminary",
+     "text": "Preliminary",
+     "kind": "adjective",
+     "say": "pri-LIM-i-nair-ee",
+     "meaning": "Coming first, before the final version.",
+     "examples": [
+      "These are *preliminary* numbers.",
+      "The *preliminary* results look good.",
+      "We had a *preliminary* talk with the vendor.",
+      "It's a *preliminary* design, so please be critical.",
+      "A *preliminary* check found nothing."
+     ],
+     "tip": "It protects you when early numbers change later."
+    },
+    {
+     "id": "proactive",
+     "text": "Proactive",
+     "kind": "adjective",
+     "say": "proh-AK-tiv",
+     "meaning": "Acting before a problem appears, not after.",
+     "examples": [
+      "Be *proactive* and tell the client before they ask.",
+      "*Proactive* monitoring caught the issue before users did.",
+      "She is *proactive* about asking for feedback.",
+      "We were too reactive last year; let's be more *proactive*.",
+      "A *proactive* message on Monday saves a tense call on Friday."
+     ],
+     "tip": "Everyone claims it on a CV. One small example makes it believable."
+    },
+    {
+     "id": "profound",
+     "text": "Profound",
+     "kind": "adjective",
+     "say": "pruh-FOUND",
+     "meaning": "Very deep, strong or meaningful.",
+     "examples": [
+      "That book had a *profound* effect on me.",
+      "Smartphones made a *profound* change to how we travel.",
+      "It was a simple question with *profound* consequences.",
+      "She has a *profound* understanding of distributed systems.",
+      "There's a *profound* difference between hearing and listening."
+     ],
+     "tip": "Pairs with impact, effect, change and difference. Don't waste it on small things."
+    },
+    {
+     "id": "prudent",
+     "text": "Prudent",
+     "kind": "adjective",
+     "say": "PROO-dunt",
+     "meaning": "Wise and careful, especially about risk or money.",
+     "examples": [
+      "It would be *prudent* to take a backup first.",
+      "A *prudent* investor doesn't put everything in one stock.",
+      "Given the holiday traffic, a code freeze seems *prudent*.",
+      "She was *prudent* enough to read the fine print.",
+      "The *prudent* move is to roll out to five percent of users."
+     ],
+     "tip": "“It would be prudent to…” is a polite way to warn someone."
+    },
+    {
+     "id": "rapport",
+     "text": "Rapport",
+     "kind": "noun",
+     "say": "ra-POR",
+     "meaning": "A friendly, easy connection between people. The t is silent.",
+     "examples": [
+      "She builds *rapport* with clients quickly.",
+      "We had a good *rapport* from the first call.",
+      "Small talk helps you build *rapport*.",
+      "There's no *rapport* between the two teams.",
+      "Good *rapport* makes hard feedback easier to hear."
+     ],
+     "tip": "You build, establish or have rapport with someone."
+    },
+    {
+     "id": "receptive",
+     "text": "Receptive",
+     "kind": "adjective",
+     "say": "ri-SEP-tiv",
+     "meaning": "Open to new ideas or feedback.",
+     "examples": [
+      "The team was very *receptive* to the idea.",
+      "Catch him in the morning; he's more *receptive* then.",
+      "She is *receptive* to criticism, and it shows in her growth.",
+      "Investors weren't *receptive* to the first pitch.",
+      "Being *receptive* doesn't mean agreeing with everything."
+     ],
+     "tip": "Followed by “to”. A lovely way to describe a good manager."
+    },
+    {
+     "id": "reconcile",
+     "text": "Reconcile",
+     "kind": "verb",
+     "say": "REK-un-syle",
+     "meaning": "To make two things agree.",
+     "examples": [
+      "We *reconcile* the two reports every night.",
+      "I can't *reconcile* these numbers.",
+      "A daily job *reconciles* our orders with the bank's list.",
+      "How do we *reconcile* speed with safety?",
+      "They argued on Monday and *reconciled* by lunch."
+     ],
+     "tip": "Useful for data that lives in two places, and for people too."
+    },
+    {
+     "id": "redundant",
+     "text": "Redundant",
+     "kind": "adjective",
+     "say": "ri-DUN-dunt",
+     "meaning": "Not needed because something else already does the job.",
+     "examples": [
+      "This check is *redundant*, since the API already does it.",
+      "“Free gift” is a *redundant* phrase.",
+      "We deleted three *redundant* reports nobody was reading.",
+      "The second meeting felt *redundant*.",
+      "He was made *redundant* when the office closed."
+     ],
+     "tip": "In systems, redundant copies are good. In the UK, being made redundant means losing your job."
+    },
+    {
+     "id": "reiterate",
+     "text": "Reiterate",
+     "kind": "verb",
+     "say": "ree-IT-uh-rate",
+     "meaning": "To say something again, usually for emphasis.",
+     "examples": [
+      "Let me *reiterate* the main point before we close.",
+      "I want to *reiterate* that nobody is being blamed here.",
+      "She *reiterated* her offer to help.",
+      "The email simply *reiterates* what we agreed on Monday.",
+      "To *reiterate*, the freeze starts on Thursday evening."
+     ],
+     "tip": "You don't need “again” after it, because the word already contains it."
+    },
+    {
+     "id": "resilient",
+     "text": "Resilient",
+     "kind": "adjective",
+     "say": "ri-ZIL-yunt",
+     "meaning": "Able to recover quickly after problems. Works for people and for systems.",
+     "examples": [
+      "Kids are more *resilient* than we think.",
+      "We designed the service to be *resilient* to a zone failure.",
+      "Losing that client hurt, but the team was *resilient*.",
+      "Retries and timeouts make a system more *resilient* only when used carefully.",
+      "Living alone in a new city made me more *resilient*."
+     ],
+     "tip": "The noun is resilience: “We built resilience into the pipeline.”"
+    },
+    {
+     "id": "resonate",
+     "text": "Resonate",
+     "kind": "verb",
+     "say": "REZ-uh-nate",
+     "meaning": "To feel true or meaningful to someone.",
+     "examples": [
+      "Your story really *resonated* with me.",
+      "The message didn't *resonate* with younger users.",
+      "What *resonates* with you about this role?",
+      "That line *resonated* with the whole audience.",
+      "Simple ideas *resonate* more than clever ones."
+     ],
+     "tip": "“What resonated with me was…” is a warm way to answer “Why this company?”"
+    },
+    {
+     "id": "rigorous",
+     "text": "Rigorous",
+     "kind": "adjective",
+     "say": "RIG-er-us",
+     "meaning": "Very careful and strict about being correct.",
+     "examples": [
+      "The release goes through *rigorous* testing.",
+      "Her analysis is *rigorous* and easy to check.",
+      "We need a more *rigorous* way to measure this.",
+      "The course is *rigorous*, but you learn a lot.",
+      "He asks *rigorous* questions without being rude."
+     ],
+     "tip": "Pairs with testing, analysis, process and standards."
+    },
+    {
+     "id": "robust",
+     "text": "Robust",
+     "kind": "adjective",
+     "say": "roh-BUST",
+     "meaning": "Strong enough to keep working when things go wrong.",
+     "examples": [
+      "The importer is *robust*: bad rows are skipped and reported.",
+      "We need a more *robust* way to retry.",
+      "Is the script *robust* enough for real data?",
+      "The new version is slower but more *robust*.",
+      "A *robust* plan survives one person being ill."
+     ],
+     "tip": "Say what it survives. “Robust” alone is an empty claim."
+    },
+    {
+     "id": "scrutinize",
+     "text": "Scrutinize",
+     "kind": "verb",
+     "say": "SKROO-tuh-nize",
+     "meaning": "To examine something very carefully, looking for problems.",
+     "examples": [
+      "The security team will *scrutinize* every permission we request.",
+      "She *scrutinized* the contract before signing.",
+      "Interviewers often *scrutinize* the numbers on your CV.",
+      "Every rupee of the budget was *scrutinized*.",
+      "Don't *scrutinize* the first draft; just get the ideas down."
+     ],
+     "tip": "The noun is scrutiny: “The design held up under scrutiny.”"
+    },
+    {
+     "id": "serendipity",
+     "text": "Serendipity",
+     "kind": "noun",
+     "say": "sair-un-DIP-uh-tee",
+     "meaning": "Finding something good by happy accident.",
+     "examples": [
+      "Meeting my co-founder at that café was pure *serendipity*.",
+      "Office corridors create *serendipity* that video calls don't.",
+      "By *serendipity*, the bug led us to a much bigger improvement.",
+      "I love the *serendipity* of wandering through a bookshop.",
+      "Some of the best product ideas come from *serendipity*, not planning."
+     ],
+     "tip": "Save it for warm, casual moments. It sounds charming, not corporate."
+    },
+    {
+     "id": "skeptical",
+     "text": "Skeptical",
+     "kind": "adjective",
+     "say": "SKEP-ti-kul",
+     "meaning": "Not convinced yet; wanting proof.",
+     "examples": [
+      "I was *skeptical* at first, but the demo changed my mind.",
+      "Stay *skeptical* of any chart without a label.",
+      "The team is *skeptical* about the new deadline.",
+      "She's *skeptical* by nature, which makes her a great tester.",
+      "Customers are *skeptical* of big promises."
+     ],
+     "tip": "British spelling is sceptical. It is healthier than cynical, which assumes the worst."
+    },
+    {
+     "id": "subsequent",
+     "text": "Subsequent",
+     "kind": "adjective",
+     "say": "SUB-si-kwunt",
+     "meaning": "Coming after something else.",
+     "examples": [
+      "The first call is slow, and *subsequent* calls are fast.",
+      "We fixed it in a *subsequent* release.",
+      "*Subsequent* tests showed the same result.",
+      "The first outage was short, but the *subsequent* one wasn't.",
+      "*Subsequent* orders get free delivery."
+     ],
+     "tip": "Handy for explaining caches: “the first request” and “subsequent requests”."
+    },
+    {
+     "id": "substantial",
+     "text": "Substantial",
+     "kind": "adjective",
+     "say": "sub-STAN-shul",
+     "meaning": "Large in size, amount or importance.",
+     "examples": [
+      "That's a *substantial* improvement.",
+      "We spent a *substantial* amount on cloud storage.",
+      "The change needs *substantial* testing.",
+      "There's a *substantial* gap between the two estimates.",
+      "She made a *substantial* contribution to the project."
+     ],
+     "tip": "A more serious word than big. Give the number right after it."
+    },
+    {
+     "id": "substantiate",
+     "text": "Substantiate",
+     "kind": "verb",
+     "say": "sub-STAN-shee-ate",
+     "meaning": "To support a claim with evidence.",
+     "examples": [
+      "Can you *substantiate* that claim?",
+      "We need data to *substantiate* the theory.",
+      "He couldn't *substantiate* his story.",
+      "The logs *substantiate* what the customer told us.",
+      "Always *substantiate* the numbers on your CV."
+     ],
+     "tip": "A formal version of “back it up”."
+    },
+    {
+     "id": "subtle",
+     "text": "Subtle",
+     "kind": "adjective",
+     "say": "SUT-ul",
+     "meaning": "Small and not easy to notice. The b is silent.",
+     "examples": [
+      "There's a *subtle* bug in the date logic.",
+      "The colour change is *subtle*, but it helps.",
+      "He gave me a *subtle* hint to stop talking.",
+      "The difference between the two words is *subtle*.",
+      "Good design is often *subtle*."
+     ],
+     "tip": "Never say the b. The noun is subtlety."
+    },
+    {
+     "id": "succinct",
+     "text": "Succinct",
+     "kind": "adjective",
+     "say": "suk-SINKT",
+     "meaning": "Said clearly in very few words.",
+     "examples": [
+      "Give me the *succinct* version.",
+      "Her summary was *succinct* and complete.",
+      "A *succinct* title gets more people to read the ticket.",
+      "He was *succinct*: “It's safe to ship.”",
+      "Try to be *succinct* in the first two minutes."
+     ],
+     "tip": "Pronounce both c's: suk-sinkt."
+    },
+    {
+     "id": "synthesize",
+     "text": "Synthesize",
+     "kind": "verb",
+     "say": "SIN-thuh-size",
+     "meaning": "To combine information from many places into one clear idea.",
+     "examples": [
+      "She *synthesized* ten interviews into three insights.",
+      "Let me *synthesize* what I'm hearing.",
+      "A good lead can *synthesize* conflicting opinions.",
+      "I read five papers and *synthesized* them into a page.",
+      "The hard part isn't collecting data; it's *synthesizing* it."
+     ],
+     "tip": "“Let me synthesize what I'm hearing” makes you the leader in the room."
+    },
+    {
+     "id": "tactful",
+     "text": "Tactful",
+     "kind": "adjective",
+     "say": "TAKT-ful",
+     "meaning": "Careful not to upset people when you say something difficult.",
+     "examples": [
+      "That was a *tactful* way to say no.",
+      "Be *tactful*, because it's her first review.",
+      "He's honest and *tactful* at the same time.",
+      "A *tactful* question works better than a correction.",
+      "I tried to be *tactful* about the late reply."
+     ],
+     "tip": "The noun is tact: “She handled it with tact.”"
+    },
+    {
+     "id": "tangible",
+     "text": "Tangible",
+     "kind": "adjective",
+     "say": "TAN-juh-bul",
+     "meaning": "Real and clear enough to see or measure.",
+     "examples": [
+      "Customers want *tangible* results, not promises.",
+      "After two weeks, we could see a *tangible* drop in support tickets.",
+      "Give me one *tangible* example of how this helps users.",
+      "The workshop was fun but had no *tangible* outcome.",
+      "Exercise gave me *tangible* benefits, starting with better sleep."
+     ],
+     "tip": "Common partners: results, benefits, impact, progress. The opposite is intangible."
+    },
+    {
+     "id": "tedious",
+     "text": "Tedious",
+     "kind": "adjective",
+     "say": "TEE-dee-us",
+     "meaning": "Long, slow and boring.",
+     "examples": [
+      "Copying data by hand is *tedious*.",
+      "The form is *tedious*, and people give up halfway.",
+      "It was *tedious* work, but someone had to do it.",
+      "I wrote a script to handle the *tedious* part.",
+      "The film was beautiful but *tedious*."
+     ],
+     "tip": "Mundane means ordinary. Tedious means it tests your patience."
+    },
+    {
+     "id": "tenacious",
+     "text": "Tenacious",
+     "kind": "adjective",
+     "say": "tuh-NAY-shus",
+     "meaning": "Not giving up easily, even when things are hard.",
+     "examples": [
+      "She is *tenacious* when she's chasing a bug.",
+      "A *tenacious* salesperson hears no as “not yet”.",
+      "His *tenacious* attitude got the project over the line.",
+      "You have to be *tenacious* to finish a marathon.",
+      "The virus proved more *tenacious* than doctors expected."
+     ],
+     "tip": "A stronger word than hard-working. The noun is tenacity."
+    },
+    {
+     "id": "tentative",
+     "text": "Tentative",
+     "kind": "adjective",
+     "say": "TEN-tuh-tiv",
+     "meaning": "Not certain yet; may still change.",
+     "examples": [
+      "The date is *tentative*.",
+      "Let's put a *tentative* hold on Thursday.",
+      "We have a *tentative* agreement with the vendor.",
+      "Her first steps in the new role were *tentative*.",
+      "Mark it as *tentative* until the room is booked."
+     ],
+     "tip": "Good for dates and plans. For numbers, say preliminary."
+    },
+    {
+     "id": "thorough",
+     "text": "Thorough",
+     "kind": "adjective",
+     "say": "THUR-oh",
+     "meaning": "Complete and careful, with nothing left out.",
+     "examples": [
+      "Thanks for the *thorough* review.",
+      "We need a *thorough* test before the sale.",
+      "He's *thorough*, so his estimates are usually right.",
+      "The handover notes were short but *thorough*.",
+      "A *thorough* search found two more copies."
+     ],
+     "tip": "Don't mix it up with through, though or thought. It rhymes with “borough”."
+    },
+    {
+     "id": "threshold",
+     "text": "Threshold",
+     "kind": "noun",
+     "say": "THRESH-hohld",
+     "meaning": "The level at which something starts to happen.",
+     "examples": [
+      "The alert fires when we cross the *threshold*.",
+      "What's the right *threshold* for a warning?",
+      "We raised the *threshold* because it was too noisy.",
+      "Below that *threshold*, delivery isn't free.",
+      "Everyone has a *threshold* for noise."
+     ],
+     "tip": "Say the number and why you chose it, so that it isn't arbitrary."
+    },
+    {
+     "id": "transparent",
+     "text": "Transparent",
+     "kind": "adjective",
+     "say": "trans-PAIR-unt",
+     "meaning": "Open about what is happening, with nothing hidden.",
+     "examples": [
+      "I want to be *transparent* about the risk.",
+      "The team was *transparent* about the delay.",
+      "Our prices are *transparent*.",
+      "Being *transparent* early saves you a hard talk later.",
+      "The change is *transparent* to users, so they won't notice it."
+     ],
+     "tip": "In software, it can also mean that users don't notice it. Make clear which one you mean."
+    },
+    {
+     "id": "trivial",
+     "text": "Trivial",
+     "kind": "adjective",
+     "say": "TRIV-ee-ul",
+     "meaning": "Very easy or not important.",
+     "examples": [
+      "The fix is *trivial*, but the test isn't.",
+      "Don't argue over *trivial* things.",
+      "Renaming it looks *trivial* until you count the callers.",
+      "It's a *trivial* amount of money.",
+      "No question is too *trivial* to ask in your first week."
+     ],
+     "tip": "Careful: calling someone's task trivial can hurt. Say it about your own."
+    },
+    {
+     "id": "ubiquitous",
+     "text": "Ubiquitous",
+     "kind": "adjective",
+     "say": "yoo-BIK-wi-tus",
+     "meaning": "Present everywhere.",
+     "examples": [
+      "UPI is now *ubiquitous* in India.",
+      "Coffee shops are *ubiquitous* in this area.",
+      "JavaScript is *ubiquitous* on the web.",
+      "Phones became *ubiquitous* within ten years.",
+      "His name is *ubiquitous* in the codebase."
+     ],
+     "tip": "A stylish replacement for “it's everywhere”."
+    },
+    {
+     "id": "undermine",
+     "text": "Undermine",
+     "kind": "verb",
+     "say": "un-der-MINE",
+     "meaning": "To slowly weaken something or someone.",
+     "examples": [
+      "Correcting her in public *undermined* her authority.",
+      "Constant changes *undermine* trust in the plan.",
+      "Lack of sleep *undermines* your judgment.",
+      "I don't want to *undermine* your decision, but I have a concern.",
+      "One bad release can *undermine* months of good work."
+     ],
+     "tip": "Usually about trust, confidence, authority or effort."
+    },
+    {
+     "id": "underscore",
+     "text": "Underscore",
+     "kind": "verb",
+     "say": "un-der-SKOR",
+     "meaning": "To emphasise or make something more obvious.",
+     "examples": [
+      "The outage *underscores* the need for better alerts.",
+      "I want to *underscore* how much this team has improved.",
+      "His silence only *underscored* the tension in the room.",
+      "These numbers *underscore* a simple point: speed matters.",
+      "She *underscored* the importance of testing the rollback."
+     ],
+     "tip": "A fresher option than “highlights” or “shows”."
+    },
+    {
+     "id": "unprecedented",
+     "text": "Unprecedented",
+     "kind": "adjective",
+     "say": "un-PRES-i-den-tid",
+     "meaning": "Never seen or done before.",
+     "examples": [
+      "We saw *unprecedented* traffic during the sale.",
+      "The pandemic was an *unprecedented* situation.",
+      "The speed of AI adoption feels *unprecedented*.",
+      "They offered an *unprecedented* level of access.",
+      "It's rare, but it isn't *unprecedented*."
+     ],
+     "tip": "Check that it's really a first. “Unusual” is safer when you aren't sure."
+    },
+    {
+     "id": "validate",
+     "text": "Validate",
+     "kind": "verb",
+     "say": "VAL-i-date",
+     "meaning": "To check that something is correct or that an idea works.",
+     "examples": [
+      "We *validated* the idea with five customers.",
+      "The form *validates* the email before you submit it.",
+      "Let's *validate* our numbers before the review.",
+      "A small pilot will *validate* the plan.",
+      "She *validated* the results with a second tool."
+     ],
+     "tip": "Stronger than “check”, because it means checking against something."
+    },
+    {
+     "id": "versatile",
+     "text": "Versatile",
+     "kind": "adjective",
+     "say": "VUR-suh-tul",
+     "meaning": "Able to do many different things well.",
+     "examples": [
+      "Go is fast and simple, and Python is more *versatile* for data work.",
+      "She's a *versatile* engineer who can handle backend and infrastructure.",
+      "Rice is the most *versatile* thing in my kitchen.",
+      "We need a *versatile* tool, not five separate ones.",
+      "His acting is *versatile*: comedy one month, horror the next."
+     ],
+     "tip": "Stronger than “I can do many things” when you describe your own range."
+    },
+    {
+     "id": "viable",
+     "text": "Viable",
+     "kind": "adjective",
+     "say": "VY-uh-bul",
+     "meaning": "Able to work or succeed.",
+     "examples": [
+      "Is this a *viable* business?",
+      "We have two *viable* options and one fantasy.",
+      "The plan isn't *viable* without more people.",
+      "Solar power is now a *viable* choice for homes.",
+      "Let's build the smallest *viable* version first."
+     ],
+     "tip": "Feasible means it can be done. Viable means it can be done and survive."
+    },
+    {
+     "id": "volatile",
+     "text": "Volatile",
+     "kind": "adjective",
+     "say": "VOL-uh-tul",
+     "meaning": "Likely to change suddenly and without warning.",
+     "examples": [
+      "Crypto prices are extremely *volatile*.",
+      "The market is *volatile*, so we kept some cash aside.",
+      "He has a *volatile* temper.",
+      "Requirements are still *volatile*, so keep the design flexible.",
+      "It's a *volatile* situation, and one wrong message could make it worse."
+     ],
+     "tip": "Works for prices, moods, markets and requirements. Noun: volatility."
+    }
+   ]
+  },
+  {
    "id": "corporate",
    "name": "Phrases for work",
    "about": "For standups, planning and messages to other teams",
+   "unit": "phrase",
    "phrases": [
     {
      "id": "align-on",
@@ -1136,6 +3065,7 @@
    "id": "interview",
    "name": "Interview terms",
    "about": "Words that make a technical answer precise",
+   "unit": "phrase",
    "phrases": [
     {
      "id": "trade-off",
@@ -1795,7 +3725,7 @@
       "Changing the *partition key* later is painful.",
       "How did you choose the *partition key*?"
      ],
-     "tip": "One of the likeliest follow-up questions on Kafka and DynamoDB."
+     "tip": "One of the likeliest follow-up questions on message queues."
     },
     {
      "id": "replication-lag",
@@ -2373,6 +4303,7 @@
    "id": "connectors",
    "name": "Connectors",
    "about": "Short links that make you easy to follow",
+   "unit": "phrase",
    "phrases": [
     {
      "id": "that-being-said",
@@ -3170,6 +5101,3030 @@
      "tip": "Handle with care. Many people hear it as a warning. “I see it differently” is safer."
     }
    ]
+  },
+  {
+   "id": "idioms",
+   "name": "Idioms",
+   "about": "Colourful expressions that colleagues use, and when to use them",
+   "unit": "phrase",
+   "phrases": [
+    {
+     "id": "get-the-ball-rolling",
+     "text": "Get the ball rolling",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start something.",
+     "examples": [
+      "Let's *get the ball rolling* with quick introductions.",
+      "I'll draft the first page to *get the ball rolling*.",
+      "We *got the ball rolling* on hiring last week.",
+      "One small task is enough to *get the ball rolling*.",
+      "Who wants to *get the ball rolling*?"
+     ],
+     "tip": "A friendly way to open a meeting you're leading."
+    },
+    {
+     "id": "hit-the-ground-running",
+     "text": "Hit the ground running",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start something new with energy and be useful immediately.",
+     "examples": [
+      "I know the stack well, so I can *hit the ground running*.",
+      "The new hire *hit the ground running* and shipped in her first week.",
+      "Read the docs this weekend so that we can *hit the ground running* on Monday.",
+      "Good onboarding helps people *hit the ground running*.",
+      "He *hit the ground running* after his break."
+     ],
+     "tip": "Works nicely at the end of an interview, right after a concrete reason."
+    },
+    {
+     "id": "think-on-your-feet",
+     "text": "Think on your feet",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To react quickly and well without preparation.",
+     "examples": [
+      "The projector died, and she had to *think on her feet*.",
+      "System design rounds test how well you *think on your feet*.",
+      "I had to *think on my feet* when the client changed the question.",
+      "Stand-up comics *think on their feet* all night.",
+      "Being on call teaches you to *think on your feet*."
+     ],
+     "tip": "Change “your” to match the person: my feet, her feet, their feet."
+    },
+    {
+     "id": "the-elephant-in-the-room",
+     "text": "The elephant in the room",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "An obvious problem that everyone is avoiding.",
+     "examples": [
+      "Let's address *the elephant in the room*: we're over budget.",
+      "Nobody mentioned *the elephant in the room* until the last five minutes.",
+      "The missed deadline was *the elephant in the room*.",
+      "I'll name *the elephant in the room*, since someone has to.",
+      "At the family dinner, his resignation was *the elephant in the room*."
+     ],
+     "tip": "Naming it calmly shows confidence. Follow it with a next step."
+    },
+    {
+     "id": "cut-corners",
+     "text": "Cut corners",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To do something cheaply or quickly by skipping important steps.",
+     "examples": [
+      "We can move fast without *cutting corners* on security.",
+      "They *cut corners* on testing and paid for it later.",
+      "The builder *cut corners*, and now the roof leaks.",
+      "If we *cut corners* now, we'll spend twice the time fixing it.",
+      "I'd rather reduce the scope than *cut corners*."
+     ],
+     "tip": "“Reduce scope, don't cut corners” is a great line in a deadline discussion."
+    },
+    {
+     "id": "back-to-the-drawing-board",
+     "text": "Back to the drawing board",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Starting again because the first plan failed.",
+     "examples": [
+      "The test failed, so it's *back to the drawing board*.",
+      "The client hated the design, and we went *back to the drawing board*.",
+      "If this doesn't scale, we'll be *back to the drawing board*.",
+      "He went *back to the drawing board* and came out with something simpler.",
+      "Two rejections later, I was *back to the drawing board* with my CV."
+     ],
+     "tip": "Say it lightly, because it frames failure as a normal step."
+    },
+    {
+     "id": "in-a-nutshell",
+     "text": "In a nutshell",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Summarised in very few words.",
+     "examples": [
+      "*In a nutshell*, we need more time or fewer features.",
+      "That's the whole story *in a nutshell*.",
+      "*In a nutshell*, the cache was full and nobody was alerted.",
+      "Can you explain the idea *in a nutshell*?",
+      "*In a nutshell*, I build tools that save people time."
+     ],
+     "tip": "Use it to land a long answer: explain first, then “so, in a nutshell…”"
+    },
+    {
+     "id": "a-blessing-in-disguise",
+     "text": "A blessing in disguise",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something that looked bad but turned out well.",
+     "examples": [
+      "Losing that job was *a blessing in disguise*.",
+      "The outage was *a blessing in disguise*, because it exposed a much bigger risk.",
+      "The delay turned out to be *a blessing in disguise*.",
+      "Missing the train was *a blessing in disguise*, since I met an old friend.",
+      "The rejection felt awful then, but it was *a blessing in disguise*."
+     ],
+     "tip": "A warm way to end a story about failure."
+    },
+    {
+     "id": "play-it-by-ear",
+     "text": "Play it by ear",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To decide as you go, without a fixed plan.",
+     "examples": [
+      "We don't know who's coming, so let's *play it by ear*.",
+      "I have no agenda; we can *play it by ear*.",
+      "The weather looks uncertain, so we'll *play it by ear*.",
+      "You can *play it by ear* on a trip, but not on a migration.",
+      "She *played it by ear* and gave a brilliant talk."
+     ],
+     "tip": "Casual. With clients, “let's stay flexible” is safer."
+    },
+    {
+     "id": "the-tip-of-the-iceberg",
+     "text": "The tip of the iceberg",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A small visible part of a much larger problem.",
+     "examples": [
+      "The slow page was just *the tip of the iceberg*.",
+      "What you see on the dashboard is *the tip of the iceberg*.",
+      "Those two complaints may be *the tip of the iceberg*.",
+      "The licence fee is only *the tip of the iceberg*, and maintenance costs more.",
+      "The bug we found was *the tip of the iceberg*."
+     ],
+     "tip": "Usually about problems, so avoid it for good news."
+    },
+    {
+     "id": "go-the-extra-mile",
+     "text": "Go the extra mile",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To do more than what is expected of you.",
+     "examples": [
+      "She always *goes the extra mile* for customers.",
+      "He *went the extra mile* and wrote a guide for the next person.",
+      "You don't have to *go the extra mile* every single day.",
+      "The hotel staff really *went the extra mile*.",
+      "Teams remember the people who *go the extra mile*."
+     ],
+     "tip": "Better as praise for others than as a claim about yourself."
+    },
+    {
+     "id": "burn-bridges",
+     "text": "Burn bridges",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To damage a relationship so badly that you can't go back.",
+     "examples": [
+      "Resign politely, because you don't want to *burn bridges*.",
+      "He *burned bridges* with that last email.",
+      "The industry is small, so try not to *burn any bridges*.",
+      "I disagreed strongly, but I didn't *burn bridges*.",
+      "She left without *burning bridges* and was hired back two years later."
+     ],
+     "tip": "Good advice for exit interviews and heated threads alike."
+    },
+    {
+     "id": "learn-the-ropes",
+     "text": "Learn the ropes",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To learn how a job or a place works.",
+     "examples": [
+      "I spent my first month *learning the ropes*.",
+      "A good mentor helps you *learn the ropes* faster.",
+      "She's still *learning the ropes*, so be patient.",
+      "It took me a while to *learn the ropes* of on-call work.",
+      "Once you've *learned the ropes*, you can start changing things."
+     ],
+     "tip": "The next step is to “know the ropes”, which means you're experienced."
+    },
+    {
+     "id": "read-between-the-lines",
+     "text": "Read between the lines",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To understand what is meant but not said directly.",
+     "examples": [
+      "*Reading between the lines*, I don't think the client is happy.",
+      "She said “fine”, but you have to *read between the lines*.",
+      "If you *read between the lines* of the job post, they need a team lead.",
+      "He's very direct, so there's no need to *read between the lines*.",
+      "Good managers *read between the lines* in one-on-ones."
+     ],
+     "tip": "“Reading between the lines…” is a smart way to share a hunch."
+    },
+    {
+     "id": "on-the-fence",
+     "text": "On the fence",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Undecided between two options.",
+     "examples": [
+      "I'm *on the fence* about the new framework.",
+      "If you're still *on the fence*, talk to someone who uses it.",
+      "She was *on the fence* until she saw the demo.",
+      "Half the team is *on the fence* about the new editor.",
+      "I was *on the fence* about the trip, but I'm glad I went."
+     ],
+     "tip": "Say what would move you: “I'm on the fence; a load test would settle it.”"
+    },
+    {
+     "id": "the-ball-is-in-your-court",
+     "text": "The ball is in your court",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "It's your turn to act or decide.",
+     "examples": [
+      "I've sent the offer, so *the ball is in your court*.",
+      "We've done our part, and now *the ball is in their court*.",
+      "*The ball is in your court*, but I'm happy to help.",
+      "After the final round, *the ball is in the company's court*.",
+      "She apologised, so *the ball is in his court* now."
+     ],
+     "tip": "Can sound a little cold, so add an offer of help."
+    },
+    {
+     "id": "bite-the-bullet",
+     "text": "Bite the bullet",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To finally do something difficult or unpleasant that can't be avoided.",
+     "examples": [
+      "We *bit the bullet* and upgraded the database.",
+      "I should *bite the bullet* and call the dentist.",
+      "Sooner or later, we'll have to *bite the bullet* and rewrite this.",
+      "He *bit the bullet* and told his manager the truth.",
+      "The price went up, but I *bit the bullet* and bought it."
+     ],
+     "tip": "Perfect for the moment a team finally tackles its technical debt."
+    },
+    {
+     "id": "a-steep-learning-curve",
+     "text": "A steep learning curve",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something hard to learn at first, or that must be learnt very quickly.",
+     "examples": [
+      "Kubernetes has *a steep learning curve*.",
+      "The first month was *a steep learning curve*, but I enjoyed it.",
+      "The tool is powerful, though it comes with *a steep learning curve*.",
+      "Living abroad was *a steep learning curve*.",
+      "Moving to the new editor wasn't *a steep learning curve*, except for the shortcuts."
+     ],
+     "tip": "Always follow with how you handled it."
+    },
+    {
+     "id": "reinvent-the-wheel",
+     "text": "Reinvent the wheel",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To waste effort creating something that already exists.",
+     "examples": [
+      "Let's not *reinvent the wheel*; there's a library for this.",
+      "Why *reinvent the wheel* when the template works?",
+      "We *reinvented the wheel* with our own logging tool.",
+      "I checked what other teams had, so that we wouldn't *reinvent the wheel*.",
+      "Sometimes you *reinvent the wheel* just to understand how it works."
+     ],
+     "tip": "A gentle way to question a custom-built solution in a design review."
+    },
+    {
+     "id": "put-out-fires",
+     "text": "Put out fires",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To deal with urgent problems instead of planned work.",
+     "examples": [
+      "I spent the whole morning *putting out fires*.",
+      "We're so busy *putting out fires* that nothing gets improved.",
+      "Better monitoring means less time *putting out fires*.",
+      "She's great at *putting out fires*, but she'd rather prevent them.",
+      "I can't keep *putting out fires* every weekend."
+     ],
+     "tip": "In interviews, move quickly from the fires to what you did to prevent them."
+    },
+    {
+     "id": "drop-the-ball",
+     "text": "Drop the ball",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To make a mistake by not doing what you should have done.",
+     "examples": [
+      "I *dropped the ball* on that email, sorry.",
+      "We can't afford to *drop the ball* this week.",
+      "The vendor *dropped the ball* twice.",
+      "She has never *dropped the ball* on a deadline.",
+      "If I *drop the ball*, please tell me early."
+     ],
+     "tip": "A clean, adult way to own a mistake."
+    },
+    {
+     "id": "the-big-picture",
+     "text": "The big picture",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "The whole situation, not only the details.",
+     "examples": [
+      "Let's not lose sight of *the big picture*.",
+      "She sees *the big picture* faster than anyone.",
+      "In *the big picture*, one bad week doesn't matter.",
+      "The details are fine, but what about *the big picture*?",
+      "New engineers often miss *the big picture*."
+     ],
+     "tip": "As an adjective: “big-picture thinking”."
+    },
+    {
+     "id": "cut-to-the-chase",
+     "text": "Cut to the chase",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To get to the important point quickly.",
+     "examples": [
+      "I'll *cut to the chase*: we need more budget.",
+      "Can we *cut to the chase*?",
+      "He talked for ten minutes before he *cut to the chase*.",
+      "Let me *cut to the chase*, since time is short.",
+      "Good emails *cut to the chase*."
+     ],
+     "tip": "Better about yourself than as an order to someone else."
+    },
+    {
+     "id": "a-double-edged-sword",
+     "text": "A double-edged sword",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something with both benefits and dangers.",
+     "examples": [
+      "Freedom at work is *a double-edged sword*.",
+      "AI tools are *a double-edged sword* for juniors.",
+      "Fame is *a double-edged sword*.",
+      "Caching is *a double-edged sword*: fast, but sometimes stale.",
+      "Being the only expert is *a double-edged sword*."
+     ],
+     "tip": "Name both edges right after you say it."
+    },
+    {
+     "id": "a-silver-lining",
+     "text": "A silver lining",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A good side to a bad situation.",
+     "examples": [
+      "The *silver lining* is that nobody was hurt.",
+      "Every failure has *a silver lining* if you look for it.",
+      "The trip was cancelled, but the *silver lining* was a quiet weekend.",
+      "Losing the client had *a silver lining*: we fixed our process.",
+      "There was *a silver lining* to the slow month."
+     ],
+     "tip": "Careful with someone in pain. Let them find it first."
+    },
+    {
+     "id": "up-in-the-air",
+     "text": "Up in the air",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Not decided yet.",
+     "examples": [
+      "Our plans for New Year are still *up in the air*.",
+      "The release date is *up in the air*.",
+      "Everything is *up in the air* until the budget is approved.",
+      "His transfer is still *up in the air*.",
+      "I don't like leaving things *up in the air*."
+     ],
+     "tip": "Casual but fine at work. “To be confirmed” is the written version."
+    },
+    {
+     "id": "hit-the-nail-on-the-head",
+     "text": "Hit the nail on the head",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To say exactly the right thing.",
+     "examples": [
+      "You *hit the nail on the head*.",
+      "Her comment *hit the nail on the head*.",
+      "I think Rohit *hit the nail on the head* about pricing.",
+      "That review *hits the nail on the head*.",
+      "You've *hit the nail on the head*: it's a trust problem."
+     ],
+     "tip": "A generous way to agree with someone in public."
+    },
+    {
+     "id": "kill-two-birds-with-one-stone",
+     "text": "Kill two birds with one stone",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To solve two problems with one action.",
+     "examples": [
+      "Walking to work *kills two birds with one stone*.",
+      "We can *kill two birds with one stone* and upgrade both.",
+      "The new cache *killed two birds with one stone*.",
+      "Let's *kill two birds with one stone* and meet over lunch.",
+      "Teaching others *kills two birds with one stone*, because I learn too."
+     ],
+     "tip": "Very common, so use it lightly."
+    },
+    {
+     "id": "bark-up-the-wrong-tree",
+     "text": "Bark up the wrong tree",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To follow a wrong idea about a cause or a person.",
+     "examples": [
+      "If you think it's the network, you're *barking up the wrong tree*.",
+      "We *barked up the wrong tree* for two hours.",
+      "He's *barking up the wrong tree* if he wants money from me.",
+      "I may be *barking up the wrong tree*, but check the cache.",
+      "The police were *barking up the wrong tree*."
+     ],
+     "tip": "Great in debugging stories, told with a smile."
+    },
+    {
+     "id": "the-last-straw",
+     "text": "The last straw",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "The final small problem that makes you lose patience.",
+     "examples": [
+      "The third delay was *the last straw*.",
+      "Cancelling my leave was *the last straw*.",
+      "For customers, the price rise was *the last straw*.",
+      "It was a small thing, but it was *the last straw*.",
+      "That email was *the last straw*, so I called him."
+     ],
+     "tip": "It comes from the straw that broke the camel's back."
+    },
+    {
+     "id": "break-the-ice",
+     "text": "Break the ice",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To make people feel relaxed when they first meet.",
+     "examples": [
+      "He told a joke to *break the ice*.",
+      "A simple question can *break the ice*.",
+      "Food always *breaks the ice*.",
+      "We played a short game to *break the ice*.",
+      "Ask about their weekend to *break the ice*."
+     ],
+     "tip": "Noun: an icebreaker."
+    },
+    {
+     "id": "burn-the-midnight-oil",
+     "text": "Burn the midnight oil",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To work late into the night.",
+     "examples": [
+      "We *burned the midnight oil* before the launch.",
+      "I'm too old to *burn the midnight oil*.",
+      "She's *burning the midnight oil* for her exams.",
+      "He *burned the midnight oil* to finish the report.",
+      "You can't *burn the midnight oil* every week."
+     ],
+     "tip": "Don't brag about it in interviews. It can sound like poor planning."
+    },
+    {
+     "id": "jump-on-the-bandwagon",
+     "text": "Jump on the bandwagon",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To join something only because it is popular.",
+     "examples": [
+      "Everyone *jumped on the AI bandwagon*.",
+      "We didn't *jump on the bandwagon* until the tool was stable.",
+      "Don't *jump on the bandwagon* without a reason.",
+      "Brands *jump on the bandwagon* every festival season.",
+      "I *jumped on the bandwagon* and bought an air fryer."
+     ],
+     "tip": "A little critical. It suggests someone didn't think."
+    },
+    {
+     "id": "jump-the-gun",
+     "text": "Jump the gun",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start too early.",
+     "examples": [
+      "Let's not *jump the gun*; the contract isn't signed.",
+      "I *jumped the gun* and told the team too soon.",
+      "The press *jumped the gun* with that story.",
+      "Don't *jump the gun* and start coding yet.",
+      "Sorry, I *jumped the gun* there."
+     ],
+     "tip": "It comes from runners who start before the gun goes off."
+    },
+    {
+     "id": "the-best-of-both-worlds",
+     "text": "The best of both worlds",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "The benefits of two different things together.",
+     "examples": [
+      "Hybrid work gives me *the best of both worlds*.",
+      "A cache in front of the database gives us *the best of both worlds*.",
+      "She has *the best of both worlds*: a city job and a village home.",
+      "We wanted *the best of both worlds*: speed and safety.",
+      "A tablet with a keyboard is *the best of both worlds*."
+     ],
+     "tip": "Handy when you explain a design that mixes two ideas."
+    },
+    {
+     "id": "a-wake-up-call",
+     "text": "A wake-up call",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "An event that makes you realise you must change.",
+     "examples": [
+      "The outage was *a wake-up call* for the team.",
+      "His health scare was *a wake-up call*.",
+      "Losing that customer was *a wake-up call*.",
+      "The audit was *a wake-up call* about passwords.",
+      "It took *a wake-up call* for me to start exercising."
+     ],
+     "tip": "Follow it with what changed."
+    },
+    {
+     "id": "a-rule-of-thumb",
+     "text": "A rule of thumb",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A simple rule that works most of the time.",
+     "examples": [
+      "As *a rule of thumb*, keep functions short.",
+      "My *rule of thumb* is to reply within a day.",
+      "*A rule of thumb* in budgeting is to save first.",
+      "It's just *a rule of thumb*, not a law.",
+      "As *a rule of thumb*, test on the slowest phone."
+     ],
+     "tip": "Shows experience while admitting there are exceptions."
+    },
+    {
+     "id": "a-red-flag",
+     "text": "A red flag",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A warning sign that something is wrong.",
+     "examples": [
+      "No tests is *a red flag*.",
+      "Speaking badly about an old boss is *a red flag* in interviews.",
+      "His vague answer was *a red flag* for me.",
+      "A sudden price drop is often *a red flag*.",
+      "I ignored *a red flag* and regretted it."
+     ],
+     "tip": "The opposite, a green flag, is casual but widely understood."
+    },
+    {
+     "id": "a-no-brainer",
+     "text": "A no-brainer",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A decision so easy that it needs no thought.",
+     "examples": [
+      "Turning on two-factor login is *a no-brainer*.",
+      "For that price, it's *a no-brainer*.",
+      "Taking the job was *a no-brainer*.",
+      "It looked like *a no-brainer*, but the contract was tricky.",
+      "Backing up your data is *a no-brainer*."
+     ],
+     "tip": "Avoid it when others are still unsure, since it can sound dismissive."
+    },
+    {
+     "id": "a-catch",
+     "text": "A catch-22",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A situation where each solution is blocked by the problem itself.",
+     "examples": [
+      "It's *a catch-22*: you need experience to get experience.",
+      "We're in *a catch-22* with the approvals.",
+      "No budget without results, and no results without budget: *a catch-22*.",
+      "Visa rules put her in *a catch-22*.",
+      "It felt like *a catch-22* until we asked for a pilot."
+     ],
+     "tip": "It comes from a famous novel by Joseph Heller."
+    },
+    {
+     "id": "across-the-board",
+     "text": "Across the board",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Applying to everyone or everything.",
+     "examples": [
+      "Prices went up *across the board*.",
+      "We saw better results *across the board*.",
+      "The rule applies *across the board*, including managers.",
+      "Performance improved *across the board* after the upgrade.",
+      "There were salary cuts *across the board*."
+     ],
+     "tip": "A neat replacement for “in every area”."
+    },
+    {
+     "id": "ahead-of-the-curve",
+     "text": "Ahead of the curve",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "More advanced than most others.",
+     "examples": [
+      "They were *ahead of the curve* on remote work.",
+      "Learn this now, and you'll be *ahead of the curve*.",
+      "Our security setup is *ahead of the curve*.",
+      "She's always *ahead of the curve* with trends.",
+      "Reading research papers keeps him *ahead of the curve*."
+     ],
+     "tip": "The opposite is behind the curve."
+    },
+    {
+     "id": "back-to-square-one",
+     "text": "Back to square one",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "At the start again, with no progress.",
+     "examples": [
+      "The deal failed, so we're *back to square one*.",
+      "If this patch doesn't work, it's *back to square one*.",
+      "The landlord said no, so I'm *back to square one*.",
+      "We lost the file and went *back to square one*.",
+      "It isn't *back to square one*; we learned a lot."
+     ],
+     "tip": "Close to back to the drawing board, but more frustrated."
+    },
+    {
+     "id": "bring-to-the-table",
+     "text": "Bring to the table",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To contribute something useful.",
+     "examples": [
+      "What do you *bring to the table*?",
+      "She *brings* years of experience *to the table*.",
+      "I *bring* both coding and writing skills *to the table*.",
+      "Every partner should *bring* something *to the table*.",
+      "He *brings* calm *to the table* when things go wrong."
+     ],
+     "tip": "A common interview question. Prepare two things, each with proof."
+    },
+    {
+     "id": "play-devil-s-advocate",
+     "text": "Play devil's advocate",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To argue the other side on purpose, to test an idea.",
+     "examples": [
+      "Let me *play devil's advocate* for a second.",
+      "She likes to *play devil's advocate* in design reviews.",
+      "I'm only *playing devil's advocate*; I like the idea.",
+      "Someone should *play devil's advocate* before we sign.",
+      "He *played devil's advocate* and found a real gap."
+     ],
+     "tip": "Announce it first, so that people don't take it personally."
+    },
+    {
+     "id": "down-to-the-wire",
+     "text": "Down to the wire",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Until the very last moment.",
+     "examples": [
+      "The negotiation went *down to the wire*.",
+      "The release came *down to the wire*.",
+      "The match went *down to the wire*.",
+      "Let's not leave it *down to the wire* this time.",
+      "It was *down to the wire*, but we submitted at 11:58."
+     ],
+     "tip": "Adds a little drama to a deadline story."
+    },
+    {
+     "id": "fall-into-place",
+     "text": "Fall into place",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start working or making sense.",
+     "examples": [
+      "After the first week, everything *fell into place*.",
+      "Once I saw the diagram, it all *fell into place*.",
+      "Things will *fall into place*, so be patient.",
+      "The plan *fell into place* when she joined.",
+      "One good hire, and the rest *fell into place*."
+     ],
+     "tip": "Useful near the end of a story, at the turning point."
+    },
+    {
+     "id": "food-for-thought",
+     "text": "Food for thought",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something worth thinking about.",
+     "examples": [
+      "Thanks, that's *food for thought*.",
+      "His talk gave me plenty of *food for thought*.",
+      "Just some *food for thought* before Monday.",
+      "The article is good *food for thought*.",
+      "Your question is *food for thought*, and I'll come back to it."
+     ],
+     "tip": "A graceful reply when you don't agree yet but respect the idea."
+    },
+    {
+     "id": "get-your-ducks-in-a-row",
+     "text": "Get your ducks in a row",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To get organised before you start.",
+     "examples": [
+      "Let's *get our ducks in a row* before the audit.",
+      "I need to *get my ducks in a row* before I resign.",
+      "She *got her ducks in a row* and then called the bank.",
+      "We should *get our ducks in a row* on pricing.",
+      "*Get your ducks in a row* before you meet investors."
+     ],
+     "tip": "Playful, so keep it for people you know a little."
+    },
+    {
+     "id": "in-the-same-boat",
+     "text": "In the same boat",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "In the same difficult situation.",
+     "examples": [
+      "We're all *in the same boat*, so let's help each other.",
+      "Every new joiner is *in the same boat*.",
+      "If prices rise, we'll be *in the same boat*.",
+      "I was *in the same boat* last year.",
+      "It helps to meet people *in the same boat*."
+     ],
+     "tip": "A quick way to show empathy."
+    },
+    {
+     "id": "in-the-long-run",
+     "text": "In the long run",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Over a long period of time.",
+     "examples": [
+      "Good tests save time *in the long run*.",
+      "*In the long run*, honesty is cheaper.",
+      "It costs more now but less *in the long run*.",
+      "Small habits win *in the long run*.",
+      "*In the long run*, we should own this ourselves."
+     ],
+     "tip": "Perfect for defending an investment such as documentation or automation."
+    },
+    {
+     "id": "leave-no-stone-unturned",
+     "text": "Leave no stone unturned",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To try everything possible.",
+     "examples": [
+      "We *left no stone unturned* looking for the bug.",
+      "The police *left no stone unturned*.",
+      "She *leaves no stone unturned* in her research.",
+      "I'll *leave no stone unturned* until we find it.",
+      "They *left no stone unturned* to save the company."
+     ],
+     "tip": "Strong and slightly formal."
+    },
+    {
+     "id": "light-at-the-end-of-the-tunnel",
+     "text": "Light at the end of the tunnel",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A sign that a hard time is almost over.",
+     "examples": [
+      "After six months, there's *light at the end of the tunnel*.",
+      "I can finally see *light at the end of the tunnel*.",
+      "The new hires were *the light at the end of the tunnel*.",
+      "Keep going; there's *light at the end of the tunnel*.",
+      "For the migration, this week is *the light at the end of the tunnel*."
+     ],
+     "tip": "Good for lifting a tired team near the end of a project."
+    },
+    {
+     "id": "move-the-goalposts",
+     "text": "Move the goalposts",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To unfairly change the goal after work has begun.",
+     "examples": [
+      "The client keeps *moving the goalposts*.",
+      "You can't *move the goalposts* in the last week.",
+      "I felt they *moved the goalposts* on my promotion.",
+      "Write the targets down, so nobody can *move the goalposts*.",
+      "Every time we got close, they *moved the goalposts*."
+     ],
+     "tip": "It's an accusation, so say it carefully with clients."
+    },
+    {
+     "id": "nip-it-in-the-bud",
+     "text": "Nip it in the bud",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To stop a problem while it is still small.",
+     "examples": [
+      "Let's *nip it in the bud* before it spreads.",
+      "She *nipped it in the bud* with one honest talk.",
+      "We *nipped the rumour in the bud*.",
+      "If the tone is wrong, *nip it in the bud*.",
+      "Good alerts help you *nip problems in the bud*."
+     ],
+     "tip": "It's “bud”, like a flower bud, and not “butt”."
+    },
+    {
+     "id": "set-in-stone",
+     "text": "Set in stone",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Fixed and impossible to change.",
+     "examples": [
+      "The plan isn't *set in stone*.",
+      "Is the date *set in stone*?",
+      "Nothing is *set in stone* until we sign.",
+      "Our values are *set in stone*, but our methods aren't.",
+      "The menu isn't *set in stone*, so tell me what you like."
+     ],
+     "tip": "Usually used with “not”. A friendly way to invite changes."
+    },
+    {
+     "id": "open-a-can-of-worms",
+     "text": "Open a can of worms",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start something that creates many new problems.",
+     "examples": [
+      "Changing that rule will *open a can of worms*.",
+      "I don't want to *open a can of worms*, but who owns this data?",
+      "That question *opened a can of worms*.",
+      "Touching the old billing code *opens a can of worms*.",
+      "We *opened a can of worms* by asking about pay."
+     ],
+     "tip": "A light way to warn that a topic is messy."
+    },
+    {
+     "id": "out-of-the-blue",
+     "text": "Out of the blue",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Suddenly, when nobody expected it.",
+     "examples": [
+      "She called me *out of the blue*.",
+      "The error appeared *out of the blue*.",
+      "He resigned *out of the blue*.",
+      "An offer came *out of the blue* on LinkedIn.",
+      "*Out of the blue*, the client doubled the order."
+     ],
+     "tip": "For systems, expect the reply: “So what changed?”"
+    },
+    {
+     "id": "pull-your-weight",
+     "text": "Pull your weight",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To do your fair share of the work.",
+     "examples": [
+      "Everyone on this team *pulls their weight*.",
+      "He isn't *pulling his weight*.",
+      "I want to *pull my weight* from day one.",
+      "If you don't *pull your weight*, others suffer.",
+      "She more than *pulls her weight*."
+     ],
+     "tip": "Direct when it's negative. Talk to the person before you say it to others."
+    },
+    {
+     "id": "pull-the-plug",
+     "text": "Pull the plug",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To stop a project or an activity completely.",
+     "examples": [
+      "They *pulled the plug* on the app after a year.",
+      "When should we *pull the plug*?",
+      "It hurt to *pull the plug*, but it was right.",
+      "The sponsor *pulled the plug* at the last minute.",
+      "We'll *pull the plug* if it doesn't grow by March."
+     ],
+     "tip": "Knowing when to pull the plug is a leadership skill. It's a good story topic."
+    },
+    {
+     "id": "put-all-your-eggs-in-one-basket",
+     "text": "Put all your eggs in one basket",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To risk everything on one single thing.",
+     "examples": [
+      "Don't *put all your eggs in one basket*.",
+      "We *put all our eggs in one basket* with that client.",
+      "Investors avoid *putting all their eggs in one basket*.",
+      "Using one cloud means *putting all your eggs in one basket*.",
+      "I applied to six places, so I'm not *putting all my eggs in one basket*."
+     ],
+     "tip": "Works for money, clients, vendors and job searches."
+    },
+    {
+     "id": "see-eye-to-eye",
+     "text": "See eye to eye",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To agree with someone.",
+     "examples": [
+      "We don't always *see eye to eye*, but we respect each other.",
+      "On this issue, we *see eye to eye*.",
+      "My brother and I rarely *see eye to eye*.",
+      "The founders stopped *seeing eye to eye*.",
+      "I'm glad we *see eye to eye* on quality."
+     ],
+     "tip": "The negative form is a gentle way to describe conflict in interviews."
+    },
+    {
+     "id": "sleep-on-it",
+     "text": "Sleep on it",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To wait until the next day before you decide.",
+     "examples": [
+      "It's a big decision, so *sleep on it*.",
+      "Let me *sleep on it* and tell you tomorrow.",
+      "I *slept on it* and changed my mind.",
+      "Write the angry email, then *sleep on it*.",
+      "You don't have to answer now; *sleep on it*."
+     ],
+     "tip": "A polite way to buy a day when you get a job offer."
+    },
+    {
+     "id": "take-it-with-a-grain-of-salt",
+     "text": "Take it with a grain of salt",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To not fully believe something.",
+     "examples": [
+      "*Take it with a grain of salt*; he exaggerates.",
+      "I *take online reviews with a grain of salt*.",
+      "These are early numbers, so *take them with a grain of salt*.",
+      "She *took the rumour with a grain of salt*.",
+      "*Take my advice with a grain of salt*, since I'm new here too."
+     ],
+     "tip": "British speakers say “a pinch of salt”."
+    },
+    {
+     "id": "the-devil-is-in-the-details",
+     "text": "The devil is in the details",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "The hard part is hidden in the small things.",
+     "examples": [
+      "The plan looks simple, but *the devil is in the details*.",
+      "With contracts, *the devil is in the details*.",
+      "*The devil is in the details*, so let's read the API docs.",
+      "Moving the data is easy to describe, but *the devil is in the details*.",
+      "As always, *the devil is in the details*."
+     ],
+     "tip": "A good bridge from the overview to the hard part of a design."
+    },
+    {
+     "id": "wear-many-hats",
+     "text": "Wear many hats",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To do several different jobs at once.",
+     "examples": [
+      "At a startup, you *wear many hats*.",
+      "I *wore many hats* in my first role.",
+      "She *wears many hats*: designer, writer and manager.",
+      "If you like *wearing many hats*, you'll enjoy it here.",
+      "*Wearing many hats* taught me how the business works."
+     ],
+     "tip": "Follow with two or three of the hats, or it stays vague."
+    },
+    {
+     "id": "not-my-cup-of-tea",
+     "text": "Not my cup of tea",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Not something I enjoy.",
+     "examples": [
+      "Horror films are *not my cup of tea*.",
+      "Golf is *not my cup of tea*, but thanks.",
+      "The book is popular, but it was *not my cup of tea*.",
+      "Big parties are *not his cup of tea*.",
+      "Camping is *not everyone's cup of tea*."
+     ],
+     "tip": "Polite, because it blames your taste and not the thing."
+    },
+    {
+     "id": "once-in-a-blue-moon",
+     "text": "Once in a blue moon",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Very rarely.",
+     "examples": [
+      "I eat junk food *once in a blue moon*.",
+      "He calls *once in a blue moon*.",
+      "We go to the theatre *once in a blue moon*.",
+      "A chance like this comes *once in a blue moon*.",
+      "She visits *once in a blue moon*, so let's cook."
+     ],
+     "tip": "Rarer than “once in a while”."
+    },
+    {
+     "id": "cost-an-arm-and-a-leg",
+     "text": "Cost an arm and a leg",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To be extremely expensive.",
+     "examples": [
+      "That phone *costs an arm and a leg*.",
+      "The repair *cost me an arm and a leg*.",
+      "Weddings can *cost an arm and a leg*.",
+      "You can eat well here without it *costing an arm and a leg*.",
+      "Airport food *costs an arm and a leg*."
+     ],
+     "tip": "For things, not for people."
+    },
+    {
+     "id": "under-the-weather",
+     "text": "Under the weather",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Slightly ill.",
+     "examples": [
+      "I'm feeling a bit *under the weather*.",
+      "She stayed home because she was *under the weather*.",
+      "You look *under the weather*; are you okay?",
+      "He's been *under the weather* since Monday.",
+      "I was *under the weather*, so I missed the party."
+     ],
+     "tip": "For a cold or a headache, not for anything serious."
+    },
+    {
+     "id": "let-the-cat-out-of-the-bag",
+     "text": "Let the cat out of the bag",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To reveal a secret by accident.",
+     "examples": [
+      "Who *let the cat out of the bag*?",
+      "It's a surprise, so don't *let the cat out of the bag*.",
+      "He *let the cat out of the bag* about the party.",
+      "I nearly *let the cat out of the bag* yesterday.",
+      "The photo *let the cat out of the bag*."
+     ],
+     "tip": "“Spill the beans” is very close and can be on purpose."
+    },
+    {
+     "id": "add-fuel-to-the-fire",
+     "text": "Add fuel to the fire",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To make an argument or problem worse.",
+     "examples": [
+      "Don't reply now; you'll only *add fuel to the fire*.",
+      "His joke *added fuel to the fire*.",
+      "Bringing up money *added fuel to the fire*.",
+      "I stayed quiet, so as not to *add fuel to the fire*.",
+      "The news channel *added fuel to the fire*."
+     ],
+     "tip": "Exacerbate in a more colourful coat."
+    },
+    {
+     "id": "actions-speak-louder-than-words",
+     "text": "Actions speak louder than words",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "What you do matters more than what you say.",
+     "examples": [
+      "He says he cares, but *actions speak louder than words*.",
+      "Don't promise, just show up; *actions speak louder than words*.",
+      "*Actions speak louder than words*, and she proved it.",
+      "My father believed that *actions speak louder than words*.",
+      "Sorry is nice, but *actions speak louder than words*."
+     ],
+     "tip": "A proverb, so use it whole."
+    },
+    {
+     "id": "beat-around-the-bush",
+     "text": "Beat around the bush",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To avoid saying something directly.",
+     "examples": [
+      "Stop *beating around the bush* and tell me.",
+      "I won't *beat around the bush*: I need a loan.",
+      "He *beat around the bush* for ten minutes.",
+      "She never *beats around the bush*.",
+      "Don't *beat around the bush*; did you break it?"
+     ],
+     "tip": "“I won't beat around the bush” prepares people for honesty."
+    },
+    {
+     "id": "better-late-than-never",
+     "text": "Better late than never",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "It's good that it happened, even if late.",
+     "examples": [
+      "Happy birthday for last week; *better late than never*!",
+      "He finally learned to swim. *Better late than never*.",
+      "The parcel came after a month. *Better late than never*.",
+      "I started saving at thirty, but *better late than never*.",
+      "“Sorry I'm late.” “*Better late than never*.”"
+     ],
+     "tip": "Light and forgiving. Don't use it for your own serious delays."
+    },
+    {
+     "id": "better-safe-than-sorry",
+     "text": "Better safe than sorry",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Being careful is worth it.",
+     "examples": [
+      "Take an umbrella; *better safe than sorry*.",
+      "I checked the lock twice. *Better safe than sorry*.",
+      "Let's leave early, *better safe than sorry*.",
+      "Get it checked by a doctor. *Better safe than sorry*.",
+      "We carried extra water, because *better safe than sorry*."
+     ],
+     "tip": "The everyday version of prudent."
+    },
+    {
+     "id": "bite-off-more-than-you-can-chew",
+     "text": "Bite off more than you can chew",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To take on more than you can manage.",
+     "examples": [
+      "I *bit off more than I could chew* with three courses.",
+      "Don't *bite off more than you can chew* in the first month.",
+      "She felt she had *bitten off more than she could chew*.",
+      "We *bit off more than we could chew* with that renovation.",
+      "Start small, so you don't *bite off more than you can chew*."
+     ],
+     "tip": "Honest and human when you need to ask for help."
+    },
+    {
+     "id": "cross-that-bridge-when-we-come-to-it",
+     "text": "Cross that bridge when we come to it",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Let's worry about it only if it happens.",
+     "examples": [
+      "What if it rains? We'll *cross that bridge when we come to it*.",
+      "Let's *cross that bridge when we come to it*.",
+      "If they say no, I'll *cross that bridge when I come to it*.",
+      "Don't panic now; *cross that bridge when you come to it*.",
+      "She prefers to *cross that bridge when she comes to it*."
+     ],
+     "tip": "Calming, but not a plan. For real risks, make the plan."
+    },
+    {
+     "id": "cry-over-spilt-milk",
+     "text": "Cry over spilt milk",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To be upset about something you can't change.",
+     "examples": [
+      "It's gone, so don't *cry over spilt milk*.",
+      "There's no use *crying over spilt milk*.",
+      "We lost, but let's not *cry over spilt milk*.",
+      "He's still *crying over spilt milk* about that exam.",
+      "Instead of *crying over spilt milk*, she tried again."
+     ],
+     "tip": "Gentle with yourself, but it can sound cold when someone is really hurt."
+    },
+    {
+     "id": "judge-a-book-by-its-cover",
+     "text": "Judge a book by its cover",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To form an opinion only from how something looks.",
+     "examples": [
+      "Don't *judge a book by its cover*.",
+      "The shop looks old, but don't *judge a book by its cover*.",
+      "I *judged a book by its cover*, and I was wrong about him.",
+      "People *judge a book by its cover* on dating apps.",
+      "She learned not to *judge a book by its cover*."
+     ],
+     "tip": "Almost always used with don't."
+    },
+    {
+     "id": "get-out-of-hand",
+     "text": "Get out of hand",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To become impossible to control.",
+     "examples": [
+      "The party *got out of hand*.",
+      "My snacking is *getting out of hand*.",
+      "Talk to them before things *get out of hand*.",
+      "The jokes *got out of hand*, and someone was hurt.",
+      "Prices are *getting out of hand* in this city."
+     ],
+     "tip": "Works for parties, habits, spending and arguments."
+    },
+    {
+     "id": "give-the-benefit-of-the-doubt",
+     "text": "Give the benefit of the doubt",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To choose to trust someone when you aren't sure.",
+     "examples": [
+      "I'll *give him the benefit of the doubt* this time.",
+      "She was late, but I *gave her the benefit of the doubt*.",
+      "*Give people the benefit of the doubt* over text.",
+      "They *gave us the benefit of the doubt* and refunded the money.",
+      "Always *give new friends the benefit of the doubt*."
+     ],
+     "tip": "A kind habit and a mature-sounding phrase."
+    },
+    {
+     "id": "go-down-the-rabbit-hole",
+     "text": "Go down the rabbit hole",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To get lost in a topic for a long time.",
+     "examples": [
+      "I *went down the rabbit hole* on coffee machines.",
+      "Don't *go down the rabbit hole* at midnight.",
+      "One video, and I *went down the rabbit hole*.",
+      "She *went down the rabbit hole* of family history.",
+      "I *go down the rabbit hole* every time I open Wikipedia."
+     ],
+     "tip": "From Alice in Wonderland. Very common about the internet."
+    },
+    {
+     "id": "have-a-soft-spot-for",
+     "text": "Have a soft spot for",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To feel special affection for someone or something.",
+     "examples": [
+      "I *have a soft spot for* old Hindi songs.",
+      "She *has a soft spot for* street dogs.",
+      "My grandmother *has a soft spot for* my brother.",
+      "He *has a soft spot for* his first car.",
+      "Everyone *has a soft spot for* their hometown."
+     ],
+     "tip": "Great for talking about favourites without saying “I like”."
+    },
+    {
+     "id": "get-cold-feet",
+     "text": "Get cold feet",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To become too nervous to do something you planned.",
+     "examples": [
+      "He *got cold feet* before the wedding.",
+      "I almost *got cold feet* about moving.",
+      "The buyer *got cold feet* and backed out.",
+      "Don't *get cold feet* now; we're next in line.",
+      "She *got cold feet* at the top of the slide."
+     ],
+     "tip": "Used for the moment just before a big step."
+    },
+    {
+     "id": "kill-time",
+     "text": "Kill time",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To do something only to make waiting easier.",
+     "examples": [
+      "We *killed time* at the bookshop.",
+      "I play chess on my phone to *kill time*.",
+      "We *killed time* at the airport by people-watching.",
+      "How do you *kill time* on long flights?",
+      "She was just *killing time* until the rain stopped."
+     ],
+     "tip": "“I've got an hour to kill” is a natural variation."
+    },
+    {
+     "id": "lose-track-of-time",
+     "text": "Lose track of time",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To not notice how much time has passed.",
+     "examples": [
+      "Sorry, I *lost track of time*.",
+      "I *lose track of time* when I'm painting.",
+      "We talked and *lost track of time*.",
+      "It's easy to *lose track of time* in there.",
+      "The kids *lost track of time* at the beach."
+     ],
+     "tip": "A charming excuse, if you don't use it too often."
+    },
+    {
+     "id": "make-a-mountain-out-of-a-molehill",
+     "text": "Make a mountain out of a molehill",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To treat a small problem as a huge one.",
+     "examples": [
+      "You're *making a mountain out of a molehill*.",
+      "It's one scratch; don't *make a mountain out of a molehill*.",
+      "The media *made a mountain out of a molehill*.",
+      "My aunt *makes a mountain out of a molehill* every time.",
+      "I may be *making a mountain out of a molehill*, but it bothers me."
+     ],
+     "tip": "Safer about yourself. Said to someone upset, it can hurt."
+    },
+    {
+     "id": "on-cloud-nine",
+     "text": "On cloud nine",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Extremely happy.",
+     "examples": [
+      "She's been *on cloud nine* since the news.",
+      "I was *on cloud nine* when I got the visa.",
+      "The new parents are *on cloud nine*.",
+      "We won, and the whole city was *on cloud nine*.",
+      "He walked home *on cloud nine*."
+     ],
+     "tip": "“Over the moon” means the same."
+    },
+    {
+     "id": "pull-someone-s-leg",
+     "text": "Pull someone's leg",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To joke by saying something untrue.",
+     "examples": [
+      "Relax, I'm just *pulling your leg*.",
+      "Are you *pulling my leg*?",
+      "He *pulled my leg* about the exam being cancelled.",
+      "My cousins love *pulling my leg*.",
+      "I thought she was *pulling my leg*, but it was true."
+     ],
+     "tip": "It means joking, not troubling someone or holding them back."
+    },
+    {
+     "id": "ring-a-bell",
+     "text": "Ring a bell",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To sound familiar.",
+     "examples": [
+      "That name *rings a bell*.",
+      "Does this address *ring a bell*?",
+      "Sorry, it doesn't *ring a bell*.",
+      "The tune *rang a bell*, but I couldn't name it.",
+      "Rohan from school? Yes, that *rings a bell*."
+     ],
+     "tip": "Good when you half remember something."
+    },
+    {
+     "id": "take-for-granted",
+     "text": "Take for granted",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To not value something because it's always there.",
+     "examples": [
+      "We *take clean water for granted*.",
+      "Don't *take your parents for granted*.",
+      "I *took my health for granted* until I fell ill.",
+      "She felt *taken for granted*.",
+      "It's easy to *take good friends for granted*."
+     ],
+     "tip": "A wise-sounding phrase for reflections and toasts."
+    },
+    {
+     "id": "the-icing-on-the-cake",
+     "text": "The icing on the cake",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Something extra that makes a good thing even better.",
+     "examples": [
+      "The trip was great, and the sunset was *the icing on the cake*.",
+      "Winning was enough; the prize money was *the icing on the cake*.",
+      "Your call was *the icing on the cake*.",
+      "Free dessert was *the icing on the cake*.",
+      "And *the icing on the cake*? It was my birthday."
+     ],
+     "tip": "Can be sarcastic too: “And the icing on the cake was a flat tyre.”"
+    },
+    {
+     "id": "the-calm-before-the-storm",
+     "text": "The calm before the storm",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "A quiet time before trouble or a rush.",
+     "examples": [
+      "It's quiet now, but this is *the calm before the storm*.",
+      "Friday morning is *the calm before the storm* at the restaurant.",
+      "Enjoy *the calm before the storm*; the guests arrive at six.",
+      "His silence felt like *the calm before the storm*.",
+      "That week was *the calm before the storm*."
+     ],
+     "tip": "Good for telling a story with tension."
+    },
+    {
+     "id": "through-thick-and-thin",
+     "text": "Through thick and thin",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "In good times and bad times.",
+     "examples": [
+      "She stood by me *through thick and thin*.",
+      "They've been friends *through thick and thin*.",
+      "Fans supported the team *through thick and thin*.",
+      "We've stayed together *through thick and thin*.",
+      "He promised to be there *through thick and thin*."
+     ],
+     "tip": "Lovely in a wedding speech or a birthday message."
+    },
+    {
+     "id": "turn-a-blind-eye",
+     "text": "Turn a blind eye",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To ignore something wrong on purpose.",
+     "examples": [
+      "You can't *turn a blind eye* to bullying.",
+      "The guard *turned a blind eye*.",
+      "I *turned a blind eye* to the mess for a week.",
+      "Parents sometimes *turn a blind eye* to small lies.",
+      "We've *turned a blind eye* to this for too long."
+     ],
+     "tip": "Use it with “to”."
+    },
+    {
+     "id": "turn-over-a-new-leaf",
+     "text": "Turn over a new leaf",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To start behaving in a better way.",
+     "examples": [
+      "I'm *turning over a new leaf* this January.",
+      "He *turned over a new leaf* after college.",
+      "She *turned over a new leaf* and quit smoking.",
+      "It's never too late to *turn over a new leaf*.",
+      "He says he's *turned over a new leaf*, and I believe him."
+     ],
+     "tip": "Perfect timing for New Year conversations."
+    },
+    {
+     "id": "walk-on-eggshells",
+     "text": "Walk on eggshells",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To be very careful not to upset someone.",
+     "examples": [
+      "Everyone *walks on eggshells* around him.",
+      "I'm tired of *walking on eggshells* at home.",
+      "We *walked on eggshells* until the results came.",
+      "You don't have to *walk on eggshells* with me.",
+      "After the fight, they were *walking on eggshells*."
+     ],
+     "tip": "“You don't have to walk on eggshells with me” builds trust."
+    },
+    {
+     "id": "wrap-your-head-around",
+     "text": "Wrap your head around",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "To understand something difficult or strange.",
+     "examples": [
+      "I can't *wrap my head around* the rules of cricket.",
+      "It took me a while to *wrap my head around* the news.",
+      "Can you *wrap your head around* how big space is?",
+      "She's still *wrapping her head around* the idea.",
+      "Once you *wrap your head around* it, it's simple."
+     ],
+     "tip": "British speakers also say “get your head around”."
+    },
+    {
+     "id": "your-guess-is-as-good-as-mine",
+     "text": "Your guess is as good as mine",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "I don't know either.",
+     "examples": [
+      "When will the rain stop? *Your guess is as good as mine*.",
+      "Why did he leave? *Your guess is as good as mine*.",
+      "As for the ending, *your guess is as good as mine*.",
+      "Who's in charge here? *Your guess is as good as mine*.",
+      "*Your guess is as good as mine*; the sign is in German."
+     ],
+     "tip": "A friendlier “I don't know”."
+    },
+    {
+     "id": "a-breath-of-fresh-air",
+     "text": "A breath of fresh air",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Someone or something pleasantly new and different.",
+     "examples": [
+      "The new teacher is *a breath of fresh air*.",
+      "Her honesty is *a breath of fresh air*.",
+      "After city life, the village was *a breath of fresh air*.",
+      "His music is *a breath of fresh air*.",
+      "A meeting that ends early is *a breath of fresh air*."
+     ],
+     "tip": "One of the nicest compliments you can give a new person."
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Everyday words",
+   "about": "For people, moods and stories outside work",
+   "unit": "word",
+   "phrases": [
+    {
+     "id": "nostalgic",
+     "text": "Nostalgic",
+     "kind": "adjective",
+     "say": "nos-TAL-jik",
+     "meaning": "Feeling happy and a little sad about the past.",
+     "examples": [
+      "That song makes me *nostalgic*.",
+      "I get *nostalgic* when it rains.",
+      "We looked at old photos and felt *nostalgic*.",
+      "The café has a *nostalgic* charm.",
+      "He's *nostalgic* for his college days."
+     ],
+     "tip": "Noun: nostalgia. “A wave of nostalgia” is a lovely phrase."
+    },
+    {
+     "id": "serene",
+     "text": "Serene",
+     "kind": "adjective",
+     "say": "suh-REEN",
+     "meaning": "Very calm and peaceful.",
+     "examples": [
+      "The lake was *serene* at sunrise.",
+      "She looked *serene* in the middle of all that noise.",
+      "I want a *serene* holiday, not a busy one.",
+      "The temple garden felt *serene*.",
+      "His voice is slow and *serene*."
+     ],
+     "tip": "For places and people. Noun: serenity."
+    },
+    {
+     "id": "vibrant",
+     "text": "Vibrant",
+     "kind": "adjective",
+     "say": "VY-brunt",
+     "meaning": "Full of life, colour and energy.",
+     "examples": [
+      "Jaipur is a *vibrant* city.",
+      "She loves *vibrant* colours.",
+      "The market is *vibrant* in the evenings.",
+      "He has a *vibrant* personality.",
+      "The city has a *vibrant* food scene."
+     ],
+     "tip": "Use it for cities, colours, cultures and people."
+    },
+    {
+     "id": "charismatic",
+     "text": "Charismatic",
+     "kind": "adjective",
+     "say": "kair-iz-MAT-ik",
+     "meaning": "Having a charm that naturally attracts people.",
+     "examples": [
+      "He's a *charismatic* speaker.",
+      "Our teacher was so *charismatic* that nobody skipped class.",
+      "You don't have to be loud to be *charismatic*.",
+      "The lead singer is incredibly *charismatic*.",
+      "She's *charismatic*, but she also does the work."
+     ],
+     "tip": "Noun: charisma (kuh-RIZ-muh)."
+    },
+    {
+     "id": "gregarious",
+     "text": "Gregarious",
+     "kind": "adjective",
+     "say": "gri-GAIR-ee-us",
+     "meaning": "Fond of company; very sociable.",
+     "examples": [
+      "My uncle is *gregarious* and knows everyone.",
+      "She's *gregarious* at parties but quiet at home.",
+      "I'm not very *gregarious* before coffee.",
+      "Dogs are more *gregarious* than cats.",
+      "His *gregarious* nature makes him great at sales."
+     ],
+     "tip": "A stylish upgrade from outgoing."
+    },
+    {
+     "id": "witty",
+     "text": "Witty",
+     "kind": "adjective",
+     "say": "WIT-ee",
+     "meaning": "Clever and funny at the same time.",
+     "examples": [
+      "Her replies are always *witty*.",
+      "He gave a *witty* wedding speech.",
+      "I think of *witty* answers two hours too late.",
+      "The show has *witty* writing.",
+      "A *witty* caption gets more likes than a long one."
+     ],
+     "tip": "Funny can be silly. Witty is quick and smart."
+    },
+    {
+     "id": "stoic",
+     "text": "Stoic",
+     "kind": "adjective",
+     "say": "STOH-ik",
+     "meaning": "Staying calm and not complaining in pain or trouble.",
+     "examples": [
+      "My grandfather was *stoic* about his illness.",
+      "She stayed *stoic* through the whole meeting.",
+      "He looks *stoic*, but he cries at films.",
+      "We were *stoic* about the ten-hour delay.",
+      "Being *stoic* doesn't mean having no feelings."
+     ],
+     "tip": "From Stoicism, the old Greek school of philosophy."
+    },
+    {
+     "id": "impulsive",
+     "text": "Impulsive",
+     "kind": "adjective",
+     "say": "im-PUL-siv",
+     "meaning": "Acting suddenly without thinking.",
+     "examples": [
+      "Buying that jacket was *impulsive*.",
+      "I'm *impulsive* when I'm hungry.",
+      "He made an *impulsive* decision to quit.",
+      "She's *impulsive*, which makes trips with her fun.",
+      "Try not to be *impulsive* with money."
+     ],
+     "tip": "The noun for a sudden urge is impulse: “I bought it on impulse.”"
+    },
+    {
+     "id": "introspective",
+     "text": "Introspective",
+     "kind": "adjective",
+     "say": "in-truh-SPEK-tiv",
+     "meaning": "Often thinking about your own thoughts and feelings.",
+     "examples": [
+      "Long train journeys make me *introspective*.",
+      "He became more *introspective* after thirty.",
+      "Her diary is honest and *introspective*.",
+      "It's an *introspective* album, best heard alone.",
+      "I'm in an *introspective* mood tonight."
+     ],
+     "tip": "Healthier than overthinking. Noun: introspection."
+    },
+    {
+     "id": "empathetic",
+     "text": "Empathetic",
+     "kind": "adjective",
+     "say": "em-puh-THET-ik",
+     "meaning": "Able to feel and understand what others are feeling.",
+     "examples": [
+      "She's an *empathetic* listener.",
+      "Doctors need to be *empathetic* as well as skilled.",
+      "His reply was short but *empathetic*.",
+      "Be *empathetic*; you don't know her day.",
+      "Reading novels can make you more *empathetic*."
+     ],
+     "tip": "Sympathy feels sorry for you. Empathy feels it with you."
+    },
+    {
+     "id": "gullible",
+     "text": "Gullible",
+     "kind": "adjective",
+     "say": "GUL-uh-bul",
+     "meaning": "Easily fooled; believing too quickly.",
+     "examples": [
+      "I was *gullible* enough to click the link.",
+      "He's so *gullible* that every prank works on him.",
+      "Scammers look for *gullible* people.",
+      "Don't be *gullible*; check the reviews.",
+      "As a child, I was very *gullible*."
+     ],
+     "tip": "Trusting is kind. Gullible is trusting without checking."
+    },
+    {
+     "id": "pretentious",
+     "text": "Pretentious",
+     "kind": "adjective",
+     "say": "pri-TEN-shus",
+     "meaning": "Trying to seem more important or clever than you are.",
+     "examples": [
+      "The menu was *pretentious*, and the food was average.",
+      "I don't want to sound *pretentious*.",
+      "He uses *pretentious* words for simple things.",
+      "It's a lovely gallery and not at all *pretentious*.",
+      "She finds wine talk a bit *pretentious*."
+     ],
+     "tip": "This is exactly what to avoid with new vocabulary. Use the word that fits, not the biggest one."
+    },
+    {
+     "id": "oblivious",
+     "text": "Oblivious",
+     "kind": "adjective",
+     "say": "uh-BLIV-ee-us",
+     "meaning": "Not noticing what is happening around you.",
+     "examples": [
+      "He was *oblivious* to the time.",
+      "She walked past, *oblivious* to us waving.",
+      "I was completely *oblivious* to the hint.",
+      "People on their phones are *oblivious* to traffic.",
+      "The cat slept, *oblivious* to the storm."
+     ],
+     "tip": "Followed by “to”. Often said with affection."
+    },
+    {
+     "id": "livid",
+     "text": "Livid",
+     "kind": "adjective",
+     "say": "LIV-id",
+     "meaning": "Extremely angry.",
+     "examples": [
+      "My mother was *livid* when she saw the wall.",
+      "I was *livid* about the parking fine.",
+      "He's *livid* that nobody told him.",
+      "She wasn't upset; she was *livid*.",
+      "The fans were *livid* after the match."
+     ],
+     "tip": "One word for “very, very angry”."
+    },
+    {
+     "id": "baffled",
+     "text": "Baffled",
+     "kind": "adjective",
+     "say": "BAF-uld",
+     "meaning": "Completely confused; unable to explain something.",
+     "examples": [
+      "I'm *baffled* by this map.",
+      "Doctors were *baffled* by his recovery.",
+      "We were *baffled* when the lights came on by themselves.",
+      "Her reaction *baffled* me.",
+      "I'm still *baffled* that they cancelled the show."
+     ],
+     "tip": "Stronger and more colourful than confused."
+    },
+    {
+     "id": "apprehensive",
+     "text": "Apprehensive",
+     "kind": "adjective",
+     "say": "ap-ri-HEN-siv",
+     "meaning": "A little worried about something that is coming.",
+     "examples": [
+      "I'm *apprehensive* about the surgery.",
+      "She was *apprehensive* about moving alone.",
+      "He felt *apprehensive* before the first class.",
+      "It's normal to be *apprehensive* before a big change.",
+      "Were you *apprehensive* about meeting her parents?"
+     ],
+     "tip": "Between nervous and afraid."
+    },
+    {
+     "id": "underrated",
+     "text": "Underrated",
+     "kind": "adjective",
+     "say": "un-der-RAY-tid",
+     "meaning": "Better than most people think.",
+     "examples": [
+      "That film is so *underrated*.",
+      "A good nap is *underrated*.",
+      "He's an *underrated* singer.",
+      "Indore is an *underrated* city for food.",
+      "Silence is *underrated*."
+     ],
+     "tip": "The opposite is overrated. Both start fun debates."
+    },
+    {
+     "id": "eccentric",
+     "text": "Eccentric",
+     "kind": "adjective",
+     "say": "ek-SEN-trik",
+     "meaning": "Unusual in an interesting or harmless way.",
+     "examples": [
+      "Our *eccentric* neighbour talks to his plants.",
+      "She has an *eccentric* sense of style.",
+      "The professor was *eccentric* but brilliant.",
+      "It's an *eccentric* little bookshop.",
+      "He gets more *eccentric* every year."
+     ],
+     "tip": "Kinder than weird."
+    },
+    {
+     "id": "ephemeral",
+     "text": "Ephemeral",
+     "kind": "adjective",
+     "say": "i-FEM-er-ul",
+     "meaning": "Lasting for only a very short time.",
+     "examples": [
+      "Fame on the internet is *ephemeral*.",
+      "Cherry blossoms are beautiful because they're *ephemeral*.",
+      "Stories on Instagram are *ephemeral*.",
+      "Joy can be *ephemeral*, so notice it.",
+      "Their friendship turned out to be *ephemeral*."
+     ],
+     "tip": "A poetic word that engineers use too, for temporary servers and storage."
+    },
+    {
+     "id": "bittersweet",
+     "text": "Bittersweet",
+     "kind": "adjective",
+     "say": "BIT-er-sweet",
+     "meaning": "Happy and sad at the same time.",
+     "examples": [
+      "Leaving my hometown was *bittersweet*.",
+      "The last day of college felt *bittersweet*.",
+      "It's a *bittersweet* film about growing up.",
+      "Her wedding was *bittersweet* for her father.",
+      "Selling my first bike was *bittersweet*."
+     ],
+     "tip": "Perfect for goodbyes, endings and weddings."
+    },
+    {
+     "id": "surreal",
+     "text": "Surreal",
+     "kind": "adjective",
+     "say": "suh-REE-ul",
+     "meaning": "So strange that it feels like a dream.",
+     "examples": [
+      "Meeting my hero was *surreal*.",
+      "The empty streets looked *surreal*.",
+      "It felt *surreal* to see my name on the screen.",
+      "The view from the plane was *surreal*.",
+      "Winning was a *surreal* moment."
+     ],
+     "tip": "A good word for big, unbelievable moments."
+    },
+    {
+     "id": "uncanny",
+     "text": "Uncanny",
+     "kind": "adjective",
+     "say": "un-KAN-ee",
+     "meaning": "Strange in a way that is hard to explain.",
+     "examples": [
+      "The resemblance between them is *uncanny*.",
+      "She has an *uncanny* ability to guess my mood.",
+      "It's *uncanny* how he always calls at the right time.",
+      "There was an *uncanny* silence in the house.",
+      "He does an *uncanny* impression of our teacher."
+     ],
+     "tip": "Pairs with resemblance, ability, timing and silence."
+    },
+    {
+     "id": "hectic",
+     "text": "Hectic",
+     "kind": "adjective",
+     "say": "HEK-tik",
+     "meaning": "Very busy and full of rush.",
+     "examples": [
+      "It's been a *hectic* week.",
+      "Mornings are *hectic* with two kids.",
+      "My schedule is *hectic* until Friday.",
+      "Mumbai is *hectic*, but I love it.",
+      "The airport was *hectic* on Diwali weekend."
+     ],
+     "tip": "A better answer than “busy” when someone asks about your week."
+    },
+    {
+     "id": "savour",
+     "text": "Savour",
+     "kind": "verb",
+     "say": "SAY-ver",
+     "meaning": "To enjoy something slowly and fully.",
+     "examples": [
+      "*Savour* the last few days of the holiday.",
+      "She *savoured* every bite.",
+      "I like to *savour* my morning tea in silence.",
+      "He *savoured* the moment before opening the letter.",
+      "Don't rush the book; *savour* it."
+     ],
+     "tip": "American spelling: savor. Not only for food."
+    },
+    {
+     "id": "reminisce",
+     "text": "Reminisce",
+     "kind": "verb",
+     "say": "rem-uh-NIS",
+     "meaning": "To talk or think happily about old memories.",
+     "examples": [
+      "We *reminisced* about school until midnight.",
+      "My parents love to *reminisce*.",
+      "Whenever we meet, we *reminisce* about that trip.",
+      "She was *reminiscing* over old letters.",
+      "Let's *reminisce* less and plan the next one."
+     ],
+     "tip": "Use it with “about”."
+    },
+    {
+     "id": "procrastinate",
+     "text": "Procrastinate",
+     "kind": "verb",
+     "say": "pruh-KRAS-tuh-nate",
+     "meaning": "To delay something you should be doing.",
+     "examples": [
+      "I *procrastinate* when a task feels too big.",
+      "Stop *procrastinating* and book the dentist.",
+      "She *procrastinated* until the night before.",
+      "Cleaning my desk is how I *procrastinate*.",
+      "We all *procrastinate* sometimes."
+     ],
+     "tip": "Noun: procrastination. A person: a procrastinator."
+    },
+    {
+     "id": "ramble",
+     "text": "Ramble",
+     "kind": "verb",
+     "say": "RAM-bul",
+     "meaning": "To talk too long without a clear point.",
+     "examples": [
+      "Sorry, I'm *rambling*.",
+      "He *rambles* when he's nervous.",
+      "The speech *rambled* on for an hour.",
+      "I *rambled* about cricket, and she fell asleep.",
+      "Tell me if I start to *ramble*."
+     ],
+     "tip": "“Sorry, I'm rambling. My point is…” is a graceful recovery."
+    },
+    {
+     "id": "cherish",
+     "text": "Cherish",
+     "kind": "verb",
+     "say": "CHAIR-ish",
+     "meaning": "To love and protect something precious.",
+     "examples": [
+      "I *cherish* the time I spend with my grandparents.",
+      "She *cherishes* that old watch.",
+      "*Cherish* your friends; life gets busy.",
+      "It's a memory I'll always *cherish*.",
+      "He *cherished* every letter she sent."
+     ],
+     "tip": "Warm and sincere. Good for cards, toasts and speeches."
+    },
+    {
+     "id": "unwind",
+     "text": "Unwind",
+     "kind": "verb",
+     "say": "un-WINED",
+     "meaning": "To relax after stress or work.",
+     "examples": [
+      "Music helps me *unwind*.",
+      "How do you *unwind* after a long day?",
+      "We went to the hills to *unwind*.",
+      "I need an hour to *unwind* before bed.",
+      "Cooking is how she *unwinds*."
+     ],
+     "tip": "“How do you unwind?” is an excellent small-talk question."
+    },
+    {
+     "id": "splurge",
+     "text": "Splurge",
+     "kind": "verb",
+     "say": "splurj",
+     "meaning": "To spend a lot on something special.",
+     "examples": [
+      "I *splurged* on a good chair.",
+      "Let's *splurge* on dinner tonight.",
+      "She *splurged* on front-row tickets.",
+      "I save all year and *splurge* on one trip.",
+      "Go on, *splurge* a little; it's your birthday."
+     ],
+     "tip": "Use it with “on”. It sounds happy, not guilty."
+    },
+    {
+     "id": "quirk",
+     "text": "Quirk",
+     "kind": "noun",
+     "say": "kwurk",
+     "meaning": "A small, unusual habit or feature.",
+     "examples": [
+      "Everyone has a *quirk* or two.",
+      "Talking to himself is one of his *quirks*.",
+      "I love the *quirks* of old houses.",
+      "It's a *quirk* of the language.",
+      "Her *quirks* are what make her fun."
+     ],
+     "tip": "Adjective: quirky, as in “a quirky little café”."
+    },
+    {
+     "id": "banter",
+     "text": "Banter",
+     "kind": "noun",
+     "say": "BAN-ter",
+     "meaning": "Friendly, playful teasing between people.",
+     "examples": [
+      "I enjoy the *banter* with my colleagues.",
+      "Their *banter* is the best part of the show.",
+      "It was just *banter*, so don't take it seriously.",
+      "Good *banter* needs good timing.",
+      "There was a lot of *banter* on the bus."
+     ],
+     "tip": "If only one side is laughing, it isn't banter."
+    },
+    {
+     "id": "epiphany",
+     "text": "Epiphany",
+     "kind": "noun",
+     "say": "i-PIF-uh-nee",
+     "meaning": "A sudden moment of understanding.",
+     "examples": [
+      "I had an *epiphany* in the shower.",
+      "Her *epiphany* came while washing dishes.",
+      "The book gave me a small *epiphany* about money.",
+      "It wasn't an *epiphany*, just common sense.",
+      "After his *epiphany*, he quit his job."
+     ],
+     "tip": "You have an epiphany. “Aha moment” is the casual version."
+    },
+    {
+     "id": "conundrum",
+     "text": "Conundrum",
+     "kind": "noun",
+     "say": "kuh-NUN-drum",
+     "meaning": "A confusing problem that is hard to solve.",
+     "examples": [
+      "Here's my *conundrum*: two weddings, one day.",
+      "What to cook every night is a daily *conundrum*.",
+      "We faced a real *conundrum* about where to live.",
+      "It's a *conundrum* with no perfect answer.",
+      "She solved the *conundrum* by asking a child."
+     ],
+     "tip": "More playful than problem. Dilemma is a choice between two hard options."
+    },
+    {
+     "id": "knack",
+     "text": "Knack",
+     "kind": "noun",
+     "say": "nak",
+     "meaning": "A natural skill for doing something. The k is silent.",
+     "examples": [
+      "She has a *knack* for languages.",
+      "He has a *knack* for making people laugh.",
+      "I never had the *knack* for drawing.",
+      "There's a *knack* to opening this door.",
+      "You've got a *knack* for finding cheap flights."
+     ],
+     "tip": "“You have a knack for that” is a warm, specific compliment."
+    }
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Small talk",
+   "about": "For lunch, weekends and the first minutes of a call",
+   "unit": "phrase",
+   "phrases": [
+    {
+     "id": "count-me-in",
+     "text": "Count me in",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Yes, I want to join.",
+     "examples": [
+      "Pizza tonight? *Count me in*.",
+      "If you're going to Goa, *count me in*.",
+      "*Count me in* for the Sunday match.",
+      "You had me at free food, so *count me in*.",
+      "She heard the plan and said, “*Count me in*.”"
+     ],
+     "tip": "The opposite is “count me out”."
+    },
+    {
+     "id": "i-m-up-for",
+     "text": "I'm up for",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'd like to do that.",
+     "examples": [
+      "*I'm up for* a walk if you are.",
+      "*I'm up for* anything except karaoke.",
+      "Are you *up for* a movie tonight?",
+      "She's always *up for* an adventure.",
+      "*I'm not really up for* a party today."
+     ],
+     "tip": "“I'm down for it” means the same and is more casual."
+    },
+    {
+     "id": "i-ll-pass",
+     "text": "I'll pass",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "No, thank you; I don't want to.",
+     "examples": [
+      "*I'll pass* on dessert, thanks.",
+      "Horror films? *I'll pass*.",
+      "I think *I'll pass* this time, but have fun.",
+      "It's a nice jacket, but at that price, *I'll pass*.",
+      "*I'll pass* on the drinks, since I'm driving."
+     ],
+     "tip": "Short, but not rude when you add “thanks” or a reason."
+    },
+    {
+     "id": "take-a-rain-check",
+     "text": "Take a rain check",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To politely say “not now, maybe later”.",
+     "examples": [
+      "Can I *take a rain check* on dinner?",
+      "I'm exhausted, so I'll *take a rain check*.",
+      "She *took a rain check* on coffee.",
+      "Let's *take a rain check* and meet next week.",
+      "Mind if I *take a rain check*? I'm not feeling well."
+     ],
+     "tip": "It suggests you really want to do it later, so offer another day."
+    },
+    {
+     "id": "sounds-like-a-plan",
+     "text": "Sounds like a plan",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I agree with that idea.",
+     "examples": [
+      "Seven at your place? *Sounds like a plan*.",
+      "Lunch and then a film *sounds like a plan*.",
+      "“Let's leave early.” “*Sounds like a plan*.”",
+      "A lazy Sunday *sounds like a plan* to me.",
+      "That *sounds like a plan*; I'll book the tickets."
+     ],
+     "tip": "A livelier reply than “okay”."
+    },
+    {
+     "id": "i-could-go-for",
+     "text": "I could go for",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'd really like some of that right now.",
+     "examples": [
+      "*I could go for* a coffee.",
+      "*I could go for* some street food.",
+      "You know what? *I could really go for* a nap.",
+      "*I could go for* a long drive tonight.",
+      "Are you hungry? *I could go for* momos."
+     ],
+     "tip": "Mostly for food, drinks and small pleasures."
+    },
+    {
+     "id": "i-m-not-a-big-fan-of",
+     "text": "I'm not a big fan of",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I don't like it much, said politely.",
+     "examples": [
+      "*I'm not a big fan of* spicy food.",
+      "*I'm not a big fan of* surprises.",
+      "He's *not a big fan of* crowded places.",
+      "*I'm not a big fan of* the new logo, to be fair.",
+      "We're *not big fans of* long flights."
+     ],
+     "tip": "Much softer than “I hate it” or “I don't like it”."
+    },
+    {
+     "id": "i-couldn-t-agree-more",
+     "text": "I couldn't agree more",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I agree completely.",
+     "examples": [
+      "The city needs more trees. *I couldn't agree more*.",
+      "*I couldn't agree more* with what you said about rest.",
+      "*I couldn't agree more*; it was a great match.",
+      "When she said we need a holiday, *I couldn't agree more*.",
+      "“Mondays should be banned.” “*I couldn't agree more*.”"
+     ],
+     "tip": "Watch the grammar: it's “couldn't”, not “could”."
+    },
+    {
+     "id": "you-ve-got-a-point",
+     "text": "You've got a point",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "What you said is reasonable.",
+     "examples": [
+      "*You've got a point*; it is too late to call.",
+      "Okay, *you've got a point* there.",
+      "*You've got a point* about the traffic.",
+      "I hate to admit it, but *you've got a point*.",
+      "*She's got a point*, so let's listen."
+     ],
+     "tip": "You can say this and still disagree with the rest."
+    },
+    {
+     "id": "i-beg-to-differ",
+     "text": "I beg to differ",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I politely disagree.",
+     "examples": [
+      "You say tea is better? *I beg to differ*.",
+      "Many people love that film, but *I beg to differ*.",
+      "*I beg to differ*; the first book was better.",
+      "He thinks he's a good singer. The neighbours *beg to differ*.",
+      "*I beg to differ* on that one."
+     ],
+     "tip": "A little old-fashioned, so it's fun with friends."
+    },
+    {
+     "id": "to-each-their-own",
+     "text": "To each their own",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "People can like different things.",
+     "examples": [
+      "Pineapple on pizza? *To each their own*.",
+      "I'd never live there, but *to each their own*.",
+      "She loves waking up at five. *To each their own*.",
+      "He spends it all on shoes. *To each their own*.",
+      "*To each their own*, but I prefer quiet beaches."
+     ],
+     "tip": "A graceful way to end a debate about taste."
+    },
+    {
+     "id": "it-slipped-my-mind",
+     "text": "It slipped my mind",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I forgot.",
+     "examples": [
+      "I meant to call you, but *it slipped my mind*.",
+      "Sorry, *it completely slipped my mind*.",
+      "Her birthday *slipped my mind*, and I feel terrible.",
+      "Did you buy milk, or did *it slip your mind*?",
+      "*It slipped my mind* because the day was so busy."
+     ],
+     "tip": "Sounds softer than “I forgot”."
+    },
+    {
+     "id": "on-the-tip-of-my-tongue",
+     "text": "On the tip of my tongue",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "Almost remembered, but not quite.",
+     "examples": [
+      "His name is *on the tip of my tongue*.",
+      "The word is *on the tip of my tongue*.",
+      "Wait, don't tell me; it's *on the tip of my tongue*.",
+      "What's that actor called? It's *on the tip of my tongue*.",
+      "The answer was *on the tip of her tongue*."
+     ],
+     "tip": "A natural line to use while you search for a word in English."
+    },
+    {
+     "id": "come-to-think-of-it",
+     "text": "Come to think of it",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I've just realised something.",
+     "examples": [
+      "*Come to think of it*, I haven't eaten today.",
+      "*Come to think of it*, he did look tired.",
+      "I like that place. *Come to think of it*, we should go tonight.",
+      "*Come to think of it*, I've never seen her angry.",
+      "*Come to think of it*, the door was already open."
+     ],
+     "tip": "Makes you sound natural and spontaneous."
+    },
+    {
+     "id": "now-that-you-mention-it",
+     "text": "Now that you mention it",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Your words made me notice this.",
+     "examples": [
+      "*Now that you mention it*, I am a bit hungry.",
+      "*Now that you mention it*, she was quiet yesterday.",
+      "*Now that you mention it*, the room does feel cold.",
+      "Do I look tired? *Now that you mention it*, I slept badly.",
+      "*Now that you mention it*, I've seen him somewhere before."
+     ],
+     "tip": "Shows that you're really listening."
+    },
+    {
+     "id": "funny-you-should-ask",
+     "text": "Funny you should ask",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "What a coincidence; I have something to say about that.",
+     "examples": [
+      "*Funny you should ask*, I was just thinking about it.",
+      "Any travel plans? *Funny you should ask*.",
+      "*Funny you should ask*, because I quit yesterday.",
+      "*Funny you should ask*; I've got a story about that.",
+      "*Funny you should mention it*, I met her last week."
+     ],
+     "tip": "Builds a little suspense before a story."
+    },
+    {
+     "id": "what-have-you-been-up-to",
+     "text": "What have you been up to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "What have you been doing lately?",
+     "examples": [
+      "Hey, *what have you been up to*?",
+      "It's been ages! *What have you been up to*?",
+      "*What have you been up to* since college?",
+      "So, *what have you been up to* this week?",
+      "She asked me *what I'd been up to*, and I talked for an hour."
+     ],
+     "tip": "Gets a better answer than “How are you?”"
+    },
+    {
+     "id": "can-t-complain",
+     "text": "Can't complain",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'm doing fine.",
+     "examples": [
+      "How's life? *Can't complain*.",
+      "Work is busy, but I *can't complain*.",
+      "*Can't complain*; the kids are healthy and the weather is good.",
+      "“How's the new flat?” “*Can't complain*.”",
+      "The food was simple, but we *couldn't complain*."
+     ],
+     "tip": "A relaxed answer to “How are you?” Add one detail to keep the talk going."
+    },
+    {
+     "id": "same-old-same-old",
+     "text": "Same old, same old",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Nothing new is happening in my life.",
+     "examples": [
+      "What's new? *Same old, same old*.",
+      "Work is the *same old, same old*.",
+      "It's the *same old, same old* here, so tell me about you.",
+      "“How was the meeting?” “*Same old, same old*.”",
+      "I moved cities because I was tired of the *same old, same old*."
+     ],
+     "tip": "Follow it with a question, or the chat dies."
+    },
+    {
+     "id": "i-ve-been-meaning-to",
+     "text": "I've been meaning to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I've wanted to do this for some time.",
+     "examples": [
+      "*I've been meaning to* call you.",
+      "*I've been meaning to* read that book.",
+      "*I've been meaning to* ask, how is your mother?",
+      "*She's been meaning to* join a gym since January.",
+      "*I've been meaning to* thank you for last week."
+     ],
+     "tip": "Turns a late message into a warm one."
+    },
+    {
+     "id": "i-was-wondering-if",
+     "text": "I was wondering if",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "A polite way to ask for something.",
+     "examples": [
+      "*I was wondering if* you could help me move.",
+      "*I was wondering if* you're free on Saturday.",
+      "Hi, *I was wondering if* this seat is taken.",
+      "*I was wondering if* I could borrow your charger.",
+      "*I was wondering if* you'd like to get coffee."
+     ],
+     "tip": "One of the politest ways to ask for anything in English."
+    },
+    {
+     "id": "would-you-mind",
+     "text": "Would you mind",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "A polite request: is it okay with you?",
+     "examples": [
+      "*Would you mind* opening the window?",
+      "*Would you mind* if I sat here?",
+      "*Would you mind* turning the music down?",
+      "*Would you mind* watching my bag for a minute?",
+      "*Would you mind* waiting outside?"
+     ],
+     "tip": "To say yes, answer “Not at all”. It literally means “I don't mind”."
+    },
+    {
+     "id": "if-you-don-t-mind-me-asking",
+     "text": "If you don't mind me asking",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Softens a personal question.",
+     "examples": [
+      "*If you don't mind me asking*, how old are you?",
+      "Why did you move, *if you don't mind me asking*?",
+      "*If you don't mind me asking*, what do you pay in rent?",
+      "*If you don't mind me asking*, how did you two meet?",
+      "What happened, *if you don't mind me asking*?"
+     ],
+     "tip": "It gives the other person an easy way to say no."
+    },
+    {
+     "id": "i-d-rather-not",
+     "text": "I'd rather not",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I prefer not to, said politely.",
+     "examples": [
+      "*I'd rather not* talk about it.",
+      "Can we stay in? *I'd rather not* go out.",
+      "*I'd rather not* say, if that's okay.",
+      "Do I have to come? *I'd rather not*.",
+      "*I'd rather not* lend him money again."
+     ],
+     "tip": "Firm but gentle. You don't owe a reason after it."
+    },
+    {
+     "id": "i-m-torn-between",
+     "text": "I'm torn between",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I can't choose between two things.",
+     "examples": [
+      "*I'm torn between* the blue one and the black one.",
+      "*I'm torn between* going home and staying for the party.",
+      "*She's torn between* two job offers.",
+      "*I'm torn between* pasta and biryani.",
+      "*I'm torn between* being honest and being kind."
+     ],
+     "tip": "A more vivid way to say you can't decide."
+    },
+    {
+     "id": "have-second-thoughts",
+     "text": "Have second thoughts",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To start doubting a decision.",
+     "examples": [
+      "I'm *having second thoughts* about the trip.",
+      "She *had second thoughts* and returned the dress.",
+      "Are you *having second thoughts*?",
+      "He signed without *having second thoughts*.",
+      "If you *have second thoughts*, tell me before Friday."
+     ],
+     "tip": "“On second thought” is the cousin: “On second thought, I'll have tea.”"
+    },
+    {
+     "id": "can-t-help-but",
+     "text": "Can't help but",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To be unable to stop yourself.",
+     "examples": [
+      "I *can't help but* smile when I see that dog.",
+      "I *couldn't help but* notice your accent.",
+      "She *can't help but* worry.",
+      "You *can't help but* like him.",
+      "I *couldn't help but* overhear your conversation."
+     ],
+     "tip": "“I couldn't help but notice…” is a polite way to start talking to someone."
+    },
+    {
+     "id": "look-forward-to",
+     "text": "Look forward to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To feel happy about something coming.",
+     "examples": [
+      "I'm *looking forward to* the weekend.",
+      "I *look forward to* meeting your family.",
+      "She's *looking forward to* seeing snow.",
+      "We're all *looking forward to* your visit.",
+      "There's nothing to *look forward to* on Mondays."
+     ],
+     "tip": "Use an -ing word after it: “to meeting you”, never “to meet you”."
+    },
+    {
+     "id": "take-your-time",
+     "text": "Take your time",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "There's no need to hurry.",
+     "examples": [
+      "*Take your time*; I'm not in a rush.",
+      "*Take your time* and choose what you like.",
+      "You can *take your time* with the form.",
+      "*Take your time*, the train isn't here yet.",
+      "He *took his time* answering."
+     ],
+     "tip": "Kind when you say it to someone. Annoyed when you say it about someone."
+    },
+    {
+     "id": "no-rush",
+     "text": "No rush",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "It isn't urgent.",
+     "examples": [
+      "Reply when you can, *no rush*.",
+      "*No rush*, I only need it by Sunday.",
+      "Could you send me the photos? *No rush*.",
+      "There's *no rush*; finish your tea.",
+      "Pay me back whenever, *no rush*."
+     ],
+     "tip": "Takes the pressure off any request."
+    },
+    {
+     "id": "help-yourself",
+     "text": "Help yourself",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Take what you want without asking.",
+     "examples": [
+      "There's cake in the kitchen, so *help yourself*.",
+      "*Help yourself* to some tea.",
+      "Please *help yourselves* to snacks.",
+      "“Can I use your charger?” “*Help yourself*.”",
+      "He *helped himself* to my fries."
+     ],
+     "tip": "For guests, say “help yourself to” and then the food."
+    },
+    {
+     "id": "it-s-on-me",
+     "text": "It's on me",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "I'll pay for this.",
+     "examples": [
+      "Put your wallet away; *it's on me*.",
+      "Dinner *is on me* tonight.",
+      "Order anything you like, *it's on me*.",
+      "Coffee *is on me*, since you drove.",
+      "Next time, *it's on you*."
+     ],
+     "tip": "A shop can say it too: “This one is on the house” means free."
+    },
+    {
+     "id": "split-the-bill",
+     "text": "Split the bill",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To share the cost.",
+     "examples": [
+      "Shall we *split the bill*?",
+      "We always *split the bill* equally.",
+      "They *split the bill* five ways.",
+      "Let's *split the bill* and get dessert elsewhere.",
+      "On the first date, they *split the bill*."
+     ],
+     "tip": "“Let's go halves” works for two people."
+    },
+    {
+     "id": "grab-a-bite",
+     "text": "Grab a bite",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To eat something quick.",
+     "examples": [
+      "Want to *grab a bite* before the film?",
+      "Let's *grab a bite* near the station.",
+      "I'll *grab a bite* on the way.",
+      "We *grabbed a bite* and talked for hours.",
+      "There's no time to *grab a bite*."
+     ],
+     "tip": "“Grab” works with coffee, lunch, a seat and a cab too."
+    },
+    {
+     "id": "catch-up",
+     "text": "Catch up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To talk about each other's news after some time.",
+     "examples": [
+      "We should *catch up* soon.",
+      "It was lovely *catching up* with you.",
+      "Let's *catch up* over coffee.",
+      "I *caught up* with my school friends last night.",
+      "There's so much to *catch up* on."
+     ],
+     "tip": "At work, it also means reaching the same level: “catch up on emails”."
+    },
+    {
+     "id": "drop-by",
+     "text": "Drop by",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To visit someone for a short time, often without a plan.",
+     "examples": [
+      "*Drop by* whenever you're free.",
+      "My aunt *dropped by* this morning.",
+      "I'll *drop by* after work to return the book.",
+      "Feel free to *drop by* on Sunday.",
+      "He *dropped by* just to say hello."
+     ],
+     "tip": "“Swing by” and “stop by” mean the same."
+    },
+    {
+     "id": "run-into",
+     "text": "Run into",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To meet someone by chance.",
+     "examples": [
+      "I *ran into* my old teacher at the airport.",
+      "Guess who I *ran into* today!",
+      "We keep *running into* each other.",
+      "I hope I don't *run into* my ex.",
+      "She *ran into* some trouble with her visa."
+     ],
+     "tip": "With problems, it means to meet a difficulty."
+    },
+    {
+     "id": "run-errands",
+     "text": "Run errands",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To do small outside jobs such as shopping or the bank.",
+     "examples": [
+      "I spent the morning *running errands*.",
+      "I have to *run a few errands* before lunch.",
+      "Saturday is for *running errands*.",
+      "Can you *run an errand* for me?",
+      "She *ran errands* and still cooked dinner."
+     ],
+     "tip": "A neat English phrase for “some small work outside”."
+    },
+    {
+     "id": "call-it-a-night",
+     "text": "Call it a night",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To stop what you're doing and go home or sleep.",
+     "examples": [
+      "It's one already, so let's *call it a night*.",
+      "I'm going to *call it a night*.",
+      "After three games, we *called it a night*.",
+      "They *called it a night* before the rain started.",
+      "Shall we *call it a night*?"
+     ],
+     "tip": "At work, “let's call it a day” means stop working for today."
+    },
+    {
+     "id": "sleep-in",
+     "text": "Sleep in",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To sleep later than usual, on purpose.",
+     "examples": [
+      "I'm going to *sleep in* tomorrow.",
+      "We *slept in* and missed breakfast.",
+      "With a baby, you never *sleep in*.",
+      "Sunday is my day to *sleep in*.",
+      "Let her *sleep in*; she worked late."
+     ],
+     "tip": "“Oversleep” is different, because that one is by mistake."
+    },
+    {
+     "id": "get-the-hang-of",
+     "text": "Get the hang of",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To learn how to do something with practice.",
+     "examples": [
+      "You'll *get the hang of* it in a week.",
+      "I finally *got the hang of* parallel parking.",
+      "It took me months to *get the hang of* chopsticks.",
+      "She's *getting the hang of* the guitar.",
+      "Once you *get the hang of* it, it's fun."
+     ],
+     "tip": "A lovely thing to say to any beginner."
+    },
+    {
+     "id": "figure-out",
+     "text": "Figure out",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To understand or solve something.",
+     "examples": [
+      "I can't *figure out* this remote.",
+      "We'll *figure it out* together.",
+      "She *figured out* the answer in seconds.",
+      "I'm still *figuring out* what I want.",
+      "Have you *figured out* where to park?"
+     ],
+     "tip": "“We'll figure it out” is one of the most comforting sentences in English."
+    },
+    {
+     "id": "end-up",
+     "text": "End up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To finally be somewhere or do something you didn't plan.",
+     "examples": [
+      "We *ended up* staying till midnight.",
+      "I *ended up* buying both.",
+      "He *ended up* in Canada.",
+      "If you don't book early, you'll *end up* paying more.",
+      "How did you *end up* in this job?"
+     ],
+     "tip": "A storytelling favourite. Use an -ing word after it."
+    },
+    {
+     "id": "bring-up",
+     "text": "Bring up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To start talking about a subject. Also: to raise a child.",
+     "examples": [
+      "Don't *bring up* politics at dinner.",
+      "She *brought up* a good point.",
+      "I didn't know how to *bring it up*.",
+      "He always *brings up* his ex.",
+      "I was *brought up* by my grandparents."
+     ],
+     "tip": "“I'm glad you brought that up” is a warm reply."
+    },
+    {
+     "id": "get-along-with",
+     "text": "Get along with",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To have a friendly relationship.",
+     "examples": [
+      "I *get along with* my in-laws.",
+      "Do you *get along with* your roommate?",
+      "The two dogs don't *get along with* each other.",
+      "She *gets along with* everyone.",
+      "We didn't *get along with* the neighbours at first."
+     ],
+     "tip": "British speakers often say “get on with”."
+    },
+    {
+     "id": "look-up-to",
+     "text": "Look up to",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To admire and respect someone.",
+     "examples": [
+      "I've always *looked up to* my sister.",
+      "Kids need someone to *look up to*.",
+      "Who did you *look up to* at school?",
+      "He *looks up to* his coach.",
+      "She's the person I *look up to* most."
+     ],
+     "tip": "The opposite is “look down on”."
+    },
+    {
+     "id": "put-up-with",
+     "text": "Put up with",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To accept something annoying without complaining.",
+     "examples": [
+      "I can't *put up with* that noise.",
+      "How do you *put up with* him?",
+      "She *put up with* the bad food for a week.",
+      "You shouldn't have to *put up with* rudeness.",
+      "We *put up with* the heat because the view was worth it."
+     ],
+     "tip": "The formal word is tolerate."
+    },
+    {
+     "id": "get-over",
+     "text": "Get over",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To recover from something sad or bad.",
+     "examples": [
+      "It took me a year to *get over* it.",
+      "She still hasn't *got over* the flu.",
+      "You'll *get over* him, I promise.",
+      "I can't *get over* how good that meal was.",
+      "He *got over* his fear of flying."
+     ],
+     "tip": "“I can't get over…” also means “I'm still amazed by…”"
+    },
+    {
+     "id": "let-down",
+     "text": "Let down",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To disappoint someone who trusted you.",
+     "examples": [
+      "I don't want to *let you down*.",
+      "The ending *let me down*.",
+      "He has never *let his friends down*.",
+      "I felt *let down* by the service.",
+      "You didn't *let anyone down*."
+     ],
+     "tip": "Noun: “The sequel was a letdown.”"
+    },
+    {
+     "id": "open-up",
+     "text": "Open up",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To talk honestly about your feelings.",
+     "examples": [
+      "He finally *opened up* about his childhood.",
+      "It's not easy to *open up*.",
+      "She only *opens up* to close friends.",
+      "Give him time, and he'll *open up*.",
+      "I *opened up*, and it felt good."
+     ],
+     "tip": "Don't push someone with “open up”. Just make it easy for them."
+    },
+    {
+     "id": "talk-into",
+     "text": "Talk into",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To persuade someone to do something.",
+     "examples": [
+      "She *talked me into* joining the gym.",
+      "Don't *talk me into* another dessert.",
+      "He *talked his parents into* getting a dog.",
+      "You can't *talk me into* bungee jumping.",
+      "How did I get *talked into* this?"
+     ],
+     "tip": "The opposite is “talk someone out of” something."
+    },
+    {
+     "id": "turn-out",
+     "text": "Turn out",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To happen or end in a certain way, often surprisingly.",
+     "examples": [
+      "It *turned out* to be a great day.",
+      "The cake *turned out* perfectly.",
+      "It *turns out* we went to the same school.",
+      "Don't worry, things will *turn out* fine.",
+      "He *turned out* to be the owner."
+     ],
+     "tip": "“It turns out…” is a natural way to share a surprise."
+    },
+    {
+     "id": "make-up-for",
+     "text": "Make up for",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "To do something good that balances something bad.",
+     "examples": [
+      "Let me *make up for* being late.",
+      "The view *made up for* the long climb.",
+      "I'll *make it up to you*, I promise.",
+      "Nothing can *make up for* lost time.",
+      "She *made up for* it with a home-cooked meal."
+     ],
+     "tip": "“I'll make it up to you” is a charming apology."
+    },
+    {
+     "id": "worn-out",
+     "text": "Worn out",
+     "kind": "adjective",
+     "say": "",
+     "meaning": "Very tired. For things: old and damaged from use.",
+     "examples": [
+      "I'm *worn out* after that wedding.",
+      "The kids were *worn out* by eight.",
+      "My running shoes are *worn out*.",
+      "You look *worn out*; go and rest.",
+      "A week of travel left me *worn out*."
+     ],
+     "tip": "A nice change from “very tired”."
+    },
+    {
+     "id": "i-m-all-ears",
+     "text": "I'm all ears",
+     "kind": "idiom",
+     "say": "",
+     "meaning": "I'm listening with full attention.",
+     "examples": [
+      "Tell me everything, *I'm all ears*.",
+      "You have an idea? *I'm all ears*.",
+      "*I'm all ears*; what happened next?",
+      "If you know a better way, *I'm all ears*.",
+      "When it comes to gossip, *she's all ears*."
+     ],
+     "tip": "Put your phone down when you say it."
+    },
+    {
+     "id": "i-owe-you-one",
+     "text": "I owe you one",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Thank you; I'll return the favour.",
+     "examples": [
+      "Thanks for the lift. *I owe you one*.",
+      "You saved me, *I owe you one*.",
+      "*I owe you one* for covering my shift.",
+      "If you can get those tickets, *I'll owe you one*.",
+      "He *owes me one*, so I'll ask him."
+     ],
+     "tip": "For a really big favour, say “I owe you big time.”"
+    },
+    {
+     "id": "you-shouldn-t-have",
+     "text": "You shouldn't have",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "A warm way to accept a gift.",
+     "examples": [
+      "Flowers? Oh, *you shouldn't have*!",
+      "*You shouldn't have*, but thank you so much.",
+      "This is beautiful. *You really shouldn't have*.",
+      "She opened the box and said, “*You shouldn't have*.”",
+      "*You shouldn't have* gone to all this trouble."
+     ],
+     "tip": "It means “this is so kind”, not “I don't want it”. Smile as you say it."
+    },
+    {
+     "id": "give-me-a-hand",
+     "text": "Give me a hand",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Help me.",
+     "examples": [
+      "Could you *give me a hand* with these bags?",
+      "He *gave me a hand* with the move.",
+      "Do you need someone to *give you a hand*?",
+      "*Give her a hand* with the door, please.",
+      "My brother *gave me a hand* in the kitchen."
+     ],
+     "tip": "“Give him a big hand” is different, because it means clap for him."
+    },
+    {
+     "id": "hang-in-there",
+     "text": "Hang in there",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Don't give up; it will get better.",
+     "examples": [
+      "*Hang in there*, the exams are almost over.",
+      "I know it's hard, but *hang in there*.",
+      "*Hang in there*; help is on the way.",
+      "She told me to *hang in there*, and I did.",
+      "*Hang in there*, my friend."
+     ],
+     "tip": "Good for everyday struggles. For a serious loss, “I'm here for you” is better."
+    },
+    {
+     "id": "what-a-shame",
+     "text": "What a shame",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "That's sad or disappointing.",
+     "examples": [
+      "You can't come? *What a shame*.",
+      "*What a shame* that it rained.",
+      "They closed the old cinema. *What a shame*.",
+      "*What a shame*, you just missed her.",
+      "It's *such a shame* that we live so far apart."
+     ],
+     "tip": "It has nothing to do with being ashamed. “What a pity” is the same."
+    },
+    {
+     "id": "that-s-a-relief",
+     "text": "That's a relief",
+     "kind": "phrase",
+     "say": "ri-LEEF",
+     "meaning": "I'm glad that the worry is over.",
+     "examples": [
+      "They found my passport. *That's a relief*!",
+      "The test was negative? *That's a relief*.",
+      "*That's a relief*; I thought I'd lost it.",
+      "You're home safe. *What a relief*.",
+      "It *was a relief* to finally sit down."
+     ],
+     "tip": "Shows you care when someone shares good news after a worry."
+    },
+    {
+     "id": "you-name-it",
+     "text": "You name it",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Anything you can think of.",
+     "examples": [
+      "Dosa, chaat, momos, *you name it*, they have it.",
+      "He's tried yoga, running, swimming, *you name it*.",
+      "She has lived in Delhi, Dubai, London, *you name it*.",
+      "Books, music, games: *you name it*, we talked about it.",
+      "Red, green, gold, *you name it*, they sell it."
+     ],
+     "tip": "Put it at the end of a list to make it feel endless."
+    },
+    {
+     "id": "let-alone",
+     "text": "Let alone",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "And certainly not; used after something negative.",
+     "examples": [
+      "I can't boil an egg, *let alone* cook dinner.",
+      "He doesn't walk, *let alone* run.",
+      "We can't afford a bike, *let alone* a car.",
+      "She hasn't read one page, *let alone* the whole book.",
+      "I barely know his name, *let alone* his number."
+     ],
+     "tip": "Small thing first, bigger thing second."
+    },
+    {
+     "id": "once-in-a-while",
+     "text": "Once in a while",
+     "kind": "phrase",
+     "say": "",
+     "meaning": "Sometimes, but not often.",
+     "examples": [
+      "I eat sweets *once in a while*.",
+      "*Once in a while*, we meet for breakfast.",
+      "Everyone needs a break *once in a while*.",
+      "He calls *once in a while*.",
+      "*Every once in a while*, I miss my old school."
+     ],
+     "tip": "A natural replacement for “sometimes”."
+    }
+   ]
   }
  ],
  "lineGroups": [
@@ -3180,6 +8135,10 @@
   {
    "id": "interview",
    "name": "In an interview"
+  },
+  {
+   "id": "words",
+   "name": "Stronger words"
   },
   {
    "id": "slips",
@@ -3466,6 +8425,174 @@
    "before": "I have no questions.",
    "after": "What would success look like in my first six months?",
    "why": "Always have one ready. It shows interest."
+  },
+  {
+   "id": "line-the-bug-is-very-bad",
+   "group": "words",
+   "before": "The bug is very bad.",
+   "after": "The bug is severe. It blocks every payment.",
+   "why": "One exact word, then the effect."
+  },
+  {
+   "id": "line-the-page-is-very-slow",
+   "group": "words",
+   "before": "The page is very slow.",
+   "after": "The page is sluggish. It takes six seconds to open.",
+   "why": "“Sluggish” is slow in an annoying way. The number proves it."
+  },
+  {
+   "id": "line-the-document-is-not-clear",
+   "group": "words",
+   "before": "The document is not clear.",
+   "after": "The document is ambiguous. “User” means two different things in it.",
+   "why": "“Ambiguous” says what kind of unclear: it has two meanings."
+  },
+  {
+   "id": "line-he-explains-things-nicely",
+   "group": "words",
+   "before": "He explains things nicely.",
+   "after": "He's articulate. He makes hard topics easy to follow.",
+   "why": "A specific compliment is worth more than “nicely”."
+  },
+  {
+   "id": "line-we-checked-it-very-carefully",
+   "group": "words",
+   "before": "We checked it very carefully.",
+   "after": "We reviewed it thoroughly.",
+   "why": "“Thoroughly” already contains “very carefully”."
+  },
+  {
+   "id": "line-it-will-make-the-problem-bigger",
+   "group": "words",
+   "before": "It will make the problem bigger.",
+   "after": "More retries will exacerbate the outage.",
+   "why": "“Exacerbate” is only for things that are already bad."
+  },
+  {
+   "id": "line-maybe-this-is-the-reason",
+   "group": "words",
+   "before": "Maybe this is the reason.",
+   "after": "This is the most plausible cause. Let's check the logs.",
+   "why": "It shows that you know it's a guess, and how to test it."
+  },
+  {
+   "id": "line-the-difference-is-very-very-small",
+   "group": "words",
+   "before": "The difference is very, very small.",
+   "after": "The difference is negligible.",
+   "why": "It means so small that you can ignore it."
+  },
+  {
+   "id": "line-it-happens-sometimes",
+   "group": "words",
+   "before": "It happens sometimes.",
+   "after": "It's intermittent. About one request in fifty fails.",
+   "why": "“Intermittent” is the exact word for a problem that comes and goes."
+  },
+  {
+   "id": "line-can-we-do-it-or-not",
+   "group": "words",
+   "before": "Can we do it or not?",
+   "after": "Is it feasible this quarter?",
+   "why": "It asks about time, money and people in one word."
+  },
+  {
+   "id": "line-it-s-good-but-there-s-one-problem",
+   "group": "words",
+   "before": "It's good, but there's one problem.",
+   "after": "It works, with one caveat: the first call is slow.",
+   "why": "A caveat is a limit, not a failure. It sounds precise."
+  },
+  {
+   "id": "line-the-two-reports-are-not-matching",
+   "group": "words",
+   "before": "The two reports are not matching.",
+   "after": "There's a discrepancy between the two reports.",
+   "why": "It names the problem without blaming anyone."
+  },
+  {
+   "id": "line-i-did-it-by-mistake",
+   "group": "words",
+   "before": "I did it by mistake.",
+   "after": "I inadvertently deleted the file. I've restored it.",
+   "why": "Say it once, calmly, and add what you did about it."
+  },
+  {
+   "id": "line-we-ll-do-it-little-by-little",
+   "group": "words",
+   "before": "We'll do it little by little.",
+   "after": "We'll do it incrementally, one service at a time.",
+   "why": "“Incrementally” sounds like a plan."
+  },
+  {
+   "id": "line-she-helped-a-lot",
+   "group": "words",
+   "before": "She helped a lot.",
+   "after": "She was instrumental in finding the cause.",
+   "why": "It says that it would not have happened without her."
+  },
+  {
+   "id": "line-he-never-gives-up",
+   "group": "words",
+   "before": "He never gives up.",
+   "after": "He's tenacious. He chased that bug for a week.",
+   "why": "The word, then the proof."
+  },
+  {
+   "id": "line-this-work-is-very-boring",
+   "group": "words",
+   "before": "This work is very boring.",
+   "after": "This work is tedious. I'd like to automate it.",
+   "why": "“Tedious” is about the task, not about your mood."
+  },
+  {
+   "id": "line-this-check-is-not-needed",
+   "group": "words",
+   "before": "This check is not needed.",
+   "after": "This check is redundant. The API already does it.",
+   "why": "“Redundant” means that something else does the job already."
+  },
+  {
+   "id": "line-they-just-picked-some-number",
+   "group": "words",
+   "before": "They just picked some number.",
+   "after": "The limit looks arbitrary. Do we know where it came from?",
+   "why": "It questions the number, not the person."
+  },
+  {
+   "id": "line-many-people-will-come-on-friday",
+   "group": "words",
+   "before": "Many people will come on Friday.",
+   "after": "We anticipate a spike on Friday, so we've added servers.",
+   "why": "“Anticipate” means that you expect it and prepare for it."
+  },
+  {
+   "id": "line-everyone-has-to-agree-first",
+   "group": "words",
+   "before": "Everyone has to agree first.",
+   "after": "We need a consensus before Monday.",
+   "why": "One word for “everyone more or less agrees”."
+  },
+  {
+   "id": "line-please-do-it-fast",
+   "group": "words",
+   "before": "Please do it fast.",
+   "after": "Could we expedite this? The client is waiting.",
+   "why": "It asks for speed politely, and gives the reason."
+  },
+  {
+   "id": "line-the-process-is-a-big-headache",
+   "group": "words",
+   "before": "The process is a big headache.",
+   "after": "The process is cumbersome. It takes ten clicks.",
+   "why": "You can say this one in front of the person who built it."
+  },
+  {
+   "id": "line-we-should-make-the-risk-less",
+   "group": "words",
+   "before": "We should make the risk less.",
+   "after": "We should mitigate the risk with a feature flag.",
+   "why": "“Mitigate” is the usual word for making a risk smaller."
   },
   {
    "id": "line-please-do-the-needful",
