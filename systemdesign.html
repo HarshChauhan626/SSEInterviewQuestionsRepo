@@ -4,18 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>System design examples - Code Monsoon</title>
-<meta name="description" content="Worked system design examples with architecture diagrams, data flow, failure cases and trade-offs.">
+<meta name="description" content="The system design examples have become step-by-step guides with animations.">
+<meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/shell.css?v=303fdd99">
 <link rel="stylesheet" href="assets/site.css?v=4d1fd7dd">
-<script src="assets/site.js?v=2f4e6705"></script>
+<script>
+// The old examples have become guides. Old links, such as ?s=hotel, go to the right one.
+const MOVED = { url: 'hld-url-shortener.html', hotel: 'hld-booking.html', ticket: 'hld-booking.html', sagaorchestrator: 'hld-booking.html', payment: 'hld-wallet-upi.html', ride: 'hld-delivery-tracking.html', fooddelivery: 'hld-delivery-tracking.html', ratelimiter: 'lld-rate-limiter.html', notification: 'lld-notifications.html', 'kafka-eks-keda': 'visual-kafka.html#ekspicture', video: 'hld-video-streaming.html', social: 'hld-social-feed.html', aiagentplatform: 'hld-ai-agents.html', torrent: 'hld-bittorrent.html' };
+const s = new URLSearchParams(location.search).get('s');
+location.replace(Object.hasOwn(MOVED, s) ? MOVED[s] : 'index.html#design');
+</script>
+<script src="assets/site.js?v=ee3d743d"></script>
 </head>
 <body>
 <script>CM.header('guides')</script>
-<main id="main"><div id="app"></div></main>
+<main id="main"><div class="wrap" style="padding:44px 20px"><h1>System design</h1><p>The examples from this page are now step-by-step guides with animations. <a href="index.html#design">Go to the guides</a></p></div></main>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=fe64c7ea"></script>
-<script src="assets/data/systems.js?v=f2e3a81e"></script>
-<script src="assets/reference.js?v=e6d0752c"></script>
 </body>
 </html>

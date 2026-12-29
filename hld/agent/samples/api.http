@@ -1,0 +1,16 @@
+# show
+POST /v1/runs              Idempotency-Key: 7f3a
+  {"agent": "refunds@4", "goal": "Customer 81 got a broken lamp",
+   "limits": {"steps": 20, "paise": 5000, "minutes": 30}}
+  202 {"run": "r_5", "state": "running"}
+
+GET  /v1/runs/r_5/events?after=12        a stream
+  {"no": 13, "kind": "tool_called", "tool": "orders.find"}
+  {"no": 14, "kind": "waiting", "for": "approval a_2"}
+
+POST /v1/approvals/a_2     {"answer": "yes", "seen": "h_9c1"}
+  200
+  409 {"error": "already_answered"}
+
+POST /v1/runs/r_5/stop
+# end

@@ -153,8 +153,8 @@ window.CATALOG = {
    "mcq": 265,
    "guides": [
     [
-     "Worked examples",
-     "systemdesign.html"
+     "Step-by-step guides",
+     "index.html#design"
     ]
    ]
   },
@@ -995,6 +995,42 @@ window.CATALOG = {
    "href": "hld-booking.html",
    "name": "Hotel and ticket booking",
    "about": "Like Agoda or BookMyShow: nights, suppliers, a saga",
+   "topics": [
+    "system-design"
+   ],
+   "n": 9
+  },
+  {
+   "href": "hld-social-feed.html",
+   "name": "Social media feed",
+   "about": "Like Instagram: spreading posts, stars, the best first",
+   "topics": [
+    "system-design"
+   ],
+   "n": 9
+  },
+  {
+   "href": "hld-video-streaming.html",
+   "name": "Video streaming",
+   "about": "Like YouTube or Netflix: pieces, qualities, CDN, keys",
+   "topics": [
+    "system-design"
+   ],
+   "n": 9
+  },
+  {
+   "href": "hld-ai-agents.html",
+   "name": "AI agent platform",
+   "about": "A loop that survives crashes, asks people, resists tricks",
+   "topics": [
+    "system-design"
+   ],
+   "n": 9
+  },
+  {
+   "href": "hld-bittorrent.html",
+   "name": "BitTorrent",
+   "about": "A large file for a million computers, without a boss",
    "topics": [
     "system-design"
    ],

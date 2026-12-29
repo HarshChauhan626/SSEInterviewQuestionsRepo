@@ -32,6 +32,6 @@ const guides = [...C.visual, ...C.lld, ...C.hld];
 for (const v of guides) check('catalog', v.href);
 for (const f of pages.filter((p) => /^(visual|lld|hld)-/.test(p))) if (!guides.some((v) => v.href === f)) problems.push(`${f}: not listed in the catalog`);
 for (const t of C.topics) for (const [, href] of t.guides) check('catalog', href);
-for (const f of ['assets/data/systems.js', 'assets/data/terms.js']) for (const [u] of read(f).matchAll(/images\/[^"]+/g)) check(f, u);
+for (const f of ['assets/data/terms.js']) for (const [u] of read(f).matchAll(/images\/[^"]+/g)) check(f, u);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`${pages.length} pages checked, no broken links.`);

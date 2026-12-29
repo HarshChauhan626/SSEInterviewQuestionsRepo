@@ -1,0 +1,22 @@
+# show
+the file game.torrent, a few kilobytes:
+  name          "game-2.1"
+  piece length  1048576              1 MB
+  pieces root   9c1f..  e07a..       fingerprints
+  announce      https://tracker.example/announce
+
+to the tracker, every half hour:
+GET /announce?info_hash=..&peer_id=..&port=6881
+             &uploaded=0&downloaded=0&left=5368709120
+  interval 1800
+  peers    49.36.1.7:6881, 103.5.9.2:51413, ..
+
+between two computers:
+  handshake    same info_hash?
+  bitfield     1101001..             what I have
+  interested   you have something that I need
+  unchoke      you may ask me
+  request      piece 41, from byte 16384, 16384 bytes
+  piece        .. the bytes ..
+  have         41                    told to everybody
+# end

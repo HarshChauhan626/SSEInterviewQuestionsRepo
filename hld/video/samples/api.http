@@ -1,0 +1,16 @@
+# show
+POST /v1/uploads             {"name": "trip.mp4", "bytes": 3221225472}
+  201 {"id": "up_4", "part_bytes": 16777216,
+       "parts": ["https://store/..?sig=a1", "..."]}
+POST /v1/uploads/up_4/done   {"etags": ["..", ".."]}
+  202 {"video": "v_9", "state": "preparing"}
+
+POST /v1/videos/v_9/play     {"device": "tv_1"}
+  200 {"playlist": "https://cdn/v_9/main.m3u8?sig=..",
+       "key_server": "https://keys/..", "start_at": 1260}
+  403 {"error": "not_in_your_plan"}
+  429 {"error": "too_many_screens"}
+
+POST /v1/videos/v_9/beat     {"device": "tv_1", "at": 1290}
+  204                        every 30 seconds
+# end

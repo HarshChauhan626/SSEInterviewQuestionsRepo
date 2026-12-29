@@ -19,7 +19,7 @@ const TOPICS = [
   ['kafka', 'Kafka', 'Data', 'Partitions, consumers, producers, delivery guarantees', ['kafka'], 'kafka', [['Kafka notes', 'kafka.md']]],
   ['databases', 'Databases', 'Data', 'Indexing, transactions, sharding, internals', ['databases'], 'databases', [['Database notes', 'databases.md']]],
   ['postgresql', 'PostgreSQL', 'Data', 'MVCC, query planning, partitioning', ['postgresql'], 'postgresql', [['PostgreSQL notes', 'postgresql.md']]],
-  ['system-design', 'System design', 'System design', 'Interview frameworks, event-driven systems, vocabulary', ['systemdesigninterviewdesigncheatsheet', 'systemdesigneventdrivenetc', 'systemdesignterminology'], 'systemdesign', [['Worked examples', 'systemdesign.html']]],
+  ['system-design', 'System design', 'System design', 'Interview frameworks, event-driven systems, vocabulary', ['systemdesigninterviewdesigncheatsheet', 'systemdesigneventdrivenetc', 'systemdesignterminology'], 'systemdesign', [['Step-by-step guides', 'index.html#design']]],
   ['distributed-systems', 'Distributed systems', 'System design', 'Consistency, CAP, consensus, replication', ['distributedsystems'], null, [['Distributed systems notes', 'distributedsystems.md']]],
   ['architecture', 'Architecture patterns', 'System design', 'Clean, hexagonal, repository, strategy, observer', ['architecturalpatterns'], null, [['Architecture notes', 'architecturalpatterns.md']]],
   ['websockets', 'WebSockets', 'System design', 'Protocol, scaling, security, reliability', ['websocket'], null, [['WebSocket notes', 'websocket.md']]],
@@ -78,6 +78,10 @@ const HLD = [
   ['hld-cart-coupons.html', 'Cart and coupons', 'Changing prices, limits, returns to the paisa'],
   ['hld-url-shortener.html', 'URL shortener', 'Like bit.ly: short codes, 301 or 302, counting clicks'],
   ['hld-booking.html', 'Hotel and ticket booking', 'Like Agoda or BookMyShow: nights, suppliers, a saga'],
+  ['hld-social-feed.html', 'Social media feed', 'Like Instagram: spreading posts, stars, the best first'],
+  ['hld-video-streaming.html', 'Video streaming', 'Like YouTube or Netflix: pieces, qualities, CDN, keys'],
+  ['hld-ai-agents.html', 'AI agent platform', 'A loop that survives crashes, asks people, resists tricks'],
+  ['hld-bittorrent.html', 'BitTorrent', 'A large file for a million computers, without a boss'],
 ];
 
 // The DSA sets in the order we suggest studying them.

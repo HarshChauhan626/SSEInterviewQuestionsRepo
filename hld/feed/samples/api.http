@@ -1,0 +1,16 @@
+# show
+POST /v1/posts              Idempotency-Key: 7f3a
+  {"text": "Monsoon!", "photo": "up_81"}
+  201 {"id": "p_900"}            stored, not yet everywhere
+
+GET /v1/feed?limit=20
+  200 {"posts": [{"id": "p_900", "by": "Asha", "likes": 12}],
+       "next": "eyJ0IjoxNzY3..."}    where this page ended
+
+GET /v1/feed?limit=20&after=eyJ0IjoxNzY3...
+
+PUT    /v1/posts/p_900/like      twice is the same as once
+DELETE /v1/posts/p_900/like
+PUT    /v1/people/u_7/follow
+DELETE /v1/posts/p_900
+# end
