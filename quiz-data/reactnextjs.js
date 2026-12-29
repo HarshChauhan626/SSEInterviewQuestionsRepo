@@ -3,7 +3,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the output of <code>useState</code>'s updater function when called with a function instead of a value?",
-    opts: ["It receives the previous state and returns the new state", "It resets the state to its initial value on next render", "It merges the object like setState in class components", "It schedules an async update outside React's queue"],
+    opts: ["It receives the previous state and returns the new state", "It resets the state to its initial value on the next render", "It merges the object like setState in class components", "It schedules an async update outside React's queue"],
     ans: 0,
     exp: "When you pass a function to the state updater (functional update form), React passes the previous state as the argument to that function and uses the return value as the new state. This is especially useful when the new state depends on the old state."
   },
@@ -45,14 +45,14 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the purpose of the <code>key</code> prop in React lists?",
-    opts: ["It links a form input to its visible label", "It names the item for screen readers", "It passes data down without prop drilling", "It tells React which item is which between renders"],
+    opts: ["It links a form input to the label that is shown next to it", "It names the item for screen readers", "It passes data down without prop drilling", "It tells React which item is which between renders"],
     ans: 3,
     exp: "The key prop gives React a way to identify which items in a list have changed, been added, or removed. Keys should be stable, unique sibling identifiers — ideally from your data, not array indices."
   },
   {
     topic: "React",
     q: "What does <code>useCallback</code> return?",
-    opts: ["A memoized function reference","A memoized value","A ref object","A cloned component"],
+    opts: ["A memoized function reference","A memoized value of any type","A ref object","A cloned component"],
     ans: 0,
     exp: "useCallback returns a memoized version of the callback function that only changes when one of the dependencies changes. It's useful for passing stable callbacks to child components that rely on reference equality to prevent re-renders."
   },
@@ -66,7 +66,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What happens when you call <code>setState</code> inside a <code>useEffect</code> without proper dependency management?",
-    opts: ["Nothing — it's safe by default","It batches all updates into one","It causes an infinite re-render loop","It throws a React error"],
+    opts: ["Nothing — it's safe by default","It batches all the updates into a single one","It causes an infinite re-render loop","It throws a React error"],
     ans: 2,
     exp: "If you setState inside useEffect and that state is part of or triggers the effect's dependencies without proper guard conditions, it will cause an infinite loop: state change → effect runs → setState → state change → …"
   },
@@ -87,7 +87,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What does the <code>useRef</code> hook return?",
-    opts: ["A mutable object whose .current survives re-renders", "An immutable reference to the first value", "A reactive variable that triggers a re-render", "A copy of the DOM node taken at mount time"],
+    opts: ["A mutable object whose .current survives re-renders", "An immutable reference to the first value", "A reactive variable that triggers a re-render when it changes", "A copy of the DOM node taken at mount time"],
     ans: 0,
     exp: "useRef returns a mutable ref object { current: initialValue }. The .current property can be mutated without causing a re-render, making it useful for storing DOM references or any mutable value that should persist across renders."
   },
@@ -108,7 +108,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "In React's Fiber architecture, what is a 'fiber'?",
-    opts: ["A unit of work for one component or element", "An operating system thread for rendering", "A memoized selector that reads from state", "A type of hook that runs in the background"],
+    opts: ["A unit of work for one component or element", "An operating system thread for rendering", "A memoized selector that reads from state", "A type of hook that runs in the background of the page"],
     ans: 0,
     exp: "A fiber is an internal data structure (essentially a plain object) that represents a unit of work. Each React element has a corresponding fiber. Fiber enables React to break rendering work into chunks, pause, and resume it — the foundation for Concurrent Mode."
   },
@@ -164,14 +164,14 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What does <code>useImperativeHandle</code> do?",
-    opts: ["Creates an imperative API for updating the global state", "Gives a child access to all refs of its parent", "Chooses what a parent sees through a ref to this component", "Changes the props of a child without a new render"],
+    opts: ["Creates an imperative API for updating the global state of the app", "Gives a child access to all refs of its parent", "Chooses what a parent sees through a ref to this component", "Changes the props of a child without a new render"],
     ans: 2,
     exp: "useImperativeHandle is used with forwardRef to customize the value that is exposed to the parent component through a ref. This lets you expose only specific methods or values instead of the entire DOM node."
   },
   {
     topic: "React",
     q: "When does <code>useLayoutEffect</code> run compared to <code>useEffect</code>?",
-    opts: ["After the browser has painted the new screen", "After the DOM changes, but before the browser paints", "Only on the server, before the HTML is sent", "At the same moment, so the two are interchangeable"],
+    opts: ["After the browser has painted the new screen", "After the DOM changes, but before the browser paints", "Only on the server, before the HTML is sent", "At the same moment, so you can use either of them everywhere"],
     ans: 1,
     exp: "useLayoutEffect fires synchronously after all DOM mutations but before the browser paints. It's the hook equivalent of componentDidMount/componentDidUpdate. Use it when you need to read layout from the DOM and synchronously re-render before paint."
   },
@@ -192,7 +192,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the difference between <code>props.children</code> and using slots/named exports?",
-    opts: ["children is one implicit slot; named slots are separate props", "children can hold text only; named slots can hold any JSX", "There is no difference, since React treats both the same", "children works only in class components; slots work in all"],
+    opts: ["children is one implicit slot; named slots are separate props", "children can hold text only; named slots can hold any JSX", "There is no difference, since React treats both the same", "children works only in class components; slots work in all components"],
     ans: 0,
     exp: "props.children is React's built-in slot pattern — everything between opening and closing tags. Named slots are implemented by passing JSX as regular named props (e.g. header={<Header/>}), allowing multiple distinct regions of content composition."
   },
@@ -220,7 +220,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "In React, what causes a component to re-render?",
-    opts: ["Only its props change to a different value", "Only its own state changes, never its parent's", "Its state, its parent or a context it uses changes", "Any component anywhere in the app changes"],
+    opts: ["Only its props change to a different value", "Only its own state changes, never the state of its parent", "Its state, its parent or a context it uses changes", "Any component anywhere in the app changes"],
     ans: 2,
     exp: "A React component re-renders when: (1) its own state changes, (2) its parent re-renders (causing new props), or (3) any Context it consumes changes. React.memo and PureComponent can prevent unnecessary re-renders from parent re-renders."
   },
@@ -234,7 +234,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the <code>useId</code> hook used for?",
-    opts: ["Making IDs that match on server and client", "Making user IDs for authentication", "Making random numbers for each render", "Making keys for the items of a list"],
+    opts: ["Making IDs that match on server and client", "Making user IDs for authentication", "Making random numbers that are new for each render", "Making keys for the items of a list"],
     ans: 0,
     exp: "useId (React 18+) generates a stable unique ID that is consistent between server and client rendering, making it safe for SSR. It's designed for accessibility attributes like aria-labelledby and htmlFor, not list keys."
   },
@@ -255,7 +255,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "In React portals, where does the component render in the DOM tree?",
-    opts: ["In whichever DOM node you give to createPortal", "Inside the nearest Suspense boundary above it", "In the place where it is written in the JSX", "Always as the last child of the body element"],
+    opts: ["In whichever DOM node you give to createPortal", "Inside the nearest Suspense boundary above the component", "In the place where it is written in the JSX", "Always as the last child of the body element"],
     ans: 0,
     exp: "React.createPortal(children, domNode) renders children into a different DOM node than where the React component tree is mounted. Despite the different DOM location, the portal still behaves like a React child — events bubble up through the React tree."
   },
@@ -276,14 +276,14 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the <code>children</code> prop's type in React TypeScript?",
-    opts: ["string | null","React.ReactNode","React.FC","HTMLElement"],
+    opts: ["string | null","React.ReactNode","React.FC","string | number | HTMLElement"],
     ans: 1,
     exp: "React.ReactNode is the broadest type for children — it accepts React elements, strings, numbers, arrays, fragments, portals, booleans, null, and undefined. For just JSX elements, use React.ReactElement."
   },
   {
     topic: "React",
     q: "What is concurrent rendering in React 18?",
-    opts: ["React can pause a render, do urgent work, then continue", "React renders on several threads at the same time", "React renders several roots of a page in parallel", "React renders components in a random order"],
+    opts: ["React can pause a render, do urgent work, then continue", "React renders on several threads of the processor at the same time", "React renders several roots of a page in parallel", "React renders components in a random order"],
     ans: 0,
     exp: "Concurrent rendering allows React to work on multiple tasks simultaneously. It can pause an in-progress render, handle a more urgent update (like a keypress), then resume the original render — all without the user seeing an inconsistent UI."
   },
@@ -304,7 +304,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the <code>useTransition</code> hook?",
-    opts: ["A hook that marks updates as non-urgent and says if they are pending", "A hook that animates components when they mount and unmount", "A hook that manages moving between pages in a router", "A hook that waits for a CSS transition to finish"],
+    opts: ["A hook that marks updates as non-urgent and says if they are pending", "A hook that animates components when they appear on the page and leave it", "A hook that manages moving between pages in a router", "A hook that waits for a CSS transition to finish"],
     ans: 0,
     exp: "useTransition returns [isPending, startTransition]. Wrapping a state update in startTransition marks it as non-urgent. isPending is true while React is preparing the transition, allowing you to show loading indicators without hiding the current UI."
   },
@@ -346,7 +346,7 @@ window.QUIZ_DATA = [
   {
     topic: "React",
     q: "What is the difference between <code>React.Component</code> and <code>React.PureComponent</code>?",
-    opts: ["PureComponent is the version for function components with hooks", "PureComponent compares deeply and so never renders twice", "PureComponent has no state, so that it always renders the same", "PureComponent skips a render when props and state are shallowly equal"],
+    opts: ["PureComponent is the version for function components, and it works with hooks", "PureComponent compares deeply and so never renders twice", "PureComponent has no state, so that it always renders the same", "PureComponent skips a render when props and state are shallowly equal"],
     ans: 3,
     exp: "React.PureComponent automatically implements shouldComponentUpdate with a shallow comparison of props and state. If neither has changed shallowly, it skips re-rendering. React.Component always re-renders when setState is called."
   },
@@ -369,7 +369,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "In Next.js App Router, what is a Server Component?",
-    opts: ["One that runs only on the server, so it has no hooks or event handlers", "One that is stored in the /api directory and returns JSON to pages", "One that renders on the server first and then hydrates in the browser", "One that keeps an open connection to the server for live data"],
+    opts: ["One that runs only on the server, so it has no hooks or event handlers", "One that is stored in the /api directory and returns JSON to pages", "One that renders on the server first and then hydrates in the browser of the user", "One that keeps an open connection to the server for live data"],
     ans: 0,
     exp: "Server Components (React Server Components) render exclusively on the server. They have zero client-side JS, can directly access databases/filesystems, but cannot use browser APIs, React hooks, or event handlers. In Next.js App Router, all components are Server Components by default."
   },
@@ -404,7 +404,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "How does Next.js handle dynamic routes in the App Router?",
-    opts: ["With <code>:id</code> segments, as in Express", "With query strings, like ?id=5", "With folder names in brackets, like [id]", "With a list in routes.config.js"],
+    opts: ["With <code>:id</code> segments in a route file, as in Express", "With query strings, like ?id=5", "With folder names in brackets, like [id]", "With a list in routes.config.js"],
     ans: 2,
     exp: "Dynamic routes use square bracket notation: [id] for a single dynamic segment, [slug] for named params, [...slug] for catch-all routes, and [[...slug]] for optional catch-all. These become params passed to page components."
   },
@@ -418,7 +418,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What are Route Handlers in Next.js App Router?",
-    opts: ["Custom pages for 404 and 500 errors in a segment", "Functions that run when the user moves to another page", "Rules in next.config.js that map old URLs to new ones", "Request handlers in route.ts, for building API endpoints"],
+    opts: ["Custom pages for 404 and 500 errors in a segment", "Functions that run in the browser when the user moves to another page", "Rules in next.config.js that map old URLs to new ones", "Request handlers in route.ts, for building API endpoints"],
     ans: 3,
     exp: "Route Handlers are defined in route.ts/route.js files within the /app directory. They let you create API endpoints using standard Web Request/Response APIs. They replace Next.js's old /pages/api/* pattern."
   },
@@ -432,14 +432,14 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "How does Next.js data caching work in App Router?",
-    opts: ["fetch takes cache options, and tags let you refresh the data later", "There is no caching, so each render always asks the database", "All data is saved in the browser's localStorage between visits", "Everything is cached for ever, until the next deployment"],
+    opts: ["fetch takes cache options, and tags let you refresh the data later", "There is no caching, so each render always asks the database", "All data is saved in the browser's localStorage and kept between two visits", "Everything is cached for ever, until the next deployment"],
     ans: 0,
     exp: "Next.js extends the native fetch() API with caching options. Since Next.js 15, fetch calls are not cached by default (before that, they were). Use force-cache to cache, revalidate for a time limit, and next.tags with revalidateTag() to refresh on demand."
   },
   {
     topic: "Next.js",
     q: "What is a Server Action in Next.js?",
-    opts: ["A public REST endpoint that is created for each page", "A function that runs before each request, like middleware", "A function that runs on the server and can be called from a form", "A scheduled job that the hosting platform runs at night"],
+    opts: ["A public REST endpoint that is created for each page", "A function that runs on the server before each request, like middleware", "A function that runs on the server and can be called from a form", "A scheduled job that the hosting platform runs at night"],
     ans: 2,
     exp: "Server Actions are async functions that run on the server. Marked with 'use server', they can be called from Client or Server Components. They're ideal for form submissions, database writes, and mutations — replacing the need for API routes in many cases."
   },
@@ -453,7 +453,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What is the purpose of <code>layout.js</code> in Next.js App Router?",
-    opts: ["A place to export the metadata of a single page", "A function that runs before the route is matched", "A file with the global styles of one page only", "A shared frame around child routes that keeps its state"],
+    opts: ["A place to export the metadata of a single page", "A function that runs on the server before the route is matched", "A file with the global styles of one page only", "A shared frame around child routes that keeps its state"],
     ans: 3,
     exp: "layout.js defines UI that is shared across multiple pages. Unlike templates, layouts preserve their state and don't re-render when navigating between child routes. The root layout is required and replaces _app.js and _document.js."
   },
@@ -474,14 +474,14 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What is Parallel Routing in Next.js App Router?",
-    opts: ["Showing several pages in one layout, using @slot folders", "Sending several API requests at once from a page", "Building several routes at the same time, to save time", "Showing two versions of a page for an A/B test"],
+    opts: ["Showing several pages in one layout, using @slot folders", "Sending several API requests at once from a page", "Building several routes at the same time, so that the build is faster", "Showing two versions of a page for an A/B test"],
     ans: 0,
     exp: "Parallel Routes use named slots (@folderName) to simultaneously render multiple pages within the same layout. Useful for dashboards, modals, split views — each slot can have its own loading and error states."
   },
   {
     topic: "Next.js",
     q: "What is Intercepting Routes in Next.js App Router?",
-    opts: ["Using middleware to stop requests from some countries", "Showing a route inside the current page, such as in a modal", "Blocking a route for users who are not logged in", "Catching the errors that a route throws while it renders"],
+    opts: ["Using middleware to stop requests from some countries", "Showing a route inside the current page, such as in a modal", "Blocking a route for users who are not logged in", "Catching the errors that a route throws while it renders its content"],
     ans: 1,
     exp: "Intercepting routes (using (.) or (..) conventions) allow you to load a route's content within a different layout context, like opening a photo in a modal overlay while keeping the background page active. Navigating directly to the URL shows the full page."
   },
@@ -495,7 +495,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What is <code>getStaticPaths</code> (Pages Router) and what does <code>fallback: 'blocking'</code> mean?",
-    opts: ["Other paths stop the build until you list all of them", "Other paths show a loading state while they are built", "Other paths are rendered on the first request, then cached", "Other paths return a 404 page until the next build"],
+    opts: ["Other paths stop the build until you add all of them to the list", "Other paths show a loading state while they are built", "Other paths are rendered on the first request, then cached", "Other paths return a 404 page until the next build"],
     ans: 2,
     exp: "getStaticPaths specifies which dynamic paths to pre-render at build time. With fallback: 'blocking', paths not pre-rendered will be server-side rendered on first request and the result cached as a static page — no loading state shown to user."
   },
@@ -509,7 +509,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "How does Next.js handle environment variables?",
-    opts: ["All variables reach the browser unless you hide them", "Only names that start with NEXT_PUBLIC_ reach the browser", "Only names listed in next.config.js can be used at all", "Variables work in the browser, but not on the server"],
+    opts: ["All variables reach the browser unless you hide them", "Only names that start with NEXT_PUBLIC_ reach the browser", "Only names that are listed in next.config.js can be used at all", "Variables work in the browser, but not on the server"],
     ans: 1,
     exp: "Next.js reads .env files and exposes variables prefixed with NEXT_PUBLIC_ to the browser (inlined at build time). Variables without this prefix are only available in server-side code. .env.local is for local development overrides."
   },
@@ -523,7 +523,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What is the <code>error.js</code> file in Next.js App Router?",
-    opts: ["An error boundary for a route segment, with a recovery UI", "A settings file that maps status codes to pages", "A script that sends server errors to a logging service", "A list of the error messages that the server may send"],
+    opts: ["An error boundary for a route segment, with a recovery UI", "A settings file that maps status codes to pages", "A script that sends all errors of the server to a logging service", "A list of the error messages that the server may send"],
     ans: 0,
     exp: "error.js creates an Error Boundary for its route segment. It must be a Client Component (it receives the error object). When an error occurs in a segment, error.js shows a fallback UI with a reset() function to attempt recovery."
   },
@@ -544,7 +544,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What is Streaming in Next.js App Router?",
-    opts: ["Sending the HTML in parts, as soon as each part is ready", "Sending the JavaScript first and the HTML at the end", "Keeping a WebSocket open for updates in real time", "Sending video and audio files to the browser in pieces"],
+    opts: ["Sending the HTML in parts, as soon as each part is ready", "Sending the JavaScript first and the HTML at the end", "Keeping a WebSocket open for updates in real time", "Sending large video and audio files to the browser in small pieces"],
     ans: 0,
     exp: "Streaming lets Next.js break the server HTML into chunks and progressively send them. With Suspense boundaries, parts of the page can be shown immediately while slower data-fetching components load, dramatically improving Time to First Byte (TTFB)."
   },
@@ -558,7 +558,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What are React Server Components' benefits over traditional SSR?",
-    opts: ["They run in the browser too, so they can use state and effects", "They remove the need for any state management in the app", "They are faster than Client Components in each situation", "Their code is not sent to the browser, and they can read data directly"],
+    opts: ["They run in the browser as well, so that they can use both state and effects", "They remove the need for any state management in the app", "They are faster than Client Components in each situation", "Their code is not sent to the browser, and they can read data directly"],
     ans: 3,
     exp: "RSC advantages: zero JS bundle contribution from server components, direct access to databases/file system, no waterfall fetching with useEffect, granular component-level caching, and smaller client payloads. Hydration still happens for Client Components."
   },
@@ -579,14 +579,14 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "How do you share state between a Server Component and a Client Component in Next.js?",
-    opts: ["The Server Component provides it through a Context", "The two share one object through the window global", "The Server Component passes plain data to it as props", "The two subscribe to the same Redux store"],
+    opts: ["The Server Component provides it to its children through a Context", "The two share one object through the window global", "The Server Component passes plain data to it as props", "The two subscribe to the same Redux store"],
     ans: 2,
     exp: "Server Components can pass serializable data (strings, numbers, objects) as props to Client Components. They cannot share React state or context directly — Server Components don't have access to these. The data flows one-way: server → client via props."
   },
   {
     topic: "Next.js",
     q: "What is the purpose of the <code>public</code> folder in Next.js?",
-    opts: ["Files in it become public API endpoints", "Files in it are served as they are, from the root URL", "Files in it are compiled and added to the bundle", "Files in it are settings that all users may read"],
+    opts: ["Files in it become public API endpoints", "Files in it are served as they are, from the root URL", "Files in it are compiled and added to the bundle of the page", "Files in it are settings that all users may read"],
     ans: 1,
     exp: "Files in the /public directory are served statically from the root URL. For example, /public/logo.png is accessible at /logo.png. These files are not processed by webpack and are ideal for favicons, robots.txt, and static images."
   },
@@ -607,7 +607,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What happens when you throw an error in a Next.js Server Action?",
-    opts: ["It is ignored, and the action returns undefined", "It stops the server until somebody restarts it", "It is not allowed, so the build fails with an error", "It reaches the client, but production hides the message"],
+    opts: ["It is ignored, and the action returns undefined", "It stops the server until somebody restarts it", "It is not allowed there, so the build of the project fails", "It reaches the client, but production hides the message"],
     ans: 3,
     exp: "Errors thrown in Server Actions are caught by the nearest error.js boundary on the client. The actual error object isn't sent to the client in production (for security). Instead, you should return error information explicitly or use error boundaries."
   },
@@ -621,7 +621,7 @@ window.QUIZ_DATA = [
   {
     topic: "Next.js",
     q: "What does <code>draftMode()</code> do in Next.js?",
-    opts: ["It skips the static cache, to preview unpublished content", "It turns on features that are still in beta", "It hides a page until its feature flag is on", "It switches the whole server to development mode"],
+    opts: ["It skips the static cache, to preview unpublished content", "It turns on features that are still in beta", "It hides a page until its feature flag is on", "It switches the whole server from production to development mode"],
     ans: 0,
     exp: "Draft Mode (previously Preview Mode) allows content editors to see unpublished content from a CMS. When enabled, Next.js bypasses the static cache and renders pages with fresh data. You enable it via a Route Handler that sets a cookie."
   },
@@ -637,7 +637,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is event delegation?",
-    opts: ["A component passes its events on to another component", "A service worker handles events when the page is closed", "Each child gets its own listener from the parent", "One listener on a parent handles the events of its children"],
+    opts: ["A component passes its events on to another component", "A service worker handles the events when the page is already closed", "Each child gets its own listener from the parent", "One listener on a parent handles the events of its children"],
     ans: 3,
     exp: "Event delegation leverages event bubbling to handle events at a higher level in the DOM tree. Instead of attaching listeners to many child elements, you attach one to a parent and check event.target to determine which child triggered it. Efficient for dynamic lists."
   },
@@ -658,7 +658,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What does <code>requestAnimationFrame</code> do?",
-    opts: ["Runs a function when the page is idle", "Runs a function after a delay that you set", "Runs a function just before the next repaint", "Runs a function on the graphics card"],
+    opts: ["Runs a function when the page is idle", "Runs a function after a delay in milliseconds", "Runs a function just before the next repaint", "Runs a function on the graphics card"],
     ans: 2,
     exp: "requestAnimationFrame (rAF) tells the browser to call a function before the next repaint. It's synchronized with the display refresh rate (~60fps), providing smooth animations and avoiding unnecessary work when the page isn't visible. It's better than setTimeout for animations."
   },
@@ -700,14 +700,14 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the difference between <code>clientWidth</code>/<code>offsetWidth</code>/<code>scrollWidth</code>?",
-    opts: ["offsetWidth adds the border; scrollWidth adds the hidden overflow", "offsetWidth adds the margin; scrollWidth adds the border", "All three are equal, unless the element is rotated", "clientWidth adds the margin; offsetWidth leaves it out"],
+    opts: ["offsetWidth adds the border; scrollWidth adds the hidden overflow", "offsetWidth adds the margin; scrollWidth adds the border and the margin", "All three are equal, unless the element is rotated", "clientWidth adds the margin; offsetWidth leaves it out"],
     ans: 0,
     exp: "clientWidth = content width + padding (no border, scrollbar). offsetWidth = content + padding + border + scrollbar width. scrollWidth = full width of content including parts hidden by overflow. Used for detecting scrollability: scrollWidth > clientWidth."
   },
   {
     topic: "DOM",
     q: "What is the Shadow DOM?",
-    opts: ["The tree in memory that React compares with the page", "The HTML that the server sent before scripts changed it", "A separate DOM tree inside an element, with its own styles", "A copy of the DOM that scripts can read but not change"],
+    opts: ["The tree in memory that React compares with the page", "The HTML that the server had sent before any script of the page changed it", "A separate DOM tree inside an element, with its own styles", "A copy of the DOM that scripts can read but not change"],
     ans: 2,
     exp: "Shadow DOM provides encapsulation by attaching a hidden DOM subtree (shadow tree) to an element. Styles inside the shadow tree don't leak out, and external styles don't leak in (by default). It's the foundation for creating custom elements/web components."
   },
@@ -735,7 +735,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the Fetch API and how does it differ from XMLHttpRequest?",
-    opts: ["fetch is synchronous; XMLHttpRequest is asynchronous", "fetch can only read JSON; XMLHttpRequest can read all types", "fetch rejects on status 404; XMLHttpRequest does not", "fetch returns a Promise; XMLHttpRequest works with callbacks"],
+    opts: ["fetch is synchronous; XMLHttpRequest is asynchronous", "fetch can only read JSON; XMLHttpRequest can read all types of data", "fetch rejects on status 404; XMLHttpRequest does not", "fetch returns a Promise; XMLHttpRequest works with callbacks"],
     ans: 3,
     exp: "The Fetch API is a modern replacement for XHR. It uses Promises, has a cleaner API with separate Request/Response/Headers objects, supports ReadableStreams for streaming responses, and works with async/await. XHR uses callbacks and event listeners."
   },
@@ -763,7 +763,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the History API?",
-    opts: ["Changing the URL and history without loading a new page", "Saving old versions of the page for the user", "Reading the bookmarks that the user has saved", "Reading which sites the user has visited before"],
+    opts: ["Changing the URL and history without loading a new page", "Saving old versions of the page for the user", "Reading the bookmarks that the user has saved", "Reading which other websites the user has visited before yours"],
     ans: 0,
     exp: "The History API (window.history) allows SPAs to manipulate the browser URL and history stack without page reloads. pushState() adds a new entry, replaceState() modifies the current entry, and the popstate event fires when navigating back/forward."
   },
@@ -784,7 +784,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is a DocumentFragment?",
-    opts: ["A copy of the document that cannot be changed", "A holder in memory for nodes that are added in one step", "A part of the page with its own separate styles", "A second HTML document inside an iframe"],
+    opts: ["A copy of the document that cannot be changed", "A holder in memory for nodes that are added in one step", "A part of the page with its own styles, separate from the rest", "A second HTML document inside an iframe"],
     ans: 1,
     exp: "DocumentFragment is a minimal DOM node that exists in memory without being part of the main DOM. You can append many child nodes to it, then append the fragment to the DOM in one operation — triggering only one reflow/repaint instead of many."
   },
@@ -798,7 +798,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the Broadcast Channel API?",
-    opts: ["It sends messages between React components only", "It sends messages between two different websites", "It sends messages from the server to all users", "It sends messages between tabs of the same origin"],
+    opts: ["It sends messages between React components only", "It sends messages between the pages of two different websites", "It sends messages from the server to all users", "It sends messages between tabs of the same origin"],
     ans: 3,
     exp: "BroadcastChannel allows same-origin browsing contexts (tabs, iframes, workers) to send messages to each other. Unlike postMessage (which requires a reference), any context listening on the same channel name receives the message — useful for syncing auth state across tabs."
   },
@@ -819,7 +819,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the Web Crypto API?",
-    opts: ["A place in the browser that stores user passwords", "A library you install to use RSA in the browser", "A protocol for logging in without any password", "Built-in functions for hashing, signing and encryption"],
+    opts: ["A place in the browser in which it stores the passwords of a user", "A library you install to use RSA in the browser", "A protocol for logging in without any password", "Built-in functions for hashing, signing and encryption"],
     ans: 3,
     exp: "The Web Crypto API (window.crypto.subtle) provides low-level cryptographic operations in the browser: key generation, encryption (AES-GCM), digital signatures, hashing (SHA-256), and key derivation (PBKDF2). window.crypto.getRandomValues() generates cryptographically secure random numbers."
   },
@@ -847,7 +847,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the Drag and Drop API?",
-    opts: ["A CSS property that lets the user move an element", "A library that must be installed before use", "Events and a data object for dragging things in a page", "An API for swipes on phones and tablets"],
+    opts: ["A CSS property that lets the user move any element of the page", "A library that must be installed before use", "Events and a data object for dragging things in a page", "An API for swipes on phones and tablets"],
     ans: 2,
     exp: "The HTML5 Drag and Drop API uses the draggable attribute on elements and events: dragstart (data set via dataTransfer.setData()), dragover (must call preventDefault() to allow drop), drop (read data via dataTransfer.getData()). The DataTransfer object carries data between source and target."
   },
@@ -870,7 +870,7 @@ window.QUIZ_DATA = [
   {
     topic: "Security",
     q: "What is CORS and how does it work?",
-    opts: ["Headers with which a server allows other origins to read it", "A tunnel that hides which site sends the request", "A setting in the page that switches off origin checks", "A cache that is shared between several websites"],
+    opts: ["Headers with which a server allows other origins to read it", "A tunnel that hides which site sends the request", "A setting in the page with which you can switch off all origin checks", "A cache that is shared between several websites"],
     ans: 0,
     exp: "CORS allows servers to specify who can access their resources. The server responds with Access-Control-Allow-Origin headers. For non-simple requests, browsers send a preflight OPTIONS request first. Without proper CORS headers, the browser blocks the response despite the server sending it."
   },
@@ -891,7 +891,7 @@ window.QUIZ_DATA = [
   {
     topic: "Security",
     q: "What is Content Security Policy (CSP)?",
-    opts: ["A header that forces the browser to use HTTPS only", "A header that lists where scripts and styles may come from", "A header that says which cookies a page may set", "A header that allows other origins to read the response"],
+    opts: ["A header that forces the browser to use HTTPS only", "A header that lists where scripts and styles may come from", "A header that says which cookies a page may set", "A header that allows pages of other origins to read the response"],
     ans: 1,
     exp: "CSP is an HTTP response header that tells browsers which content sources are trusted. By disallowing inline scripts and restricting script sources (e.g., Content-Security-Policy: script-src 'self'), you dramatically reduce XSS attack surfaces. Violations can be reported via report-uri."
   },
@@ -905,7 +905,7 @@ window.QUIZ_DATA = [
   {
     topic: "Security",
     q: "What does the <code>SameSite</code> cookie attribute do?",
-    opts: ["Whether the cookie is shared between all subdomains", "Whether the cookie is stored in encrypted form on disk", "Whether the cookie goes along with requests from other sites", "Whether the cookie can be read by scripts of the same site"],
+    opts: ["Whether the cookie is shared between all subdomains", "Whether the cookie is stored in encrypted form on disk", "Whether the cookie goes along with requests from other sites", "Whether the cookie can be read by the scripts that run on the same site"],
     ans: 2,
     exp: "SameSite mitigates CSRF. Strict: cookie never sent cross-site. Lax: cookie sent with top-level navigation GET requests (links) but not cross-site POST/AJAX — a reasonable default. None: cookie sent in all cross-site requests (requires Secure attribute). Modern browsers default to Lax."
   },
@@ -933,7 +933,7 @@ window.QUIZ_DATA = [
   {
     topic: "Security",
     q: "What is an Open Redirect vulnerability?",
-    opts: ["A redirect goes from HTTPS back to HTTP", "A redirect sends the user around in a circle", "A redirect loses the login of the user", "A redirect address from the user is not checked"],
+    opts: ["A redirect goes from HTTPS back to HTTP", "A redirect sends the user around in a circle for ever", "A redirect loses the login of the user", "A redirect address from the user is not checked"],
     ans: 3,
     exp: "Open redirects occur when a page redirects to a URL from an untrusted source (e.g., /redirect?url=evil.com). Attackers exploit them for phishing — users trust the legitimate domain in the URL. Prevent by validating redirect URLs against a whitelist."
   },
@@ -961,7 +961,7 @@ window.QUIZ_DATA = [
   {
     topic: "Security",
     q: "What does <code>rel='noopener noreferrer'</code> on links do?",
-    opts: ["The new page gets no access to yours, and no referrer", "The new page opens in a private window", "Search engines do not follow the link or index it", "The link cannot lead to a page on another domain"],
+    opts: ["The new page gets no access to yours, and no referrer", "The new page opens in a private window", "Search engines do not follow the link and do not index its page", "The link cannot lead to a page on another domain"],
     ans: 0,
     exp: "Without noopener, a new tab opened via window.open or target=_blank can access the opener's window object and redirect it (tabnapping). noopener severs this connection. noreferrer additionally suppresses the Referer header and implies noopener. Both are best practice for external links."
   },
@@ -998,7 +998,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What are the three core principles of Redux?",
-    opts: ["One store, read-only state, changes by pure functions", "One store, encrypted state, changes by middleware", "One store per page, mutable state, changes by events", "Many stores, shared state, changes by observers"],
+    opts: ["One store, read-only state, changes by pure functions", "One store, encrypted state, changes by middleware", "One store for each page, mutable state, changes by events", "Many stores, shared state, changes by observers"],
     ans: 0,
     exp: "Redux is built on: (1) Single source of truth — the entire app state lives in one store. (2) State is read-only — the only way to change state is dispatching an action. (3) Changes are made with pure reducers — predictable, testable functions."
   },
@@ -1019,7 +1019,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What is the purpose of Redux Saga?",
-    opts: ["Handling routes and their history in a Redux app", "Handling complex async flows with generator functions", "Handling state without actions, reducers or a store", "Handling forms and their validation in a Redux app"],
+    opts: ["Handling routes and their history in a Redux app", "Handling complex async flows with generator functions", "Handling the state of the app without actions, reducers or a store", "Handling forms and their validation in a Redux app"],
     ans: 1,
     exp: "Redux Saga uses ES6 generators to write async side effects as synchronous-looking code. Effects (call, put, take, select) are plain objects, making sagas highly testable. It excels at complex flows: retry logic, parallel requests, cancellation, and race conditions."
   },
@@ -1040,7 +1040,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What does RTK Query provide?",
-    opts: ["Sending changes to all users in real time", "Writing GraphQL schemas inside a slice", "Fetching and caching data, with generated hooks", "Building a REST API from a Redux store"],
+    opts: ["Sending each change to all users in real time", "Writing GraphQL schemas inside a slice", "Fetching and caching data, with generated hooks", "Building a REST API from a Redux store"],
     ans: 2,
     exp: "RTK Query is an advanced data fetching and caching solution. Define API endpoints once, get auto-generated React hooks (useGetPostQuery, useAddPostMutation), automatic loading/error states, caching, deduplication, polling, and tag-based invalidation — without manual state management."
   },
@@ -1054,7 +1054,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What is Jotai's approach to state management?",
-    opts: ["State in classes; components inherit from them", "State in small atoms; components use only those they need", "State in one big tree; components read it with selectors", "State on the server; components ask for it when needed"],
+    opts: ["State in classes; components inherit from them", "State in small atoms; components use only those they need", "State in one big tree; components read their part of it with selectors", "State on the server; components ask for it when needed"],
     ans: 1,
     exp: "Jotai uses atomic state: you define tiny state units (atoms), and components subscribe to individual atoms. Re-renders only happen when a specific atom changes, not the whole state tree. This is similar to Recoil but with a simpler API and less boilerplate."
   },
@@ -1068,7 +1068,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "In Redux, what makes a reducer a 'pure function'?",
-    opts: ["It is declared with const and never changed again", "It handles each action type that exists in the app", "It changes the state directly instead of copying it", "Same inputs give the same output, without side effects"],
+    opts: ["It is declared with const and never changed again", "It handles each action type that exists in the app", "It changes the state directly instead of making a copy of it first", "Same inputs give the same output, without side effects"],
     ans: 3,
     exp: "Pure functions: (1) no side effects (no API calls, no mutations, no I/O), (2) deterministic — same (state, action) inputs always return the same new state. This makes reducers predictable, testable, and enables time-travel debugging in Redux DevTools."
   },
@@ -1096,7 +1096,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "When should you choose Redux over React Context?",
-    opts: ["For a theme that changes once in a while", "For any app, because it is always faster", "For data that lives only on the server", "For complex shared state that changes often"],
+    opts: ["For a theme or a language that changes once in a while", "For any app, because it is always faster", "For data that lives only on the server", "For complex shared state that changes often"],
     ans: 3,
     exp: "Redux excels when: state update logic is complex (reducers/selectors), performance matters (granular subscriptions), you need dev tools, or team size requires conventions. Context is suitable for low-frequency global values (theme, locale, auth). Frequent Context updates can cause performance issues."
   },
@@ -1110,7 +1110,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What is MobX's approach to state management vs Redux?",
-    opts: ["MobX uses pure functions, Redux uses classes", "MobX needs one single store, Redux allows many", "MobX tracks who reads what and updates only those", "MobX updates by hand, Redux updates by itself"],
+    opts: ["MobX uses pure functions, Redux uses classes", "MobX needs one single store, while Redux allows many of them", "MobX tracks who reads what and updates only those", "MobX updates by hand, Redux updates by itself"],
     ans: 2,
     exp: "MobX uses observable data structures and automatically tracks which components use which state, updating only those when state changes. Redux requires explicit actions/reducers/subscriptions. MobX is more flexible and less boilerplate-heavy but less predictable/debuggable than Redux."
   },
@@ -1124,7 +1124,7 @@ window.QUIZ_DATA = [
   {
     topic: "Redux",
     q: "What is the purpose of the <code>extraReducers</code> field in <code>createSlice</code>?",
-    opts: ["Adding a second store next to the main one", "Adding new action types while the app runs", "Running when no other reducer fits the action", "Reacting to actions that were created elsewhere"],
+    opts: ["Adding a second store next to the main one", "Adding new action types while the app runs", "Running as a fallback when no other reducer fits the action", "Reacting to actions that were created elsewhere"],
     ans: 3,
     exp: "extraReducers allows a slice to respond to actions it didn't define. Using the builder callback (builder.addCase, builder.addMatcher), you can handle createAsyncThunk results, RTK Query endpoints, or other slice actions within this slice's reducer — enabling cross-slice state updates."
   },
@@ -1168,7 +1168,7 @@ window.QUIZ_DATA = [
   {
     topic: "Performance",
     q: "What is memoization in the context of React performance?",
-    opts: ["Keeping the answers of the server in the browser", "Keeping a result and using it while inputs stay the same", "Keeping the styles of a component in memory", "Keeping old versions of the state, to undo changes"],
+    opts: ["Keeping the answers of the server in the browser", "Keeping a result and using it while inputs stay the same", "Keeping the styles of a component in memory", "Keeping old versions of the state, so that the user can undo changes"],
     ans: 1,
     exp: "Memoization caches computed results. React.memo skips re-rendering a component if its props haven't changed. useMemo caches expensive computed values. useCallback caches function references. These prevent unnecessary work but add complexity — profile before memoizing."
   },
@@ -1196,14 +1196,14 @@ window.QUIZ_DATA = [
   {
     topic: "Performance",
     q: "What is Critical Rendering Path optimization?",
-    opts: ["Making the database answer the first query sooner", "Making all images on the page as small as possible", "Showing the first screen sooner, by blocking it less", "Drawing the page on the graphics card only"],
+    opts: ["Making the database answer the first query sooner", "Making all the images on the page as small as possible in bytes", "Showing the first screen sooner, by blocking it less", "Drawing the page on the graphics card only"],
     ans: 2,
     exp: "The Critical Rendering Path includes: HTML parsing → DOM construction, CSS parsing → CSSOM construction, render tree construction, layout, paint, and composite. Optimizations: inline critical CSS (avoid FOUC), defer non-critical JS, minimize render-blocking resources, use resource hints (preload, prefetch)."
   },
   {
     topic: "Performance",
     q: "What are resource hints and how are they used?",
-    opts: ["Hints to load or connect early, such as preload", "Hints for the engine on how to compile code", "Hints about which CSS rules are most important", "Hints on how long a file may be cached"],
+    opts: ["Hints to load or connect early, such as preload", "Hints for the engine on how to compile code", "Hints for the browser about which CSS rules are the most important", "Hints on how long a file may be cached"],
     ans: 0,
     exp: "Resource hints optimize loading: <link rel='preload'> for critical resources needed soon (fonts, LCP image), <link rel='prefetch'> for next-page resources, <link rel='preconnect'> to establish connections early (CDNs, API hosts), <link rel='dns-prefetch'> for DNS resolution only (lower priority)."
   },
@@ -1252,7 +1252,7 @@ window.QUIZ_DATA = [
   {
     topic: "Performance",
     q: "What is Content Delivery Network (CDN) and how does it improve performance?",
-    opts: ["Servers that divide requests over several backends", "Servers near the users that keep copies of the content", "A service that checks content before it is published", "A faster cable between the browser and the origin"],
+    opts: ["Servers that divide requests over several backends", "Servers near the users that keep copies of the content", "A service that checks new content for mistakes before it is published", "A faster cable between the browser and the origin"],
     ans: 1,
     exp: "CDNs distribute content across edge nodes worldwide. When a user requests a resource, the CDN serves it from the nearest PoP (Point of Presence), reducing round-trip time. Benefits: lower latency, reduced origin load, DDoS mitigation, and edge computing capabilities."
   },
@@ -1289,14 +1289,14 @@ window.QUIZ_DATA = [
   {
     topic: "TypeScript",
     q: "What is TypeScript's <code>as const</code> assertion?",
-    opts: ["It makes values readonly and keeps the exact literals", "It changes the type of a value without any check", "It turns a value into a constant at runtime", "It checks the value again when the program runs"],
+    opts: ["It makes values readonly and keeps the exact literals", "It changes the type of a value without any check, as a cast does", "It turns a value into a constant at runtime", "It checks the value again when the program runs"],
     ans: 0,
     exp: "as const tells TypeScript to infer the narrowest possible type for an expression. Strings become literal types ('hello' instead of string), numbers become literal types, arrays become readonly tuples. Essential for patterns like: const ROUTES = ['/home', '/about'] as const."
   },
   {
     topic: "TypeScript",
     q: "What are TypeScript generics and when would you use them?",
-    opts: ["Types as parameters, for code that works with many types", "A base class from which other types inherit", "A way to switch off type checks for one function", "A check of the type while the program is running"],
+    opts: ["Types as parameters, for code that works with many types", "A base class from which other types inherit", "A way to switch off all type checks for one function or one file", "A check of the type while the program is running"],
     ans: 0,
     exp: "Generics add type parameters to functions, interfaces, and classes: function identity<T>(arg: T): T. They enable reusable, type-safe code that works across types without losing type information. Common examples: Array<T>, Promise<T>, useState<T>, custom hooks, and utility functions."
   },
@@ -1338,7 +1338,7 @@ window.QUIZ_DATA = [
   {
     topic: "Testing",
     q: "What is MSW (Mock Service Worker) used for in testing?",
-    opts: ["Replacing the Redux store with a fake one", "Running all tests in a real browser", "Answering network requests with fake data in tests", "Testing whether a service worker was installed"],
+    opts: ["Replacing the Redux store with a fake one", "Running all tests in a real browser", "Answering network requests with fake data in tests", "Testing whether a service worker was installed correctly"],
     ans: 2,
     exp: "MSW intercepts HTTP requests in tests (and browser dev) using Service Workers or Node.js interceptors. Your app code makes real fetch/axios calls; MSW intercepts and returns mock responses. This is more robust than mocking fetch directly — it works regardless of how HTTP is called."
   },
@@ -1352,7 +1352,7 @@ window.QUIZ_DATA = [
   {
     topic: "DOM",
     q: "What is the <code>PerformanceObserver</code> API?",
-    opts: ["Getting performance entries, such as LCP, as they happen", "Getting the render times of each React component", "Getting the content of all network requests", "Getting the memory use of each object on the page"],
+    opts: ["Getting performance entries, such as LCP, as they happen", "Getting the render times of each React component", "Getting the content of all network requests", "Getting the memory use of each object that exists on the page"],
     ans: 0,
     exp: "PerformanceObserver observes and collects performance metrics in real-time using a callback. Observe types like 'largest-contentful-paint', 'layout-shift', 'first-input', 'longtask', and 'resource'. It's how analytics tools and the web-vitals library measure Core Web Vitals in production."
   },

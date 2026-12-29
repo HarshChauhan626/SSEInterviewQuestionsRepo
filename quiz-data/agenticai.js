@@ -1,7 +1,7 @@
 window.QUIZ_DATA = [
   // ─── AGENTIC AI (Q1–30) ────────────────────────────────
   {cat:"Agentic AI", q:"What defines an agentic AI system compared to a standard LLM chatbot?",
-   opts:["It asks a person to approve each of its actions", "It plans and carries out several steps to reach a goal", "It reads only text, while a chatbot also reads images", "It uses a much larger language model than a chatbot"],
+   opts:["It asks a person to approve each of its actions", "It plans and carries out several steps to reach a goal", "It reads only text, while a normal chatbot can also read images", "It uses a much larger language model than a chatbot"],
    ans:1, sol:"Agentic AI systems go beyond single-turn responses. They autonomously decompose goals, plan multi-step workflows, and use tools or APIs to execute those steps — behaving more like goal-driven software agents than reactive chatbots."},
 
   {cat:"Agentic AI", q:"Which cognitive architecture component is responsible for storing facts about the environment in an AI agent?",
@@ -13,15 +13,15 @@ window.QUIZ_DATA = [
    ans:2, sol:"ReAct (Reasoning + Acting) interleaves chain-of-thought reasoning traces with action execution. The agent thinks about what to do, takes an action (e.g., search), observes the result, and repeats — improving grounding and reducing hallucination."},
 
   {cat:"Agentic AI", q:"In a multi-agent system, what is an 'orchestrator' agent?",
-   opts:["One that stops the others when they break a rule", "One that only looks up documents for the others", "One that fine-tunes the base model for the others", "One that splits the work and gives it to other agents"],
+   opts:["One that stops the others when they break a rule", "One that only looks up documents for the others", "One that fine-tunes the base model for all of the other agents", "One that splits the work and gives it to other agents"],
    ans:3, sol:"An orchestrator (or planner) agent manages the overall workflow. It decomposes the high-level goal into subtasks, delegates them to specialized sub-agents (e.g., a code agent, a search agent), and synthesizes results into a final answer."},
 
   {cat:"Agentic AI", q:"What is 'tool use' in the context of LLM agents?",
-   opts:["The model runs Python inside its own weights", "The model fills in a template that you wrote", "The model searches its own training data for facts", "The model asks your code to call an API or function"],
+   opts:["The model runs Python inside its own weights", "The model fills in a template that you wrote", "The model searches its own training data for the missing facts", "The model asks your code to call an API or function"],
    ans:3, sol:"Tool use allows LLMs to interact with external systems — executing Python code, querying databases, calling REST APIs, searching the web, or reading files. This dramatically extends what agents can do beyond pure language generation."},
 
   {cat:"Agentic AI", q:"What problem does 'grounding' address in agentic AI systems?",
-   opts:["Making the model small enough for a phone", "Tying the output to facts that can be checked", "Making the model answer in fewer seconds", "Making the interface easier to understand"],
+   opts:["Making the model small enough to run it on a normal phone", "Tying the output to facts that can be checked", "Making the model answer in fewer seconds", "Making the interface easier to understand"],
    ans:1, sol:"Grounding ensures agent outputs are anchored to real, verifiable data rather than hallucinated content. Techniques include RAG (retrieval-augmented generation), tool calls to authoritative APIs, and fact-checking loops."},
 
   {cat:"Agentic AI", q:"Which of the following best describes 'self-reflection' in agentic AI?",
@@ -37,11 +37,11 @@ window.QUIZ_DATA = [
    ans:2, sol:"Over-permissioned agents can accidentally (or via adversarial prompt injection) delete data, exfiltrate information, make unauthorized API calls, or cause irreversible real-world effects. Least-privilege design is a critical safety principle."},
 
   {cat:"Agentic AI", q:"What is 'prompt injection' in the context of agentic AI?",
-   opts:["Retrieved documents that are added to the prompt", "Examples in the prompt that show the model what to do", "Automatic tuning of a prompt with training data", "Hidden instructions in outside content that steer the agent"],
+   opts:["Retrieved documents that are added to the prompt", "Examples in the prompt that show the model what a good answer looks like", "Automatic tuning of a prompt with training data", "Hidden instructions in outside content that steer the agent"],
    ans:3, sol:"Prompt injection occurs when an agent retrieves or processes external content (web pages, documents, emails) containing hidden instructions that override its original directives, potentially causing it to perform unauthorized actions."},
 
   {cat:"Agentic AI", q:"In LLM-based agents, what does 'function calling' enable?",
-   opts:["The model calls itself until the answer is good enough", "The model returns a structured call that your app executes", "The model writes any code it likes and runs it at once", "The model sends the question on to a larger model"],
+   opts:["The model calls itself again and again until its answer is good enough", "The model returns a structured call that your app executes", "The model writes any code it likes and runs it at once", "The model sends the question on to a larger model"],
    ans:1, sol:"Function calling (e.g., OpenAI's tools API, Anthropic's tool use) lets an LLM output a structured JSON object specifying which function to call and with what arguments. The host application executes the function and returns results to the model."},
 
   {cat:"Agentic AI", q:"What does HITL stand for in agentic AI workflows?",
@@ -57,7 +57,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Reflexion (Shinn et al., 2023) has agents generate verbal self-reflections after failed attempts, storing these in episodic memory. In subsequent trials, the agent uses this memory to avoid repeating mistakes — achieving improvement without retraining."},
 
   {cat:"Agentic AI", q:"What distinguishes a 'cognitive architecture' from a simple prompt chain?",
-   opts:["It has separate parts for memory, planning and action", "It always gives better results than a prompt chain", "It runs without a language model of any kind", "It uses only neural networks and no other code"],
+   opts:["It has separate parts for memory, planning and action", "It always gives better results than a prompt chain, for any task", "It runs without a language model of any kind", "It uses only neural networks and no other code"],
    ans:0, sol:"A cognitive architecture (like BabyAGI, AutoGPT, or LATS) defines distinct functional modules — perception, memory, planning, execution, reflection — that coordinate to produce goal-directed behavior more robustly than a linear chain of prompts."},
 
   {cat:"Agentic AI", q:"What is the key limitation of 'context window' as working memory for agents?",
@@ -73,7 +73,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Task decomposition (e.g., using chain-of-thought or dedicated planning models) breaks an ambiguous high-level goal (\"write a research report\") into concrete subtasks (search web, read papers, outline, write sections, verify facts) that can be systematically completed."},
 
   {cat:"Agentic AI", q:"What is the purpose of an 'observation' step in the ReAct loop?",
-   opts:["To write the output of the agent into a log file", "To feed the result of an action into the next thought", "To let a person watch what the agent is doing", "To measure how much memory the model is using"],
+   opts:["To write the complete output of the agent into a log file on disk", "To feed the result of an action into the next thought", "To let a person watch what the agent is doing", "To measure how much memory the model is using"],
    ans:1, sol:"After an agent takes an action (e.g., calls a search API), the Observation step captures the result and appends it to the context. The agent then reasons over the observation to decide the next action, creating a grounded loop."},
 
   {cat:"Agentic AI", q:"What is 'agent state' in agentic systems like LangGraph?",
@@ -81,7 +81,7 @@ window.QUIZ_DATA = [
    ans:3, sol:"Agent state is a shared data structure (e.g., a TypedDict in LangGraph) that is read and written at each node in the workflow graph. It tracks the task goal, memory, tool results, and intermediate outputs, enabling stateful multi-step reasoning."},
 
   {cat:"Agentic AI", q:"What does 'agentic loop' refer to?",
-   opts:["A bug that makes the agent repeat one step for ever", "A training method that repeats the same data often", "A chat in which two agents answer each other", "Think, act, look at the result, and repeat until done"],
+   opts:["A bug that makes the agent repeat one and the same step for ever", "A training method that repeats the same data often", "A chat in which two agents answer each other", "Think, act, look at the result, and repeat until done"],
    ans:3, sol:"The agentic loop is the core execution cycle: the agent perceives its environment, reasons about what to do, takes an action, observes the result, and repeats. This loop continues until the stopping condition (goal achieved, max steps, or user interrupt) is met."},
 
   {cat:"Agentic AI", q:"What is the main challenge of 'long-horizon task execution' in agents?",
@@ -101,7 +101,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Reactive agents respond only to immediate stimuli (user messages, events). Proactive agents have goal-directed behavior — they monitor conditions, anticipate needs, and initiate actions autonomously to achieve objectives, even without direct prompting."},
 
   {cat:"Agentic AI", q:"What is 'agent scaffolding'?",
-   opts:["The code around the model: loop, tools, memory, state", "The process of fine-tuning the model for its task", "The servers and graphics cards on which agents run", "The example answers that are placed in the prompt"],
+   opts:["The code around the model: loop, tools, memory, state", "The process of fine-tuning the model for its task", "The servers and the graphics cards on which the agents are running", "The example answers that are placed in the prompt"],
    ans:0, sol:"Agent scaffolding is the software layer (e.g., LangChain, LangGraph, AutoGen) that orchestrates the LLM. It handles the execution loop, injects retrieved memory, dispatches tool calls, parses outputs, manages state, and handles errors."},
 
   {cat:"Agentic AI", q:"What is 'goal specification' and why is it critical in agentic AI?",
@@ -113,7 +113,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"The environment is the agent's operational context: all external systems it can observe (read) and act upon (write/call). This includes APIs, file systems, web browsers, databases, users, and other agents. A well-defined environment is key to safe agent design."},
 
   {cat:"Agentic AI", q:"What is an 'agent persona' and how does it affect behavior?",
-   opts:["A curve that shows how the agent was trained", "A picture that shows the agent in the interface", "A user account with which the agent logs in", "A role, tone and limits set in the system prompt"],
+   opts:["A curve that shows how the agent was trained", "A picture and a name that show the agent to users in the interface", "A user account with which the agent logs in", "A role, tone and limits set in the system prompt"],
    ans:3, sol:"An agent persona (defined in the system prompt) specifies its role (e.g., 'You are a senior software engineer'), tone, domain expertise, and behavioral rules. This shapes how it interprets queries, what knowledge it prioritizes, and how it communicates."},
 
   {cat:"Agentic AI", q:"Which technique allows an agent to decide when to stop the agentic loop?",
@@ -121,7 +121,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"Stopping conditions prevent infinite loops and wasted compute. Common approaches: an LLM decides when it has a final answer (FINISH token), a rule-based check verifies goal completion, or a max_iterations guard terminates after N steps regardless."},
 
   {cat:"Agentic AI", q:"What is 'parallelization' in multi-agent systems?",
-   opts:["One agent is copied to several GPUs", "Independent subtasks run at the same time", "Several agents are trained together", "One long task is run step by step"],
+   opts:["One agent is copied, so that it runs on several GPUs", "Independent subtasks run at the same time", "Several agents are trained together", "One long task is run step by step"],
    ans:1, sol:"When subtasks are independent (e.g., researching different sections of a report simultaneously), multiple specialized agents can execute them in parallel, dramatically reducing total wall-clock time compared to sequential single-agent execution."},
 
   // ─── RAG (Q31–60) ──────────────────────────────────────
@@ -134,7 +134,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"The retriever takes a query (or its embedding), searches a vector store or search index, and returns the top-k most semantically relevant documents/chunks. These are then passed to the generator as context for answer synthesis."},
 
   {cat:"RAG", q:"What is 'chunking' in a RAG system, and why does it matter?",
-   opts:["Joining many documents into one long text", "Encrypting documents before they are stored", "Cutting documents into parts that are easier to find", "Packing documents so that they need less space"],
+   opts:["Joining many documents into one long text", "Encrypting documents before they are stored", "Cutting documents into parts that are easier to find", "Packing documents, so that they need much less space on the disk"],
    ans:2, sol:"Chunking divides large documents into smaller pieces (e.g., 256–1024 tokens). Chunk size affects retrieval quality: too large → irrelevant content is retrieved; too small → insufficient context. Overlap between chunks preserves boundary context."},
 
   {cat:"RAG", q:"What is 'hybrid search' in RAG?",
@@ -142,7 +142,7 @@ window.QUIZ_DATA = [
    ans:3, sol:"Hybrid search merges dense vector similarity (semantic understanding) with sparse BM25 keyword matching. Dense search excels at conceptual similarity; sparse search handles exact keywords/product codes. Combining them (e.g., via RRF fusion) improves recall across diverse queries."},
 
   {cat:"RAG", q:"What is 'reranking' in a RAG pipeline?",
-   opts:["A second model sorts the found passages by relevance", "The passages are sorted by date, newest first", "The vector index is built again after each change", "The passages are put in the order of the document"],
+   opts:["A second model sorts the found passages by relevance", "The passages are sorted by date, newest first", "The whole vector index is built again after each change of a document", "The passages are put in the order of the document"],
    ans:0, sol:"After initial retrieval (bi-encoder/ANN), a reranker (typically a cross-encoder) takes each query-document pair and scores them more accurately. This two-stage approach balances recall (fast bi-encoder retrieval) with precision (slow but accurate reranking)."},
 
   {cat:"RAG", q:"What is 'query rewriting' or 'query expansion' in advanced RAG?",
@@ -150,7 +150,7 @@ window.QUIZ_DATA = [
    ans:3, sol:"Query rewriting uses an LLM to rephrase ambiguous queries, decompose multi-hop questions, or generate hypothetical answers (HyDE). This bridges the lexical gap between user language and document language, improving retrieval recall significantly."},
 
   {cat:"RAG", q:"What is HyDE (Hypothetical Document Embeddings)?",
-   opts:["Compressing documents before their embeddings are made", "Searching with a made-up answer instead of the question", "Showing the user a likely answer while the search runs", "Training an embedding model on made-up documents"],
+   opts:["Compressing the documents before their embeddings are computed and stored", "Searching with a made-up answer instead of the question", "Showing the user a likely answer while the search runs", "Training an embedding model on made-up documents"],
    ans:1, sol:"HyDE (Gao et al.) generates a hypothetical document that would answer the query using an LLM, then embeds that document for retrieval. Since hypothetical answers and real answers are often in the same embedding space, this often retrieves more relevant chunks than embedding the sparse original query."},
 
   {cat:"RAG", q:"What is 'naive RAG' vs 'advanced RAG'?",
@@ -162,11 +162,11 @@ window.QUIZ_DATA = [
    ans:2, sol:"Liu et al. (2023) showed that LLMs degrade significantly when the critical information appears in the middle of a long context. RAG systems can mitigate this by ordering the most relevant chunks at the start/end, or using models optimized for long context."},
 
   {cat:"RAG", q:"What is 'contextual compression' in RAG?",
-   opts:["Keeping only the useful sentences of each passage", "Making the weights of the language model smaller", "Writing a shorter system prompt for the model", "Making the index of the vector database smaller"],
+   opts:["Keeping only the useful sentences of each passage", "Making the weights of the language model smaller with fewer bits", "Writing a shorter system prompt for the model", "Making the index of the vector database smaller"],
    ans:0, sol:"Contextual compression (e.g., LangChain's ContextualCompressionRetriever) post-processes retrieved documents, extracting only the sentences or passages relevant to the query. This reduces irrelevant noise in the context window, improving answer quality and reducing token cost."},
 
   {cat:"RAG", q:"What is 'self-RAG'?",
-   opts:["The model answers without searching in any documents", "The model decides when to search and checks its own answer", "The model trains itself on the documents it has found", "The model writes its own documents and searches in them"],
+   opts:["The model answers without searching in any documents", "The model decides when to search and checks its own answer", "The model trains itself on the documents it has found", "The model writes its own documents first and then searches only in them"],
    ans:1, sol:"Self-RAG (Asai et al., 2023) trains an LLM to generate special tokens (RETRIEVE, ISREL, ISSUP, ISUSE) inline with generation. The model decides on-the-fly whether retrieval is needed, whether retrieved passages are relevant, and whether its output is well-supported."},
 
   {cat:"RAG", q:"What is 'multi-hop retrieval' in RAG?",
@@ -178,7 +178,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Retrieval metrics: Hit Rate (is the answer chunk in top-k?), MRR (reciprocal rank of first relevant result), NDCG (quality-weighted ranking). Generation metrics include faithfulness (is the answer grounded?) and answer relevance. Frameworks like RAGAS automate these."},
 
   {cat:"RAG", q:"What is 'parent-child chunking' in RAG?",
-   opts:["Search in small pieces, but give the model the larger part", "Use one large and one small model for the same search", "Search in large parts, but give the model small pieces", "Split each document by its headings and subheadings"],
+   opts:["Search in small pieces, but give the model the larger part", "Use one large and one small model for the same search", "Search in the large parts, but give only the small pieces to the model", "Split each document by its headings and subheadings"],
    ans:0, sol:"Parent-child chunking indexes small chunks (for precise semantic retrieval) but returns their larger parent chunks (for richer context) to the LLM. This combines retrieval precision with generation context richness — a key technique in LangChain's ParentDocumentRetriever."},
 
   {cat:"RAG", q:"What is 'RAG hallucination' and how is it different from standard LLM hallucination?",
@@ -190,7 +190,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"CRAG evaluates retrieved documents for relevance. If relevant: use them. If irrelevant: trigger a web search for better sources. If ambiguous: combine both. A 'knowledge refinement' step decomposes documents into fine-grained knowledge strips, improving generation faithfulness."},
 
   {cat:"RAG", q:"What is the purpose of metadata filtering in RAG?",
-   opts:["Removing dimensions that carry little information", "Limiting the search to matching documents, such as by date", "Making the stored details of a document smaller", "Removing bad words from the answers of the model"],
+   opts:["Removing those dimensions of the vectors that carry little information", "Limiting the search to matching documents, such as by date", "Making the stored details of a document smaller", "Removing bad words from the answers of the model"],
    ans:1, sol:"Metadata filtering (pre-filtering) narrows the search space before ANN search. Instead of searching all 1M+ chunks, filter to e.g., 'documents from 2024, category=finance' first. This improves retrieval relevance, reduces latency, and cuts costs."},
 
   {cat:"RAG", q:"What is 'late chunking' or 'late interaction' in RAG?",
@@ -198,11 +198,11 @@ window.QUIZ_DATA = [
    ans:0, sol:"Late interaction models (ColBERT, ColPali) retain per-token embeddings rather than compressing to a single vector. At retrieval time, MaxSim or similar operators score all query-token vs document-token pairs, enabling fine-grained matching that single-vector bi-encoders miss."},
 
   {cat:"RAG", q:"What is the difference between 'closed-domain' and 'open-domain' RAG?",
-   opts:["A paid model behind an API, or an open model you host", "Questions with one answer, or questions with many", "A small model for one task, or a large one for all", "A fixed set of own documents, or open sources like the web"],
+   opts:["A paid model behind an API, or an open model that you host on your own", "Questions with one answer, or questions with many", "A small model for one task, or a large one for all", "A fixed set of own documents, or open sources like the web"],
    ans:3, sol:"Closed-domain RAG is common in enterprise (customer support, internal knowledge base) where you control the corpus. Open-domain RAG retrieves from broad external sources (web, Wikipedia). Each has different trade-offs in accuracy, freshness, and trust."},
 
   {cat:"RAG", q:"What is 'streaming RAG' and why is it useful?",
-   opts:["Showing the answer word by word while it is written", "Loading the vectors from disk piece by piece", "Running several searches at the same moment", "Adding new documents to the index all the time"],
+   opts:["Showing the answer word by word while it is written", "Loading the vectors from disk piece by piece", "Running several searches at the same moment", "Adding new documents to the index all the time, while users ask"],
    ans:0, sol:"Streaming RAG sends tokens to the client as the LLM generates them, rather than waiting for the full response. For RAG applications, this reduces the 'time to first token' perceived latency dramatically, improving user experience especially for long answers."},
 
   {cat:"RAG", q:"What is 'Modular RAG'?",
@@ -214,11 +214,11 @@ window.QUIZ_DATA = [
    ans:1, sol:"RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval) clusters chunks, generates summaries of clusters, then clusters and summarizes those — building a tree. Retrieval can happen at multiple levels of abstraction, enabling both fine-grained and high-level queries."},
 
   {cat:"RAG", q:"What is the significance of 'chunk overlap' in RAG chunking?",
-   opts:["The index needs less space on the disk", "Embeddings can be computed in less time", "Chunks that are repeated can be removed later", "Text at the border of two chunks is not cut apart"],
+   opts:["The index needs less space on the disk", "Embeddings can be computed in less time", "Chunks that appear several times can be found and removed later", "Text at the border of two chunks is not cut apart"],
    ans:3, sol:"When a document is split at chunk boundaries, sentences that straddle those boundaries lose context. Overlap (e.g., 20% of chunk size) repeats the tail of one chunk at the head of the next, ensuring boundary-spanning information is captured in at least one chunk."},
 
   {cat:"RAG", q:"How does RAG reduce LLM hallucination?",
-   opts:["It uses a larger model that knows more facts", "It lowers the temperature for each answer", "It gives the model real sources to answer from", "It trains the model again with correct facts"],
+   opts:["It uses a larger model that has learned more facts in its training", "It lowers the temperature for each answer", "It gives the model real sources to answer from", "It trains the model again with correct facts"],
    ans:2, sol:"RAG anchors LLM generation to retrieved source documents. Instead of relying purely on memorized parametric knowledge (which may be outdated or incorrect), the model is instructed to base answers on provided context, reducing but not eliminating factual errors."},
 
   {cat:"RAG", q:"What is 'fusion RAG' or 'RAG-Fusion'?",
@@ -226,7 +226,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"RAG-Fusion generates N paraphrased versions of the original query, retrieves documents for each, and merges all results using RRF (Reciprocal Rank Fusion). This reduces retrieval gaps from any single query formulation and improves recall across diverse query phrasings."},
 
   {cat:"RAG", q:"What is 'Agentic RAG'?",
-   opts:["An agent decides when, where and how often to search", "A team of people checks the found passages", "A reranker is added to a normal RAG pipeline", "A robot reads the documents with a camera"],
+   opts:["An agent decides when, where and how often to search", "A team of people checks the found passages", "A second model is added to a normal RAG pipeline, to rerank passages", "A robot reads the documents with a camera"],
    ans:0, sol:"Agentic RAG uses an LLM agent to orchestrate retrieval dynamically: the agent decides whether to retrieve, formulates targeted queries, evaluates retrieved content, and can perform multiple retrieval rounds. This goes beyond static one-shot retrieval."},
 
   {cat:"RAG", q:"What is the purpose of a 'knowledge graph' in advanced RAG?",
@@ -238,7 +238,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"Iterative RAG performs multiple retrieve-generate cycles. After the first retrieval and partial answer generation, the agent identifies knowledge gaps, formulates targeted follow-up queries, retrieves again, and refines the answer — enabling complex multi-hop reasoning."},
 
   {cat:"RAG", q:"How does 'semantic caching' improve RAG performance?",
-   opts:["The most used documents are kept in the memory", "The index is compressed so that it fits in memory", "A similar earlier question gives its saved answer again", "The weights of the model are loaded only once"],
+   opts:["The most used documents are kept in the memory", "The index of the vectors is compressed, so that it fits into memory", "A similar earlier question gives its saved answer again", "The weights of the model are loaded only once"],
    ans:2, sol:"Semantic caching stores (query_embedding, result) pairs. For new queries within a similarity threshold of cached queries, the cached result is returned instantly — bypassing vector search and LLM inference. Tools like GPTCache implement this for RAG pipelines."},
 
   {cat:"RAG", q:"What is 'document grading' in a RAG system?",
@@ -246,7 +246,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Document grading (used in LangGraph RAG tutorials) uses an LLM to score each retrieved chunk for relevance to the query. Irrelevant chunks are filtered out before generation, improving answer faithfulness and reducing context noise."},
 
   {cat:"RAG", q:"What is the 'knowledge cutoff' problem in LLMs and how does RAG address it?",
-   opts:["The model forgets old facts over time; RAG brings them back", "The model stops in the middle of long texts; RAG splits them", "The model knows nothing after its training; RAG adds new facts", "The model may not speak about news; RAG removes the limit"],
+   opts:["The model forgets old facts over time; RAG brings them back", "The model stops in the middle of long texts; RAG splits them into smaller parts", "The model knows nothing after its training; RAG adds new facts", "The model may not speak about news; RAG removes the limit"],
    ans:2, sol:"LLMs are trained on static datasets with a knowledge cutoff. Events, research, or facts after this date are unknown to the model. RAG enables LLMs to access fresh, current documents at query time — combining the language ability of LLMs with always-fresh retrieval systems."},
 
   // ─── LLM (Q61–90) ─────────────────────────────────────
@@ -255,7 +255,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Transformers (Vaswani et al., 2017) use self-attention to compute relationships between all tokens in parallel. Unlike RNNs, there are no recurrent connections — the entire sequence is processed simultaneously, enabling massive parallelization and capturing long-range dependencies."},
 
   {cat:"LLM", q:"What is 'context length' in an LLM?",
-   opts:["The number of layers that the model is made of", "The number of texts the model was trained on", "The number of minutes a conversation may last", "The number of tokens the model can handle at once"],
+   opts:["The number of layers that the model has between input and output", "The number of texts the model was trained on", "The number of minutes a conversation may last", "The number of tokens the model can handle at once"],
    ans:3, sol:"Context length (context window) defines how many tokens the model can 'see' at once. Tokens include both the prompt (input) and the generated output. Longer contexts (e.g., 128K, 1M tokens) enable processing of books, long codebases, or extended conversations."},
 
   {cat:"LLM", q:"What is 'temperature' in LLM text generation?",
@@ -263,7 +263,7 @@ window.QUIZ_DATA = [
    ans:3, sol:"Temperature T scales the logit distribution before softmax. T→0 makes the model near-deterministic (always picks the top token); T=1 is standard; T>1 increases randomness. For factual RAG tasks, low temperature (0.0–0.3) is preferred; for creative tasks, higher values work better."},
 
   {cat:"LLM", q:"What is 'RLHF' (Reinforcement Learning from Human Feedback)?",
-   opts:["People correct the model while it talks to users", "People write all answers, and the model copies them", "People rank answers, and the model learns what they prefer", "People choose which model gets more computing time"],
+   opts:["People correct the model while it talks to users", "People write all of the answers by hand, and the model learns to copy them", "People rank answers, and the model learns what they prefer", "People choose which model gets more computing time"],
    ans:2, sol:"RLHF (used in InstructGPT, ChatGPT, Claude) has humans rank LLM outputs, trains a reward model on these rankings, then uses PPO (Proximal Policy Optimization) RL to fine-tune the LLM to maximize the reward — aligning the model with human preferences."},
 
   {cat:"LLM", q:"What is 'Chain-of-Thought' (CoT) prompting?",
@@ -275,11 +275,11 @@ window.QUIZ_DATA = [
    ans:1, sol:"Few-shot prompting includes N demonstration examples in the prompt (typically 3–10). The model uses these as in-context learning signal to understand the task format, style, and constraints without any weight updates — a key strength of large models."},
 
   {cat:"LLM", q:"What is the difference between 'encoder-only', 'decoder-only', and 'encoder-decoder' transformer architectures?",
-   opts:["For training, for testing, and for production", "For writing, for understanding, and for images", "For small, for medium, and for very large data sets", "For understanding, for writing, and for turning text into text"],
+   opts:["For training, for testing, and for production", "For writing, for understanding, and for images", "For small data sets, for medium data sets, and for very large data sets", "For understanding, for writing, and for turning text into text"],
    ans:3, sol:"Encoder-only (BERT, RoBERTa): bidirectional attention, best for classification, NER, embeddings. Decoder-only (GPT-4, Llama, Claude): causal/autoregressive, best for text generation. Encoder-decoder (T5, BART): separate encoder and decoder, best for translation, summarization, Q&A."},
 
   {cat:"LLM", q:"What is 'top-p (nucleus) sampling' in LLM generation?",
-   opts:["Choosing P complete answers and keeping the best one", "Choosing from the likeliest tokens that together reach P", "Choosing always the one token with the highest score", "Choosing from a fixed number of P tokens each time"],
+   opts:["Choosing P complete answers of the model and then keeping only the best one", "Choosing from the likeliest tokens that together reach P", "Choosing always the one token with the highest score", "Choosing from a fixed number of P tokens each time"],
    ans:1, sol:"Nucleus sampling (Holtzman et al.) samples from the minimal vocabulary set whose cumulative probability ≥ p (e.g., 0.9). Unlike top-k (which always samples from exactly k tokens), top-p adapts to the distribution — sampling from fewer tokens when the model is confident, more when uncertain."},
 
   {cat:"LLM", q:"What is 'fine-tuning' an LLM and when would you use it over RAG?",
@@ -287,7 +287,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Fine-tuning adapts the model's parametric knowledge to a specific domain, style, or behavior. Use it when: knowledge is stable (not frequently updated), consistent format/style is needed, or complex reasoning patterns must be internalized. Use RAG when: knowledge must be current, sources need to be cited, or data is proprietary/large."},
 
   {cat:"LLM", q:"What is 'LoRA' (Low-Rank Adaptation) in LLM fine-tuning?",
-   opts:["Training small extra matrices instead of all weights", "Storing all weights with a lower precision", "Removing the weights that matter the least", "Training only the last layer of the model"],
+   opts:["Training small extra matrices instead of all weights", "Storing all weights of the model with a lower precision", "Removing the weights that matter the least", "Training only the last layer of the model"],
    ans:0, sol:"LoRA (Hu et al., 2021) freezes the original model weights and injects small trainable rank-decomposition matrices (W = W₀ + BA, rank r ≪ d) into attention layers. This reduces trainable parameters from billions to millions, enabling fine-tuning on consumer hardware without catastrophic forgetting."},
 
   {cat:"LLM", q:"What is 'prompt engineering' and why does it matter?",
@@ -295,7 +295,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Prompt engineering involves crafting the instruction, context, examples, and output format to guide LLM behavior. Well-engineered prompts dramatically affect output quality, consistency, and safety — often outperforming naive approaches without any model training."},
 
   {cat:"LLM", q:"What is 'hallucination' in LLMs?",
-   opts:["The model repeats the question instead of answering", "The model states something false as if it were a fact", "The model runs out of memory and stops", "The model refuses to answer a harmless question"],
+   opts:["The model repeats the question of the user instead of giving an answer", "The model states something false as if it were a fact", "The model runs out of memory and stops", "The model refuses to answer a harmless question"],
    ans:1, sol:"Hallucination occurs because LLMs generate text based on statistical patterns rather than retrieving facts. They can confidently invent citations, names, events, or technical details that sound plausible but are false. RAG, grounding, and factuality evaluation are key mitigations."},
 
   {cat:"LLM", q:"What is 'in-context learning' (ICL)?",
@@ -307,7 +307,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"Tokenizers (e.g., BPE, SentencePiece, tiktoken) convert raw text into integer token IDs. Most modern LLMs use BPE or similar, where common subwords get single tokens. Tokenization affects context length (1 token ≈ 0.75 words in English), cost, and model behavior."},
 
   {cat:"LLM", q:"What is 'attention mechanism' in transformers and what problem does it solve?",
-   opts:["Each token looks only at the one just before it", "Some tokens are switched off to avoid overfitting", "Some parts of the memory are read before others", "Each token can look at all others, even far away ones"],
+   opts:["Each token looks only at the one just before it", "Some tokens are switched off in the training, to avoid overfitting", "Some parts of the memory are read before others", "Each token can look at all others, even far away ones"],
    ans:3, sol:"Self-attention computes Query, Key, Value projections for each token. Attention scores (softmax(QKᵀ/√d)) weight how much each position attends to others. This captures long-range dependencies (e.g., a pronoun referring to an entity 500 tokens earlier) in O(n²) time."},
 
   {cat:"LLM", q:"What is 'beam search' in LLM decoding?",
@@ -323,7 +323,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Speculative decoding (Leviathan et al.) uses a small fast draft model to propose K tokens at once, then the large model verifies all K tokens in one parallel forward pass. Accepted tokens are kept; rejected ones are resampled. This achieves 2–4× speedup with identical output distribution."},
 
   {cat:"LLM", q:"What is 'KV cache' in LLM inference?",
-   opts:["It keeps the weights on disk, so that the start is faster", "It keeps found documents, so that the search runs only once", "It keeps earlier attention results, so they are not computed again", "It keeps earlier answers, so that equal questions cost nothing"],
+   opts:["It keeps the weights on disk, so that the start is faster", "It keeps found documents, so that the search runs only once", "It keeps earlier attention results, so they are not computed again", "It keeps earlier answers, so that a question that comes again costs nothing at all"],
    ans:2, sol:"During autoregressive generation, each new token attends to all previous tokens. Without KV cache, all previous K,V matrices would be recomputed for each token — O(n²) per step. KV cache stores K,V from past tokens, reducing each step to O(n) by reusing previous computations."},
 
   {cat:"LLM", q:"What is 'Constitutional AI' (CAI) in the context of LLM alignment?",
@@ -331,7 +331,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"CAI (Anthropic, 2022) has the LLM critique and revise its own harmful outputs using a written constitution of principles (e.g., 'don't assist with harmful tasks'). A model fine-tuned on these self-critiques shows reduced harm with less reliance on human labeling of toxic examples."},
 
   {cat:"LLM", q:"What is 'system prompt' in LLM APIs?",
-   opts:["The command that starts the server of the model", "Instructions that set role and rules before the chat", "The first message that the user writes in the chat", "The hidden state of the model before it starts"],
+   opts:["The command that starts the server of the model", "Instructions that set role and rules before the chat", "The first message that the user writes in the chat window", "The hidden state of the model before it starts"],
    ans:1, sol:"The system prompt (supported by GPT-4, Claude, Gemini, etc.) is a privileged instruction given at the start of a conversation. It defines the assistant's persona, domain, safety rules, output format, and behavioral constraints. It persists across the conversation."},
 
   {cat:"LLM", q:"What is 'quantization' in the context of LLM deployment?",
@@ -339,7 +339,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Quantization compresses model weights from FP16/BF16 (16-bit) to INT8 (8-bit) or INT4 (4-bit), reducing VRAM by 2–4×. Techniques like GPTQ, AWQ, and llama.cpp's GGUF enable running large models on consumer GPUs with minimal accuracy degradation."},
 
   {cat:"LLM", q:"What is 'Mixture of Experts' (MoE) architecture in LLMs?",
-   opts:["A vote among several models chooses the best answer", "A gate sends each token to a few parts of the network", "A training job is split over several machines", "A group of people rates the answers of the model"],
+   opts:["A vote among several separate models decides which answer is the best", "A gate sends each token to a few parts of the network", "A training job is split over several machines", "A group of people rates the answers of the model"],
    ans:1, sol:"MoE (used in Mixtral, GPT-4 reportedly) has many expert FFN layers per transformer block but only activates K (e.g., 2) per token via a learned router. This gives a model with e.g. 8 experts and 2 active the capacity of a large model at the inference cost of a smaller one."},
 
   {cat:"LLM", q:"What is 'perplexity' as an LLM evaluation metric?",
@@ -347,12 +347,12 @@ window.QUIZ_DATA = [
    ans:0, sol:"Perplexity = exp(average NLL) measures how 'surprised' a language model is by a test corpus. Lower perplexity = better language model. It's an intrinsic metric useful for comparing model quality on the same distribution but doesn't directly measure factuality, helpfulness, or safety."},
 
   {cat:"LLM", q:"What is 'token budget' management in LLM applications?",
-   opts:["Buying a fixed number of tokens for each month", "Limiting how many users may ask at the same time", "Measuring how many tokens are written per second", "Deciding how much context each part of the prompt gets"],
+   opts:["Buying a fixed number of tokens for each month", "Limiting how many users may send questions to the app at the same time", "Measuring how many tokens are written per second", "Deciding how much context each part of the prompt gets"],
    ans:3, sol:"Every LLM API call has token limits and per-token costs. Token budget management involves: compressing system prompts, summarizing old history, selecting only the most relevant retrieved chunks, and reserving output tokens. Frameworks like LangChain have utilities for this."},
 
   // ─── VECTOR DB (Q91–115) ──────────────────────────────
   {cat:"Vector DB", q:"What is a vector database, and how does it differ from a traditional relational database?",
-   opts:["It can do matrix operations, but no search", "It stores each row as a vector of single bits", "It runs normal SQL on several cores at once", "It finds similar vectors instead of exact matches"],
+   opts:["It can do matrix operations, but no search", "It stores each row of a table as a vector of single bits", "It runs normal SQL on several cores at once", "It finds similar vectors instead of exact matches"],
    ans:3, sol:"Vector databases (Pinecone, Weaviate, Qdrant, Milvus, ChromaDB) store embedding vectors and retrieve the nearest neighbors via approximate algorithms (HNSW, IVF). Unlike SQL's exact-match B-tree indexes, vector DBs support semantic similarity search — finding 'close' rather than 'equal' items."},
 
   {cat:"Vector DB", q:"What is HNSW (Hierarchical Navigable Small World)?",
@@ -360,7 +360,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"HNSW (Malkov & Yashunin, 2018) constructs a multi-layer navigable small world graph over vectors. Search starts at the top layer (few long-range links), greedily descends to find neighbors, then refines at the bottom dense layer. Achieves excellent recall-speed tradeoff; used in Faiss, Qdrant, Weaviate."},
 
   {cat:"Vector DB", q:"What does 'ANN' stand for in vector search?",
-   opts:["Approximate nearest neighbor", "Aligned numeric normalizing", "Artificial neural network", "Automated normal notation"],
+   opts:["Approximate nearest neighbor", "Aligned numeric normalizing", "Artificial neural network for vectors", "Automated normal notation"],
    ans:0, sol:"ANN (Approximate Nearest Neighbor) algorithms find vectors close to the query without exhaustively comparing all N vectors. This trades a small recall loss for massive speed gains (sub-millisecond at scale). HNSW, IVF, ScaNN, and Annoy are popular ANN algorithms."},
 
   {cat:"Vector DB", q:"What is the 'cosine similarity' metric used in vector search?",
@@ -368,7 +368,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Cosine similarity = (A·B)/(|A||B|) measures the cosine of the angle between vectors. It's direction-sensitive, not magnitude-sensitive — making it ideal for embeddings where direction encodes meaning. For unit-normalized vectors, cosine similarity equals the dot product."},
 
   {cat:"Vector DB", q:"What is 'IVF' (Inverted File Index) in vector search?",
-   opts:["Vectors are linked in a graph, and the search follows it", "Vectors are reversed, and the search runs backwards", "Vectors are grouped, and only the nearest groups are searched", "Vectors are sorted, and the search starts in the middle"],
+   opts:["Vectors are linked in a graph, and the search follows it from node to node", "Vectors are reversed, and the search runs backwards", "Vectors are grouped, and only the nearest groups are searched", "Vectors are sorted, and the search starts in the middle"],
    ans:2, sol:"IVF clusters the dataset into K centroids (via k-means). At search time, only vectors in the nprobe nearest clusters are compared against the query. IVF dramatically reduces search space (from N to ~N/K vectors) at the cost of recall if the relevant vector's cluster isn't probed."},
 
   {cat:"Vector DB", q:"What is 'scalar quantization' (SQ) and 'product quantization' (PQ) in vector DBs?",
@@ -376,7 +376,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Scalar Quantization maps float32 values to int8, saving 4× memory. Product Quantization (Jégou et al.) splits vectors into M sub-vectors, quantizes each with a small codebook (256 centroids), and stores only codebook indices — achieving 8–32× compression. Faiss uses PQ extensively."},
 
   {cat:"Vector DB", q:"What is a 'namespace' or 'collection' in a vector database?",
-   opts:["A list of the fields that each vector must have", "A copy of the index for reading on another server", "A rule for how the embeddings should be named", "A separate area for the vectors of one user or topic"],
+   opts:["A list of the fields that each vector must have", "A copy of the index on another server, which is only for reading", "A rule for how the embeddings should be named", "A separate area for the vectors of one user or topic"],
    ans:3, sol:"Collections (Qdrant, Milvus) or indexes (Pinecone) partition the vector space. Each collection has its own schema (dimensionality, distance metric, metadata). Namespace/collection separation is critical for multi-tenant RAG applications where different users/tenants must not see each other's data."},
 
   {cat:"Vector DB", q:"What is the 'recall' metric in the context of ANN vector search evaluation?",
@@ -400,7 +400,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Faiss (Facebook AI Similarity Search) by Meta AI provides optimized implementations of IVF, HNSW, PQ, and other ANN algorithms. It's the foundation for many vector databases and RAG systems, offering both CPU and GPU implementations in C++ with Python bindings."},
 
   {cat:"Vector DB", q:"What is the significance of vector 'dimensionality' in a vector database?",
-   opts:["More dimensions cost disk space, but never change the speed", "More dimensions are not possible, as 768 is the standard", "More dimensions always give better results at the same cost", "More dimensions can hold more meaning, but cost memory and time"],
+   opts:["More dimensions cost space on the disk, but they never change the speed or the quality", "More dimensions are not possible, as 768 is the standard", "More dimensions always give better results at the same cost", "More dimensions can hold more meaning, but cost memory and time"],
    ans:3, sol:"Embedding dimension ranges from 384 (all-MiniLM-L6) to 3072 (text-embedding-3-large). Higher dimensions capture more nuance but increase memory (4× dim bytes per vector) and can slow ANN search. The curse of dimensionality makes distance less discriminative at very high dimensions. PCA/Matryoshka embeddings offer flexible trade-offs."},
 
   {cat:"Vector DB", q:"What is the 'Matryoshka Representation Learning' (MRL) technique for embeddings?",
@@ -412,7 +412,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"Pinecone: fully managed, serverless, best for production at scale. Qdrant: open-source/managed, Rust-based, excellent filtered search. Weaviate: open-source, GraphQL API, multimodal, hybrid BM25+vector. Chroma: simple Python API, great for local dev and prototyping. Milvus: high-scale open-source with GPU support."},
 
   {cat:"Vector DB", q:"What is 'sparse + dense hybrid index' in vector databases?",
-   opts:["One index with keyword vectors and meaning vectors", "One index for tables and one for normal text", "One index that stores each document twice", "One index on fast disks and one on slow disks"],
+   opts:["One index with keyword vectors and meaning vectors", "One index for tables and one for normal text", "One index that stores each document twice", "One index on a fast disk and a second one on a slow disk"],
    ans:0, sol:"Hybrid indexes (supported by Weaviate, Qdrant, Elasticsearch) maintain both a sparse BM25 inverted index and a dense HNSW vector index simultaneously. A query can retrieve candidates from both, then merge results via RRF or learned fusion — achieving higher recall than either alone."},
 
   // ─── EMBEDDINGS (Q116–140) ─────────────────────────────
@@ -421,7 +421,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Text embeddings convert words, sentences, or documents into fixed-length dense vectors (e.g., 768d or 1536d float32). The vector space is trained so semantically similar texts cluster nearby. Used in semantic search, RAG, clustering, classification, and anomaly detection."},
 
   {cat:"Embeddings", q:"What is a 'bi-encoder' architecture for embeddings?",
-   opts:["A text is encoded by a model with only two layers", "A text is read twice, forwards and then backwards", "Query and document are encoded separately into vectors", "Query and document are read together by one model"],
+   opts:["A text is encoded by a small model that has only two layers", "A text is read twice, forwards and then backwards", "Query and document are encoded separately into vectors", "Query and document are read together by one model"],
    ans:2, sol:"Bi-encoders (e.g., Sentence-BERT, E5, GTE) encode queries and documents independently into single vectors. Documents can be pre-embedded offline; at search time only the query is encoded. This enables fast ANN search but sacrifices the fine-grained token interaction a cross-encoder would provide."},
 
   {cat:"Embeddings", q:"What is a 'cross-encoder' and how does it differ from a bi-encoder?",
@@ -437,11 +437,11 @@ window.QUIZ_DATA = [
    ans:3, sol:"SBERT (Reimers & Gurevych, 2019) fine-tunes BERT using siamese networks and cosine-similarity loss. It produces sentence embeddings 5× faster than cross-encoder BERT and 100× more suitable for clustering/search — making BERT practical for large-scale semantic similarity."},
 
   {cat:"Embeddings", q:"What is 'contrastive learning' in embedding training?",
-   opts:["Similar pairs move closer, different pairs move apart", "Two models compete, and the better one is kept", "Large gradients are compared with small ones", "Images get more contrast before the training"],
+   opts:["Similar pairs move closer, different pairs move apart", "Two models compete with each other, and only the better one is kept", "Large gradients are compared with small ones", "Images get more contrast before the training"],
    ans:0, sol:"Contrastive learning (SimCSE, E5, OpenAI embeddings) uses positive pairs (same meaning, paraphrases) and negative pairs (different meaning) to shape the embedding space. The InfoNCE loss maximizes similarity for positives and minimizes it for negatives, creating a well-structured semantic space."},
 
   {cat:"Embeddings", q:"What is 'hard negative mining' in embedding training?",
-   opts:["Training only with examples that are surely right", "Training with wrong examples that look almost right", "Training with wrong examples chosen at random", "Training again on examples that caused an error"],
+   opts:["Training only with those examples that are surely right", "Training with wrong examples that look almost right", "Training with wrong examples chosen at random", "Training again on examples that caused an error"],
    ans:1, sol:"Easy negatives (very different examples) don't provide useful gradients. Hard negatives are semantically similar but not equivalent (e.g., 'Paris is the capital of France' vs 'London is the capital of France'). Training with hard negatives forces the model to learn fine-grained distinctions, crucial for high-precision retrieval."},
 
   {cat:"Embeddings", q:"What does 'embedding dimensionality reduction' mean and what are common techniques?",
@@ -449,7 +449,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"PCA reduces linear variance; UMAP/t-SNE preserve local structure for visualization. For production RAG, truncating Matryoshka embeddings or using PCA to e.g. 256d can reduce storage by 6× and speed up ANN search, with modest recall loss. Balances efficiency vs. embedding quality."},
 
   {cat:"Embeddings", q:"What is 'domain-specific embedding' and why might you need it for RAG?",
-   opts:["One stored on a server in a certain country", "One that works in a single language only", "One that is made for a certain type of GPU", "One trained on texts of a field, like law or medicine"],
+   opts:["One that is stored on a server in a certain country, by law", "One that works in a single language only", "One that is made for a certain type of GPU", "One trained on texts of a field, like law or medicine"],
    ans:3, sol:"General embeddings may poorly represent specialized terminology (medical ICD codes, legal clauses, financial instruments). Domain-specific embeddings (BioBERT, LegalBERT, CodeBERT, or fine-tuned E5) better capture these nuances, significantly improving retrieval quality for specialized RAG systems."},
 
   {cat:"Embeddings", q:"What is 'asymmetric semantic search' in the context of embeddings?",
@@ -461,7 +461,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"The embedding gap: query 'what is photosynthesis?' vs document starting with 'Photosynthesis is a process by which...' — the query embedding may not closely match the document embedding even though the document answers it. Techniques: HyDE, asymmetric fine-tuning, or query expansion bridge this gap."},
 
   {cat:"Embeddings", q:"What is a 'late chunking' embedding strategy?",
-   opts:["Encode each chunk only when a user asks for it", "Cut the document first, then encode each chunk alone", "Encode the chunks again when the model is updated", "Encode the whole document first, then pool each chunk"],
+   opts:["Encode each chunk only when a user asks for it", "Cut the document into chunks first, then encode each chunk alone", "Encode the chunks again when the model is updated", "Encode the whole document first, then pool each chunk"],
    ans:3, sol:"Late chunking (JinaAI, 2024) first encodes the entire document with a long-context model (capturing full context), then extracts chunk embeddings from the resulting token embeddings. This preserves global document context within each chunk embedding, unlike standard chunking where each chunk is encoded in isolation."},
 
   {cat:"Embeddings", q:"What is the BGE (BAAI General Embedding) model?",
@@ -469,7 +469,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"BGE models (BGE-M3, BGE-large-en) by BAAI consistently top the MTEB leaderboard. BGE-M3 supports 100+ languages, multiple retrieval functions (dense, sparse, multi-vector ColBERT-style), and long context (8192 tokens) — making it a popular open-source choice for production RAG."},
 
   {cat:"Embeddings", q:"What is 'MTEB' (Massive Text Embedding Benchmark)?",
-   opts:["A benchmark that compares embedding models on many tasks", "A framework that trains one model on many tasks", "A test of how much memory an embedding model needs", "A data set of texts for training language models"],
+   opts:["A benchmark that compares embedding models on many tasks", "A framework that trains one model on many tasks", "A test of how much memory an embedding model needs on a normal server", "A data set of texts for training language models"],
    ans:0, sol:"MTEB (Muennighoff et al., 2022) is the de facto standard for evaluating embedding models. It covers retrieval (like BEIR), clustering, classification, STS, reranking, etc. Leaderboard rankings guide model selection for RAG — higher MTEB retrieval scores correlate with better RAG performance."},
 
   {cat:"Embeddings", q:"What is 'ColBERT' and how does it differ from standard bi-encoders?",
@@ -482,7 +482,7 @@ window.QUIZ_DATA = [
 
   // ─── LANGCHAIN (Q141–160) ─────────────────────────────
   {cat:"LangChain", q:"What is LangChain and what problem does it solve?",
-   opts:["A library for fine-tuning models on your own data", "A framework that connects models, tools, memory and data", "A cloud service on which you deploy your own models", "A blockchain that stores texts for training models"],
+   opts:["A library for fine-tuning models on your own data", "A framework that connects models, tools, memory and data", "A cloud service on which you can deploy and run your own language models", "A blockchain that stores texts for training models"],
    ans:1, sol:"LangChain (Harrison Chase, 2022) provides building blocks for LLM apps: Prompt templates, LLM wrappers, Chains (pipelines), Agents, Memory, Retrievers, and Tool integrations. It abstracts the boilerplate of LLM orchestration so developers focus on application logic."},
 
   {cat:"LangChain", q:"What is a 'Chain' in LangChain?",
@@ -506,7 +506,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"RetrievalQA = retriever + document combination (stuff/map_reduce/refine/map_rerank) + prompt + LLM. It's the classic RAG chain in LangChain. For production, LCEL-based implementations with create_retrieval_chain are now preferred for better streaming and observability."},
 
   {cat:"LangChain", q:"What is the 'stuff', 'map_reduce', and 'refine' document combination strategy in LangChain?",
-   opts:["Three ways to keep documents in a cache", "Three ways to cut one document into chunks", "Three ways to give many documents to a model", "Three ways to rank documents by relevance"],
+   opts:["Three ways to keep documents in a cache", "Three ways to cut one long document into chunks", "Three ways to give many documents to a model", "Three ways to rank documents by relevance"],
    ans:2, sol:"Stuff: concatenate all docs into one context (simple, best for small sets). Map_reduce: LLM processes each doc separately, then combines summaries (parallelizable, good for many large docs). Refine: LLM iteratively incorporates each doc into a running answer (thorough but slow, O(n) LLM calls)."},
 
   {cat:"LangChain", q:"What is 'ConversationBufferMemory' vs 'ConversationSummaryMemory' in LangChain?",
@@ -518,7 +518,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"AgentExecutor is the scaffolding that runs the agentic loop around a LangChain Agent. It handles: calling the LLM with the agent's prompt, parsing the Action/Action Input from the output, calling the appropriate tool, passing the Observation back to the LLM, and stopping when Action=FINAL ANSWER."},
 
   {cat:"LangChain", q:"What is a 'Tool' in LangChain agents?",
-   opts:["A package that LangChain itself is built with", "A helper that formats the text of an answer", "A button in the interface that starts the agent", "A function with a name and a description, for the agent"],
+   opts:["A package that LangChain itself is built with", "A helper that formats the text of an answer", "A button in the interface with which the user starts the agent", "A function with a name and a description, for the agent"],
    ans:3, sol:"LangChain Tools have: name (used by LLM to select), description (prompt telling LLM when/how to use), and invoke function. Built-in tools include TavilySearch, PythonREPL, WikipediaQuery, SQLDatabaseTool. Custom tools are created with @tool decorator or Tool() wrapper."},
 
   {cat:"LangChain", q:"What is 'LangChain Hub' (formerly LangChainHub)?",
@@ -530,7 +530,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"MultiQueryRetriever generates 3–5 paraphrased versions of the query using an LLM, retrieves top-k for each, and deduplicates the union. This addresses the brittle single-query problem where poor query phrasing misses relevant documents — a simple but effective RAG improvement."},
 
   {cat:"LangChain", q:"What is the 'Ensemble Retriever' in LangChain?",
-   opts:["It joins all databases of a company into one index", "It joins the results of several retrievers into one ranking", "It trains several small retrievers and keeps the best", "It joins the answers of several models into one answer"],
+   opts:["It joins all databases of a company into one index", "It joins the results of several retrievers into one ranking", "It trains several small retrievers and keeps the best", "It joins the answers of several language models into one single answer"],
    ans:1, sol:"EnsembleRetriever takes multiple retrievers (e.g., BM25Retriever + VectorStoreRetriever), weights their results, and combines them via RRF. This provides hybrid search capability in LangChain without needing a native hybrid vector DB, significantly improving retrieval coverage."},
 
   {cat:"LangChain", q:"What is 'LangServe' in the LangChain ecosystem?",
@@ -542,7 +542,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Output parsers (PydanticOutputParser, JsonOutputParser, CommaSeparatedListOutputParser) convert unstructured LLM text into structured data. They typically include format_instructions (injected into the prompt to guide the LLM's output format) and a parse() method. Critical for reliable agent action parsing."},
 
   {cat:"LangChain", q:"What is 'LangGraph' and how does it differ from LangChain?",
-   opts:["It stores the data of LangChain in a graph database", "It draws charts of the chains that you have built", "It builds workflows as graphs that can contain loops", "It is the new name of LangChain since version 1"],
+   opts:["It stores the data of LangChain in the tables of a graph database", "It draws charts of the chains that you have built", "It builds workflows as graphs that can contain loops", "It is the new name of LangChain since version 1"],
    ans:2, sol:"LangGraph is built on LangChain but provides a graph execution model (DAG + cycles) rather than linear chains. Nodes are agent steps (LLM calls, tool executions). Edges define routing (conditional, fixed). State is persisted across nodes. This enables loops, branching, human checkpoints, and multi-agent workflows that LCEL chains can't express."},
 
   {cat:"LangChain", q:"What are 'callbacks' in LangChain and what are they used for?",
@@ -554,7 +554,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"create_react_agent(llm, tools, prompt) creates a standard ReAct agent in LangChain. It composes the prompt with tool descriptions, wraps the LLM to parse Thought/Action/Action Input/Observation patterns, and returns a Runnable ready to be wrapped in AgentExecutor. Simpler than building agents from scratch."},
 
   {cat:"LangChain", q:"What is 'structured output' in LangChain and how is it achieved?",
-   opts:["The answer is written with headings and lists", "The answer is shown to the user as a table", "The answer has to follow a schema that you define", "The answer is saved in a relational database"],
+   opts:["The answer is written with headings, lists and short paragraphs", "The answer is shown to the user as a table", "The answer has to follow a schema that you define", "The answer is saved in a relational database"],
    ans:2, sol:"llm.with_structured_output(PydanticModel) uses native function calling (OpenAI tools, Anthropic tools, Gemini response schema) to force the LLM to output valid JSON matching a Pydantic schema. This is far more reliable than asking the LLM to 'output JSON' in a prompt and manually parsing."},
 
   // ─── LANGGRAPH (Q161–180) ─────────────────────────────
@@ -567,7 +567,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"LangGraph state is a typed dictionary (e.g., TypedDict with 'messages', 'context', 'tool_calls' fields). Each node receives the current state, processes it, and returns a partial state update. The graph merges updates (using reducers like 'add' for message lists), creating a consistent shared memory across steps."},
 
   {cat:"LangGraph", q:"What is a 'conditional edge' in LangGraph?",
-   opts:["A weight says how often the edge should be used", "A check stops the graph when the types do not fit", "A rule removes the edge after its first use", "A function looks at the state and chooses the next node"],
+   opts:["A weight says how often the edge should be used", "A check stops the graph when the types of the state do not fit together", "A rule removes the edge after its first use", "A function looks at the state and chooses the next node"],
    ans:3, sol:"Conditional edges call a Python function (router) with the current state and return the name of the next node. This enables dynamic routing: checking if a tool call is needed, routing to error handling, implementing retry loops, or directing flow between specialized sub-agents based on state."},
 
   {cat:"LangGraph", q:"What is the '__END__' node in LangGraph?",
@@ -579,7 +579,7 @@ window.QUIZ_DATA = [
    ans:0, sol:"ToolNode automatically extracts tool_calls from the latest AIMessage, invokes each tool with its arguments, handles errors, and appends ToolMessages with results back to the state's messages list. It works with any LangChain-compatible tool and simplifies the tool execution node in agent graphs."},
 
   {cat:"LangGraph", q:"What is 'persistence' (checkpointing) in LangGraph?",
-   opts:["Saving the weights of the model after the training", "Saving the drawing of the graph as an image file", "Saving all prompts in a repository with versions", "Saving the state after each step, so a run can go on later"],
+   opts:["Saving the weights of the model on disk when its training has ended", "Saving the drawing of the graph as an image file", "Saving all prompts in a repository with versions", "Saving the state after each step, so a run can go on later"],
    ans:3, sol:"LangGraph checkpointers (MemorySaver, SqliteSaver, PostgresSaver) save state after each node execution. This enables: resuming interrupted conversations (conversation history persistence), HITL breakpoints (interrupt before action, wait for human approval, resume), and debugging by replaying from any checkpoint."},
 
   {cat:"LangGraph", q:"What is a 'subgraph' in LangGraph and when would you use it?",
@@ -591,11 +591,11 @@ window.QUIZ_DATA = [
    ans:1, sol:"HITL in LangGraph uses breakpoints: compile the graph with interrupt_before=['node_name'] to pause before that node. The graph's thread persists in the checkpointer. A human can inspect state, modify it if needed, then call graph.invoke(None, config) to resume — perfect for reviewing agent tool calls before execution."},
 
   {cat:"LangGraph", q:"What is 'multi-agent' architecture in LangGraph?",
-   opts:["Several specialists, directed by a supervisor", "Several users, who talk to the same agent", "Several models, trained on the same data", "Several copies of one agent, for more speed"],
+   opts:["Several specialists, directed by a supervisor", "Several users, who talk to the same agent", "Several models, trained on the same data", "Several copies of one agent, so that the work is done faster"],
    ans:0, sol:"LangGraph multi-agent systems use a supervisor graph that calls specialized sub-agents (researcher, coder, writer). Patterns include: supervisor (central coordinator), swarm (peer-to-peer communication), pipeline (sequential handoffs), or hierarchical (supervisors of supervisors). Each sub-agent can have its own LLM, tools, and state."},
 
   {cat:"LangGraph", q:"What is the 'messages' key convention in LangGraph state?",
-   opts:["It holds the last message only, to save tokens", "It holds the error messages of failed nodes", "It collects the chat, and new messages are added", "It holds the format in which messages are shown"],
+   opts:["It holds the last message only, to save tokens", "It holds the error messages of failed nodes", "It collects the chat, and new messages are added", "It holds the format in which the messages are shown to the user"],
    ans:2, sol:"By convention, LangGraph agent state includes a messages: Annotated[List[BaseMessage], add_messages] field. The add_messages reducer appends new messages without replacing old ones. This accumulates the full conversation thread — human inputs, LLM responses, tool calls, and tool results — as the agent progresses."},
 
   {cat:"LangGraph", q:"What is 'thread_id' in LangGraph's checkpointing system?",
@@ -615,7 +615,7 @@ window.QUIZ_DATA = [
    ans:1, sol:"Command(update={'key': value}, goto='node_name') allows a node to simultaneously update state and specify the next node dynamically. This is more expressive than conditional edges alone — useful when the routing decision depends on data computed within the node function itself."},
 
   {cat:"LangGraph", q:"What is the 'LangGraph Platform' (formerly LangGraph Cloud)?",
-   opts:["A service that stores the files of a project", "A service that only shows the logs of agents", "A service that rents out graphics cards", "A service that runs and scales LangGraph agents"],
+   opts:["A service that stores the files of a project and their versions", "A service that only shows the logs of agents", "A service that rents out graphics cards", "A service that runs and scales LangGraph agents"],
    ans:3, sol:"LangGraph Platform (cloud.langchain.com) handles production deployment: managed Postgres checkpointers for state persistence, auto-scaling compute, a REST API for invoking agents, SSE streaming endpoints, background task support, scheduled runs, and LangGraph Studio for visual graph inspection and debugging."},
 
   {cat:"LangGraph", q:"What is 'LangGraph Studio' and what can developers do with it?",
@@ -627,7 +627,7 @@ window.QUIZ_DATA = [
    ans:3, sol:"LangGraph's Send() primitive enables dynamic parallelism. A node can emit multiple Send('worker_node', state_for_item) objects (one per item), spawning parallel subgraph executions. A subsequent 'reducer' node waits for all parallel branches and merges their results — ideal for processing document sets or research subtasks concurrently."},
 
   {cat:"LangGraph", q:"What is 'time travel' in LangGraph?",
-   opts:["Working with data that has a date or a time", "Going back to an earlier checkpoint and running from there", "Understanding words like “yesterday” in a question", "Starting a graph at a certain time of the day"],
+   opts:["Working with data that has a date or a time", "Going back to an earlier checkpoint and running from there", "Understanding words like “yesterday” or “next week” in the question of a user", "Starting a graph at a certain time of the day"],
    ans:1, sol:"LangGraph's time travel uses checkpointers to list all past states for a thread and replay execution from any of them. graph.invoke(None, config={'checkpoint_id': past_id}) re-runs from that checkpoint. This enables debugging 'what if the agent had made a different decision at step 3?' by forking at that state."},
 
   {cat:"LangGraph", q:"How does LangGraph handle errors and retries in agentic workflows?",
@@ -636,7 +636,7 @@ window.QUIZ_DATA = [
 
   // ─── SYSTEM DESIGN (Q181–200) ─────────────────────────
   {cat:"System Design", q:"What are the key components of a production-grade RAG system architecture?",
-   opts:["Ingestion, vector store, search, reranking, model, monitoring", "A script that sends each question to a search engine", "A fine-tuned model and a database with its training data", "A model with a long context and a folder with all documents"],
+   opts:["Ingestion, vector store, search, reranking, model, monitoring", "A script that sends each question to a search engine", "A fine-tuned model and a database with its training data", "A model with a very long context and a folder in which all documents are stored"],
    ans:0, sol:"Production RAG: (1) Ingestion: parse, chunk, embed, upsert to vector DB. (2) Retrieval: query embedding, hybrid ANN+BM25 search, metadata filter, reranking. (3) Generation: context stuffing, LLM call, output parsing. (4) Infrastructure: semantic cache, rate limiting, auth, async queues. (5) Ops: LangSmith traces, RAGAS evals, Prometheus metrics."},
 
   {cat:"System Design", q:"How would you design a scalable document ingestion pipeline for a RAG system?",
@@ -656,11 +656,11 @@ window.QUIZ_DATA = [
    ans:1, sol:"Latency stack: (1) Semantic cache (GPTCache) — cache similar queries. (2) Streaming — reduce time-to-first-token. (3) Async retrieval + generation pipeline. (4) Model selection — route simple queries to smaller models. (5) Speculative decoding. (6) Retrieval: HNSW ef_search tuning, metadata pre-filtering. (7) Prompt compression (LLMLingua). (8) CDN-edge inference for low-latency regions."},
 
   {cat:"System Design", q:"How do you evaluate a RAG pipeline end-to-end?",
-   opts:["Measure the search and the answer, on a fixed set of questions", "Check that each question gets an answer without an error", "Measure the answer only, since the search is not visible", "Ask some users now and then whether they are satisfied"],
+   opts:["Measure the search and the answer, on a fixed set of questions", "Check that each question gets an answer and that no request ends with an error", "Measure the answer only, since the search is not visible", "Ask some users now and then whether they are satisfied"],
    ans:0, sol:"RAGAS framework: Faithfulness (are claims in the answer supported by retrieved context?), Answer Relevance (is the answer relevant to the question?), Context Precision (are retrieved chunks actually useful?), Context Recall (are all relevant chunks retrieved?). Beyond RAGAS: create golden datasets from expert QA pairs, run evals on every PR, monitor production via LangSmith traces."},
 
   {cat:"System Design", q:"What is an 'agent gateway' pattern in multi-agent system design?",
-   opts:["One firewall that keeps agents off the internet", "One entrance that routes, checks and limits requests", "One database in which all agents store their data", "One agent that does the work of all the others"],
+   opts:["One firewall that keeps agents off the internet", "One entrance that routes, checks and limits requests", "One shared database in which all of the agents store their data", "One agent that does the work of all the others"],
    ans:1, sol:"An agent gateway (similar to API gateway but for agents) handles: routing (classify request → route to specialist agent), auth/authz, rate limiting per user/tenant, cost allocation per agent, fallback logic, response caching, and unified logging. Enables a single user-facing endpoint that orchestrates many backend specialized agents."},
 
   {cat:"System Design", q:"How would you handle 'context window management' for a long-running agent?",
@@ -676,7 +676,7 @@ window.QUIZ_DATA = [
    ans:2, sol:"Production code generation agent: planner (decompose task) → coder (uses FileRead/Write tools, web search for docs) → test runner (Docker-sandboxed execution) → debugger (error analysis + fix loop) → reviewer (linting, security scan). Each agent is a specialized LangGraph subgraph. The supervisor orchestrates the loop with human checkpoint before final commit."},
 
   {cat:"System Design", q:"What is 'agentic AI security' and what are the main threat vectors?",
-   opts:["Slow answers, high costs, and long contexts", "Wrong facts, bad grammar, and an impolite tone", "Weak passwords, open ports, and old certificates", "Injected instructions, too many rights, and leaked data"],
+   opts:["Slow answers, high costs, and long contexts", "Wrong facts, bad grammar, and an impolite tone", "Weak passwords, open network ports, and old certificates on the server", "Injected instructions, too many rights, and leaked data"],
    ans:3, sol:"Agentic security requires: (1) Principle of least privilege — agents only get tools/permissions they need. (2) Input sanitization — validate all retrieved/external content before injection into context. (3) Output guardrails — classify/filter agent outputs. (4) Audit logging — immutable log of all actions taken. (5) Sandboxed execution — code tools run in isolated containers. (6) HITL for irreversible actions."},
 
   {cat:"System Design", q:"How would you design a 'feedback loop' for continuously improving a RAG system?",
