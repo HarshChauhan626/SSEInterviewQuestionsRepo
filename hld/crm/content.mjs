@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'crm', name: 'Customer management system (CRM)', brand: 'CRM',
   search: 'Design a CRM (customer management system) in a system design interview: many companies in one system, custom fields, who may see what, support tickets with a clock, fair background jobs, with SQL, animations and answers.',
   h1: 'Design a customer management system',

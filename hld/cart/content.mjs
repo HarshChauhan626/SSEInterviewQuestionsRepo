@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'cart-coupons', name: 'Cart, coupons and offers', brand: 'Cart and coupons',
   search: 'Design a shopping cart with coupons and offers in a system design interview: guest carts, prices that change, coupons as data, limits for uses and money, spreading a discount for returns, with tested code, animations and answers.',
   h1: 'Design a cart with coupons and offers',

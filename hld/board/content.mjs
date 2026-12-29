@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'leaderboard', name: 'Live leaderboard', brand: 'Leaderboard',
   search: 'Design a live leaderboard for a game or fantasy cricket like Dream11 in a system design interview: sorted sets, one six that changes three million scores, places for millions of players, ties, and prizes, with measured code, animations and answers.',
   h1: 'Design a live leaderboard for five million players',

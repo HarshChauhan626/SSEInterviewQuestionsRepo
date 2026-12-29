@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'flash-sale', name: 'Flash sale', brand: 'Flash sale',
   search: 'Design a flash sale (Flipkart, Amazon) in a system design interview: a waiting room, stock that is never sold twice, holds that expire, Redis and the database, bots and crashes, with tested code, animations and answers.',
   h1: 'Design a flash sale',

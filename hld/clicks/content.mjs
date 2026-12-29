@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'ad-clicks', name: 'Counting ad clicks', brand: 'Ad clicks',
   search: 'Design an ad click aggregator or clickstream counter in a system design interview: a log, minutes with late clicks, one famous advert, counting once after a crash, bots and duplicates, quick and exact numbers, with tested code, animations and answers.',
   h1: 'Design a counter for ad clicks',

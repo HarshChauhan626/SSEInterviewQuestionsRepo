@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'quick-commerce', name: 'Ten-minute delivery', brand: '10-minute delivery',
   search: 'Design quick commerce like Blinkit, Instamart or Zepto in a system design interview: which store delivers, reserving a basket, picking in two minutes, stock that is wrong, refilling, with tested SQL, animations and answers.',
   h1: 'Design a ten-minute grocery app',

@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'feature-flags', name: 'Feature flags and live config', brand: 'Feature flags',
   search: 'Design a feature flag and configuration service in a system design interview: checks without network, percentages that stay the same for each user, changes in seconds, bad values and automatic rollback, with tested code, animations and answers.',
   h1: 'Design feature flags and live settings',

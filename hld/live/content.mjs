@@ -1,5 +1,7 @@
 import { hld, table, note, tip, anim, list } from '../kit/hld.mjs';
+import whole from './poster.mjs';
 export default hld({
+  poster: whole,
   slug: 'live-streaming', name: 'Live match streaming', brand: 'Live streaming',
   search: 'Design live cricket streaming like Hotstar in a system design interview: video pieces and qualities, the CDN, the live viewer count, sudden crowds, graceful switching off and delay, with code, animations and answers.',
   h1: 'Design live streaming for a cricket final',
