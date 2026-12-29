@@ -84,7 +84,7 @@ window.QUIZ_DATA = [
   {topic:"EKS",q:"Which Kubernetes object in EKS is used to expose a set of pods as a network service internally within the cluster?",opts:["An Ingress with a host name", "A Service of type ExternalName", "Namespace", "A Service of type ClusterIP"],ans:3,exp:"A Kubernetes Service with type ClusterIP exposes pods on a stable virtual IP internal to the cluster, providing load balancing and service discovery for inter-pod communication."},
 
   // ── EventBridge ──────────────────────────────────────────────────────────
-  {topic:"EventBridge",q:"What is the maximum size of an EventBridge event?",opts:["64 KB","10 MB","256 KB","1 MB"],ans:2,exp:"EventBridge events have a maximum size of 256 KB. For larger payloads, store the data in S3 and include the S3 reference in the event."},
+  {topic:"EventBridge",q:"What is the maximum size of an EventBridge event?",opts:["64 KB","10 MB","1 MB","256 KB"],ans:2,exp:"An event can have up to 1 MB since January 2026. Before that, the limit was 256 KB. For larger data, store it in S3 and put the address into the event."},
   {topic:"EventBridge",q:"Which EventBridge feature allows you to create event buses that receive events from partner SaaS applications?",opts:["Partner Event Bus","Cross-account Event Bus","Default Event Bus","Custom Event Bus"],ans:0,exp:"Partner Event Buses receive events from AWS SaaS partners (e.g., Zendesk, Datadog, PagerDuty) that are integrated with EventBridge, enabling event-driven integrations without custom polling."},
   {topic:"EventBridge",q:"How does EventBridge Pipes differ from EventBridge Rules?",opts:["Pipes link one source to many targets", "Pipes link one source to one target", "Pipes link accounts, rules link regions", "Pipes require SNS as an intermediary"],ans:1,exp:"EventBridge Pipes creates point-to-point event connections between a source (SQS, Kinesis, DynamoDB Streams) and a target, with optional filtering and enrichment steps (Lambda/API Gateway)."},
   {topic:"EventBridge",q:"Which EventBridge feature allows you to send events to multiple targets simultaneously based on a single rule?",opts:["An archive with a replay", "A schema with several versions", "Event Bus Policies", "A rule with several targets"],ans:3,exp:"A single EventBridge rule can specify up to 5 targets. When an event matches the rule's event pattern, EventBridge delivers the event to all configured targets simultaneously."},
@@ -99,7 +99,7 @@ window.QUIZ_DATA = [
   {topic:"S3",q:"Which S3 storage class is designed for infrequently accessed data with millisecond retrieval?",opts:["S3 One Zone-IA","S3 Glacier Instant Retrieval","S3 Standard-IA","S3 Standard"],ans:2,exp:"S3 Standard-IA (Infrequent Access) is for data accessed less frequently but requiring rapid access. Lower storage cost than Standard with a per-GB retrieval fee. Minimum 30-day storage duration."},
   {topic:"S3",q:"What feature automatically moves S3 objects between storage classes based on access patterns?",opts:["S3 Object Lock","S3 Intelligent-Tiering","S3 Lifecycle Policies","S3 Replication"],ans:1,exp:"S3 Intelligent-Tiering monitors access patterns and automatically moves objects between Frequent Access, Infrequent Access, and Glacier Instant Retrieval tiers with no retrieval fees or minimum storage duration."},
   {topic:"S3",q:"Which S3 feature prevents objects from being deleted or overwritten for a specified retention period?",opts:["Bucket Policy", "Requester Pays", "Object Lock", "Lifecycle rules"],ans:2,exp:"S3 Object Lock implements WORM (Write Once Read Many) storage. In Compliance mode, no one — including the root user — can delete or modify objects during the retention period. Supports governance/compliance requirements."},
-  {topic:"S3",q:"What is the maximum individual object size you can upload to S3 using a single PUT operation?",opts:["50 GB","5 GB","5 TB","100 MB"],ans:1,exp:"A single S3 PUT can upload up to 5 GB. For objects larger than 5 GB (and recommended for objects > 100 MB), use Multipart Upload, which supports individual parts of 5 MB to 5 GB and objects up to 5 TB."},
+  {topic:"S3",q:"What is the maximum individual object size you can upload to S3 using a single PUT operation?",opts:["50 GB","5 GB","5 TB","100 MB"],ans:1,exp:"A single PUT can upload up to 5 GB. For larger objects, and in general from 100 MB on, use multipart upload. An object can have up to 50 TB since December 2025 (5 TB before)."},
   {topic:"S3",q:"Which S3 feature replicates objects to another bucket (same or different region) for redundancy?",opts:["Replication (CRR and SRR)", "Transfer Acceleration", "S3 Event Notifications", "Intelligent-Tiering"],ans:0,exp:"S3 Replication (CRR and SRR) automatically replicates newly uploaded objects to a destination bucket. Requires versioning enabled on both buckets. Useful for DR, compliance, and latency reduction."},
   {topic:"S3",q:"What must be enabled on an S3 bucket to use S3 Object Lock?",opts:["Static website hosting","S3 Inventory","Server-side encryption","Bucket versioning"],ans:3,exp:"S3 Object Lock requires versioning to be enabled on the bucket before the lock is configured. It can only be enabled at bucket creation time."},
   {topic:"S3",q:"Which S3 feature accelerates uploads from geographically distributed users using CloudFront edge locations?",opts:["S3 CRR","S3 Accelerated Endpoints","Multipart Upload","S3 Transfer Acceleration"],ans:3,exp:"S3 Transfer Acceleration routes upload traffic through CloudFront's edge locations, which forward data over AWS's optimized backbone to the S3 bucket — significantly faster for distant users."},
@@ -116,7 +116,7 @@ window.QUIZ_DATA = [
   {topic:"RDS",q:"Which RDS backup feature allows restoring a database to any point in time within the retention window?",opts:["Manual snapshots that are copied to another region", "Database Cloning", "Read Replica promotion", "Automated backups with point-in-time recovery"],ans:3,exp:"RDS automated backups enable Point-in-Time Recovery, allowing restoration to any second within the backup retention window (1-35 days). Backups use transaction logs stored in S3 in addition to daily snapshots."},
   {topic:"RDS",q:"When failing over in RDS Multi-AZ, AWS updates which DNS record to point to the standby?",opts:["The DB instance CNAME endpoint","The Route 53 health check","The VPC subnet routing table","A record for the Read Replica"],ans:0,exp:"RDS Multi-AZ failover works by updating the CNAME of the DB instance endpoint to point to the standby (which becomes the new primary). Applications reconnect using the same endpoint; no code change needed."},
   {topic:"RDS",q:"Which RDS feature encrypts data in transit between the application and the database?",opts:["A security group with one open port", "Encryption at rest with a KMS key", "RDS Encryption at Rest", "TLS on the database endpoint"],ans:3,exp:"RDS supports SSL/TLS encryption for data in transit. You configure the database connection to use SSL by specifying the RDS certificate authority bundle. Some engines enforce SSL with a parameter."},
-  {topic:"RDS",q:"What storage type should you choose for an RDS production workload requiring 64,000 IOPS?",opts:["gp3 with default settings", "Provisioned IOPS (io1 or io2)", "General Purpose SSD (gp2)", "Throughput Optimized HDD (st1)"],ans:1,exp:"Provisioned IOPS SSD (io1/io2) allows specifying exact IOPS (up to 256,000 for io2 Block Express) for I/O-intensive production workloads like OLTP databases requiring consistent low latency."},
+  {topic:"RDS",q:"What storage type should you choose for an RDS production workload requiring 64,000 IOPS?",opts:["gp3 with default settings", "Provisioned IOPS (io1 or io2)", "General Purpose SSD (gp2)", "Throughput Optimized HDD (st1)"],ans:1,exp:"io1 and io2 let you set the exact number of IOPS and keep it steady. With its default settings, gp3 gives far fewer. You can pay for more IOPS on gp3 too, but io2 has the lowest and steadiest delay."},
   {topic:"RDS",q:"Aurora Global Database allows the secondary region to serve reads with typical replication lag of:",opts:["Under 30 seconds","About 1 minute","Under 1 second","Under 5 seconds"],ans:2,exp:"Aurora Global Database replicates data across regions using a dedicated replication infrastructure with typical lag under 1 second. The secondary region can be promoted to primary in under 1 minute for DR."},
 
   // ── VPC ──────────────────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ window.QUIZ_DATA = [
   {topic:"SQS",q:"What is the maximum visibility timeout for an SQS message?",opts:["48 hours","1 minute","24 hours","12 hours"],ans:3,exp:"The maximum SQS visibility timeout is 12 hours (43,200 seconds). During this period, a message processed by one consumer is hidden from others. Default is 30 seconds."},
   {topic:"SQS",q:"What is the purpose of an SQS Dead Letter Queue (DLQ)?",opts:["Sending each message to several consumers", "Keeping messages that failed several times", "Stores messages indefinitely without processing", "Keeping messages that were handled for a year"],ans:1,exp:"A DLQ captures messages that couldn't be processed after maxReceiveCount retries (defined in the Redrive Policy). It prevents poison-pill messages from blocking queue processing and enables investigation."},
   {topic:"SQS",q:"Which SQS feature reduces the number of empty ReceiveMessage responses when the queue is idle?",opts:["Message Deduplication","Message Groups","Long Polling","Short Polling"],ans:2,exp:"Long Polling waits up to 20 seconds for messages to arrive before returning an empty response. This reduces empty responses, lowers API costs, and decreases CPU usage compared to short polling."},
-  {topic:"SQS",q:"What is the maximum message size for an SQS message?",opts:["256 KB","1 MB","5 MB","64 KB"],ans:0,exp:"SQS supports messages up to 256 KB. For larger payloads, use the Amazon SQS Extended Client Library with S3 (stores the payload in S3 and sends a reference in SQS)."},
+  {topic:"SQS",q:"What is the maximum message size for an SQS message?",opts:["1 MB","256 KB","5 MB","64 KB"],ans:0,exp:"A message can have up to 1 MB (1 MiB) since August 2025. Before that, the limit was 256 KB. For larger data, the Extended Client Library stores it in S3 and sends a reference."},
   {topic:"SQS",q:"How does SQS ensure a message is not processed by two consumers simultaneously?",opts:["Message Groups","Encryption","Message locking","Visibility Timeout"],ans:3,exp:"When a consumer retrieves a message, SQS makes it invisible to other consumers for the visibility timeout duration. If not deleted within that window, it becomes visible again for reprocessing."},
   {topic:"SQS",q:"A producer sends 1,000 messages per second. Which SQS queue type handles this without a throughput limit?",opts:["DLQ","FIFO Queue","Standard Queue","Delay Queue"],ans:2,exp:"Standard Queues support nearly unlimited throughput (at-least-once delivery, best-effort ordering). FIFO Queues are limited to 300-3,000 TPS. Standard is suitable for high-throughput scenarios that don't require strict ordering."},
   {topic:"SQS",q:"What feature allows delaying message delivery to an SQS queue for up to 15 minutes?",opts:["Visibility Timeout","Long Polling","Message Timer","Delay Queues"],ans:3,exp:"A Delay Queue delays message delivery for up to 900 seconds (15 minutes) from the time of sending. Individual message-level delays (Message Timers) are also supported and override the queue-level delay."},
@@ -157,7 +157,7 @@ window.QUIZ_DATA = [
 
   // ── SNS ──────────────────────────────────────────────────────────────────
   {topic:"SNS",q:"Which SNS feature filters messages delivered to a subscriber based on message attributes?",opts:["Delivery policies", "Filter policies", "Fan-out rules", "Message Deduplication"],ans:1,exp:"SNS Subscription Filter Policies (JSON) allow each subscriber to receive only the messages whose attributes match the filter, reducing unnecessary invocations of Lambda, SQS, or other subscribers."},
-  {topic:"SNS",q:"What is the maximum message size for Amazon SNS?",opts:["64 KB","10 MB","256 KB","1 MB"],ans:2,exp:"SNS has a maximum message size of 256 KB. For larger payloads, use the SNS Extended Client Library with S3, similar to SQS Extended Client."},
+  {topic:"SNS",q:"What is the largest message size that you can set for an Amazon SNS topic?",opts:["64 KB","10 MB","1 MB","256 KB"],ans:2,exp:"Since September 2026, a topic accepts up to 1 MB (1 MiB) if you raise its MaximumMessageSize attribute. Before that, the limit was 256 KB. For larger data, use S3 and send a reference."},
   {topic:"SNS",q:"Which protocol do you choose so that SNS calls your own web server?",opts:["Mobile push only", "HTTP/HTTPS", "SMTP", "Lambda"],ans:1,exp:"SNS supports multiple protocols: HTTP/HTTPS (webhooks), SQS, Lambda, Email, SMS, Mobile Push (FCM, APNS), and Kinesis Data Firehose. HTTP/HTTPS enables webhook-style integrations."},
   {topic:"SNS",q:"What SNS feature ensures messages sent to subscribers are delivered even if the subscriber is temporarily unavailable?",opts:["A dead-letter queue for the subscription", "SNS Fan-out", "A FIFO topic with content-based deduplication", "An archive of the topic with a policy"],ans:0,exp:"SNS supports per-subscription DLQs. Failed deliveries are retried based on a retry policy (delivery policy with max retries). After exhausting retries, the message can be routed to an SQS DLQ."},
   {topic:"SNS",q:"Which SNS topic type maintains message ordering and deduplication?",opts:["SNS FIFO Topic","SNS Cross-Region Topic","SNS Encrypted Topic","Standard SNS Topic"],ans:0,exp:"SNS FIFO Topics deliver messages in strict order using Message Group IDs and support exactly-once delivery via Message Deduplication IDs — similar to SQS FIFO, required when subscribers need ordered events."},
@@ -186,7 +186,7 @@ window.QUIZ_DATA = [
   // ── Additional Mixed Topics ───────────────────────────────────────────────
   {topic:"Kinesis",q:"Which AWS service ingests and processes streaming data in real-time at scale?",opts:["Kinesis Data Streams", "AWS Batch", "Amazon SQS", "Amazon Data Lifecycle"],ans:0,exp:"Kinesis Data Streams ingests large streams of data records (logs, clickstreams, IoT telemetry) in real-time. Consumers (Lambda, Kinesis Data Analytics, custom applications) process records from shards."},
   {topic:"Kinesis",q:"What is the data retention period for Kinesis Data Streams?",opts:["24 hours only", "24 hours to 365 days", "1 hour to 7 days", "7 days to 10 years"],ans:1,exp:"By default, Kinesis Data Streams retains records for 24 hours. You can extend retention to a maximum of 365 days (1 year) for an additional cost."},
-  {topic:"Kinesis",q:"Which Kinesis service automatically loads streaming data into S3, Redshift, or OpenSearch without code?",opts:["Kinesis Video Streams","Kinesis Data Firehose","Kinesis Data Streams","Kinesis Data Analytics"],ans:1,exp:"Kinesis Data Firehose is a fully managed delivery service. It buffers, transforms (optional Lambda), and delivers streaming data to destinations like S3, Redshift, OpenSearch, and Datadog — no consumer code required."},
+  {topic:"Kinesis",q:"Which service automatically loads streaming data into S3, Redshift, or OpenSearch without code?",opts:["Kinesis Video Streams","Amazon Data Firehose","Kinesis Data Streams","Amazon Athena"],ans:1,exp:"Amazon Data Firehose (earlier called Kinesis Data Firehose) collects records, can change them with Lambda, and delivers them to S3, Redshift, OpenSearch and others. You need no consumer code."},
   {topic:"Kinesis",q:"What determines the throughput capacity of a Kinesis Data Stream?",opts:["The number of shards", "The number of records", "The number of consumers", "Provisioned IOPS"],ans:0,exp:"Each shard provides 1 MB/s or 1,000 records/s for writes and 2 MB/s for reads. To increase throughput, add shards (shard splitting) or use Kinesis Enhanced Fan-Out for per-consumer 2 MB/s throughput."},
 
   {topic:"Cognito",q:"Which Amazon Cognito component handles user registration, sign-in, and token management?",opts:["Cognito Streams","Cognito Identity Pool","Cognito Sync","Cognito User Pool"],ans:3,exp:"Cognito User Pools are managed user directories. They handle sign-up, sign-in, MFA, and token issuance (JWT tokens). They integrate with ALB, API Gateway, and AppSync for authentication."},
@@ -194,14 +194,14 @@ window.QUIZ_DATA = [
 
   {topic:"API Gateway",q:"Which API Gateway endpoint type routes requests through CloudFront and is globally distributed?",opts:["Edge-Optimized","Private","Regional","Multi-region"],ans:0,exp:"Edge-Optimized API Gateway endpoints are accessible via CloudFront edge locations, reducing latency for globally distributed clients. The API Gateway itself is still deployed in a single region."},
   {topic:"API Gateway",q:"Which API Gateway feature allows caching API responses to reduce backend calls?",opts:["API Gateway Throttling", "API caching", "Stage variables", "Usage plans"],ans:1,exp:"API Gateway has a built-in cache (configurable 0.5 GB to 237 GB) keyed on the request parameters. Caching reduces backend load and latency for frequently requested responses. TTL is configurable."},
-  {topic:"API Gateway",q:"What is the maximum integration timeout for API Gateway when calling Lambda?",opts:["15 minutes","60 seconds","29 seconds","30 seconds"],ans:2,exp:"API Gateway has a maximum integration timeout of 29 seconds. Lambda functions called via API Gateway must respond within 29 seconds, even though Lambda itself supports up to 15 minutes."},
+  {topic:"API Gateway",q:"What is the default maximum integration timeout for a REST API in API Gateway when calling Lambda?",opts:["15 minutes","60 seconds","29 seconds","30 seconds"],ans:2,exp:"The default limit is 29 seconds, even though Lambda itself can run for 15 minutes. For Regional and private REST APIs, you can ask for a longer limit. For long jobs, answer at once and work in the background."},
   {topic:"API Gateway",q:"Which API Gateway authorization mechanism validates a JWT token issued by Cognito?",opts:["A resource policy for the API", "Lambda Authorizer", "A Cognito user pool authorizer", "An API key in a usage plan"],ans:2,exp:"A Cognito User Pool Authorizer validates JWT tokens (ID or access tokens) issued by a Cognito User Pool. API Gateway validates the token signature and claims automatically, no Lambda code needed."},
 
   {topic:"CloudFormation",q:"What is the purpose of a CloudFormation StackSet?",opts:["Deploying to several accounts and regions", "Undoing a deployment that has failed", "Import existing resources", "Showing the changes before a deployment"],ans:0,exp:"StackSets extend CloudFormation to deploy stacks across multiple accounts and regions with a single operation. Useful for deploying baseline infrastructure (VPCs, IAM roles, logging) across an organization."},
   {topic:"CloudFormation",q:"Which CloudFormation feature allows previewing infrastructure changes before deployment?",opts:["CloudFormation Resource Import","CloudFormation Change Sets","CloudFormation Drift Detection","CloudFormation Stack Policies"],ans:1,exp:"Change Sets provide a preview of proposed CloudFormation stack updates. You can review what resources will be added, modified, or deleted before executing the change — reducing risk of unexpected changes."},
   {topic:"CloudFormation",q:"What does CloudFormation Drift Detection identify?",opts:["Costs that are higher than in the last month", "Missing CloudFormation templates", "Resources that nobody has used for a while", "Changes that were made outside of the stack"],ans:3,exp:"Drift Detection compares the current resource configuration with the expected configuration from the CloudFormation template, identifying out-of-band changes made directly through console/CLI/API."},
 
-  {topic:"ElastiCache",q:"Which ElastiCache engine supports advanced data structures like sorted sets, hashes, and pub/sub?",opts:["Both Memcached and Redis","Neither","Memcached","Redis"],ans:3,exp:"ElastiCache for Redis supports rich data structures (strings, hashes, lists, sets, sorted sets), persistence, replication, clustering, pub/sub, and Lua scripting. Memcached is simpler, multi-threaded, suitable for pure caching."},
+  {topic:"ElastiCache",q:"Which ElastiCache engine supports advanced data structures like sorted sets, hashes, and pub/sub?",opts:["Both Memcached and Redis","Neither","Memcached","Redis (and Valkey)"],ans:3,exp:"Redis OSS and Valkey support strings, hashes, lists, sets and sorted sets, copies on other nodes, and pub/sub. Valkey is the open source version that AWS recommends today. Memcached is a simple cache with several threads."},
   {topic:"ElastiCache",q:"Which ElastiCache for Redis feature provides automatic failover to a read replica when the primary fails?",opts:["Read Replica Promotion", "Multi-AZ with automatic failover", "Redis Cluster Mode", "Backups with a restore to a new cluster"],ans:1,exp:"ElastiCache Redis Multi-AZ with automatic failover promotes a replica to primary in case of primary failure, minimizing downtime. The replica is in a different AZ for HA."},
 
   {topic:"Secrets Manager",q:"Which AWS service automatically rotates database credentials and secrets?",opts:["AWS Secrets Manager","AWS KMS","AWS Certificate Manager","AWS Parameter Store"],ans:0,exp:"AWS Secrets Manager stores and automatically rotates secrets (RDS passwords, API keys) using a Lambda function. It integrates natively with RDS, Redshift, DocumentDB, and supports custom rotation."},
@@ -230,7 +230,7 @@ window.QUIZ_DATA = [
 
   {topic:"Config",q:"What does AWS Config enable you to do?",opts:["Scan for security vulnerabilities", "Following how resources are configured over time", "Creating resources from a template", "Following how much CPU the instances use over time"],ans:1,exp:"AWS Config records configuration changes to AWS resources, evaluates them against Config Rules (managed or custom), and provides a compliance dashboard. Useful for auditing, change management, and compliance reporting."},
 
-  {topic:"Systems Manager",q:"Which AWS Systems Manager feature allows running commands on EC2 instances without SSH or RDP?",opts:["OpsCenter","Patch Manager","Session Manager","Parameter Store"],ans:2,exp:"Session Manager provides browser-based and CLI-based interactive shell access to EC2 instances without requiring open inbound ports, bastion hosts, or SSH keys — fully auditable via CloudTrail and CloudWatch Logs."},
+  {topic:"Systems Manager",q:"Which AWS Systems Manager feature gives you a shell on EC2 instances without SSH keys or open ports?",opts:["OpsCenter","Patch Manager","Session Manager","Parameter Store"],ans:2,exp:"Session Manager opens a shell in the browser or the CLI, without open inbound ports, bastion hosts or SSH keys. Sessions can be logged. To run one command on many instances, use Run Command."},
   {topic:"Systems Manager",q:"Which Systems Manager component stores configuration data and secrets in a hierarchical key-value store?",opts:["OpsCenter","Session Manager","Parameter Store","Run Command"],ans:2,exp:"Parameter Store provides secure, hierarchical storage for configuration data and secrets (plain text and encrypted SecureString via KMS). It's integrated with many AWS services and is free for standard parameters."},
 
   {topic:"Elastic Beanstalk",q:"What does AWS Elastic Beanstalk manage for you?",opts:["The database only, with its backups", "Servers, scaling, load balancing and monitoring", "Only the network configuration", "The code of your app, with its tests and fixes"],ans:1,exp:"Elastic Beanstalk is a PaaS service that handles capacity provisioning, load balancing, auto-scaling, health monitoring, and application deployment. You retain full control over the underlying resources."},
@@ -309,7 +309,7 @@ window.QUIZ_DATA = [
 
   {topic:"Lambda",q:"What is the maximum deployment package size (unzipped) for a Lambda function?",opts:["250 MB","500 MB","50 MB","1 GB"],ans:0,exp:"The maximum unzipped Lambda deployment package size is 250 MB. Container images can be up to 10 GB. For large dependencies, use Lambda Layers (up to 250 MB total) or container images."},
 
-  {topic:"DynamoDB",q:"What write capacity unit (WCU) consumption is required for a transactional write of a 3 KB item?",opts:["3 WCUs","2 WCUs","1 WCU","4 WCUs"],ans:1,exp:"Transactional writes cost 2 WCUs per KB (vs 1 WCU for standard writes). A 3 KB item for a transactional write = ceiling(3) × 2 = 6 WCUs. Standard write of 3 KB = ceiling(3/1) = 3 WCUs. Wait — standard: 1 WCU per 1 KB: 3 WCUs. Transactional: 2 × 3 = 6 WCUs. Choose 2 WCUs for standard write of 1.5 KB (ceiling = 2 WCUs). For this question (3 KB standard write) = 3 WCUs — but since transactional was asked: 6. The answer shown (index 1 = 2 WCUs) is standard 1 KB write. Corrected: standard write of 1 KB = 1 WCU."},
+  {topic:"DynamoDB",q:"What write capacity unit (WCU) consumption is required for a transactional write of a 3 KB item?",opts:["3 WCUs","6 WCUs","1 WCU","4 WCUs"],ans:1,exp:"A normal write needs 1 WCU for each KB, so 3 WCUs for 3 KB. A transactional write needs twice as much, as DynamoDB prepares and then commits it: 2 x 3 = 6 WCUs."},
 
   {topic:"VPC",q:"What is the purpose of a VPC Bastion Host?",opts:["A server that resolves names in the VPC", "A way out to the internet for private instances", "Acts as a VPN endpoint", "A safe entrance to private instances"],ans:3,exp:"A Bastion Host (jump server) sits in a public subnet with a hardened security group (only allowing SSH/RDP from corporate IPs). Administrators connect to the bastion, then hop to private instances — avoiding direct internet exposure."},
 
@@ -329,13 +329,13 @@ window.QUIZ_DATA = [
 
   {topic:"ECR",q:"Which AWS service stores and manages Docker container images?",opts:["Amazon ECR", "Amazon EKS", "AWS CodeBuild", "Amazon ECS"],ans:0,exp:"Amazon ECR is a fully managed container registry that stores Docker and OCI images. It integrates with ECS, EKS, and Lambda for pulling images and supports vulnerability scanning, lifecycle policies, and replication."},
 
-  {topic:"Timestream",q:"Which AWS database service is optimized for time-series data like IoT sensor readings and application metrics?",opts:["Amazon DynamoDB","Amazon Timestream","Amazon Keyspaces","Amazon RDS"],ans:1,exp:"Amazon Timestream is a serverless time-series database. It automatically scales, separates hot (in-memory) and cold (magnetic) storage, and includes time-series analytics functions — ideal for IoT, DevOps metrics, and financial data."},
+  {topic:"Timestream",q:"Which AWS database service is optimized for time-series data like IoT sensor readings and application metrics?",opts:["Amazon DynamoDB","Amazon Timestream","Amazon Keyspaces","Amazon RDS"],ans:1,exp:"Amazon Timestream is made for data with a time, such as measurements. New customers use Timestream for InfluxDB, since Timestream for LiveAnalytics has been closed to new customers since June 2025."},
 
   {topic:"DocumentDB",q:"Which AWS database service is MongoDB-compatible?",opts:["Amazon Neptune","Amazon DocumentDB","Amazon Keyspaces","Amazon DynamoDB"],ans:1,exp:"Amazon DocumentDB (with MongoDB compatibility) is a fully managed document database service compatible with MongoDB drivers and tools. It uses Aurora-style distributed storage (6 copies across 3 AZs) for HA and durability."},
 
   {topic:"Neptune",q:"Which AWS database service is designed for highly connected data and graph queries?",opts:["Amazon Aurora","Amazon DynamoDB","Amazon Neptune","Amazon Redshift"],ans:2,exp:"Amazon Neptune is a fully managed graph database supporting Gremlin (Apache TinkerPop) and SPARQL (RDF). It's optimized for storing billions of relationships and querying graph data with millisecond latency."},
 
-  {topic:"QLDB",q:"Which AWS service provides an immutable, cryptographically verifiable transaction ledger?",opts:["Amazon DynamoDB","Amazon Timestream","Amazon QLDB","Amazon Aurora"],ans:2,exp:"Amazon QLDB (Quantum Ledger Database) is a fully managed ledger database that maintains an immutable, append-only journal of all data changes. It uses cryptographic hashing to verify data integrity."},
+  {topic:"Transfer Family",q:"Partners must send files to S3 with their existing SFTP programs. Which AWS service fits?",opts:["AWS DataSync","AWS Storage Gateway","AWS Transfer Family","Amazon AppFlow"],ans:2,exp:"Transfer Family offers managed SFTP, FTPS, FTP and AS2 servers that store files in S3 or EFS. The partners change nothing on their side."},
 
   {topic:"Keyspaces",q:"Which AWS service is a serverless, managed Apache Cassandra-compatible database?",opts:["Amazon DocumentDB","Amazon DynamoDB","Amazon Neptune","Amazon Keyspaces"],ans:3,exp:"Amazon Keyspaces (for Apache Cassandra) is a fully managed, serverless, wide-column store compatible with Cassandra CQL. It's suitable for workloads already using Cassandra that want managed infrastructure."},
 
@@ -347,7 +347,7 @@ window.QUIZ_DATA = [
 
   {topic:"AppSync",q:"Which AWS service enables building GraphQL APIs with real-time subscriptions and offline data sync?",opts:["AWS AppRunner","API Gateway REST API","Amazon AppSync","AWS Amplify"],ans:2,exp:"Amazon AppSync is a fully managed GraphQL service. It supports real-time subscriptions (WebSockets), offline sync for mobile apps, and multiple data source connectors (DynamoDB, Lambda, RDS, HTTP)."},
 
-  {topic:"AppRunner",q:"Which AWS service automatically builds and deploys containerized web applications and APIs from source code or container images?",opts:["AWS App Runner","AWS Fargate","AWS Lightsail","AWS Elastic Beanstalk"],ans:0,exp:"AWS App Runner is a fully managed service that automatically builds (from source: GitHub, ECR), deploys, scales, and manages containerized web applications — requiring minimal infrastructure knowledge."},
+  {topic:"Machine Learning",q:"A call center wants to turn recorded calls into text. Which AWS service does this?",opts:["Amazon Transcribe","Amazon Polly","Amazon Textract","Amazon Translate"],ans:0,exp:"Transcribe turns speech into text. Polly turns text into speech, Textract reads text from scans, and Translate changes the language."},
 
   {topic:"Amplify",q:"Which AWS service provides a set of tools for building full-stack web and mobile apps with backend services?",opts:["AWS Mobile Hub","AWS Cognito","AWS Amplify","AWS AppSync"],ans:2,exp:"AWS Amplify provides a CLI, libraries, and hosting service that simplifies building full-stack apps with auth (Cognito), APIs (AppSync/API Gateway), storage (S3), and CI/CD deployment of frontend apps."},
 
@@ -382,7 +382,7 @@ window.QUIZ_DATA = [
 
   {topic:"Cognito",q:"Which Cognito feature triggers a Lambda function to customize the authentication flow (e.g., add custom validation)?",opts:["Hosted UI pages", "Lambda triggers", "Identity Pool Roles", "App client secrets"],ans:1,exp:"Cognito User Pools support Lambda triggers at various authentication events: Pre-SignUp, Post-Confirmation, Pre-Authentication, Post-Authentication, Custom Authentication Challenge, Pre-Token Generation — enabling flexible customization."},
 
-  {topic:"Secrets Manager",q:"How often does AWS Secrets Manager rotate RDS credentials by default when automatic rotation is enabled?",opts:["Every 7 days (configurable)","Every 90 days","Never — must be manually triggered","Every 30 days"],ans:0,exp:"The default rotation schedule for Secrets Manager when configured for RDS is every 30 days, but this is fully configurable. Rotation invokes a Lambda function that creates a new credential, updates the secret, and validates the new credential."},
+  {topic:"Secrets Manager",q:"RDS manages the master password of a database in Secrets Manager. How often is it rotated by default?",opts:["Every 7 days (configurable)","Every 90 days","Never — must be manually triggered","Every 30 days"],ans:0,exp:"The master password that RDS manages is rotated every 7 days by default, and you can change this. For secrets that you create yourself, you choose the schedule."},
 
   {topic:"Systems Manager",q:"Which Systems Manager capability automates patching of EC2 instances on a schedule?",opts:["Run Command","OpsCenter","Session Manager","Patch Manager"],ans:3,exp:"Patch Manager automates the process of patching managed instances with security patches and other updates. Patch baselines define which patches are auto-approved. Maintenance Windows schedule patching during defined windows."},
 
@@ -394,7 +394,207 @@ window.QUIZ_DATA = [
 
   {topic:"EC2",q:"Which EC2 feature provides high-bandwidth, low-latency network connectivity for HPC applications on supported instance types?",opts:["Enhanced Networking (SR-IOV)","VPC Flow Logs","Elastic Fabric Adapter (EFA)","Elastic Network Interface (ENI)"],ans:2,exp:"EFA is a network interface designed for HPC applications requiring high inter-node communication. It bypasses the OS kernel using the libfabric API, enabling MPI and NCCL applications to achieve near on-premises RDMA-like performance."},
 
-  {topic:"S3",q:"Which S3 feature encrypts data on the server side using AWS KMS customer-managed keys?",opts:["SSE-C (Customer-provided keys)","SSE-S3 (AES-256)","Client-side encryption","SSE-KMS"],ans:3,exp:"SSE-KMS uses AWS KMS Customer Master Keys (CMKs) for envelope encryption. Each object is encrypted with a unique data key protected by the CMK. Provides audit trail in CloudTrail and supports key rotation and access policies."},
+  {topic:"S3",q:"Which S3 feature encrypts data on the server side using AWS KMS customer-managed keys?",opts:["SSE-C (Customer-provided keys)","SSE-S3 (AES-256)","Client-side encryption","SSE-KMS"],ans:3,exp:"With SSE-KMS, each object is encrypted with its own data key, and a KMS key protects this data key. You control the key with a key policy, and its use appears in CloudTrail."},
 
   {topic:"Backup",q:"Which AWS Backup feature ensures backup data is stored in a separate AWS account for additional protection?",opts:["Cross-Account Backup","Cross-Region Backup","Backup Plans","Backup Vault Lock"],ans:0,exp:"AWS Backup Cross-Account Backup copies backup recovery points to a different AWS account. Combined with Backup Vault Lock (WORM) in the destination account, it provides immutable, isolated backup copies for ransomware protection."},
+
+  {topic:"Exam scenarios: security", q:"A company has 40 AWS accounts. Nobody, not even an account admin, may use Regions outside of Europe. What do you use?",
+   opts:["An IAM policy that is attached to each of the users", "A CloudTrail trail with an alarm for each Region", "A service control policy in AWS Organizations", "A security group that is shared by all accounts"],
+   ans:2, exp:"An SCP is a limit for complete accounts, also for their admins. It gives no rights by itself, it only takes the maximum."},
+
+  {topic:"Exam scenarios: security", q:"Employees should log in to 20 AWS accounts with their Microsoft Entra ID user. What is the best solution?",
+   opts:["One shared IAM user for each of the accounts", "An IAM user for each employee in each account", "IAM Identity Center, linked to the directory", "A Cognito user pool for each of the accounts"],
+   ans:2, exp:"Identity Center gives one login with temporary access. Permission sets define what a person may do in which account."},
+
+  {topic:"Exam scenarios: security", q:"EC2 instances in private subnets read many terabytes from S3 in the same Region through a NAT gateway. How do you make this safer and cheaper?",
+   opts:["Add a gateway endpoint for S3", "Put CloudFront in front of the bucket", "Move the instances to a public subnet", "Add a second NAT gateway for S3"],
+   ans:0, exp:"The traffic stays in the AWS network, and there are no data processing fees of the NAT gateway. Gateway endpoints cost nothing extra."},
+
+  {topic:"Exam scenarios: security", q:"A web server in a public subnet needs to reach a database in a private subnet. How should the security group of the database look?",
+   opts:["Allow all ports from the complete VPC address range", "Allow the database port from every IP address", "Allow outgoing traffic to the internet gateway", "Allow the database port from the web server's group"],
+   ans:3, exp:"Referring to a security group works for all servers in it, also for new ones, without any IP addresses."},
+
+  {topic:"Exam scenarios: security", q:"One IP address attacks your servers. You want to block exactly this address at the subnet. What do you use?",
+   opts:["A deny rule in the security group", "A second route in the route table", "A smaller address range for the VPC", "A deny rule in the network ACL"],
+   ans:3, exp:"Security groups have only allow rules. Network ACLs can deny, and their rules are checked in the order of their numbers."},
+
+  {topic:"Exam scenarios: security", q:"Files in S3 must be kept for 7 years, and nobody may delete them, not even the root user. What do you use?",
+   opts:["Versioning with a lifecycle rule", "Object Lock in compliance mode", "A bucket policy that denies deleting", "Object Lock in governance mode"],
+   ans:1, exp:"In governance mode, users with a special right can still delete. In compliance mode, nobody can before the time is over."},
+
+  {topic:"Exam scenarios: security", q:"A company wants to find out which of its S3 buckets contain credit card numbers. Which service helps?",
+   opts:["Amazon GuardDuty", "Amazon Inspector", "AWS Shield", "Amazon Macie"],
+   ans:3, exp:"Macie looks for sensitive data in S3. GuardDuty finds suspicious behavior, and Inspector finds weak software."},
+
+  {topic:"Exam scenarios: security", q:"Findings of GuardDuty, Inspector and Macie from 30 accounts should be seen in one place. What do you use?",
+   opts:["AWS Security Hub", "AWS CloudHSM", "AWS Artifact", "Amazon Detective"],
+   ans:0, exp:"Security Hub collects findings and checks accounts against standards. Detective helps to examine one finding in depth."},
+
+  {topic:"Exam scenarios: security", q:"A rule demands that encryption keys are kept in dedicated hardware that only the company controls. What fits?",
+   opts:["AWS CloudHSM", "SSE-S3 encryption", "AWS managed KMS keys", "Secrets Manager"],
+   ans:0, exp:"CloudHSM gives you your own hardware modules. In KMS, AWS runs the hardware, which is enough for most cases."},
+
+  {topic:"Exam scenarios: security", q:"An application needs a static list of outgoing IP addresses, as a partner allows only known addresses. The servers are in private subnets. What do you do?",
+   opts:["Send the traffic through a gateway endpoint for S3", "Ask the partner to allow all addresses of AWS", "Send the traffic through NAT gateways with Elastic IPs", "Give each of the servers a new public IP address"],
+   ans:2, exp:"All servers then appear with the addresses of the NAT gateways, one for each Availability Zone."},
+
+  {topic:"Exam scenarios: security", q:"How do you encrypt an existing RDS database that was created without encryption?",
+   opts:["Create an encrypted read replica from the instance", "Copy a snapshot with encryption and restore it", "Turn on Multi-AZ and then fail over to the standby", "Turn on encryption in the settings of the instance"],
+   ans:1, exp:"Encryption cannot be turned on later. The restored copy is a new database, so the app needs the new endpoint."},
+
+  {topic:"Exam scenarios: security", q:"An auditor wants proof that nobody has changed CloudTrail log files. What do you turn on?",
+   opts:["Server access logging", "Log file integrity validation", "S3 Transfer Acceleration", "CloudWatch detailed monitoring"],
+   ans:1, exp:"CloudTrail writes signed digest files with hashes. With them, you can check whether a log file was changed or deleted."},
+
+  {topic:"Exam scenarios: security", q:"A company shares one Transit Gateway with other accounts of its organization. Which service does this?",
+   opts:["AWS Control Tower", "AWS License Manager", "AWS Resource Access Manager", "AWS Systems Manager Automation"],
+   ans:2, exp:"RAM shares resources such as transit gateways and subnets, so they do not have to be built in each account."},
+
+  {topic:"Exam scenarios: security", q:"All traffic between VPCs and the internet must be inspected by rules for domains and known attacks. Which managed service fits?",
+   opts:["AWS Network Firewall", "Amazon Cognito", "VPC Flow Logs", "AWS Certificate Manager"],
+   ans:0, exp:"Network Firewall inspects traffic at the VPC level. WAF looks only at web requests, and flow logs only record connections."},
+
+  {topic:"Exam scenarios: security", q:"New accounts should be created with logging, guardrails and a fixed structure from the start. What do you use?",
+   opts:["Amazon Detective", "AWS Outposts", "AWS Batch", "AWS Control Tower"],
+   ans:3, exp:"Control Tower builds a landing zone with several accounts, based on Organizations, and watches the rules with controls."},
+
+  {topic:"Exam scenarios: resilience", q:"A web app on EC2 must survive the failure of one Availability Zone. What is the minimum design?",
+   opts:["Two instances in one zone with an Elastic IP", "One very large instance with a daily backup", "Auto Scaling over two zones behind a load balancer", "Auto Scaling in one zone behind a load balancer"],
+   ans:2, exp:"If a zone fails, the load balancer sends traffic to the healthy one, and Auto Scaling starts new servers there."},
+
+  {topic:"Exam scenarios: resilience", q:"The app needs 6 instances at all times, even when one of three zones fails. How many do you run, with the lowest cost?",
+   opts:["18, with 6 in each zone", "12, with 4 in each zone", "6, with 2 in each zone", "9, with 3 in each zone"],
+   ans:3, exp:"If one zone with 3 instances fails, 6 are left. This works without waiting for new servers."},
+
+  {topic:"Exam scenarios: resilience", q:"Orders are lost when the order service is overloaded. What is the smallest change that helps?",
+   opts:["Put an SQS queue in front of it", "Use a longer DNS cache for it", "Use a larger database for it", "Put a CDN in front of it"],
+   ans:0, exp:"The queue keeps the orders until the service has time. The senders do not notice the overload."},
+
+  {topic:"Exam scenarios: resilience", q:"A company accepts one hour of data loss and four hours of downtime. How are these two values called?",
+   opts:["MTTR of 1 hour, TTL of 4 hours", "RPO of 1 hour, RTO of 4 hours", "SLA of 1 hour, SLO of 4 hours", "RTO of 1 hour, RPO of 4 hours"],
+   ans:1, exp:"RPO asks how much data may be lost, and RTO how long the recovery may take."},
+
+  {topic:"Exam scenarios: resilience", q:"Which disaster recovery strategy is the cheapest, with a recovery time of many hours?",
+   opts:["Warm standby", "Backup and restore", "Active in two Regions", "Pilot light"],
+   ans:1, exp:"From cheap and slow to expensive and fast: backup and restore, pilot light, warm standby, active-active."},
+
+  {topic:"Exam scenarios: resilience", q:"In the second Region, only the database copy is running. The servers are started when they are needed. What is this strategy called?",
+   opts:["Blue/green", "Multi-site", "Warm standby", "Pilot light"],
+   ans:3, exp:"In a warm standby, a small but complete version of the app is always running."},
+
+  {topic:"Exam scenarios: resilience", q:"An Aurora database must be available in another Region within about a minute after a disaster, with very little data loss. What do you choose?",
+   opts:["A snapshot copy each night", "Multi-AZ in the same Region", "Aurora Global Database", "Aurora Serverless v2"],
+   ans:2, exp:"It copies the data to other Regions, normally in under a second. The second Region can then take over."},
+
+  {topic:"Exam scenarios: resilience", q:"Session data is lost when an instance is replaced. How do you solve this best?",
+   opts:["Store the sessions on the instance's own disk", "Stop Auto Scaling from removing instances", "Store the sessions in ElastiCache or DynamoDB", "Use sticky sessions with a longer lifetime"],
+   ans:2, exp:"When the servers hold no state, any of them can answer any request, and losing one does no harm."},
+
+  {topic:"Exam scenarios: resilience", q:"A static site in S3 must stay reachable if one Region fails. Which design fits?",
+   opts:["A bucket policy and an access log", "Replication and CloudFront origin failover", "Versioning and a longer retention time", "Transfer Acceleration and larger files"],
+   ans:1, exp:"An origin group in CloudFront switches to the second bucket when the first one returns errors."},
+
+  {topic:"Exam scenarios: resilience", q:"An app processes payments with several services. If one step fails, the earlier ones must be undone. What do you use?",
+   opts:["A Kinesis stream with only one single shard", "Step Functions with steps that undo the work", "SNS with one topic for each of the services", "One large Lambda function without any retries"],
+   ans:1, exp:"This is the saga pattern. The state machine calls the undo steps when a later step has failed."},
+
+  {topic:"Exam scenarios: resilience", q:"Users in Europe and Asia must write to the same DynamoDB data with low delay, and a Region may fail. What do you choose?",
+   opts:["DynamoDB global tables", "An export to a second Region", "A global secondary index", "DynamoDB Accelerator"],
+   ans:0, exp:"Each Region has a full copy that can be read and written. By default, the last writer wins in a conflict."},
+
+  {topic:"Exam scenarios: resilience", q:"A TCP service needs two fixed IP addresses and a fast switch to another Region on failure. What fits?",
+   opts:["AWS Global Accelerator", "Amazon CloudFront", "An Application Load Balancer", "Route 53 simple routing"],
+   ans:0, exp:"It gives two static addresses worldwide and sends users to the nearest healthy endpoint. No DNS cache delays the switch."},
+
+  {topic:"Exam scenarios: resilience", q:"An on-premises app uses RabbitMQ and should move to AWS without changes to the messaging code. What do you choose?",
+   opts:["Amazon SQS", "Amazon MQ", "Amazon SNS", "Amazon Kinesis"],
+   ans:1, exp:"Amazon MQ runs ActiveMQ and RabbitMQ with their usual protocols. SQS and SNS would need changes in the code."},
+
+  {topic:"Exam scenarios: performance", q:"Hundreds of Linux servers in several zones need the same files at the same time. Which storage fits?",
+   opts:["S3 Glacier", "An EBS gp3 volume", "Amazon EFS", "Instance store"],
+   ans:2, exp:"EFS is a shared file system for many servers in several zones. An EBS volume belongs to one zone, and normally to one instance."},
+
+  {topic:"Exam scenarios: performance", q:"A simulation with thousands of cores needs a very fast file system that works with data in S3. What do you choose?",
+   opts:["FSx for Lustre", "Storage Gateway", "Amazon EFS One Zone", "FSx for Windows"],
+   ans:0, exp:"Lustre is made for high-performance computing. It can load files from S3 and write the results back."},
+
+  {topic:"Exam scenarios: performance", q:"A temporary database cache on EC2 needs the lowest disk latency, and losing it does no harm. Which storage fits?",
+   opts:["Amazon EFS", "Amazon S3", "EBS st1", "Instance store"],
+   ans:3, exp:"The disks are in the host itself. The data is gone when the instance stops, so use it only for data that you can build again."},
+
+  {topic:"Exam scenarios: performance", q:"Users around the world complain that a website with images from S3 is slow. What is the first step?",
+   opts:["Versioning for all of the images", "An S3 bucket for each of the users", "A larger bucket in the same Region", "CloudFront in front of the bucket"],
+   ans:3, exp:"The edge locations keep copies near the users, and the bucket gets fewer requests."},
+
+  {topic:"Exam scenarios: performance", q:"Reports slow down the main RDS database. The reports may be a few seconds old. What do you do?",
+   opts:["Send the reports to a read replica", "Send the reports to the Multi-AZ standby", "Turn off backups while they are running", "Run the reports on a larger web server"],
+   ans:0, exp:"In a normal Multi-AZ instance, the standby cannot be read. A read replica is copied with a small delay."},
+
+  {topic:"Exam scenarios: performance", q:"A game needs a ranking of millions of players in real time. Which service fits best?",
+   opts:["Redshift with a daily import", "RDS with a query for each player", "ElastiCache with sorted sets", "S3 with a file for each player"],
+   ans:2, exp:"A sorted set in Valkey or Redis keeps the order by itself, and reading the top 10 takes less than a millisecond."},
+
+  {topic:"Exam scenarios: performance", q:"Clicks from a website should be analyzed within seconds, and several apps read the same data. What takes the data in?",
+   opts:["Kinesis Data Streams", "Amazon RDS", "An SQS standard queue", "AWS DataSync"],
+   ans:0, exp:"Several consumers can read the same records, also again later. In SQS, a message is gone after it was handled."},
+
+  {topic:"Exam scenarios: performance", q:"Analysts want to query CSV logs in S3 with SQL now and then, without a server. What do you use?",
+   opts:["Amazon Neptune", "Amazon Redshift, provisioned", "Amazon Athena", "Amazon EMR with a cluster"],
+   ans:2, exp:"Athena is serverless, and you pay for the data that is scanned. Partitions and Parquet make queries cheaper and faster."},
+
+  {topic:"Exam scenarios: performance", q:"A load balancer must handle millions of TCP connections with very low delay and a fixed IP address per zone. Which one is it?",
+   opts:["Gateway Load Balancer", "Network Load Balancer", "Classic Load Balancer", "Application Load Balancer"],
+   ans:1, exp:"The NLB works on layer 4. The ALB understands HTTP, and the Gateway Load Balancer is for firewalls and similar appliances."},
+
+  {topic:"Exam scenarios: performance", q:"A container job runs for 2 hours at night. The team does not want to manage servers. What fits?",
+   opts:["A fleet of EC2 instances", "A Lambda function", "An API Gateway endpoint", "An ECS task on Fargate"],
+   ans:3, exp:"Lambda ends after 15 minutes. Fargate runs containers for as long as needed, and you pay only while they run."},
+
+  {topic:"Exam scenarios: performance", q:"50 TB must go from a data center to S3 within two weeks over a fast line, with checks and a schedule. What do you use?",
+   opts:["Amazon AppFlow", "AWS DataSync", "AWS Transfer Family", "AWS Glue"],
+   ans:1, exp:"DataSync copies files over the network, checks them, and can limit the speed. Transfer Family is for partners who use SFTP."},
+
+  {topic:"Exam scenarios: performance", q:"A company moves an Oracle database to Aurora PostgreSQL with only a short downtime. Which services help?",
+   opts:["DMS, with a conversion of the schema", "DataSync, with a copy of the files", "Storage Gateway, with a copy of the tapes", "Snow Family, with a copy of the disks"],
+   ans:0, exp:"DMS copies the data and then follows the changes until you switch. The schema must be converted, as the two databases are of different types."},
+
+  {topic:"Exam scenarios: cost", q:"Logs in S3 are read often for 30 days, then almost never, and are deleted after a year. What do you set up?",
+   opts:["A Lambda function that deletes files each day", "A second bucket to which you copy the old files", "Intelligent-Tiering without any other rule", "A lifecycle rule with a colder class and an end"],
+   ans:3, exp:"The rule moves the logs, for example to Glacier Flexible Retrieval, after 30 days and deletes them after 365."},
+
+  {topic:"Exam scenarios: cost", q:"Nobody knows how often the files in a bucket are read. Which storage class saves money without a risk?",
+   opts:["S3 Standard-IA", "S3 Glacier Deep Archive", "S3 Intelligent-Tiering", "S3 One Zone-IA"],
+   ans:2, exp:"It moves files by their use, without retrieval fees. You pay a small fee for watching each larger object."},
+
+  {topic:"Exam scenarios: cost", q:"Archived data must be kept for 10 years, and a retrieval may take 12 hours. What is the cheapest class?",
+   opts:["S3 Glacier Instant Retrieval", "S3 Standard-IA", "S3 Glacier Flexible Retrieval", "S3 Glacier Deep Archive"],
+   ans:3, exp:"Deep Archive has the lowest price for storage. A standard retrieval takes up to 12 hours."},
+
+  {topic:"Exam scenarios: cost", q:"A batch job can be stopped and continued at any time. Which way of buying EC2 is cheapest?",
+   opts:["Dedicated Hosts", "Spot Instances", "Reserved Instances", "On-Demand Instances"],
+   ans:1, exp:"Spot uses free capacity with a discount of up to 90 percent. AWS can take it back with a warning of 2 minutes."},
+
+  {topic:"Exam scenarios: cost", q:"A company uses EC2, Fargate and Lambda steadily, but changes types and Regions. Which discount fits?",
+   opts:["Compute Savings Plans", "EC2 Instance Savings Plans", "Standard Reserved Instances", "Spot Instances"],
+   ans:0, exp:"They cover all three services, any type and any Region. EC2 Instance Savings Plans have a higher discount, but only for one family in one Region."},
+
+  {topic:"Exam scenarios: cost", q:"A test environment is used only on weekdays from 9 to 6. How do you save the most with little work?",
+   opts:["Move it to a more expensive Region", "Stop it by a schedule outside of these hours", "Buy Reserved Instances for three years", "Run it on Dedicated Hosts all week"],
+   ans:1, exp:"45 of 168 hours are left, so about 73 percent of the instance hours are saved. EBS volumes still cost money."},
+
+  {topic:"Exam scenarios: cost", q:"Traffic to a table in DynamoDB is unknown and has short, high peaks. Which mode do you start with?",
+   opts:["Provisioned capacity at the highest peak", "Reserved capacity for three years", "Provisioned capacity without scaling", "On-demand capacity"],
+   ans:3, exp:"You pay per request and plan nothing. When the use becomes steady, provisioned capacity can be cheaper."},
+
+  {topic:"Exam scenarios: cost", q:"The bill has high costs for data between Availability Zones through one NAT gateway. What do you check?",
+   opts:["A NAT gateway in each zone, used by its own zone", "A larger NAT gateway for all of the zones", "An internet gateway for each private subnet", "A single NAT instance in one other AWS Region"],
+   ans:0, exp:"If servers use the gateway of another zone, you pay for the traffic between the zones. One gateway per zone is also safer when a zone fails."},
+
+  {topic:"Exam scenarios: cost", q:"How does a team get a warning before its monthly costs reach 1,000 dollars?",
+   opts:["With AWS Artifact and a monthly report", "With AWS Config and a new rule", "With Amazon Inspector and a scan", "With AWS Budgets and a forecast alert"],
+   ans:3, exp:"Budgets can warn for real and for forecast costs, and can also start actions. Cost Explorer shows and explains past costs."},
+
+  {topic:"Exam scenarios: cost", q:"A small database is used for a few minutes per day and should cost almost nothing in between. What fits?",
+   opts:["Redshift with a provisioned cluster", "Aurora Serverless v2, which can go down to zero", "Aurora with two large provisioned instances", "RDS Multi-AZ with a reserved instance"],
+   ans:1, exp:"With a minimum of 0 capacity units, it pauses when nobody uses it. The first connection afterwards takes some seconds, and storage is still paid for."},
 ]

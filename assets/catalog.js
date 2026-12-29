@@ -2,13 +2,13 @@
 window.CATALOG = {
  "totals": {
   "qa": 1701,
-  "mcq": 2500,
+  "mcq": 2950,
   "dsa": 445,
   "go": 348,
   "words": 163,
   "phrases": 375,
   "lines": 85,
-  "all": 4646
+  "all": 5096
  },
  "topics": [
   {
@@ -234,11 +234,33 @@ window.CATALOG = {
    "id": "aws",
    "name": "AWS Solutions Architect",
    "group": "Cloud",
-   "about": "EC2, S3, VPC, IAM, Lambda and 57 more areas",
+   "about": "Exam practice for SAA-C03: services, limits and scenarios",
    "files": [],
    "quiz": "awssolutionarchitect",
    "qa": 0,
-   "mcq": 275,
+   "mcq": 325,
+   "guides": []
+  },
+  {
+   "id": "aws-developer",
+   "name": "AWS Developer Associate",
+   "group": "Cloud",
+   "about": "Exam practice for DVA-C03: code, security, deployment, debugging",
+   "files": [],
+   "quiz": "awsdeveloper",
+   "qa": 0,
+   "mcq": 200,
+   "guides": []
+  },
+  {
+   "id": "terraform",
+   "name": "Terraform Associate",
+   "group": "Cloud",
+   "about": "Exam practice for version 004: workflow, modules, state, HCP",
+   "files": [],
+   "quiz": "terraform",
+   "qa": 0,
+   "mcq": 200,
    "guides": []
   },
   {
