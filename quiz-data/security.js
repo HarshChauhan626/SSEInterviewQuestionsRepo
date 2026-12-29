@@ -24,7 +24,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"HttpOnly keeps scripts away from it, Secure forces HTTPS, and SameSite reduces CSRF. Everything in localStorage can be read by injected scripts."},
 
   {cat:"Sessions", q:"Why must the session ID change after a login?",
-   opts:["So the server needs less memory for sessions", "So the old page is removed from the history", "So an ID known to an attacker becomes useless", "So the browser notices that the user is new"],
+   opts:["So the server needs less memory for all of its sessions", "So the old page is removed from the history", "So an ID known to an attacker becomes useless", "So the browser notices that the user is new"],
    ans:2, exp:"Otherwise an attacker could give the victim a known ID and use it after the login. This is called session fixation."},
 
   {cat:"JWT", q:"What can everybody do with a normal signed JWT?",
@@ -60,11 +60,11 @@ window.QUIZ_DATA = [
    ans:3, exp:"Patterns with wildcards or open redirects let an attacker receive the authorization code or the token."},
 
   {cat:"OAuth", q:"What are scopes good for?",
-   opts:["Encrypting the token on its way", "Limiting how many users may log in", "Naming the servers of the provider", "Limiting what a token may be used for"],
+   opts:["Encrypting the token on its way", "Limiting how many users may log in at the same time", "Naming the servers of the provider", "Limiting what a token may be used for"],
    ans:3, exp:"An app that only reads the calendar should not be able to send mails. Ask for as little as possible."},
 
   {cat:"Access", q:"A user changes <code>/orders/41</code> to <code>/orders/42</code> and sees another person's order. What is missing?",
-   opts:["An encrypted connection to the server", "A check whether the user is logged in at all", "A check whether the order belongs to this user", "A longer number that is harder to remember"],
+   opts:["An encrypted connection to the server", "A check whether the user is logged in to the shop at all", "A check whether the order belongs to this user", "A longer number that is harder to remember"],
    ans:2, exp:"This is broken access control, also called IDOR. Check the owner on the server for each object. Hard-to-guess IDs help only a little."},
 
   {cat:"Access", q:"How do RBAC and ABAC differ?",
@@ -88,7 +88,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"The script is saved on the server and sent to all readers. Encode output for its place, and add a Content Security Policy as a second line."},
 
   {cat:"Web attacks", q:"Why does CSRF work at all?",
-   opts:["The server does not use any encryption", "The browser adds cookies to requests by itself", "The attacker can read the cookies of the user", "The user has chosen a weak password"],
+   opts:["The server does not use any encryption", "The browser adds cookies to requests by itself", "The attacker can read all of the cookies of the user", "The user has chosen a weak password"],
    ans:1, exp:"A foreign page can trigger a request, and the cookie goes along. SameSite cookies and CSRF tokens stop it. APIs that need a header with a token are not affected."},
 
   {cat:"Web attacks", q:"A server loads any URL that a user enters. What is the risk?",
@@ -124,11 +124,11 @@ window.QUIZ_DATA = [
    ans:3, exp:"Each connection uses its own temporary key. TLS 1.3 always works this way with certificates."},
 
   {cat:"Crypto", q:"Why should you not write your own encryption?",
-   opts:["It always needs more memory than a library", "It is not allowed by the rules of most languages", "Small mistakes break it, and tests do not show them", "It can only be used by a single server"],
+   opts:["It always needs more memory than a library", "It is not allowed by the rules of most programming languages", "Small mistakes break it, and tests do not show them", "It can only be used by a single server"],
    ans:2, exp:"Use a known library and its simple functions. A result that looks random is no proof that it is safe."},
 
   {cat:"Crypto", q:"What is AES-GCM better at than AES-CBC alone?",
-   opts:["It also notices when the data was changed", "It makes the encrypted data much shorter", "It works without any key at all", "It can be read by people with no tool"],
+   opts:["It also notices when the data was changed", "It makes the encrypted data much shorter than before", "It works without any key at all", "It can be read by people with no tool"],
    ans:0, exp:"GCM is authenticated encryption. One rule is vital: never use the same nonce twice with the same key."},
 
   {cat:"Secrets", q:"A key was pushed to a public Git repository. What comes first?",
@@ -156,11 +156,11 @@ window.QUIZ_DATA = [
    ans:3, exp:"Each side has a certificate. A service mesh can create and renew them without changes to the code."},
 
   {cat:"Supply chain", q:"How do you protect an app from a harmful version of a package?",
-   opts:["Always install the newest version at once", "Lock versions and check them before updating", "Use as many different packages as possible", "Copy the package from a chat message"],
+   opts:["Always install the newest version at once", "Lock versions and check them before updating", "Use as many different packages as possible in the app", "Copy the package from a chat message"],
    ans:1, exp:"A lock file with hashes makes sure that you get the same code each time. Scan dependencies and wait a little before very new releases."},
 
   {cat:"Supply chain", q:"What is an SBOM?",
-   opts:["A contract with the makers of a library", "A backup of the source code of a program", "A list of all parts that a program contains", "A log of all logins to a production server"],
+   opts:["A contract with the makers of a library", "A backup of the source code of a program", "A list of all parts that a program contains", "A log of all logins to a server that runs in production"],
    ans:2, exp:"A software bill of materials. When a hole is found in a library, you can quickly see which programs contain it."},
 
   {cat:"Supply chain", q:"Why should a build pipeline not have admin rights in the cloud?",

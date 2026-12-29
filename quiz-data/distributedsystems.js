@@ -20,7 +20,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"A majority of 5 is 3, so 2 may fail. With 2n+1 nodes you survive n failures."},
 
   {cat:"Consensus", q:"Why does a cluster of 4 nodes tolerate no more failures than one of 3?",
-   opts:["The fourth node is always chosen as the leader", "Four nodes can only work in two pairs of two", "The fourth node may only read and never vote", "A majority of 4 is 3, so again only one may fail"],
+   opts:["The fourth node is always chosen as the leader of the cluster", "Four nodes can only work in two pairs of two", "The fourth node may only read and never vote", "A majority of 4 is 3, so again only one may fail"],
    ans:3, exp:"3 nodes need 2 votes, 4 nodes need 3 votes. Both survive one failure. This is why such clusters have an odd number of nodes."},
 
   {cat:"Consensus", q:"When is an entry in Raft committed?",
@@ -68,7 +68,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Of two concurrent writes, only the one with the later time stays, and clocks are not exact. The other user's change disappears silently."},
 
   {cat:"Replication", q:"What is special about a CRDT?",
-   opts:["Copies are compressed, so that they need less traffic", "Copies can be changed only while a central lock is held", "Copies are deleted when nobody has read them for a while", "Copies can be changed alone and always merge to the same state"],
+   opts:["Copies are compressed, so that they need less traffic", "Copies can be changed only while a central lock is held", "Copies are deleted when nobody has read them for a longer while", "Copies can be changed alone and always merge to the same state"],
    ans:3, exp:"Conflict-free replicated data types, such as counters and sets, merge in any order with the same result. They fit offline use and shared editing."},
 
   {cat:"Partitioning", q:"Why is <code>hash(key) % N</code> a problem when N changes?",
@@ -84,7 +84,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"Each partition indexes only its own rows. So writes are simple, but a search by the index goes to all partitions and joins the results."},
 
   {cat:"Partitioning", q:"How do Kafka and many databases avoid moving single keys when they grow?",
-   opts:["They stop the cluster and sort all keys again", "They have many fixed partitions and move whole ones", "They store new keys on new nodes only", "They keep each of the keys on all nodes"],
+   opts:["They stop the whole cluster and sort all of the keys again", "They have many fixed partitions and move whole ones", "They store new keys on new nodes only", "They keep each of the keys on all nodes"],
    ans:1, exp:"The number of partitions is chosen larger than the number of nodes. A new node takes over some full partitions, and keys keep their partition."},
 
   {cat:"Transactions", q:"What is the weak point of two-phase commit?",
@@ -100,7 +100,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"A saga has no isolation. Use states such as \"pending\", and design screens and other services for this."},
 
   {cat:"Transactions", q:"Orchestration or choreography: what describes orchestration?",
-   opts:["Each service reacts to events of the others", "One service tells the others what to do next", "All services vote on each of the steps", "All services share one database transaction"],
+   opts:["Each service reacts to the events of the other services", "One service tells the others what to do next", "All services vote on each of the steps", "All services share one database transaction"],
    ans:1, exp:"An orchestrator knows the flow, so it is easy to follow and to watch. With choreography there is no center, which is loose but harder to understand."},
 
   {cat:"Delivery", q:"The producer gets no answer after sending a message. What is the safe reaction?",
@@ -112,7 +112,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Over an unreliable network, delivery itself cannot be exactly once. Store the ID of handled messages in the same transaction as the result."},
 
   {cat:"Delivery", q:"When does a consumer lose a message?",
-   opts:["When it confirms after the work is done", "When it handles the message two times", "When it reads messages in large batches", "When it confirms before the work is done"],
+   opts:["When it confirms a message after the work is done", "When it handles the message two times", "When it reads messages in large batches", "When it confirms before the work is done"],
    ans:3, exp:"If it crashes after confirming, the message will not come again. Confirm after the work and make the work safe to repeat."},
 
   {cat:"Failures", q:"Why can a node not know for sure that another one has failed?",
@@ -136,11 +136,11 @@ window.QUIZ_DATA = [
    ans:3, exp:"If the user has already given up, further work is wasted. With the remaining time in the request, services stop in time."},
 
   {cat:"Failures", q:"What is a gray failure?",
-   opts:["A node sends wrong data on purpose", "A node looks healthy to checks but works badly", "A node has been switched off for maintenance", "A node fails at the same time as all others"],
+   opts:["A node sends wrong data on purpose", "A node looks healthy to checks but works badly", "A node has been switched off for planned maintenance", "A node fails at the same time as all others"],
    ans:1, exp:"For example, the health check answers, but the disk is slow or part of the network loses packets. Look at real requests, not only at simple checks."},
 
   {cat:"Failures", q:"A service has a queue that grows without limit. What is better?",
-   opts:["A second queue that takes what does not fit", "A longer timeout for all of the clients", "A larger server with more memory for the queue", "A limited queue that refuses new work when full"],
+   opts:["A second queue that takes what does not fit", "A longer timeout for all of the clients", "A larger server with much more memory for this queue", "A limited queue that refuses new work when full"],
    ans:3, exp:"In an endless queue, work waits so long that nobody wants the result any more. Refusing early keeps the service useful for part of the requests."},
 
   {cat:"Failures", q:"A Byzantine fault-tolerant system must survive one lying node. How many nodes does it need?",
@@ -152,7 +152,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"Two people must not get the same name, so all must agree on the newest state. For likes or pictures, a slightly old value does no harm."},
 
   {cat:"Consistency", q:"What does CAP say about a system without a network split?",
-   opts:["It must choose consistency all the time", "Nothing: it can be consistent and available", "It can have only one of the three", "It must choose availability all the time"],
+   opts:["It must choose consistency all the time", "Nothing: it can be consistent and available", "It can have only one of the three", "It must choose availability and give up consistency"],
    ans:1, exp:"The choice exists only during a split. In normal work, the question is latency against consistency, which PACELC adds."},
 
   {cat:"Consistency", q:"What is the difference between linearizable and serializable?",

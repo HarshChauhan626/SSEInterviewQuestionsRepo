@@ -4,7 +4,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"It has several reasons to change. Split it, so that a change to the mail text cannot break saving orders."},
 
   {cat:"SOLID", q:"What does the open/closed principle ask for?",
-   opts:["Keeping the source code open for everybody", "Closing each connection after it has been used", "Adding new behavior without changing tested code", "Making all fields of a class open for reading"],
+   opts:["Keeping the source code open for everybody", "Closing each connection to a database after it has been used", "Adding new behavior without changing tested code", "Making all fields of a class open for reading"],
    ans:2, exp:"You add a new class behind an interface instead of adding another branch to an old function. Do this where change is likely, not everywhere."},
 
   {cat:"SOLID", q:"<code>Square</code> extends <code>Rectangle</code>, and setting the width also changes the height. What is broken?",
@@ -24,7 +24,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"The caller asks for \"a notifier for SMS\" and does not know the class. New types are added in one place."},
 
   {cat:"Creational", q:"What is the main problem with a singleton?",
-   opts:["It uses much more memory than normal objects", "It cannot have any methods with parameters", "It is created again for each new request", "It is hidden global state that makes tests hard"],
+   opts:["It uses much more memory than all of the normal objects", "It cannot have any methods with parameters", "It is created again for each new request", "It is hidden global state that makes tests hard"],
    ans:3, exp:"Any code can reach and change it, and tests influence each other. Often it is better to create one object at the start and pass it in."},
 
   {cat:"Creational", q:"A constructor has ten parameters, and most are optional. Which pattern makes it readable?",
@@ -88,7 +88,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"The core says what it needs, such as \"save an order\". An adapter does it with a certain technology, for example PostgreSQL."},
 
   {cat:"Layers", q:"What is an adapter in hexagonal architecture?",
-   opts:["Code that connects a port with a real technology", "Code that is shared between two teams", "Code that starts all tests before a release", "Code that holds the rules of the business"],
+   opts:["Code that connects a port with a real technology", "Code that is shared between two teams", "Code that starts all of the tests before a new release", "Code that holds the rules of the business"],
    ans:0, exp:"An HTTP controller and a PostgreSQL repository are both adapters. One calls the core, the other is called by it."},
 
   {cat:"Layers", q:"What does the repository pattern hide?",
@@ -108,7 +108,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"\"Customer\" means one thing in sales and another in support. Each area has its own model, and there is a translation at the border."},
 
   {cat:"Domain design", q:"What is the job of an aggregate root?",
-   opts:["It is the first page that a user sees", "It is the parent class of all entities", "It adds up the numbers for a report", "It guards the rules for a group of objects"],
+   opts:["It is the first page that a user sees", "It is the parent class of all entities in the code", "It adds up the numbers for a report", "It guards the rules for a group of objects"],
    ans:3, exp:"Outside code changes the order only through the order object, never a line directly. So the total is always right. One transaction changes one aggregate."},
 
   {cat:"Domain design", q:"What is the difference between an entity and a value object?",
@@ -164,7 +164,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"When the test calls succeed, the breaker closes. When they fail, it opens again and waits."},
 
   {cat:"Resilience", q:"What does the bulkhead pattern do with threads or connections?",
-   opts:["All requests wait in a single line", "Each dependency gets its own limited share", "All dependencies share one large pool", "Each request gets a new thread of its own"],
+   opts:["All requests wait in a single line", "Each dependency gets its own limited share", "All dependencies share one large pool", "Each request gets a new thread or connection of its own"],
    ans:1, exp:"When one dependency is slow, only its share is used up. The other parts of the app still have connections."},
 
   {cat:"Resilience", q:"The recommendations are down. What is a good fallback for a shop page?",

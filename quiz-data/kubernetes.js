@@ -1,6 +1,6 @@
 window.QUIZ_DATA = [
   {cat:"Pods", q:"A Pod has two containers. How can they talk to each other most simply?",
-   opts:["Through the IP address of the node", "Over localhost, as they share one network", "Through a Service that points to the Pod", "Through an Ingress with two rules"],
+   opts:["Through the IP address of the node", "Over localhost, as they share one network", "Through a Service that points back to the same Pod", "Through an Ingress with two rules"],
    ans:1, exp:"Containers in one Pod share a network namespace, so they have the same IP address and can use localhost. They must listen on different ports."},
 
   {cat:"Pods", q:"What is an init container for?",
@@ -52,7 +52,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"Guaranteed Pods are the last to be removed when a node runs out of memory. Pods without any requests or limits are BestEffort and go first."},
 
   {cat:"Resources", q:"What does a LimitRange do that a ResourceQuota does not?",
-   opts:["It limits how many nodes the cluster may have", "It limits the total use of a whole namespace", "It limits how much traffic a Service may receive", "It sets defaults and bounds for single containers"],
+   opts:["It limits how many nodes the cluster may have", "It limits the total use of all containers in a whole namespace", "It limits how much traffic a Service may receive", "It sets defaults and bounds for single containers"],
    ans:3, exp:"A ResourceQuota caps the sum for a namespace. A LimitRange works on each container or Pod, for example by adding a default request."},
 
   {cat:"Deployments", q:"During a rolling update, what does <code>maxUnavailable: 0</code> make sure of?",
@@ -64,11 +64,11 @@ window.QUIZ_DATA = [
    ans:1, exp:"A Deployment keeps old ReplicaSets. Undo brings back the older Pod template. It does not touch data, so database changes must work with both versions."},
 
   {cat:"Deployments", q:"A rollout does not go on, and old Pods are still running. What usually stops it?",
-   opts:["The old Pods do not pass their liveness probe", "The Service has more than one port", "The new Pods do not pass their readiness probe", "The Deployment has too few labels"],
+   opts:["The old Pods do not pass their liveness probe any more", "The Service has more than one port", "The new Pods do not pass their readiness probe", "The Deployment has too few labels"],
    ans:2, exp:"A rolling update waits until new Pods are ready. This is a safety net: a broken version stops the rollout while old Pods still serve users."},
 
   {cat:"Deployments", q:"When do you choose a StatefulSet instead of a Deployment?",
-   opts:["When the Pods have to start as fast as possible", "When the app has more than one container", "When each Pod must run on a different node", "When each Pod needs a fixed name and its own disk"],
+   opts:["When all of the Pods have to start as fast as possible", "When the app has more than one container", "When each Pod must run on a different node", "When each Pod needs a fixed name and its own disk"],
    ans:3, exp:"A StatefulSet gives stable names such as <code>db-0</code> and one volume claim for each Pod, and it starts them in order. Databases and brokers need this."},
 
   {cat:"Deployments", q:"Which object runs a task once until it has succeeded?",
@@ -96,7 +96,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"The default is open. As soon as a policy selects a Pod, only the traffic that some policy allows gets through. The network plugin must support policies."},
 
   {cat:"Networking", q:"You created an Ingress, but nothing happens. What is missing most often?",
-   opts:["A second Service for the Ingress", "An Ingress controller in the cluster", "A public IP address for each Pod", "A NetworkPolicy that opens the port"],
+   opts:["A second Service for the Ingress", "An Ingress controller in the cluster", "A public IP address for each Pod", "A NetworkPolicy that opens the port of the Pods"],
    ans:1, exp:"An Ingress is only a set of rules. A controller, such as one based on NGINX, Envoy or a cloud load balancer, reads the rules and handles the traffic."},
 
   {cat:"Networking", q:"What is the full DNS name of the Service <code>pay</code> in the namespace <code>shop</code>?",
@@ -132,7 +132,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Selectors of Services and controllers work with labels. Annotations hold extra information for tools, such as a build number or a setting for a controller."},
 
   {cat:"Scheduling", q:"What does a taint on a node do?",
-   opts:["It keeps Pods away that do not tolerate it", "It removes the node from the cluster", "It pulls certain Pods towards the node", "It marks the node as faster than others"],
+   opts:["It keeps Pods away that do not tolerate it", "It removes the node from the cluster", "It pulls certain Pods towards the node", "It marks the node as faster than the other nodes"],
    ans:0, exp:"A taint repels Pods, and a toleration lets a Pod ignore it. To attract Pods, use node affinity or a node selector."},
 
   {cat:"Scheduling", q:"Three replicas should not end up on the same node. What do you use?",
@@ -196,7 +196,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"Events show problems with scheduling, images, volumes and probes. Logs help only after the container has started."},
 
   {cat:"Operations", q:"What does Helm add to plain YAML files?",
-   opts:["A faster scheduler for larger clusters", "Templates with values, and versioned releases", "A second control plane as a backup", "A graphical editor for all of the objects"],
+   opts:["A faster scheduler for larger clusters", "Templates with values, and versioned releases", "A second control plane as a backup", "A graphical editor for all of the objects in a cluster"],
    ans:1, exp:"A chart holds templates, and values fill them for each environment. Helm records each release, so you can upgrade and roll back."},
 
   {cat:"Operations", q:"What is the idea of GitOps?",

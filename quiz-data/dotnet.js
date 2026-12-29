@@ -4,7 +4,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Assigning a struct copies all of its data. Assigning a class copies only the reference, so both variables point to the same object."},
 
   {cat:"Language", q:"What does boxing mean?",
-   opts:["A string is stored in a fixed number of bytes", "A value type is wrapped in an object on the heap", "A class is hidden inside of another class", "A list is copied into an array of its size"],
+   opts:["A string is stored in a fixed number of bytes in memory", "A value type is wrapped in an object on the heap", "A class is hidden inside of another class", "A list is copied into an array of its size"],
    ans:1, exp:"For example <code>object o = 5;</code>. It costs memory and time. Generic collections such as <code>List&lt;int&gt;</code> avoid it."},
 
   {cat:"Language", q:"What is special about a <code>record</code>?",
@@ -16,7 +16,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"Use a <code>StringBuilder</code> for many steps. For a few parts, interpolation is fine."},
 
   {cat:"Language", q:"What is the difference between <code>IEnumerable&lt;T&gt;</code> and <code>IQueryable&lt;T&gt;</code>?",
-   opts:["The first can turn the query into SQL", "The second works only with arrays", "The second can turn the query into SQL", "The first is loaded in the background"],
+   opts:["The first can turn the query of a list into SQL", "The second works only with arrays", "The second can turn the query into SQL", "The first is loaded in the background"],
    ans:2, exp:"With IQueryable, a filter runs in the database. As soon as you work with IEnumerable, all rows are loaded and filtered in memory."},
 
   {cat:"Language", q:"When does a LINQ query such as <code>list.Where(...)</code> run?",
@@ -32,7 +32,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"The method stops at each value until the caller asks for the next. So large sequences need little memory."},
 
   {cat:"Language", q:"What do nullable reference types (<code>string?</code>) give you?",
-   opts:["Compiler warnings about possible null values", "A faster check for null while running", "A default value for each empty variable", "An exception when a null value is assigned"],
+   opts:["Compiler warnings about possible null values", "A faster check for null while running", "A default value for each empty variable", "An exception as soon as a null value is assigned"],
    ans:0, exp:"They work at compile time only. At runtime a <code>string</code> can still be null, for example from JSON."},
 
   {cat:"Language", q:"What is the difference between <code>ref</code> and <code>out</code> parameters?",
@@ -40,11 +40,11 @@ window.QUIZ_DATA = [
    ans:0, exp:"With ref, the variable needs a value before the call. With out, the method promises to set it, as in <code>TryParse</code>."},
 
   {cat:"Async", q:"What does <code>await</code> do with the thread?",
-   opts:["It blocks it until the result is there", "It moves it to another processor core", "It creates a new one for the waiting", "It gives it back until the result is there"],
+   opts:["It blocks it until the result of the task is there", "It moves it to another processor core", "It creates a new one for the waiting", "It gives it back until the result is there"],
    ans:3, exp:"This is why a server can handle many requests with few threads. For CPU work, await alone does not help."},
 
   {cat:"Async", q:"Why is <code>.Result</code> or <code>.Wait()</code> on a task dangerous?",
-   opts:["It throws away the result of the task", "It works only in programs with one thread", "It blocks a thread and can cause a deadlock", "It starts the same task for a second time"],
+   opts:["It throws away the result of the task", "It works only in those programs that have one thread", "It blocks a thread and can cause a deadlock", "It starts the same task for a second time"],
    ans:2, exp:"In ASP.NET Core there is usually no deadlock, but blocked threads can use up the pool. Use await all the way up."},
 
   {cat:"Async", q:"Why avoid <code>async void</code>?",
@@ -56,7 +56,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Start all tasks first, then wait for them together. With one DbContext this is not allowed, as it is not thread-safe."},
 
   {cat:"Async", q:"What is a <code>CancellationToken</code> for?",
-   opts:["Undoing the changes that a task has made", "Telling running work that it is no longer needed", "Limiting how many tasks may exist", "Ending a thread immediately from outside"],
+   opts:["Undoing all of the changes that a task has already made", "Telling running work that it is no longer needed", "Limiting how many tasks may exist", "Ending a thread immediately from outside"],
    ans:1, exp:"The work has to check the token itself, or pass it on. ASP.NET Core gives you one that fires when the client goes away."},
 
   {cat:"Async", q:"When does <code>ValueTask</code> make sense?",
@@ -68,7 +68,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"The code after await may run on another thread. Use <code>SemaphoreSlim</code> with <code>WaitAsync</code> instead."},
 
   {cat:"ASP.NET Core", q:"In which order do middlewares run?",
-   opts:["In a random order for each request", "In the order of their names, from A to Z", "All at the same time, on different threads", "In the order they are added, and back again"],
+   opts:["In a random order for each request", "In the order of their names, from A to Z", "All of them at the same time, on different threads", "In the order they are added, and back again"],
    ans:3, exp:"Each one can act before and after the next. So the exception handler comes first, and authentication comes before authorization."},
 
   {cat:"ASP.NET Core", q:"What is the lifetime of a scoped service?",
@@ -76,7 +76,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"Singleton: one for the app. Transient: a new one each time. DbContext is normally scoped."},
 
   {cat:"ASP.NET Core", q:"A singleton takes a scoped service in its constructor. What is the problem?",
-   opts:["The app uses two different databases", "The scoped service lives as long as the app", "The singleton is created for each request", "The scoped service is created twice"],
+   opts:["The app uses two different databases", "The scoped service lives as long as the app", "The singleton is created again for each new request", "The scoped service is created twice"],
    ans:1, exp:"This is a captive dependency: for example, one DbContext is shared by all requests. Create a scope with <code>IServiceScopeFactory</code> instead."},
 
   {cat:"ASP.NET Core", q:"Why use <code>IHttpClientFactory</code> instead of a new <code>HttpClient</code> each time?",
@@ -104,7 +104,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"For example <code>app.MapGet(\"/hello\", () =&gt; \"Hi\")</code>. Injection, validation and authorization work here too."},
 
   {cat:"EF Core", q:"What does <code>AsNoTracking()</code> do?",
-   opts:["It reads objects without watching for changes", "It reads rows without waiting for locks", "It stops the query after a certain time", "It hides the query from the log files"],
+   opts:["It reads objects without watching for changes", "It reads rows without waiting for the locks of others", "It stops the query after a certain time", "It hides the query from the log files"],
    ans:0, exp:"It is faster and needs less memory. Use it for lists that are only shown."},
 
   {cat:"EF Core", q:"A list of orders causes one query for each customer. What fixes it?",
@@ -120,7 +120,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"The update contains the old version in its WHERE. When no row is changed, EF throws <code>DbUpdateConcurrencyException</code>."},
 
   {cat:"EF Core", q:"What are migrations?",
-   opts:["Copies of the data for another server", "Moves of an app to a new .NET version", "Rules for how classes inherit from others", "Steps in code that change the database schema"],
+   opts:["Copies of the data for another server", "Moves of an app to a new .NET version", "Rules in code for how classes inherit from each other", "Steps in code that change the database schema"],
    ans:3, exp:"They are kept in source control. In production, many teams run a reviewed SQL script instead of migrating at the start of the app."},
 
   {cat:"EF Core", q:"Is a DbContext safe to use from several threads?",
@@ -144,7 +144,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"For example, reading a number out of a text without creating a new string. It lives on the stack only, so it cannot be a field of a class."},
 
   {cat:"Runtime", q:"What does the JIT compiler do?",
-   opts:["It checks the code for security holes", "It turns C# into IL before the release", "It removes objects that nobody uses", "It turns IL into machine code while running"],
+   opts:["It checks the code for security holes", "It turns C# into IL before the program is released", "It removes objects that nobody uses", "It turns IL into machine code while running"],
    ans:3, exp:"With tiered compilation, methods are first compiled quickly and often used ones again with more optimization."},
 
   {cat:"Runtime", q:"What do you give up with Native AOT?",

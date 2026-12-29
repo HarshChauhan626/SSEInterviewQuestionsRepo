@@ -4,7 +4,7 @@ window.QUIZ_DATA = [
    ans:0, exp:"Agent2Agent is an open standard. One agent can hand a task to another without knowing how it was built."},
 
   {cat:"A2A", q:"What does an A2A Agent Card describe?",
-   opts:["Which users have talked to the agent", "What the agent can do and how to reach it", "Which documents the agent was trained on", "How much the agent has cost up to now"],
+   opts:["Which users have talked to the agent", "What the agent can do and how to reach it", "Which documents the agent was trained on, and when", "How much the agent has cost up to now"],
    ans:1, exp:"It is a JSON file with name, skills, addresses and login methods. Clients read it before they send work."},
 
   {cat:"A2A", q:"Where does a client look for an Agent Card by default?",
@@ -80,7 +80,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"The first search is fast and rough, the reranker reads question and passage together. Fewer, better passages also cost less."},
 
   {cat:"RAG search", q:"The user asks: \"And what about the second one?\" What must happen before the search?",
-   opts:["The question is translated into English", "The question is split into single letters", "The question is sent to the search as it is", "The question is rewritten with the chat history"],
+   opts:["The question is translated into English", "The question is split into single letters", "The question is sent to the search exactly as it is", "The question is rewritten with the chat history"],
    ans:3, exp:"Alone, the sentence has no meaning for a search. A small model turns it into a full question."},
 
   {cat:"RAG search", q:"A user sees an answer from a document that they may not open. Where was the mistake?",
@@ -96,7 +96,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"Vectors of different models cannot be compared. Build a second index, test it, then switch over."},
 
   {cat:"RAG search", q:"When is a vector search in PostgreSQL with pgvector a good start?",
-   opts:["When the texts change each second", "When you want to avoid SQL completely", "When the data is already there and not huge", "When you have many billions of vectors"],
+   opts:["When the texts change each second", "When you want to avoid SQL completely", "When the data is already there and not huge", "When you have many billions of vectors in the table"],
    ans:2, exp:"One system less to run, plus joins, filters and transactions. Move to a special database when size or speed demands it."},
 
   {cat:"RAG data", q:"What goes wrong when chunks are too large?",
@@ -104,7 +104,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"The search becomes less exact, and each hit fills more of the context. Too small is also bad: the meaning gets lost."},
 
   {cat:"RAG data", q:"A manual has headings and tables. What is the best way to cut it?",
-   opts:["Along its structure, with the heading in each chunk", "Not at all, so that nothing is lost", "After each 500 letters, whatever is there", "After each sentence, without any context"],
+   opts:["Along its structure, with the heading in each chunk", "Not at all, so that nothing is lost", "After each 500 letters, whatever is written there at the moment", "After each sentence, without any context"],
    ans:0, exp:"Keep tables whole, and add the title and chapter to each part, so that a chunk makes sense alone."},
 
   {cat:"RAG data", q:"A document was deleted, but answers still use it. What is missing?",
@@ -116,7 +116,7 @@ window.QUIZ_DATA = [
    ans:1, exp:"A model writes one or two sentences such as \"from the report for 2025, chapter on costs\". The chunk is then easier to find."},
 
   {cat:"RAG data", q:"PDF pages with charts are lost in your RAG. What can help?",
-   opts:["A smaller size for all of the chunks", "A higher temperature for the answers", "A keyword search over the file names", "A model that reads the page as an image"],
+   opts:["A smaller size for all of the chunks in the index", "A higher temperature for the answers", "A keyword search over the file names", "A model that reads the page as an image"],
    ans:3, exp:"Either describe the charts in text with a vision model, or search with embeddings of whole page images."},
 
   {cat:"RAG data", q:"When does a graph help more than plain chunks?",
@@ -140,7 +140,7 @@ window.QUIZ_DATA = [
    ans:2, exp:"50 to 100 real questions are a good start. Without them, each change is a matter of taste."},
 
   {cat:"RAG quality", q:"A second model rates the answers. What must you watch out for?",
-   opts:["It can only rate answers that are correct", "It must be smaller than the first model", "It refuses to rate its own language", "It has preferences, such as for longer answers"],
+   opts:["It can only rate those answers that are really correct", "It must be smaller than the first model", "It refuses to rate its own language", "It has preferences, such as for longer answers"],
    ans:3, exp:"Compare its ratings with those of people on a sample, give clear criteria, and change the order when it compares two answers."},
 
   {cat:"RAG quality", q:"Why show the sources next to an answer?",
@@ -168,7 +168,7 @@ window.QUIZ_DATA = [
    ans:3, exp:"Caches match from the beginning. Put instructions and tools first, and changing content at the end."},
 
   {cat:"Cost", q:"Most questions are simple, a few are hard. How do you save money?",
-   opts:["Two large models that check each other", "A random model for each of the questions", "The large model for all, to avoid mistakes", "A small model first, the large one when needed"],
+   opts:["Two large models that check each other", "A random model for each of the questions", "The large model for all questions, to avoid mistakes", "A small model first, the large one when needed"],
    ans:3, exp:"This is called routing. Measure the quality for both ways, so that saving does not make answers worse."},
 
   {cat:"Cost", q:"An agent runs in a loop and never finishes. What must always exist?",
