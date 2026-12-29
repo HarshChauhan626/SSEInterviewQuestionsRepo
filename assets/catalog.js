@@ -2,13 +2,13 @@
 window.CATALOG = {
  "totals": {
   "qa": 1701,
-  "mcq": 2136,
+  "mcq": 2500,
   "dsa": 445,
   "go": 348,
   "words": 163,
   "phrases": 375,
   "lines": 85,
-  "all": 4282
+  "all": 4646
  },
  "topics": [
   {
@@ -74,9 +74,9 @@ window.CATALOG = {
    "files": [
     "dotnet"
    ],
-   "quiz": null,
+   "quiz": "dotnet",
    "qa": 74,
-   "mcq": 0,
+   "mcq": 44,
    "guides": [
     [
      ".NET notes",
@@ -166,9 +166,9 @@ window.CATALOG = {
    "files": [
     "distributedsystems"
    ],
-   "quiz": null,
+   "quiz": "distributedsystems",
    "qa": 151,
-   "mcq": 0,
+   "mcq": 46,
    "guides": [
     [
      "Distributed systems notes",
@@ -184,9 +184,9 @@ window.CATALOG = {
    "files": [
     "architecturalpatterns"
    ],
-   "quiz": null,
+   "quiz": "architecture",
    "qa": 12,
-   "mcq": 0,
+   "mcq": 46,
    "guides": [
     [
      "Architecture notes",
@@ -202,9 +202,9 @@ window.CATALOG = {
    "files": [
     "websocket"
    ],
-   "quiz": null,
+   "quiz": "websocket",
    "qa": 109,
-   "mcq": 0,
+   "mcq": 40,
    "guides": [
     [
      "WebSocket notes",
@@ -220,9 +220,9 @@ window.CATALOG = {
    "files": [
     "kubernetes"
    ],
-   "quiz": null,
+   "quiz": "kubernetes",
    "qa": 120,
-   "mcq": 0,
+   "mcq": 52,
    "guides": [
     [
      "Kubernetes guide",
@@ -267,9 +267,9 @@ window.CATALOG = {
    "files": [
     "observability"
    ],
-   "quiz": null,
+   "quiz": "observability",
    "qa": 130,
-   "mcq": 0,
+   "mcq": 46,
    "guides": [
     [
      "Observability guide",
@@ -319,9 +319,9 @@ window.CATALOG = {
    "files": [
     "a2arag"
    ],
-   "quiz": null,
+   "quiz": "a2arag",
    "qa": 56,
-   "mcq": 0,
+   "mcq": 44,
    "guides": [
     [
      "A2A and RAG notes",
@@ -337,9 +337,9 @@ window.CATALOG = {
    "files": [
     "securityrelatedtopics"
    ],
-   "quiz": null,
+   "quiz": "security",
    "qa": 48,
-   "mcq": 0,
+   "mcq": 46,
    "guides": [
     [
      "Security notes",
