@@ -100,6 +100,7 @@ function quiz(id) {
   list.forEach((x, i) => {
     const o = x.opts || x.o, a = x.ans ?? x.a;
     if (!x.q || !Array.isArray(o) || o.length < 2 || !(a >= 0 && a < o.length)) throw new Error(`quiz-data/${id}.js: question ${i + 1} is malformed`);
+    if (o.some((t) => /of the above|\b(both|only) [abcd] (and|or)\b.*$/i.test(t) && !/a and b see/.test(t))) throw new Error(`quiz-data/${id}.js: question ${i + 1} has an option like "Both B and C". The options are mixed, so name them instead`);
   });
   return list.length;
 }

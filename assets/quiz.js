@@ -84,9 +84,20 @@
   function failed() { app.innerHTML = '<div class="wrap empty"><h1>The questions did not load</h1><p>Check your connection, then try again.</p><button class="btn" id="retry">Try again</button></div>'; $('#retry').onclick = () => location.reload(); }
 
   // ── Run ──────────────────────────────────────────────────
+  // Where the right answer goes. Pure chance gives streaks such as B, B, B, B. So the places are dealt like cards: each one
+  // comes twice in a round (of 8 questions with 4 options), and never three times in a row.
+  function places() {
+    const decks = {}; let last = [];
+    return (n) => {
+      const deck = decks[n]?.length ? decks[n] : (decks[n] = shuffle([...Array(n * 2).keys()].map((k) => k % n)));
+      const same = last.length === 2 && last[0] === last[1] ? last[0] : -1; let k = deck.findIndex((p) => p !== same);
+      const p = k < 0 ? (same + 1) % n : deck.splice(k, 1)[0]; if (k < 0) deck.pop();
+      last = [...last, p].slice(-2); return p;
+    };
+  }
+  function mix(q, to) { const opts = shuffle(q.opts.filter((_, k) => k !== q.ans)); opts.splice(to, 0, q.opts[q.ans]); return { ...q, opts, ans: to }; }
   function start(items, opt) {
-    // The correct option used to sit in second place most of the time, so mix the options.
-    items = items.map((q) => { if (q.kind !== 'mcq') return { ...q }; const fixed = q.opts.some((o) => /of the above|\bboth [abcd] and\b/i.test(o)); const map = fixed ? q.opts.map((_, k) => k) : shuffle(q.opts.map((_, k) => k)); return { ...q, opts: map.map((k) => q.opts[k]), ans: map.indexOf(q.ans) }; });
+    const place = places(); items = items.map((q) => (q.kind === 'mcq' ? mix(q, place(q.opts.length)) : { ...q }));
     run = { items, i: 0, a: items.map(() => null), open: false, ...opt, began: Date.now(), limit: opt.mode === 'exam' ? items.reduce((s, q) => s + (q.kind === 'mcq' ? 60 : q.kind === 'open' ? 150 : 900), 0) : 0, done: false };
     clearInterval(clock); if (run.limit) clock = setInterval(tick, 1000);
     app.onclick = onRun; window.onbeforeunload = (e) => { if (run && !run.done && run.a.some((x) => x !== null)) e.preventDefault(); };
