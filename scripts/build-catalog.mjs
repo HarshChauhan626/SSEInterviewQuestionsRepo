@@ -40,6 +40,7 @@ const VISUAL = [
   ['visual-kafka.html', 'Kafka', 'The log, producers, consumer groups, scaling', ['kafka']],
   ['visual-go-concurrency.html', 'Go concurrency', 'Scheduler, channels, mutexes, a job queue', ['golang']],
   ['visual-nodejs.html', 'Node.js', 'Event loop, microtasks, streams, workers', ['nodejs']],
+  ['visual-dotnet.html', '.NET and C#', 'Memory, async, ASP.NET Core, EF Core, SQL, performance', ['dotnet']],
   ['visual-postgresql.html', 'PostgreSQL', 'Indexes, MVCC, locks, plans, SQL drills', ['postgresql']],
   ['visual-kubernetes.html', 'Kubernetes', 'Pods, rollouts, probes, autoscaling', ['kubernetes']],
   ['visual-eks.html', 'Amazon EKS', 'Networking, load balancers, mesh, GitOps', ['aws']],

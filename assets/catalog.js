@@ -728,6 +728,15 @@ window.CATALOG = {
    "n": 31
   },
   {
+   "href": "visual-dotnet.html",
+   "name": ".NET and C#",
+   "about": "Memory, async, ASP.NET Core, EF Core, SQL, performance",
+   "topics": [
+    "dotnet"
+   ],
+   "n": 35
+  },
+  {
    "href": "visual-postgresql.html",
    "name": "PostgreSQL",
    "about": "Indexes, MVCC, locks, plans, SQL drills",

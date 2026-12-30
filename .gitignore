@@ -4,3 +4,5 @@ __pycache__/
 node_modules/
 hld/*/dist/
 hld/*/qa/
+visual/*/dist/
+visual/*/qa/

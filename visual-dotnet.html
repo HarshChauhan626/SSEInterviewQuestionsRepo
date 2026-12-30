@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.NET and C# internals - Code Monsoon</title>
+<meta name="description" content=".NET and C# explained with step-by-step animations: memory, garbage collection, async and await, LINQ, ASP.NET Core, connection pools, ADO.NET, Dapper, EF Core, N+1 and performance.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/shell.css?v=303fdd99">
+<link rel="stylesheet" href="assets/visual-guide.css?v=e4029174">
+<script src="assets/site.js?v=ee3d743d"></script>
+</head>
+<body>
+<script>CM.header('guides')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c98a4"/></marker></defs></svg>
+<div class="top"><b>.NET and C#</b><button type="button" id="open">All topics</button></div>
+<dialog id="menu" aria-label="Topics"><div><button type="button" class="x" aria-label="Close">×</button><b>Topics</b><p class="prog"></p><nav><ul><li><a href="#playground" data-t="1">Two threads, six requests</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The big picture</a></li></ul><h3>Part 1: Inside the runtime</h3><ul><li><a href="#jit" data-t="1">IL and JIT</a></li><li><a href="#memory" data-t="1">Stack, heap, struct, class</a></li><li><a href="#boxing" data-t="1">Boxing</a></li><li><a href="#gc" data-t="1">Garbage collection</a></li></ul><h3>Part 2: Async and threads</h3><ul><li><a href="#await" data-t="1">What await does</a></li><li><a href="#deadlock" data-t="1">Deadlock with .Result</a></li><li><a href="#starvation">Thread pool starvation</a></li><li><a href="#whenall" data-t="1">Together or in turn</a></li><li><a href="#cancel" data-t="1">Cancellation</a></li><li><a href="#channel" data-t="1">Channels</a></li><li><a href="#race" data-t="1">Races and locks</a></li></ul><h3>Part 3: LINQ and collections</h3><ul><li><a href="#deferred" data-t="1">Deferred execution</a></li><li><a href="#iqueryable" data-t="1">IEnumerable or IQueryable</a></li><li><a href="#dictionary" data-t="1">How a Dictionary works</a></li></ul><h3>Part 4: ASP.NET Core</h3><ul><li><a href="#pipeline" data-t="1">Middleware</a></li><li><a href="#lifetimes" data-t="1">Service lifetimes</a></li><li><a href="#captive" data-t="1">The captive dependency</a></li><li><a href="#jwt" data-t="1">JWT login</a></li></ul><h3>Part 5: Getting data from SQL</h3><ul><li><a href="#reader" data-t="1">What happens in a query</a></li><li><a href="#pool" data-t="1">Connection pool</a></li><li><a href="#params" data-t="1">Parameters and injection</a></li><li><a href="#mapping" data-t="1">ADO.NET, Dapper or EF Core</a></li><li><a href="#libraries">Which libraries</a></li><li><a href="#tracking" data-t="1">Change tracking</a></li><li><a href="#nplus1" data-t="1">The N+1 problem</a></li><li><a href="#cartesian" data-t="1">Two Includes</a></li><li><a href="#conflict" data-t="1">Two people, one row</a></li><li><a href="#transaction" data-t="1">Transactions</a></li><li><a href="#paging" data-t="1">Paging</a></li><li><a href="#bulk" data-t="1">Many rows</a></li></ul><h3>Part 6: Performance</h3><ul><li><a href="#strings" data-t="1">Joining strings</a></li><li><a href="#span" data-t="1">Span</a></li><li><a href="#stampede" data-t="1">Cache and stampede</a></li><li><a href="#httpclient" data-t="1">HttpClient</a></li><li><a href="#breaker" data-t="1">Retry and circuit breaker</a></li><li><a href="#leak" data-t="1">Memory leaks</a></li><li><a href="#slowapi">My API is slow</a></li><li><a href="#numbers">Measured numbers</a></li></ul><h3>Part 7: Look it up</h3><ul><li><a href="#choose">What to use when</a></li><li><a href="#selftest">Test yourself</a></li></ul></nav></div></dialog>
+<div class="wrap"><aside id="side"><b>.NET and C#</b><p class="prog"></p><nav aria-label="Topics"><ul><li><a href="#playground" data-t="1">Two threads, six requests</a></li></ul><h3>Start here</h3><ul><li><a href="#bigpicture">The big picture</a></li></ul><h3>Part 1: Inside the runtime</h3><ul><li><a href="#jit" data-t="1">IL and JIT</a></li><li><a href="#memory" data-t="1">Stack, heap, struct, class</a></li><li><a href="#boxing" data-t="1">Boxing</a></li><li><a href="#gc" data-t="1">Garbage collection</a></li></ul><h3>Part 2: Async and threads</h3><ul><li><a href="#await" data-t="1">What await does</a></li><li><a href="#deadlock" data-t="1">Deadlock with .Result</a></li><li><a href="#starvation">Thread pool starvation</a></li><li><a href="#whenall" data-t="1">Together or in turn</a></li><li><a href="#cancel" data-t="1">Cancellation</a></li><li><a href="#channel" data-t="1">Channels</a></li><li><a href="#race" data-t="1">Races and locks</a></li></ul><h3>Part 3: LINQ and collections</h3><ul><li><a href="#deferred" data-t="1">Deferred execution</a></li><li><a href="#iqueryable" data-t="1">IEnumerable or IQueryable</a></li><li><a href="#dictionary" data-t="1">How a Dictionary works</a></li></ul><h3>Part 4: ASP.NET Core</h3><ul><li><a href="#pipeline" data-t="1">Middleware</a></li><li><a href="#lifetimes" data-t="1">Service lifetimes</a></li><li><a href="#captive" data-t="1">The captive dependency</a></li><li><a href="#jwt" data-t="1">JWT login</a></li></ul><h3>Part 5: Getting data from SQL</h3><ul><li><a href="#reader" data-t="1">What happens in a query</a></li><li><a href="#pool" data-t="1">Connection pool</a></li><li><a href="#params" data-t="1">Parameters and injection</a></li><li><a href="#mapping" data-t="1">ADO.NET, Dapper or EF Core</a></li><li><a href="#libraries">Which libraries</a></li><li><a href="#tracking" data-t="1">Change tracking</a></li><li><a href="#nplus1" data-t="1">The N+1 problem</a></li><li><a href="#cartesian" data-t="1">Two Includes</a></li><li><a href="#conflict" data-t="1">Two people, one row</a></li><li><a href="#transaction" data-t="1">Transactions</a></li><li><a href="#paging" data-t="1">Paging</a></li><li><a href="#bulk" data-t="1">Many rows</a></li></ul><h3>Part 6: Performance</h3><ul><li><a href="#strings" data-t="1">Joining strings</a></li><li><a href="#span" data-t="1">Span</a></li><li><a href="#stampede" data-t="1">Cache and stampede</a></li><li><a href="#httpclient" data-t="1">HttpClient</a></li><li><a href="#breaker" data-t="1">Retry and circuit breaker</a></li><li><a href="#leak" data-t="1">Memory leaks</a></li><li><a href="#slowapi">My API is slow</a></li><li><a href="#numbers">Measured numbers</a></li></ul><h3>Part 7: Look it up</h3><ul><li><a href="#choose">What to use when</a></li><li><a href="#selftest">Test yourself</a></li></ul></nav></aside><main id="main">
+<section class="hero topic" id="playground"><div class="hg"><div><h1>.NET from the inside</h1><p class="lead">What happens between a request and its answer: memory, threads, ASP.NET Core, the way to the SQL database and back, and what makes it slow. Every topic has a simple comparison, a picture, an animation and C# code.</p>
+<ul class="key"><li><i style="background:var(--run)"></i><span><b>Running</b> right now</span></li><li><i style="background:var(--ready)"></i><span><b>Ready</b>, in line or stored</span></li><li><i style="background:var(--block)"></i><span><b>Waiting</b>, or work for nothing</span></li><li><i style="background:var(--done)"></i><span><b>Done</b>, the good way</span></li><li><i style="background:var(--err)"></i><span><b>Broken</b> or wrong</span></li><li><i style="background:var(--vio)"></i><span>A <b>second kind</b>, to compare</span></li></ul>
+<p class="how">Try both settings. The colours mean the same thing in every animation. The arrow keys work too, once you have clicked a player.</p></div>
+<div class="player" data-scene="threads"></div></div></section>
+<header class="chap"><h2 class="ct">Start here</h2><p>The whole picture first, then the parts.</p></header><section class="topic plain" id="bigpicture"><h2>One request, from the phone to the database</h2><p class="lead">Read this once, and you will know where each question belongs.</p><div class="two"><div><h3>It comes in</h3><p>A web server called Kestrel takes the request. It goes through layers for errors, login and rights, until it reaches your method. The classes that you need are handed to you.</p></div><div><h3>Your code runs</h3><p>C# was compiled to a neutral language and becomes machine code while it runs. LINQ describes what you want from your data.</p></div><div><h3>It fetches data</h3><p>EF Core or Dapper writes or sends SQL. A connection comes from a pool. While the database works, the thread leaves and serves others.</p></div><div><h3>It answers and cleans up</h3><p>Rows become objects, objects become JSON. Afterwards, the garbage collector removes what nobody needs any more.</p></div></div><figure class="fig"><div class="dia" data-dia="bigpicture"></div><figcaption>The parts of this page and how they belong together.</figcaption></figure><p class="tip"><b>Little time?</b> These six come up most often in interviews: <a href="#await">await</a>, <a href="#lifetimes">service lifetimes</a>, <a href="#pool">connection pool</a>, <a href="#nplus1">N+1</a>, <a href="#tracking">change tracking</a> and <a href="#gc">garbage collection</a>.</p></section><header class="chap"><h2 class="ct">Part 1: Inside the runtime</h2><p>What .NET does with your code and your objects.</p></header><section class="topic" id="jit"><div class="hd"><h2>Your code is compiled twice, and hot code three times</h2><p class="lead">From C# to machine code.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A recipe in English can be cooked in any country. The first time, the cook translates it quickly on a piece of paper and starts. When the dish becomes a favourite, he sits down and writes a perfect version in his own language, with every step in the best order.</p><h3>What really happens</h3><p>C# is compiled to IL, a language for no particular processor. While the app runs, the JIT compiler translates each method when it is first needed. This first version is made quickly. Methods that are called often get a second, much better one.</p><h3>Why it matters</h3><p>It explains why the first requests after a deployment are slow, and why a benchmark must run for a while before you believe it. “What is the CLR, IL and JIT?” is a classic first question.</p></div><figure class="fig"><div class="dia" data-dia="jit"></div><figcaption>Three ways to get machine code. Native AOT is interesting for small tools and serverless functions.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>IL</dt><dd>Intermediate Language: what is in your .dll file.</dd></div><div><dt>CLR</dt><dd>The runtime that loads, compiles and runs it.</dd></div><div><dt>JIT</dt><dd>Just in time: compiled at the moment it is needed.</dd></div><div><dt>Tiered compilation</dt><dd>First quick code, then better code for hot methods.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="jit"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Diagnostics;
+</span><span class="ln"><i class="k">using</i> System.Runtime;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">static</i> <i class="y">int</i> <i class="f">Sum</i>(<i class="y">int</i>[] a)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> s = <i class="n">0</i>;
+</span><span class="ln">    <i class="k">foreach</i> (<i class="k">var</i> x <i class="k">in</i> a) s += x;
+</span><span class="ln">    <i class="k">return</i> s;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> data = Enumerable.<i class="f">Range</i>(<i class="n">0</i>, <i class="n">1000</i>).<i class="f">ToArray</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">double</i> <i class="f">Micro</i>(<i class="y">int</i> calls)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> t = Stopwatch.<i class="f">GetTimestamp</i>();
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; calls; i++) <i class="f">Sum</i>(data);
+</span><span class="ln">    <i class="k">return</i> Stopwatch.<i class="f">GetElapsedTime</i>(t)
+</span><span class="ln">        .TotalMicroseconds / calls;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> first = <i class="f">Micro</i>(<i class="n">1</i>);      <i class="c">// compiled right now</i>
+</span><span class="ln"><i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">40</i>; i++) <i class="f">Sum</i>(data);
+</span><span class="ln">Thread.<i class="f">Sleep</i>(<i class="n">500</i>);         <i class="c">// time for the second pass</i>
+</span><span class="ln"><i class="f">Micro</i>(<i class="n">100</i>); Thread.<i class="f">Sleep</i>(<i class="n">300</i>);
+</span><span class="ln"><i class="k">var</i> later = <i class="f">Micro</i>(<i class="n">1000</i>);   <i class="c">// optimised machine code</i>
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"first {first:F0} us"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"later {later:F2} us"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>(JitInfo.<i class="f">GetCompiledMethodCount</i>());
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“Why is the first request slow?”</b> Methods are compiled at the first call, caches are empty, connections are not open yet. Send some warm-up requests after a deployment.</li><li><b>.NET Framework, .NET Core, .NET:</b> the Framework runs only on Windows and gets no new features. .NET Core became simply .NET with version 5.</li><li><b>Versions:</b> .NET 10 has long-term support for three years. .NET 11 came out in November 2026 and is supported for two.</li><li>Measure only in Release mode, and after a warm-up. BenchmarkDotNet does both for you.</li></ul></div></section><section class="topic" id="memory"><div class="hd"><h2>A struct is copied, a class is shared</h2><p class="lead">The question behind many surprising bugs.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>I give you a photocopy of my shopping list. You cross something out, and mine stays the same. Or I give you the link to a shared list. You cross something out, and it is gone for me too.</p><h3>What really happens</h3><p>A struct is the photocopy: assigning it copies all its values. A class is the link: assigning it copies only the address. So two variables can point to one object, and a change through one is visible through the other.</p><h3>Why it matters</h3><p>Many bugs come from here: a method changes an object that it got, and the caller is surprised. “Difference between value type and reference type” is asked in nearly every .NET interview.</p></div><figure class="fig"><div class="dia" data-dia="memory"></div><figcaption>A record compares by value but is still a class, unless you write record struct.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Stack</dt><dd>Fast memory of one method call. It is empty when the method ends.</dd></div><div><dt>Heap</dt><dd>Memory for objects. The garbage collector cleans it.</dd></div><div><dt>Reference</dt><dd>The address of an object.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="memory"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> a = <i class="k">new</i> PointStruct { X = <i class="n">1</i> };
+</span><span class="ln"><i class="k">var</i> b = a;            <i class="c">// copies the whole value</i>
+</span><span class="ln">b.X = <i class="n">9</i>;
+</span><span class="ln">Console.<i class="f">WriteLine</i>(a.X);          <i class="c">// 1</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> c = <i class="k">new</i> PointClass { X = <i class="n">1</i> };
+</span><span class="ln"><i class="k">var</i> d = c;            <i class="c">// copies only the reference</i>
+</span><span class="ln">d.X = <i class="n">9</i>;
+</span><span class="ln">Console.<i class="f">WriteLine</i>(c.X);          <i class="c">// 9</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">struct</i> PointStruct { <i class="k">public</i> <i class="y">int</i> X; }
+</span><span class="ln"><i class="k">class</i> PointClass { <i class="k">public</i> <i class="y">int</i> X; }
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“Do structs always live on the stack?”</b> No. A struct inside a class lies on the heap, together with the class.</li><li><b>ref, in, out:</b> <code>ref</code> hands over the variable itself, <code>in</code> the same but only for reading, <code>out</code> must be filled by the method.</li><li><b>== on classes</b> compares addresses, unless the class defines it differently. <code>string</code> and <code>record</code> compare the content.</li></ul></div></section><section class="topic" id="boxing"><div class="hd"><h2>A number in an object costs eight times the memory</h2><p class="lead">Small, silent and easy to avoid.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to send a single key by post. The post takes only parcels. So the key goes into a box, with paper and an address. Sending a thousand keys means a thousand boxes, and a lot of rubbish at the end.</p><h3>What really happens</h3><p>A number is a small value without any extras. When the code asks for an object, .NET puts the number into one on the heap. Taking it out again is unboxing. Generics such as List of int avoid both, because they know the exact type.</p><h3>Why it matters</h3><p>It happens silently: with old collections, with a parameter of type object, or when a struct is used through an interface. In a hot loop, it is a common reason for high memory traffic.</p></div><figure class="fig"><div class="dia" data-dia="boxing"></div><figcaption>Sizes on a 64-bit system.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Boxing</dt><dd>Putting a value type into an object on the heap.</dd></div><div><dt>Unboxing</dt><dd>Taking it out again, with a cast.</dd></div><div><dt>Generics</dt><dd>Code with a type as a parameter, such as List of T.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="boxing"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Collections;
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">long</i> <i class="f">Bytes</i>(Action work)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> before = GC.<i class="f">GetAllocatedBytesForCurrentThread</i>();
+</span><span class="ln">    <i class="f">work</i>();
+</span><span class="ln">    <i class="k">return</i> GC.<i class="f">GetAllocatedBytesForCurrentThread</i>() - before;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">void</i> <i class="f">Boxed</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> list = <i class="k">new</i> <i class="f">ArrayList</i>(<i class="n">1000</i>);     <i class="c">// of object</i>
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">1000</i>; i++) list.<i class="f">Add</i>(i);
+</span><span class="ln">}
+</span><span class="ln"><i class="k">void</i> <i class="f">Generic</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> list = <i class="k">new</i> <i class="y">List</i>&lt;<i class="y">int</i>&gt;(<i class="n">1000</i>);     <i class="c">// of int</i>
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">1000</i>; i++) list.<i class="f">Add</i>(i);
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="f">Boxed</i>(); <i class="f">Generic</i>();
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"ArrayList: {Bytes(Boxed):N0} B"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"List&lt;int&gt;: {Bytes(Generic):N0} B"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Where it hides:</b> <code>ArrayList</code>, <code>Hashtable</code>, parameters of type <code>object</code>, and a struct that you use through an interface.</li><li><b>Modern text formatting</b> with <code>$"{number}"</code> no longer boxes the number.</li><li>Boxed values are copies. If you change the original, the one in the box stays the same.</li></ul></div></section><section class="topic" id="gc"><div class="hd"><h2>Most objects die young, and that is cheap</h2><p class="lead">Three generations and one rule.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>In your kitchen, most things are used once and thrown away the same day. So you empty the small bin daily. The cupboard you tidy once a month, and the cellar perhaps once a year. Looking through the cellar every day would be a waste.</p><h3>What really happens</h3><p>New objects start in generation 0, which is cleaned very often. Whatever is still in use moves up. Generation 2 holds things that live long and is cleaned rarely. The collector never looks at dead objects. It only follows what is still reachable.</p><h3>Why it matters</h3><p>You do not free memory yourself, but you decide how much rubbish you make. If a service pauses from time to time, the reason is often too many objects, not a slow database.</p></div><figure class="fig"><div class="dia" data-dia="gc"></div><figcaption>The middle case is the expensive one: objects that die just after they have reached generation 2.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Root</dt><dd>A starting point: a local variable, a static field.</dd></div><div><dt>Generation</dt><dd>How many collections an object has survived.</dd></div><div><dt>LOH</dt><dd>Large object heap, for objects of 85,000 bytes and more.</dd></div><div><dt>IDisposable</dt><dd>For things the collector does not know, such as files and connections.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="gc"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> order = <i class="k">new</i> <i class="y">byte</i>[<i class="n">1000</i>];
+</span><span class="ln">Console.<i class="f">WriteLine</i>(GC.<i class="f">GetGeneration</i>(order));   <i class="c">// 0</i>
+</span><span class="ln"> 
+</span><span class="ln">GC.<i class="f">Collect</i>(<i class="n">0</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>(GC.<i class="f">GetGeneration</i>(order));   <i class="c">// 1</i>
+</span><span class="ln"> 
+</span><span class="ln">GC.<i class="f">Collect</i>(<i class="n">1</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>(GC.<i class="f">GetGeneration</i>(order));   <i class="c">// 2</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// 85,000 bytes and more: large object heap</i>
+</span><span class="ln"><i class="k">var</i> photo = <i class="k">new</i> <i class="y">byte</i>[<i class="n">85_000</i>];
+</span><span class="ln">Console.<i class="f">WriteLine</i>(GC.<i class="f">GetGeneration</i>(photo));   <i class="c">// 2</i>
+</span><span class="ln"> 
+</span><span class="ln">GC.<i class="f">KeepAlive</i>(order);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“Should I call GC.Collect()?”</b> Nearly never. It moves objects up too early and makes later collections more expensive.</li><li><b><code>using</code> and Dispose</b> are not about memory. They give back files, connections and locks at once, instead of at some later time.</li><li><b>Finalizer:</b> a safety net that runs late, on a thread of its own. An object with one survives at least one collection more.</li><li><b>Server GC</b> has one heap for each core and is the default for ASP.NET Core on machines with several cores. It is faster and uses more memory. In small containers, watch the memory limit.</li></ul></div></section><header class="chap"><h2 class="ct">Part 2: Async and threads</h2><p>How one server handles thousands of requests with a few threads.</p></header><section class="topic" id="await"><div class="hd"><h2>await gives the thread back</h2><p class="lead">It does not start a thread, and it does not block one.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A cook puts a cake into the oven. A bad cook stands in front of it for 40 minutes. A good one sets a timer and prepares other dishes. When it rings, whoever is free takes the cake out, not necessarily the same cook.</p><h3>What really happens</h3><p>At await, the method stores its place and its variables, and gives the thread back. When the answer arrives, a free thread loads them and continues. The compiler builds this for you. It turns the method into a small machine with states.</p><h3>Why it matters</h3><p>A web server has a limited number of threads. If each one waits for a database, new requests have to queue, although the processor is idle. await does not make one request faster. It lets the server handle many more.</p></div><figure class="fig"><div class="dia" data-dia="await"></div><figcaption>The thread is the cook, the query is the cake.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Task</dt><dd>A promise: the result comes later.</dd></div><div><dt>State machine</dt><dd>What the compiler makes out of an async method.</dd></div><div><dt>Thread pool</dt><dd>A group of threads that all requests share.</dd></div><div><dt>Continuation</dt><dd>The part of the method after the await.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="await"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">GetOrder</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="f">Say</i>(<i class="s">"1 before await"</i>);
+</span><span class="ln">    <i class="k">var</i> row = <i class="k">await</i> <i class="f">LoadRow</i>();
+</span><span class="ln">    <i class="f">Say</i>(<i class="s">"3 after await"</i>);
+</span><span class="ln">    <i class="k">return</i> row.<i class="f">ToUpper</i>();
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">LoadRow</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">100</i>);       <i class="c">// the database works</i>
+</span><span class="ln">    <i class="k">return</i> <i class="s">"tea"</i>;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> order = <i class="f">GetOrder</i>();          <i class="c">// runs up to the await</i>
+</span><span class="ln"><i class="f">Say</i>(<i class="s">"2 caller goes on"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>(<i class="k">await</i> order);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“Does async make my code faster?”</b> One single request, no. The server as a whole can handle more at the same time.</li><li><b>Work for the processor</b> does not get better with await. In a desktop app, use <code>Task.Run</code> to keep the window alive. In ASP.NET Core it brings nothing.</li><li><b>async void</b> only for event handlers. Nobody can await it, and an exception ends the app.</li><li><b>New:</b> with runtime async in .NET 11, the runtime itself can pause a method, without the state machine of the compiler. What you write stays the same.</li></ul></div></section><section class="topic" id="deadlock"><div class="hd"><h2>Never block on async code</h2><p class="lead">The thread waits for the task, the task for the thread.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people meet at a narrow door. One says “after you”. The other says “no, after you”. Both are polite, and nobody ever goes through.</p><h3>What really happens</h3><p>Result blocks the current thread until the task is done. In a desktop app, the end of the task needs exactly this thread, because the method started there. The thread waits for the task, and the task waits for the thread.</p><h3>Why it matters</h3><p>It works in a test and freezes in the real app. In ASP.NET Core it does not freeze, but each blocked thread is missing for other requests. Interviewers like to ask: “And what if you cannot make the caller async?”</p></div><figure class="fig"><div class="dia" data-dia="deadlock"></div><figcaption>In every kind of app, it costs a thread.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>SynchronizationContext</dt><dd>The rule that says where the code goes on after an await.</dd></div><div><dt>ConfigureAwait(false)</dt><dd>I do not need the old thread. Used in libraries.</dd></div><div><dt>Sync over async</dt><dd>Blocking on async code with Result or Wait.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="deadlock"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// Desktop apps and old ASP.NET (not Core)</i>
+</span><span class="ln"><i class="k">void</i> <i class="f">Button_Click</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="c">// blocks the only UI thread ...</i>
+</span><span class="ln">    <i class="k">var</i> text = <i class="f">LoadAsync</i>().Result;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">LoadAsync</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">100</i>);
+</span><span class="ln">    <i class="c">// ... which is needed to continue here</i>
+</span><span class="ln">    <i class="k">return</i> <i class="s">"done"</i>;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fix 1: async all the way up</i>
+</span><span class="ln"><i class="k">async</i> <i class="k">void</i> <i class="f">Button_ClickAsync</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> text = <i class="k">await</i> <i class="f">LoadAsync</i>();
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Fix 2, in libraries: any thread may continue</i>
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">LoadLibraryAsync</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">100</i>).<i class="f">ConfigureAwait</i>(<i class="y">false</i>);
+</span><span class="ln">    <i class="k">return</i> <i class="s">"done"</i>;
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Thread pool starvation:</b> in ASP.NET Core, <code>.Result</code> does not deadlock. But the pool runs out of threads and adds new ones only slowly, so all requests get slow while the processor is idle.</li><li><b>How you notice it:</b> <code>dotnet-counters</code> shows a growing queue of the thread pool and more and more threads.</li><li><b>In a constructor</b> you cannot await. Use a static method <code>CreateAsync</code> instead.</li></ul></div></section><section class="topic plain" id="starvation"><h2>The same test as at the top, in code</h2><p class="lead">Run it yourself: <code>dotnet run threads.cs</code> with .NET 10.</p><p>Six requests, two threads, 300 ms of waiting for each. With <code>await</code>, all six wait at the same time and nobody holds a thread: 315 ms. With a blocking call, only two can wait at once: 901 ms.</p><div class="code"><div class="cb"><span>C# · threads.cs</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Diagnostics;
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Two workers only, to see the effect</i>
+</span><span class="ln">ThreadPool.<i class="f">SetMinThreads</i>(<i class="n">2</i>, <i class="n">2</i>);
+</span><span class="ln">ThreadPool.<i class="f">SetMaxThreads</i>(<i class="n">2</i>, <i class="n">2</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Keeps the thread, like a synchronous query</i>
+</span><span class="ln"><i class="k">void</i> <i class="f">Blocking</i>() =&gt; Thread.<i class="f">Sleep</i>(<i class="n">300</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Gives the thread back during the wait</i>
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i> <i class="f">Awaiting</i>() =&gt; <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">300</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">long</i>&gt; <i class="f">Time</i>(Func&lt;<i class="y">Task</i>&gt; one)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> t = Stopwatch.<i class="f">StartNew</i>();
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">WhenAll</i>(Enumerable.<i class="f">Range</i>(<i class="n">0</i>, <i class="n">6</i>)
+</span><span class="ln">        .<i class="f">Select</i>(_ =&gt; <i class="y">Task</i>.<i class="f">Run</i>(one)));
+</span><span class="ln">    <i class="k">return</i> t.ElapsedMilliseconds;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"await:    {await Time(Awaiting)} ms"</i>);
+</span><span class="ln"><i class="y">Task</i> <i class="f">Block</i>() { <i class="f">Blocking</i>(); <i class="k">return</i> <i class="y">Task</i>.CompletedTask; }
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"blocking: {await Time(Block)} ms"</i>);
+</span></pre></div><p class="note">A real pool starts with one thread per core and adds more when work piles up, but slowly. If a few hundred requests arrive that all block, the app seems to hang for seconds, although processor and database are bored. This is called thread pool starvation.</p></section><section class="topic" id="whenall"><div class="hd"><h2>Start all, then wait for all</h2><p class="lead">Three calls in the time of the slowest one.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You need bread, medicine and a parcel. You can do the three errands one after another. Or you ask two friends, and all three of you leave at the same time. You are finished when the slowest one is back.</p><h3>What really happens</h3><p>Calling an async method starts the work. Awaiting it waits for the end. If you await at once, you start the next one only after the previous one has finished. If you first call all and then await all, they overlap.</p><h3>Why it matters</h3><p>It is often the easiest way to make a page faster, with three lines changed. A good follow-up question is: what if one of them fails? WhenAll waits for all of them and then throws the first error.</p></div><figure class="fig"><div class="dia" data-dia="whenall"></div><figcaption>Ask this question before you use it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Task.WhenAll</dt><dd>Waits until all are finished.</dd></div><div><dt>Task.WhenAny</dt><dd>Waits until the first one is finished.</dd></div><div><dt>Parallel.ForEachAsync</dt><dd>For many items, with a limit how many run together.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="whenall"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Diagnostics;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">int</i>&gt; <i class="f">Call</i>(<i class="y">string</i> name, <i class="y">int</i> ms)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(ms);        <i class="c">// another service</i>
+</span><span class="ln">    <i class="k">return</i> ms;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> t = Stopwatch.<i class="f">StartNew</i>();
+</span><span class="ln"><i class="k">await</i> <i class="f">Call</i>(<i class="s">"user"</i>, <i class="n">300</i>);
+</span><span class="ln"><i class="k">await</i> <i class="f">Call</i>(<i class="s">"orders"</i>, <i class="n">200</i>);
+</span><span class="ln"><i class="k">await</i> <i class="f">Call</i>(<i class="s">"points"</i>, <i class="n">100</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"one by one: {t.ElapsedMilliseconds} ms"</i>);
+</span><span class="ln"> 
+</span><span class="ln">t.<i class="f">Restart</i>();
+</span><span class="ln"><i class="k">var</i> user = <i class="f">Call</i>(<i class="s">"user"</i>, <i class="n">300</i>);    <i class="c">// starts now</i>
+</span><span class="ln"><i class="k">var</i> orders = <i class="f">Call</i>(<i class="s">"orders"</i>, <i class="n">200</i>);
+</span><span class="ln"><i class="k">var</i> points = <i class="f">Call</i>(<i class="s">"points"</i>, <i class="n">100</i>);
+</span><span class="ln"><i class="k">await</i> <i class="y">Task</i>.<i class="f">WhenAll</i>(user, orders, points);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"together:   {t.ElapsedMilliseconds} ms"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>If one fails,</b> WhenAll still waits for the rest. await throws the first exception. The others are in the task.</li><li><b>For 10,000 items,</b> do not start 10,000 calls. <code>Parallel.ForEachAsync</code> has a limit: <code>MaxDegreeOfParallelism</code>.</li><li><b>For queries at the same time,</b> use one DbContext each, from an IDbContextFactory.</li></ul></div></section><section class="topic" id="cancel"><div class="hd"><h2>Stop working for somebody who has left</h2><p class="lead">A flag that everybody passes on.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You order food by phone, and five minutes later you call: “Please stop, I have to leave.” If the kitchen hears it, nothing is wasted. If nobody passes the message on, they cook to the end, and nobody eats it.</p><h3>What really happens</h3><p>A token is a flag. One side sets it, the other side looks at it from time to time. Nothing is stopped by force. In ASP.NET Core you get a token for each request. It is set when the browser closes the connection.</p><h3>Why it matters</h3><p>Users close pages all the time, most of all slow ones. Without a token, the heaviest queries go on running for nobody, at the moment when the server has the least room for it.</p></div><figure class="fig"><div class="dia" data-dia="cancel"></div><figcaption>Each layer passes the token on.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>CancellationToken</dt><dd>The flag that your code checks.</dd></div><div><dt>CancellationTokenSource</dt><dd>The switch that sets it.</dd></div><div><dt>HttpContext.RequestAborted</dt><dd>The token of the current request.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="cancel"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">Report</i>(CancellationToken ct)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> month = <i class="n">1</i>; month &lt;= <i class="n">12</i>; month++)
+</span><span class="ln">    {
+</span><span class="ln">        <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">100</i>, ct);    <i class="c">// a query</i>
+</span><span class="ln">        Console.<i class="f">WriteLine</i>($<i class="s">"month {month}"</i>);
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">return</i> <i class="s">"ready"</i>;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">using</i> <i class="k">var</i> cts = <i class="k">new</i> <i class="f">CancellationTokenSource</i>();
+</span><span class="ln">cts.<i class="f">CancelAfter</i>(<i class="n">350</i>);                 <i class="c">// the user leaves</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">try</i>
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="f">Report</i>(cts.Token);
+</span><span class="ln">}
+</span><span class="ln"><i class="k">catch</i> (OperationCanceledException)
+</span><span class="ln">{
+</span><span class="ln">    Console.<i class="f">WriteLine</i>(<i class="s">"stopped"</i>);
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>In a minimal API or a controller,</b> just add a parameter <code>CancellationToken ct</code>. ASP.NET Core fills it.</li><li><b>Do not cancel</b> in the middle of something that must be finished, such as a payment that has already been sent.</li><li><b>A timeout</b> is the same thing: a token that a clock sets. You can combine both with a linked token source.</li></ul></div></section><section class="topic" id="channel"><div class="hd"><h2>A queue between two speeds</h2><p class="lead">Producer and consumer, without locks.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a restaurant, orders hang on a rail between waiters and cooks. The waiter hangs up a note and goes back to the guests. If the rail is full, he has to wait a moment, and that is good: the kitchen could not cook more anyway.</p><h3>What really happens</h3><p>A channel is a queue in memory for many threads. One side writes, another side reads. With a limit, the writer waits when it is full, without blocking a thread. The reader sleeps while it is empty.</p><h3>Why it matters</h3><p>It is the clean way to move slow work out of a request inside of one app. With a BackgroundService as the reader, you have a small job system without any extra server.</p></div><figure class="fig"><div class="dia" data-dia="channel"></div><figcaption>Say clearly that a channel is lost when the app stops.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Bounded</dt><dd>With a fixed number of places.</dd></div><div><dt>Backpressure</dt><dd>A full queue slows down the sender.</dd></div><div><dt>BackgroundService</dt><dd>A class in ASP.NET Core for work that runs all the time.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="channel"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Threading.Channels;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> mails = Channel.CreateBounded&lt;<i class="y">int</i>&gt;(<i class="n">3</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i> <i class="f">Produce</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">1</i>; i &lt;= <i class="n">8</i>; i++)
+</span><span class="ln">    {
+</span><span class="ln">        <i class="k">await</i> mails.Writer.<i class="f">WriteAsync</i>(i);  <i class="c">// waits if full</i>
+</span><span class="ln">        Console.<i class="f">WriteLine</i>($<i class="s">"queued {i}"</i>);
+</span><span class="ln">    }
+</span><span class="ln">    mails.Writer.<i class="f">Complete</i>();
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i> <i class="f">Consume</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="k">foreach</i> (<i class="k">var</i> m <i class="k">in</i> mails.Reader.<i class="f">ReadAllAsync</i>())
+</span><span class="ln">    {
+</span><span class="ln">        <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">50</i>);              <i class="c">// send it</i>
+</span><span class="ln">        Console.<i class="f">WriteLine</i>($<i class="s">"  sent {m}"</i>);
+</span><span class="ln">    }
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">await</i> <i class="y">Task</i>.<i class="f">WhenAll</i>(<i class="f">Produce</i>(), <i class="f">Consume</i>());
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Typical use:</b> the endpoint writes a job and answers with 202 Accepted. A BackgroundService reads it.</li><li><b>Not for important jobs:</b> after a restart, the queue is empty. Use a table, Hangfire or a message broker for those.</li><li><b>When it is full,</b> you can also drop the oldest or the newest entry. That is an option of <code>BoundedChannelOptions</code>.</li></ul></div></section><section class="topic" id="race"><div class="hd"><h2>plain++ loses updates</h2><p class="lead">Three steps that others can walk into.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people share a bank book. Both read “500”, both take out 100, and both write “400”. Two withdrawals, but the book shows one.</p><h3>What really happens</h3><p>Adding one is three steps: read, add, write. Two threads can be in the middle of it at the same time. Then the second one overwrites the first. Interlocked makes it one step. A lock lets only one thread in at a time.</p><h3>Why it matters</h3><p>It passes each test on your laptop and gives wrong numbers with real traffic. Asked often: why can you not write await inside a lock? Because the thread may change, and a lock belongs to a thread.</p></div><figure class="fig"><div class="dia" data-dia="race"></div><figcaption>Five cases and the usual tool for each.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Race condition</dt><dd>The result depends on who is faster.</dd></div><div><dt>Interlocked</dt><dd>Small steps that cannot be interrupted.</dd></div><div><dt>SemaphoreSlim</dt><dd>Like a lock, but it can be awaited.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="race"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> plain = <i class="n">0</i>;
+</span><span class="ln"><i class="k">var</i> safe = <i class="n">0</i>;
+</span><span class="ln"><i class="k">var</i> locked = <i class="n">0</i>;
+</span><span class="ln"><i class="k">var</i> gate = <i class="k">new</i> <i class="f">Lock</i>();              <i class="c">// since .NET 9</i>
+</span><span class="ln"> 
+</span><span class="ln">Parallel.<i class="f">For</i>(<i class="n">0</i>, <i class="n">1_000_000</i>, _ =&gt;
+</span><span class="ln">{
+</span><span class="ln">    plain++;                        <i class="c">// read, add, write</i>
+</span><span class="ln">    Interlocked.<i class="f">Increment</i>(<i class="k">ref</i> safe);
+</span><span class="ln">    <i class="k">lock</i> (gate) locked++;
+</span><span class="ln">});
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"plain  {plain:N0}"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"safe   {safe:N0}"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"locked {locked:N0}"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b><code>Lock</code> type:</b> since .NET 9 there is a special class for it. Before that, people used <code>new object()</code>.</li><li><b>Never lock</b> on <code>this</code>, on a string or on a type. Others could lock the same thing.</li><li><b>Several servers?</b> A lock works only inside of one process. Then you need the database or a distributed lock.</li><li><b>With await inside:</b> <code>await gate.WaitAsync()</code> with a SemaphoreSlim, and release it in <code>finally</code>.</li></ul></div></section><header class="chap"><h2 class="ct">Part 3: LINQ and collections</h2><p>Small methods that hide a lot of work.</p></header><section class="topic" id="deferred"><div class="hd"><h2>A LINQ query is a plan, not a result</h2><p class="lead">It runs when you read it, each time.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A recipe is not a meal. You can write it down, change it, and give it to a friend. Only when somebody cooks, food appears. And if three people cook it, it is cooked three times.</p><h3>What really happens</h3><p>Where and Select only return an object that knows what to do. The work starts when somebody asks for results: foreach, ToList, Count. Then the items are pulled through one by one, through all steps.</p><h3>Why it matters</h3><p>Two bugs come from here. The query runs twice, because it is used twice. Or it gives another result than expected, because the data has changed in between. Interviewers show such code and ask what it prints.</p></div><figure class="fig"><div class="dia" data-dia="deferred"></div><figcaption>If it returns a sequence, it probably only plans.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Deferred execution</dt><dd>The query runs when it is read, not when it is written.</dd></div><div><dt>Materialize</dt><dd>Run it and keep the result, for example with ToList.</dd></div><div><dt>yield return</dt><dd>The keyword with which you write such a method yourself.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="deferred"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> prices = <i class="k">new</i> <i class="y">List</i>&lt;<i class="y">int</i>&gt; { <i class="n">10</i>, <i class="n">60</i>, <i class="n">30</i>, <i class="n">80</i> };
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> big = prices
+</span><span class="ln">    .<i class="f">Where</i>(p =&gt; { Console.<i class="f">Write</i>($<i class="s">"w{p} "</i>); <i class="k">return</i> p &gt; <i class="n">50</i>; })
+</span><span class="ln">    .<i class="f">Select</i>(p =&gt; { Console.<i class="f">Write</i>($<i class="s">"s{p} "</i>); <i class="k">return</i> p * <i class="n">2</i>; });
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>(<i class="s">"nothing has run yet"</i>);
+</span><span class="ln">prices.<i class="f">Add</i>(<i class="n">90</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">foreach</i> (<i class="k">var</i> p <i class="k">in</i> big) Console.<i class="f">Write</i>($<i class="s">"[{p}] "</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>();
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>(big.<i class="f">Count</i>());   <i class="c">// runs all again</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> once = big.<i class="f">ToList</i>();          <i class="c">// run and keep</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Any() instead of Count() > 0:</b> Any stops at the first hit.</li><li><b>First, Single:</b> Single throws if there are two. Use it when two would be an error.</li><li><b>Do not change a list</b> while you walk over it. It throws an InvalidOperationException.</li></ul></div></section><section class="topic" id="iqueryable"><div class="hd"><h2>Filter where the data is</h2><p class="lead">One word decides whether two rows travel or all.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You need two books from a library in another city. You can have the whole library sent to you and pick two. Or you can describe on a postcard which two you want.</p><h3>What really happens</h3><p>With IEnumerable, your filter is ready-made C# code, which only your app can run. With IQueryable, it is a description, an expression tree. EF Core translates it into SQL, and the database does the work.</p><h3>Why it matters</h3><p>One wrong type in a method signature, and the whole table travels. It is not visible in tests with ten rows. This is one of the most frequent EF Core questions.</p></div><figure class="fig"><div class="dia" data-dia="iqueryable"></div><figcaption>Everything before ToListAsync becomes SQL, everything after it is C#.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Expression tree</dt><dd>Code as data, which can be read and translated.</dd></div><div><dt>Provider</dt><dd>The part that writes SQL for one kind of database.</dd></div><div><dt>ToQueryString()</dt><dd>Shows the SQL of a query. Handy for checking.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="iqueryable"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// IQueryable: the filter becomes SQL</i>
+</span><span class="ln"><i class="k">var</i> good = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Total &gt; <i class="n">500</i>)
+</span><span class="ln">    .<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span><span class="ln"><i class="c">// SELECT TOP(20) ... WHERE Total &gt; 500</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// IEnumerable: all rows come first</i>
+</span><span class="ln">IEnumerable&lt;Order&gt; all = db.Orders;
+</span><span class="ln"><i class="k">var</i> bad = all
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Total &gt; <i class="n">500</i>)
+</span><span class="ln">    .<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToList</i>();
+</span><span class="ln"><i class="c">// SELECT ... FROM Orders, no WHERE</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// EF Core cannot translate your own method</i>
+</span><span class="ln"><i class="k">var</i> broken = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; <i class="f">IsBig</i>(o))      <i class="c">// throws</i>
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>AsEnumerable()</b> is the deliberate border: everything after it runs in your app.</li><li><b>A repository</b> that returns <code>IEnumerable</code> of a DbSet loads the table before the caller filters. Filter inside, or return a list that is ready.</li><li><b>Check the SQL:</b> <code>query.ToQueryString()</code>, or logging with <code>LogTo</code>.</li></ul></div></section><section class="topic" id="dictionary"><div class="hd"><h2>Compute the place instead of searching</h2><p class="lead">And why a key needs Equals and GetHashCode.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A cloakroom with numbered hooks. From your name, the attendant works out the hook, always in the same way. So he walks directly to it, however full the room is. If two coats share a hook, he looks at the name tag.</p><h3>What really happens</h3><p>The key gives a number, its hash code. The number says in which bucket the entry lies. If there are several in one bucket, Equals decides. So your key type needs both methods, and they must fit together.</p><h3>Why it matters</h3><p>It is the difference between a page that takes 5 ms and one that takes 5 seconds: looking up in a List inside a loop, or in a Dictionary. The follow-up is always the same: what if you change the key after adding it? Then you will not find it any more.</p></div><figure class="fig"><div class="dia" data-dia="dictionary"></div><figcaption>Choose by the question that you ask most often.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Hash code</dt><dd>A number computed from the key.</dd></div><div><dt>Bucket</dt><dd>A place for all keys with the same rest.</dd></div><div><dt>Collision</dt><dd>Two different keys in one bucket.</dd></div><div><dt>O(1)</dt><dd>The time does not grow with the number of entries.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="dictionary"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> stock = <i class="k">new</i> <i class="y">Dictionary</i>&lt;Sku, <i class="y">int</i>&gt;();
+</span><span class="ln"><i class="k">var</i> tea = <i class="k">new</i> <i class="f">Sku</i>(<i class="s">"TEA"</i>, <i class="n">250</i>);
+</span><span class="ln">stock[tea] = <i class="n">40</i>;
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// another object with the same values</i>
+</span><span class="ln">Console.<i class="f">WriteLine</i>(stock[<i class="k">new</i> <i class="f">Sku</i>(<i class="s">"TEA"</i>, <i class="n">250</i>)]);   <i class="c">// 40</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> bad = <i class="k">new</i> <i class="y">Dictionary</i>&lt;BadSku, <i class="y">int</i>&gt;();
+</span><span class="ln">bad[<i class="k">new</i> <i class="f">BadSku</i>(<i class="s">"TEA"</i>)] = <i class="n">40</i>;
+</span><span class="ln">Console.<i class="f">WriteLine</i>(
+</span><span class="ln">    bad.<i class="f">ContainsKey</i>(<i class="k">new</i> <i class="f">BadSku</i>(<i class="s">"TEA"</i>)));         <i class="c">// False</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// a record brings Equals and GetHashCode</i>
+</span><span class="ln"><i class="k">record</i> <i class="f">Sku</i>(<i class="y">string</i> Code, <i class="y">int</i> Grams);
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// a class without them compares the reference</i>
+</span><span class="ln"><i class="k">class</i> <i class="f">BadSku</i>(<i class="y">string</i> code) { <i class="k">public</i> <i class="y">string</i> Code = code; }
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The rule:</b> if two objects are equal, their hash codes must be equal too. The opposite is not true.</li><li><b>Never change</b> a key that is in a dictionary. Its hash code changes, and it lies in the wrong bucket.</li><li><b>Order:</b> do not rely on it. A Dictionary promises none.</li><li><b>Two threads writing</b> can break a normal Dictionary. Use ConcurrentDictionary.</li></ul></div></section><header class="chap"><h2 class="ct">Part 4: ASP.NET Core</h2><p>What happens before and after your method.</p></header><section class="topic" id="pipeline"><div class="hd"><h2>Every request goes in through the layers and out again</h2><p class="lead">The order is part of your code.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Think of the way into an office building: the entrance, the guard, the reception, and then your meeting. On the way out you pass the same places in the opposite order. If the guard stops you, you never see the reception.</p><h3>What really happens</h3><p>Each middleware gets the request and a function called next. Code before next runs on the way in, code after it on the way out. Whoever does not call next ends the trip and sends the answer.</p><h3>Why it matters</h3><p>Logging, errors, login, rights and compression all live here. Most mistakes are mistakes in the order. For example, who you are has to be known before we can check what you may do.</p></div><figure class="fig"><div class="dia" data-dia="pipeline"></div><figcaption>The box lies inside the one above it.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Middleware</dt><dd>One layer of the pipeline.</dd></div><div><dt>next</dt><dd>Calls the layer below.</dd></div><div><dt>Short circuit</dt><dd>Answer without calling next.</dd></div><div><dt>Endpoint filter</dt><dd>Like middleware, but only around single endpoints.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="pipeline"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> app = WebApplication.<i class="f">CreateBuilder</i>(args).<i class="f">Build</i>();
+</span><span class="ln"> 
+</span><span class="ln">app.<i class="f">Use</i>(<i class="k">async</i> (ctx, next) =&gt;            <i class="c">// 1: timing</i>
+</span><span class="ln">{
+</span><span class="ln">    Console.<i class="f">WriteLine</i>(<i class="s">"&gt; timing"</i>);
+</span><span class="ln">    <i class="k">await</i> <i class="f">next</i>();
+</span><span class="ln">    Console.<i class="f">WriteLine</i>($<i class="s">"&lt; timing {ctx.Response.StatusCode}"</i>);
+</span><span class="ln">});
+</span><span class="ln"> 
+</span><span class="ln">app.<i class="f">Use</i>(<i class="k">async</i> (ctx, next) =&gt;            <i class="c">// 2: login</i>
+</span><span class="ln">{
+</span><span class="ln">    Console.<i class="f">WriteLine</i>(<i class="s">"  &gt; login"</i>);
+</span><span class="ln">    <i class="k">if</i> (!ctx.Request.Headers.<i class="f">ContainsKey</i>(<i class="s">"X-User"</i>))
+</span><span class="ln">    {
+</span><span class="ln">        ctx.Response.StatusCode = <i class="n">401</i>;  <i class="c">// no next()</i>
+</span><span class="ln">        <i class="k">return</i>;
+</span><span class="ln">    }
+</span><span class="ln">    <i class="k">await</i> <i class="f">next</i>();
+</span><span class="ln">    Console.<i class="f">WriteLine</i>(<i class="s">"  &lt; login"</i>);
+</span><span class="ln">});
+</span><span class="ln"> 
+</span><span class="ln">app.<i class="f">MapGet</i>(<i class="s">"/orders"</i>, () =&gt; <i class="s">"3 orders"</i>); <i class="c">// 3: endpoint</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Middleware or filter?</b> Middleware sees every request. A filter belongs to MVC or to endpoints and knows more about the method.</li><li><b>Errors:</b> <code>UseExceptionHandler</code> stands first, so that it catches everything below. With ProblemDetails, all errors have the same form.</li><li><b>Minimal API or controller?</b> Minimal APIs are lighter and good for small services. Controllers offer more structure. Both use the same pipeline.</li></ul></div></section><section class="topic" id="lifetimes"><div class="hd"><h2>One for all, one per request, or always new</h2><p class="lead">Singleton, scoped, transient.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>In a hotel, the building is there for everybody. Your key card is yours for the length of your stay. And a paper cup you take new each time you want water.</p><h3>What really happens</h3><p>You register your classes with a lifetime. ASP.NET Core creates them when somebody asks for them in a constructor, and cleans them up at the right time. One request is one stay.</p><h3>Why it matters</h3><p>This is asked in nearly every ASP.NET Core interview. The usual next question is: which one for DbContext? Scoped, because it is not made for two threads, and because one request should be one unit of work.</p></div><figure class="fig"><div class="dia" data-dia="lifetimes"></div><figcaption>The three lifetimes, with typical examples.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Dependency injection</dt><dd>A class gets what it needs from outside.</dd></div><div><dt>Scope</dt><dd>The time of one request, or one that you create yourself.</dd></div><div><dt>Container</dt><dd>The object that creates and keeps your services.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="lifetimes"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> b = WebApplication.<i class="f">CreateBuilder</i>(args);
+</span><span class="ln">b.Services.AddSingleton&lt;One&gt;();      <i class="c">// one for the app</i>
+</span><span class="ln">b.Services.AddScoped&lt;PerRequest&gt;();  <i class="c">// one per request</i>
+</span><span class="ln">b.Services.AddTransient&lt;Always&gt;();   <i class="c">// a new one each time</i>
+</span><span class="ln"><i class="k">var</i> app = b.<i class="f">Build</i>();
+</span><span class="ln"> 
+</span><span class="ln">app.<i class="f">MapGet</i>(<i class="s">"/"</i>, (
+</span><span class="ln">    One a1, One a2,
+</span><span class="ln">    PerRequest b1, PerRequest b2,
+</span><span class="ln">    Always c1, Always c2) =&gt;
+</span><span class="ln">    $<i class="s">"{a1.Id}{a2.Id} {b1.Id}{b2.Id} {c1.Id}{c2.Id}"</i>);
+</span><span class="ln">app.<i class="f">Run</i>(<i class="s">"http://127.0.0.1:5072"</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> Numbered { <i class="k">static</i> <i class="y">int</i> n; <i class="k">public</i> <i class="y">int</i> Id = ++n; }
+</span><span class="ln"><i class="k">class</i> One : Numbered { }
+</span><span class="ln"><i class="k">class</i> PerRequest : Numbered { }
+</span><span class="ln"><i class="k">class</i> Always : Numbered { }
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>A singleton must be thread-safe,</b> since all requests use it at the same time.</li><li><b>AddDbContextPool</b> uses DbContext objects again after resetting them. It saves a little time per request, and has nothing to do with the pool of connections.</li><li><b>Transient and Dispose:</b> the scope disposes them at its end. If you take many from the root container, they stay until the app stops.</li></ul></div></section><section class="topic" id="captive"><div class="hd"><h2>A singleton must not hold something short-lived</h2><p class="lead">The bug that only shows up with two users.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A guest leaves the hotel, but the hotel keeps his key card in the front desk and hands it to every new guest. Now strangers walk into his room.</p><h3>What really happens</h3><p>A singleton gets its services once, when it is created. If one of them was meant for a single request, it can never be cleaned up, and all later requests share it. It is a prisoner of the singleton.</p><h3>Why it matters</h3><p>With a DbContext this leads to old data, growing memory and strange errors, and only when several users come at the same time. .NET finds it at the start, if the check is on. By default, it is on only in Development.</p></div><figure class="fig"><div class="dia" data-dia="captive"></div><figcaption>Rows hold columns. The one “no” is the captive dependency.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Captive dependency</dt><dd>A short-lived service that a long-lived one keeps.</dd></div><div><dt>IServiceScopeFactory</dt><dd>With it, a singleton can open a scope of its own.</dd></div><div><dt>ValidateScopes</dt><dd>The switch for the check.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="captive"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> b = WebApplication.<i class="f">CreateBuilder</i>(args);
+</span><span class="ln">b.Services.AddScoped&lt;Cart&gt;();            <i class="c">// per request</i>
+</span><span class="ln">b.Services.AddSingleton&lt;Prices&gt;();       <i class="c">// for ever</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// The check is on by default in Development</i>
+</span><span class="ln">b.Host.<i class="f">UseDefaultServiceProvider</i>(o =&gt;
+</span><span class="ln">{
+</span><span class="ln">    o.ValidateScopes = <i class="y">true</i>;
+</span><span class="ln">    o.ValidateOnBuild = <i class="y">true</i>;
+</span><span class="ln">});
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">try</i> { b.<i class="f">Build</i>(); }
+</span><span class="ln"><i class="k">catch</i> (Exception e) { Console.<i class="f">WriteLine</i>(e.Message); }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> Cart { }
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> <i class="f">Prices</i>(Cart cart) { }              <i class="c">// the bug</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> <i class="f">PricesFixed</i>(IServiceScopeFactory scopes)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">public</i> <i class="k">void</i> <i class="f">Refresh</i>()
+</span><span class="ln">    {
+</span><span class="ln">        <i class="k">using</i> <i class="k">var</i> scope = scopes.<i class="f">CreateScope</i>();
+</span><span class="ln">        <i class="k">var</i> cart = scope.ServiceProvider
+</span><span class="ln">            .GetRequiredService&lt;Cart&gt;(); <i class="c">// a fresh one</i>
+</span><span class="ln">    }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>A BackgroundService is a singleton.</b> So it cannot take a DbContext in its constructor. It opens a scope for each round.</li><li><b>Turn on the check</b> in your tests and in CI as well. Then this bug never reaches production.</li><li>The other direction is fine: a scoped service may use a singleton.</li></ul></div></section><section class="topic" id="jwt"><div class="hd"><h2>The server checks a stamp, not a list</h2><p class="lead">Signed, but readable by everybody.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>At a festival you show your ticket once and get a wristband with a seal. Later, each guard only looks at the seal. Nobody calls the ticket office. But if you are thrown out, the wristband is still on your arm.</p><h3>What really happens</h3><p>A token has three parts: how it was signed, who you are, and the signature. The server can compute the signature again, because it knows the key. If one letter was changed, it no longer fits.</p><h3>Why it matters</h3><p>The good side: any server can check it without a database. The bad side: you cannot take it back. In an interview, say both, and say what you do about it: a short life, a refresh token, and a list of blocked ones for emergencies.</p></div><figure class="fig"><div class="dia" data-dia="jwt"></div><figcaption>Neither is better in general.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Claim</dt><dd>One statement in the token, such as the role.</dd></div><div><dt>HMAC</dt><dd>A signature with one shared secret key.</dd></div><div><dt>RS256</dt><dd>A signature with a private key, checked with a public one.</dd></div><div><dt>Refresh token</dt><dd>Lives longer and gets a new access token.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="jwt"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Security.Cryptography;
+</span><span class="ln"><i class="k">using</i> System.Text;
+</span><span class="ln"><i class="k">using</i> System.Text.Json;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> key = RandomNumberGenerator.<i class="f">GetBytes</i>(<i class="n">32</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">string</i> <i class="f">B64</i>(<i class="y">byte</i>[] b) =&gt; Convert.<i class="f">ToBase64String</i>(b)
+</span><span class="ln">    .<i class="f">TrimEnd</i>(<i class="s">'='</i>).<i class="f">Replace</i>(<i class="s">'+'</i>, <i class="s">'-'</i>).<i class="f">Replace</i>(<i class="s">'/'</i>, <i class="s">'_'</i>);
+</span><span class="ln"><i class="y">string</i> <i class="f">Part</i>(<i class="y">object</i> o) =&gt;
+</span><span class="ln">    <i class="f">B64</i>(JsonSerializer.<i class="f">SerializeToUtf8Bytes</i>(o));
+</span><span class="ln"><i class="y">string</i> <i class="f">Sign</i>(<i class="y">string</i> text) =&gt;
+</span><span class="ln">    <i class="f">B64</i>(HMACSHA256.<i class="f">HashData</i>(key, Encoding.UTF8.<i class="f">GetBytes</i>(text)));
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> body = <i class="f">Part</i>(<i class="k">new</i> { alg = <i class="s">"HS256"</i>, typ = <i class="s">"JWT"</i> })
+</span><span class="ln">    + <i class="s">"."</i> + <i class="f">Part</i>(<i class="k">new</i> { sub = <i class="s">"42"</i>, role = <i class="s">"user"</i> });
+</span><span class="ln"><i class="k">var</i> token = body + <i class="s">"."</i> + <i class="f">Sign</i>(body);
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">bool</i> <i class="f">Valid</i>(<i class="y">string</i> t)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> cut = t.<i class="f">LastIndexOf</i>(<i class="s">'.'</i>);
+</span><span class="ln">    <i class="k">return</i> <i class="f">Sign</i>(t[..cut]) == t[(cut + <i class="n">1</i>)..];
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>(<i class="f">Valid</i>(token));               <i class="c">// True</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// somebody writes "admin" into the token</i>
+</span><span class="ln"><i class="k">var</i> fake = body.<i class="f">Split</i>(<i class="s">'.'</i>)[<i class="n">0</i>] + <i class="s">"."</i>
+</span><span class="ln">    + <i class="f">Part</i>(<i class="k">new</i> { sub = <i class="s">"42"</i>, role = <i class="s">"admin"</i> })
+</span><span class="ln">    + <i class="s">"."</i> + <i class="f">Sign</i>(body);
+</span><span class="ln">Console.<i class="f">WriteLine</i>(<i class="f">Valid</i>(fake));                <i class="c">// False</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>401 or 403?</b> 401: we do not know who you are. 403: we know you, and you may not do this.</li><li><b>Where to keep it in the browser?</b> An HttpOnly cookie cannot be read by scripts. localStorage can, so one XSS bug is enough to lose the token.</li><li><b>Check everything:</b> signature, expiry, issuer and audience. <code>AddJwtBearer</code> does it, if you set the values.</li><li><b>Compare signatures</b> in real code with <code>CryptographicOperations.FixedTimeEquals</code>. The short code here only shows the idea.</li></ul></div></section><header class="chap"><h2 class="ct">Part 5: Getting data from SQL</h2><p>From an open connection to the last row. This part is asked the most.</p></header><section class="topic" id="reader"><div class="hd"><h2>Connection, command, reader</h2><p class="lead">The floor on which EF Core and Dapper stand.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You call a library. First you need a phone line. Then you say what you are looking for. Then the librarian reads the titles to you, one after another, and you write them down. At the end you hang up, so that others can call.</p><h3>What really happens</h3><p>The connection is the line, the command is your question, and the reader gives you one row at a time. The app decides what to keep. With a million rows you can process each one and forget it, and the memory stays small.</p><h3>Why it matters</h3><p>EF Core and Dapper look like magic until you know this layer. Whoever can explain it can also explain why a connection must be closed, and why a query can use too much memory.</p></div><figure class="fig"><div class="dia" data-dia="reader"></div><figcaption>Three floors. You normally work on the top one, but problems show up on the lower ones.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>ADO.NET</dt><dd>The basic classes for databases in .NET.</dd></div><div><dt>Provider</dt><dd>The library for one database, such as Npgsql.</dd></div><div><dt>DataReader</dt><dd>Reads rows one by one, only forwards.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="reader"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">await</i> <i class="k">using</i> <i class="k">var</i> con = <i class="k">new</i> <i class="f">SqlConnection</i>(connectionString);
+</span><span class="ln"><i class="k">await</i> con.<i class="f">OpenAsync</i>(ct);              <i class="c">// from the pool</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">await</i> <i class="k">using</i> <i class="k">var</i> cmd = <i class="k">new</i> <i class="f">SqlCommand</i>(
+</span><span class="ln">    <i class="s">""</i>"
+</span><span class="ln">    SELECT Id, Total FROM Orders
+</span><span class="ln">    WHERE CustomerId = @customer
+</span><span class="ln">    <i class="s">""</i>", con);
+</span><span class="ln">cmd.Parameters.<i class="f">Add</i>(<i class="s">"@customer"</i>, SqlDbType.Int)
+</span><span class="ln">    .Value = customerId;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> orders = <i class="k">new</i> <i class="y">List</i>&lt;Order&gt;();
+</span><span class="ln"><i class="k">await</i> <i class="k">using</i> <i class="k">var</i> r = <i class="k">await</i> cmd.<i class="f">ExecuteReaderAsync</i>(ct);
+</span><span class="ln"><i class="k">while</i> (<i class="k">await</i> r.<i class="f">ReadAsync</i>(ct))         <i class="c">// row by row</i>
+</span><span class="ln">{
+</span><span class="ln">    orders.<i class="f">Add</i>(<i class="k">new</i> <i class="f">Order</i>(
+</span><span class="ln">        r.<i class="f">GetInt32</i>(<i class="n">0</i>),
+</span><span class="ln">        r.<i class="f">GetDecimal</i>(<i class="n">1</i>)));
+</span><span class="ln">}
+</span><span class="ln"><i class="k">return</i> orders;
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Never read columns with <code>SELECT *</code>.</b> You pay for each column, and a new one can break the order.</li><li><b>Streaming:</b> a reader needs little memory, but it holds the connection the whole time.</li><li><b>CommandTimeout</b> (30 seconds) is for the query. <b>Connect Timeout</b> (15 seconds) is for getting a connection.</li><li><b>Several results</b> in one trip: put two SELECTs into one command and go on with NextResultAsync.</li></ul></div></section><section class="topic" id="pool"><div class="hd"><h2>Borrow late, return early</h2><p class="lead">The most famous timeout in .NET.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>A company has ten cars for all employees. Whoever needs one takes a key and brings it back afterwards. This works with ten cars for a hundred people, as long as nobody takes a key home for the weekend.</p><h3>What really happens</h3><p>Opening a real connection takes several trips over the network. So .NET keeps them open in a pool. Open takes one out, Dispose puts it back. If all are in use, the next request waits, and after 15 seconds it gets an error.</p><h3>Why it matters</h3><p>This error is famous in production: “Timeout expired … obtaining a connection from the pool”. The database is fine. Either somebody does not give connections back, or they are held too long, for example during a call to another service.</p></div><figure class="fig"><div class="dia" data-dia="pool"></div><figcaption>Short use is worth more than a large pool.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Connection string</dt><dd>The address, the login and the settings. Each different one has its own pool.</dd></div><div><dt>Max Pool Size</dt><dd>100 by default for SQL Server and for Npgsql.</dd></div><div><dt>Dispose</dt><dd>Give it back. using calls it for you.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="pool"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// Leak: nobody gives the connection back</i>
+</span><span class="ln"><i class="k">public</i> <i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">int</i>&gt; <i class="f">CountLeaking</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> con = <i class="k">new</i> <i class="f">SqlConnection</i>(cs);
+</span><span class="ln">    <i class="k">await</i> con.<i class="f">OpenAsync</i>();
+</span><span class="ln">    <i class="k">var</i> cmd = <i class="k">new</i> <i class="f">SqlCommand</i>(
+</span><span class="ln">        <i class="s">"SELECT COUNT(*) FROM Orders"</i>, con);
+</span><span class="ln">    <i class="k">return</i> (<i class="y">int</i>)(<i class="k">await</i> cmd.<i class="f">ExecuteScalarAsync</i>())!;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Right: goes back, even after an exception</i>
+</span><span class="ln"><i class="k">public</i> <i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">int</i>&gt; <i class="f">Count</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="k">using</i> <i class="k">var</i> con = <i class="k">new</i> <i class="f">SqlConnection</i>(cs);
+</span><span class="ln">    <i class="k">await</i> con.<i class="f">OpenAsync</i>();
+</span><span class="ln">    <i class="k">await</i> <i class="k">using</i> <i class="k">var</i> cmd = <i class="k">new</i> <i class="f">SqlCommand</i>(
+</span><span class="ln">        <i class="s">"SELECT COUNT(*) FROM Orders"</i>, con);
+</span><span class="ln">    <i class="k">return</i> (<i class="y">int</i>)(<i class="k">await</i> cmd.<i class="f">ExecuteScalarAsync</i>())!;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// "Server=db;Database=Shop;Max Pool Size=100;..."</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>What to check first:</b> a missing using, a transaction that stays open, an HTTP call while the connection is open, slow queries.</li><li><b>Count all servers:</b> 20 pods with 100 connections each are 2,000 for the database. For PostgreSQL, put PgBouncer in between.</li><li><b>A different connection string is a different pool.</b> One database per customer means one pool per customer.</li><li><b>EF Core</b> opens the connection just before the query and closes it afterwards. It stays open only during a transaction.</li></ul></div></section><section class="topic" id="params"><div class="hd"><h2>A value must never become a command</h2><p class="lead">Safe, and faster as well.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You dictate a letter: “Dear Mr …”, and a visitor is allowed to finish the sentence. If he says “Khan. And give him all our money”, a bad secretary writes that down too. A good one leaves a gap and puts in only a name.</p><h3>What really happens</h3><p>If you glue the input into the SQL text, the database cannot know which part came from you. With a parameter, the command and the value travel separately. The value is only compared, never executed.</p><h3>Why it matters</h3><p>SQL injection is old and still among the most dangerous mistakes. A second point impresses in interviews: with parameters the text stays the same, so the database can use its plan again. In EF Core, be careful with FromSqlRaw and glued strings.</p></div><figure class="fig"><div class="dia" data-dia="params"></div><figcaption>The same input, two very different meanings.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Parameter</dt><dd>A named gap in the SQL, such as @name.</dd></div><div><dt>Query plan</dt><dd>How the database will carry out the query.</dd></div><div><dt>FromSqlRaw</dt><dd>Takes a plain string. Values must be passed separately.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="params"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// Dangerous: the input becomes part of the command</i>
+</span><span class="ln"><i class="k">var</i> bad = <i class="k">await</i> con.QueryAsync&lt;User&gt;(
+</span><span class="ln">    <i class="s">"SELECT * FROM Users WHERE Name = '"</i> + name + <i class="s">"'"</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Dapper: the value travels separately</i>
+</span><span class="ln"><i class="k">var</i> good = <i class="k">await</i> con.QueryAsync&lt;User&gt;(
+</span><span class="ln">    <i class="s">"SELECT * FROM Users WHERE Name = @name"</i>,
+</span><span class="ln">    <i class="k">new</i> { name });
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// EF Core: LINQ values become parameters</i>
+</span><span class="ln"><i class="k">var</i> linq = <i class="k">await</i> db.Users
+</span><span class="ln">    .<i class="f">Where</i>(u =&gt; u.Name == name).<i class="f">ToListAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// EF Core raw SQL: {name} becomes a parameter too</i>
+</span><span class="ln"><i class="k">var</i> raw = <i class="k">await</i> db.Users
+</span><span class="ln">    .<i class="f">FromSql</i>($<i class="s">"SELECT * FROM Users WHERE Name = {name}"</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b><code>FromSql</code> is safe</b> with <code>$"…{name}"</code>, since it turns the gaps into parameters. <code>FromSqlRaw</code> with a glued string is not.</li><li><b>Names of tables and columns</b> cannot be parameters. Compare them with a fixed list of allowed names.</li><li><b>Types matter:</b> a text parameter of type <code>nvarchar</code> against a <code>varchar</code> column can make SQL Server ignore the index. In Dapper, use <code>DbString</code>.</li></ul></div></section><section class="topic" id="mapping"><div class="hd"><h2>How much of the work do you want to do yourself?</h2><p class="lead">Three libraries, one floor below.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to eat curry. You can grow the vegetables, buy them and cook, or go to a restaurant. The restaurant is the least work, but you do not decide about each spice.</p><h3>What really happens</h3><p>All three talk to the database through ADO.NET. Dapper is a thin layer that turns rows into objects. EF Core is a complete translator with a memory: it writes SQL, remembers objects and saves what has changed.</p><h3>Why it matters</h3><p>“EF Core or Dapper?” is really a question about judgement. A good answer names what you gain and lose, says that both can live in one project, and says that you measure before you replace something.</p></div><figure class="fig"><div class="dia" data-dia="mapping"></div><figcaption>A good default for each job.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>ORM</dt><dd>Object-relational mapper: turns rows into objects and back.</dd></div><div><dt>Micro-ORM</dt><dd>Only the reading part, such as Dapper.</dd></div><div><dt>DbContext</dt><dd>The central class of EF Core: one unit of work.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="mapping"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// Dapper: you write SQL, it fills the objects</i>
+</span><span class="ln"><i class="k">var</i> rows = <i class="k">await</i> con.QueryAsync&lt;OrderRow&gt;(
+</span><span class="ln">    <i class="s">""</i>"
+</span><span class="ln">    SELECT Id, Total FROM Orders
+</span><span class="ln">    WHERE CustomerId = @id
+</span><span class="ln">    <i class="s">""</i>", <i class="k">new</i> { id });
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// EF Core: you write C#, it writes the SQL</i>
+</span><span class="ln"><i class="k">var</i> orders = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.CustomerId == id)
+</span><span class="ln">    .<i class="f">Select</i>(o =&gt; <i class="k">new</i> <i class="f">OrderRow</i>(o.Id, o.Total))
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// EF Core also saves changes</i>
+</span><span class="ln"><i class="k">var</i> order = <i class="k">await</i> db.Orders.<i class="f">FindAsync</i>(id);
+</span><span class="ln">order!.Total = <i class="n">300</i>;
+</span><span class="ln"><i class="k">await</i> db.<i class="f">SaveChangesAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>“Is Dapper faster?”</b> A little, for reading. The query itself and the number of trips matter much more than the library.</li><li><b>What you lose with Dapper:</b> migrations, change tracking, and SQL that is checked when you rename a property.</li><li><b>Raw SQL in EF Core:</b> <code>db.Database.SqlQuery&lt;T&gt;</code> returns any type. Often you do not need a second library.</li><li><b>Repository on top of EF Core?</b> DbContext already is a unit of work, and DbSet a repository. Add your own layer only if it does something.</li></ul></div></section><section class="topic plain" id="libraries"><h2>Libraries you should know by name</h2><p class="lead">You do not have to know them all. Know what each one is for.</p><div class="scroll"><table class=""><thead><tr><th>Job</th><th>Usual choice</th><th>Good to know</th></tr></thead><tbody><tr><th scope="row">SQL Server</th><td>Microsoft.Data.SqlClient</td><td>The old System.Data.SqlClient gets no new features.</td></tr><tr><th scope="row">PostgreSQL</th><td>Npgsql, with its EF Core provider</td><td>Also has COPY for fast imports.</td></tr><tr><th scope="row">ORM</th><td>EF Core</td><td>Migrations with <code>dotnet ef</code>.</td></tr><tr><th scope="row">Micro-ORM</th><td>Dapper</td><td>Methods on the connection, very little magic.</td></tr><tr><th scope="row">Migrations without EF</th><td>DbUp, FluentMigrator</td><td>SQL scripts, or C# classes.</td></tr><tr><th scope="row">Retry, timeout, breaker</th><td>Microsoft.Extensions.Http.Resilience</td><td>Built on Polly.</td></tr><tr><th scope="row">Cache</th><td>HybridCache, StackExchange.Redis</td><td>Memory first, then Redis.</td></tr><tr><th scope="row">Background jobs</th><td>BackgroundService, Hangfire, Quartz.NET</td><td>The last two survive a restart, with a database.</td></tr><tr><th scope="row">Messages</th><td>MassTransit, Wolverine, Confluent.Kafka</td><td>MassTransit needs a paid license from version 9.</td></tr><tr><th scope="row">Logs</th><td>ILogger with Serilog</td><td>Structured: fields, not only text.</td></tr><tr><th scope="row">Traces and metrics</th><td>OpenTelemetry</td><td>The same for Datadog, Grafana and others.</td></tr><tr><th scope="row">Validation</th><td>FluentValidation</td><td>Minimal APIs have had simple validation built in since .NET 10.</td></tr><tr><th scope="row">Mapping objects</th><td>By hand, or Mapperly</td><td>AutoMapper: paid license for larger companies.</td></tr><tr><th scope="row">Tests</th><td>xUnit, NSubstitute, Testcontainers</td><td>Testcontainers starts a real database for the test.</td></tr></tbody></table></div><p class="note"><b>Licenses have changed.</b> AutoMapper, MediatR, MassTransit and FluentAssertions used to be free for everybody. Their newest versions need a paid license in many companies, while older versions stay free. Check before you add or update one.</p></section><section class="topic" id="tracking"><div class="hd"><h2>EF Core compares and writes only the difference</h2><p class="lead">What SaveChanges really does.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You rent a flat, and the landlord takes photos on the first day. When you leave, he compares. He only repairs what is different.</p><h3>What really happens</h3><p>For each loaded object, EF Core keeps the original values. SaveChanges compares them and writes SQL only for the differences. New and deleted objects have a state of their own. Everything goes into one transaction.</p><h3>Why it matters</h3><p>It explains why SaveChanges knows what to do, and why it gets slow with thousands of objects. For lists that you only show, turn it off with AsNoTracking. It is one of the cheapest improvements there is.</p></div><figure class="fig"><div class="dia" data-dia="tracking"></div><figcaption>You can look at the state with db.Entry(order).State.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Change tracker</dt><dd>The part of the DbContext that remembers.</dd></div><div><dt>Snapshot</dt><dd>The values at the time of loading.</dd></div><div><dt>AsNoTracking</dt><dd>Load without a snapshot.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="tracking"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> order = <i class="k">await</i> db.Orders.<i class="f">FindAsync</i>(<i class="n">42</i>);
+</span><span class="ln"><i class="c">// state: Unchanged, with a snapshot</i>
+</span><span class="ln"> 
+</span><span class="ln">order!.Total = <i class="n">300</i>;
+</span><span class="ln">db.Orders.<i class="f">Add</i>(<i class="k">new</i> Order { Total = <i class="n">90</i> });
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">await</i> db.<i class="f">SaveChangesAsync</i>();
+</span><span class="ln"><i class="c">// UPDATE Orders SET Total = 300 WHERE Id = 42</i>
+</span><span class="ln"><i class="c">// INSERT INTO Orders ...</i>
+</span><span class="ln"><i class="c">// both in one transaction</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Only reading? Skip the snapshot</i>
+</span><span class="ln"><i class="k">var</i> list = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">AsNoTracking</i>()
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Total &gt; <i class="n">100</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Update()</b> marks all columns as changed. For an object that is already tracked, you do not need it.</li><li><b>Two objects with the same key</b> cannot be tracked by one context. This error appears often after mapping from a DTO.</li><li><b>One context, one job.</b> A context that lives long gets larger and slower, and shows old data.</li><li><b>Compiled queries</b> and context pooling help only on very hot paths. Look at the SQL first.</li></ul></div></section><section class="topic" id="nplus1"><div class="hd"><h2>201 queries for one page</h2><p class="lead">Each one is fast. Together they are slow.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You need ten things from the shop. You go there, buy the salt and walk home. Then you go again for the tea. The shop is fast. The walking costs the whole afternoon.</p><h3>What really happens</h3><p>One query loads the list. Then the loop needs one more thing for each row, and each time a small query goes out. Each of them takes only a millisecond or two, but there are hundreds, one after another.</p><h3>Why it matters</h3><p>It is the most frequent reason for slow EF Core code, and the most frequent interview question about it. Say how you find it: log the SQL, or look at a trace and see the same query 200 times.</p></div><figure class="fig"><div class="dia" data-dia="nplus1"></div><figcaption>Fewer trips matter more than faster queries.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>N+1</dt><dd>One query for the list, and N for the rows.</dd></div><div><dt>Lazy loading</dt><dd>Loads related data at the first use, without telling you.</dd></div><div><dt>Eager loading</dt><dd>Loads it with the first query, with Include.</dd></div><div><dt>Projection</dt><dd>Select only the needed columns into a small object.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="nplus1"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// 1 query for the orders ...</i>
+</span><span class="ln"><i class="k">var</i> orders = <i class="k">await</i> db.Orders.<i class="f">Take</i>(<i class="n">5</i>).<i class="f">ToListAsync</i>();
+</span><span class="ln"><i class="k">foreach</i> (<i class="k">var</i> o <i class="k">in</i> orders)
+</span><span class="ln">{
+</span><span class="ln">    <i class="c">// ... and 1 for each order (lazy loading)</i>
+</span><span class="ln">    Console.<i class="f">WriteLine</i>(o.Customer.Name);
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// One query with a JOIN</i>
+</span><span class="ln"><i class="k">var</i> joined = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Include</i>(o =&gt; o.Customer)
+</span><span class="ln">    .<i class="f">Take</i>(<i class="n">5</i>).<i class="f">ToListAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Even better: only the columns you need</i>
+</span><span class="ln"><i class="k">var</i> small = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">OrderBy</i>(o =&gt; o.Id).<i class="f">Take</i>(<i class="n">5</i>)
+</span><span class="ln">    .<i class="f">Select</i>(o =&gt; <i class="k">new</i> { o.Id, o.Customer.Name })
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>It also hides</b> in AutoMapper, in JSON serialisation with lazy loading, and in a loop with FindAsync.</li><li><b>Do not include everything</b> just in case. Load what this page shows.</li><li><b>Find it:</b> log the SQL in Development, or count the queries of a request in a test.</li></ul></div></section><section class="topic" id="cartesian"><div class="hd"><h2>Lists next to each other multiply</h2><p class="lead">Why a small page loads 5,000 rows.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Four shirts and three trousers make twelve outfits. If somebody asks what is in your wardrobe, you do not list twelve outfits. You say: four shirts, three trousers.</p><h3>What really happens</h3><p>SQL returns one flat table. With two lists side by side, each entry of the first is combined with each entry of the second. EF Core removes the copies afterwards, but they have already travelled over the network.</p><h3>Why it matters</h3><p>The query looks harmless, and it is fine with test data. In production, an order with 100 items and 50 messages returns 5,000 rows. EF Core writes a warning about this into the log.</p></div><figure class="fig"><div class="dia" data-dia="cartesian"></div><figcaption>Rows for each single order.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Cartesian explosion</dt><dd>Rows multiply because of several JOINs.</dd></div><div><dt>AsSplitQuery</dt><dd>One query for each included list.</dd></div><div><dt>Include</dt><dd>Load related data as well.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="cartesian"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// One query: every item meets every payment</i>
+</span><span class="ln"><i class="k">var</i> one = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Include</i>(o =&gt; o.Items)       <i class="c">// 10 each</i>
+</span><span class="ln">    .<i class="f">Include</i>(o =&gt; o.Payments)    <i class="c">// 5 each</i>
+</span><span class="ln">    .<i class="f">OrderBy</i>(o =&gt; o.Id).<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span><span class="ln"><i class="c">// 20 x 10 x 5 = 1,000 rows</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Three queries, put together by EF Core</i>
+</span><span class="ln"><i class="k">var</i> split = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Include</i>(o =&gt; o.Items)
+</span><span class="ln">    .<i class="f">Include</i>(o =&gt; o.Payments)
+</span><span class="ln">    .<i class="f">AsSplitQuery</i>()
+</span><span class="ln">    .<i class="f">OrderBy</i>(o =&gt; o.Id).<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span><span class="ln"><i class="c">// 20 + 200 + 100 = 320 rows</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Include inside of Include</b> (order, items, product) does not multiply. Only lists side by side do.</li><li><b>Default for the app:</b> <code>UseQuerySplittingBehavior</code> in the provider options.</li><li><b>With Skip and Take,</b> sort by something unique. Otherwise the split queries can belong to different rows.</li></ul></div></section><section class="topic" id="conflict"><div class="hd"><h2>A version number finds the conflict</h2><p class="lead">Optimistic locking.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>Two people edit the same document offline. Both save. Without a check, the second one wipes out the work of the first, and nobody notices. A version number on the first page would show it.</p><h3>What really happens</h3><p>Each row has a version that changes with each update. The UPDATE says: only if the version is still the one that I have read. If somebody was faster, no row fits. EF Core notices and throws an exception.</p><h3>Why it matters</h3><p>Stock, seats, bank accounts, forms: wherever two people can change the same thing. The interviewer wants to hear what you do then: load again and retry if the rule is simple, or show both versions to the user.</p></div><figure class="fig"><div class="dia" data-dia="conflict"></div><figcaption>Most business apps use the left one.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>rowversion</dt><dd>A column in SQL Server that changes with every update.</dd></div><div><dt>xmin</dt><dd>The system column that Npgsql uses for this in PostgreSQL.</dd></div><div><dt>Lost update</dt><dd>A change that was overwritten without a message.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="conflict"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// class Product { [Timestamp] public byte[] Version }</i>
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> tea = <i class="k">await</i> db.Products.<i class="f">FindAsync</i>(id);
+</span><span class="ln">tea!.Stock -= <i class="n">1</i>;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">try</i>
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> db.<i class="f">SaveChangesAsync</i>();
+</span><span class="ln">    <i class="c">// UPDATE Products SET Stock = 4</i>
+</span><span class="ln">    <i class="c">// WHERE Id = 7 AND Version = 0x...01</i>
+</span><span class="ln">}
+</span><span class="ln"><i class="k">catch</i> (DbUpdateConcurrencyException e)
+</span><span class="ln">{
+</span><span class="ln">    <i class="c">// 0 rows changed: somebody was faster</i>
+</span><span class="ln">    <i class="k">await</i> e.Entries.<i class="f">Single</i>().<i class="f">ReloadAsync</i>();
+</span><span class="ln">    <i class="k">return</i> <i class="s">"Please check the new stock"</i>;
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>For a counter,</b> you need no version: <code>SET Stock = Stock - 1 WHERE Stock &gt; 0</code>, and look at how many rows were changed.</li><li><b>In a web form,</b> the version must travel to the browser and back. Otherwise you compare with the newest one, and find nothing.</li><li><b>In an API,</b> the same idea is called ETag and If-Match.</li></ul></div></section><section class="topic" id="transaction"><div class="hd"><h2>Both or none</h2><p class="lead">And why it should be short.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You buy a house. The money and the keys change hands in the same moment, at the lawyer’s. Nobody wants a state in which the money is gone and there are no keys.</p><h3>What really happens</h3><p>Begin, several changes, commit. Until the commit, all of it can be undone, and others do not see it. If the connection breaks, the database undoes it by itself. One SaveChanges already does this for all its changes.</p><h3>Why it matters</h3><p>A typical question: “You save an order and send a message to Kafka. What if the app stops in between?” The answer is the outbox: write the message into a table in the same transaction, and send it afterwards.</p></div><figure class="fig"><div class="dia" data-dia="transaction"></div><figcaption>Inside, only things that the database can undo.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Commit</dt><dd>Make it final.</dd></div><div><dt>Rollback</dt><dd>Undo everything.</dd></div><div><dt>Isolation level</dt><dd>How much you see of others who are working at the same time.</dd></div><div><dt>Execution strategy</dt><dd>EF Core repeats after short connection errors.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="transaction"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// One SaveChanges is already one transaction.</i>
+</span><span class="ln"><i class="c">// Two of them need your own:</i>
+</span><span class="ln"><i class="k">var</i> strategy = db.Database.<i class="f">CreateExecutionStrategy</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">await</i> strategy.<i class="f">ExecuteAsync</i>(<i class="k">async</i> () =&gt;
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">await</i> <i class="k">using</i> <i class="k">var</i> tx =
+</span><span class="ln">        <i class="k">await</i> db.Database.<i class="f">BeginTransactionAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln">    db.Orders.<i class="f">Add</i>(order);
+</span><span class="ln">    <i class="k">await</i> db.<i class="f">SaveChangesAsync</i>();        <i class="c">// gets the Id</i>
+</span><span class="ln"> 
+</span><span class="ln">    <i class="k">await</i> db.Products
+</span><span class="ln">        .<i class="f">Where</i>(p =&gt; p.Id == <i class="n">7</i> &amp;&amp; p.Stock &gt; <i class="n">0</i>)
+</span><span class="ln">        .<i class="f">ExecuteUpdateAsync</i>(s =&gt; s.<i class="f">SetProperty</i>(
+</span><span class="ln">            p =&gt; p.Stock, p =&gt; p.Stock - <i class="n">1</i>));
+</span><span class="ln"> 
+</span><span class="ln">    <i class="k">await</i> tx.<i class="f">CommitAsync</i>();
+</span><span class="ln">});   <i class="c">// no commit: everything is undone</i>
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>ExecuteUpdate</b> runs at once. To combine it with SaveChanges, you need a transaction of your own. Check the number of changed rows: 0 means that nothing was left in stock.</li><li><b>Isolation:</b> the usual default is Read Committed: you see only final data, but a second read can give another result.</li><li><b>Deadlocks in the database</b> happen when two transactions take the same rows in a different order. Always use the same order, and repeat the one that was chosen as the victim.</li><li><b>TransactionScope</b> needs the option for async. Otherwise it does not follow after an await.</li></ul></div></section><section class="topic" id="paging"><div class="hd"><h2>Deep pages are slow with Skip</h2><p class="lead">40 ms against 0.4 ms.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You are on page 400 of a book. Without a bookmark you count from page 1 each time. With a bookmark you open it in the right place.</p><h3>What really happens</h3><p>OFFSET 900000 means: find 900,000 rows, throw them away, and give me the next 20. Keyset remembers the last ID and asks for the ones behind it. The index leads there directly.</p><h3>Why it matters</h3><p>The first pages are always fast, so nobody notices it in the test. Then a search engine or an export walks through all pages, and the database gets slower with each one.</p></div><figure class="fig"><div class="dia" data-dia="paging"></div><figcaption>Offset is not forbidden. It is fine for a small admin table.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>OFFSET</dt><dd>How many rows to skip.</dd></div><div><dt>Keyset</dt><dd>Go on after the last row that was seen. Also called cursor or seek.</dd></div><div><dt>Tie-breaker</dt><dd>A second column, such as the ID, when dates are equal.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="paging"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// Offset: the database counts past all old rows</i>
+</span><span class="ln"><i class="k">var</i> slow = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">OrderBy</i>(o =&gt; o.Id)
+</span><span class="ln">    .<i class="f">Skip</i>(page * <i class="n">20</i>)
+</span><span class="ln">    .<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Keyset: the index jumps to the right place</i>
+</span><span class="ln"><i class="k">var</i> fast = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">OrderBy</i>(o =&gt; o.Id)
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Id &gt; lastId)
+</span><span class="ln">    .<i class="f">Take</i>(<i class="n">20</i>)
+</span><span class="ln">    .<i class="f">ToListAsync</i>();
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Sort by date?</b> Then add the ID as the second column, for rows with the same time.</li><li><b>The total number</b> of rows is often more expensive than the page. Show “more” instead of “page 3 of 45,000”.</li><li><b>Without ORDER BY,</b> the order is not defined, and rows can appear twice or never.</li></ul></div></section><section class="topic" id="bulk"><div class="hd"><h2>Let the database do the work</h2><p class="lead">10,000 rows without loading one.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want all books in the library to get a red sticker. You can take each one home, put on a sticker and bring it back. Or you call the library and ask them to do it.</p><h3>What really happens</h3><p>With the change tracker, all rows travel to your app and back. ExecuteUpdate and ExecuteDelete describe the change, and the database does it in one statement. For inserts, a bulk copy sends rows as one stream.</p><h3>Why it matters</h3><p>A nightly job that takes 40 minutes often takes seconds afterwards. Know the price: these methods run at once, not with SaveChanges, and objects that are already loaded keep their old values.</p></div><figure class="fig"><div class="dia" data-dia="bulk"></div><figcaption>Choose by the number of rows.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Batch</dt><dd>Several statements in one trip.</dd></div><div><dt>ExecuteUpdateAsync</dt><dd>One UPDATE without loading, since EF Core 7.</dd></div><div><dt>SqlBulkCopy</dt><dd>The fastest way to insert many rows into SQL Server.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="bulk"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="c">// 1: load, change, save. One UPDATE for each row</i>
+</span><span class="ln"><i class="k">var</i> old = <i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Total &lt; <i class="n">10</i>).<i class="f">ToListAsync</i>();
+</span><span class="ln"><i class="k">foreach</i> (<i class="k">var</i> o <i class="k">in</i> old) o.Archived = <i class="y">true</i>;
+</span><span class="ln"><i class="k">await</i> db.<i class="f">SaveChangesAsync</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// 2: one statement, no objects</i>
+</span><span class="ln"><i class="k">await</i> db.Orders
+</span><span class="ln">    .<i class="f">Where</i>(o =&gt; o.Total &lt; <i class="n">10</i>)
+</span><span class="ln">    .<i class="f">ExecuteUpdateAsync</i>(s =&gt;
+</span><span class="ln">        s.<i class="f">SetProperty</i>(o =&gt; o.Archived, <i class="y">true</i>));
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// 3: many new rows for SQL Server</i>
+</span><span class="ln"><i class="k">using</i> <i class="k">var</i> copy = <i class="k">new</i> <i class="f">SqlBulkCopy</i>(con)
+</span><span class="ln">{
+</span><span class="ln">    DestinationTableName = <i class="s">"Orders"</i>,
+</span><span class="ln">    BatchSize = <i class="n">5000</i>
+</span><span class="ln">};
+</span><span class="ln"><i class="k">await</i> copy.<i class="f">WriteToServerAsync</i>(table);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>These skip</b> the change tracker, and interceptors for SaveChanges. If you write an audit log there, it will miss these changes.</li><li><b>Do it in parts:</b> one UPDATE for ten million rows locks for a long time and fills the log. Take 10,000 at a time.</li><li><b>AddRange</b> is better than Add in a loop only if you call SaveChanges once at the end.</li></ul></div></section><header class="chap"><h2 class="ct">Part 6: Performance</h2><p>Measure first. These are the usual reasons.</p></header><section class="topic" id="strings"><div class="hd"><h2>Plus in a loop copies everything again</h2><p class="lead">4 MB against 17 KB.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You write a letter, and for each new sentence you take a new sheet, copy everything, and add one line. After a hundred sentences you have one letter and 99 sheets in the bin.</p><h3>What really happens</h3><p>A string can never be changed. Adding to it means a new one with the old text copied. In a loop, the copies get longer and longer. A StringBuilder keeps one buffer with free space and writes behind the last letter.</p><h3>Why it matters</h3><p>It is an easy question with a good second half: when is plus fine? For a few pieces it is, and the compiler even joins them in one step. In a loop it is not.</p></div><figure class="fig"><div class="dia" data-dia="strings"></div><figcaption>The curve is what the interviewer wants to hear about.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Immutable</dt><dd>It cannot be changed after it was created.</dd></div><div><dt>Buffer</dt><dd>Memory with free space for what comes next.</dd></div><div><dt>Interpolation</dt><dd>Text with values in it: $"Hello {name}".</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="strings"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Text;
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">long</i> <i class="f">Bytes</i>(Action work)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> start = GC.<i class="f">GetAllocatedBytesForCurrentThread</i>();
+</span><span class="ln">    <i class="f">work</i>();
+</span><span class="ln">    <i class="k">return</i> GC.<i class="f">GetAllocatedBytesForCurrentThread</i>() - start;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">void</i> <i class="f">Plus</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> csv = <i class="s">""</i>;
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">1000</i>; i++) csv += <i class="s">"tea;"</i>;
+</span><span class="ln">}
+</span><span class="ln"><i class="k">void</i> <i class="f">Builder</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> sb = <i class="k">new</i> <i class="f">StringBuilder</i>();
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">1000</i>; i++) sb.<i class="f">Append</i>(<i class="s">"tea;"</i>);
+</span><span class="ln">    <i class="k">var</i> csv = sb.<i class="f">ToString</i>();
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="f">Plus</i>(); <i class="f">Builder</i>();
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"+=            {Bytes(Plus):N0} B"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"StringBuilder {Bytes(Builder):N0} B"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>If you have a list,</b> <code>string.Join</code> is shorter and as fast.</li><li><b>Comparing:</b> <code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code> does not create two new strings, <code>ToLower()</code> does.</li><li><b>In logs,</b> write <code>LogInformation("Order {Id}", id)</code> and not <code>$"…"</code>. Then the text is built only if the level is switched on.</li></ul></div></section><section class="topic" id="span"><div class="hd"><h2>A window instead of a copy</h2><p class="lead">168 bytes per line, or none.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You want to show somebody one sentence in a book. You can copy the page. Or you lay a frame with a hole on it. The frame weighs nothing, and the text stays where it is.</p><h3>What really happens</h3><p>A span is a start and a length over memory that already exists: a string, an array, a buffer. You can read from it like from an array. Many methods of .NET accept spans, so nothing has to be copied.</p><h3>Why it matters</h3><p>It is the reason why modern .NET is so fast at reading JSON and HTTP. You will rarely write it in business code. But you should know when it helps: hot loops that read text or bytes.</p></div><figure class="fig"><div class="dia" data-dia="span"></div><figcaption>A window, not a copy.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Span&lt;T></dt><dd>A window on memory, only on the stack.</dd></div><div><dt>Memory&lt;T></dt><dd>The same idea, but it can be stored and used with await.</dd></div><div><dt>ArrayPool</dt><dd>Lends arrays, so that you do not create new ones.</dd></div><div><dt>Allocation</dt><dd>Asking for new memory on the heap.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="span"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> line = <i class="s">"2026-12-30;ORD-1042;250"</i>;
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">int</i> <i class="f">Copying</i>()
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> parts = line.<i class="f">Split</i>(<i class="s">';'</i>);     <i class="c">// array + 3 strings</i>
+</span><span class="ln">    <i class="k">return</i> <i class="y">int</i>.<i class="f">Parse</i>(parts[<i class="n">2</i>]);
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">int</i> <i class="f">Looking</i>()
+</span><span class="ln">{
+</span><span class="ln">    ReadOnlySpan&lt;char&gt; s = line;     <i class="c">// no copy</i>
+</span><span class="ln">    <i class="k">var</i> last = s.<i class="f">LastIndexOf</i>(<i class="s">';'</i>);
+</span><span class="ln">    <i class="k">return</i> <i class="y">int</i>.<i class="f">Parse</i>(s[(last + <i class="n">1</i>)..]);
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="y">long</i> <i class="f">Bytes</i>(Func&lt;<i class="y">int</i>&gt; f)
+</span><span class="ln">{
+</span><span class="ln">    <i class="f">f</i>();
+</span><span class="ln">    <i class="k">var</i> b = GC.<i class="f">GetAllocatedBytesForCurrentThread</i>();
+</span><span class="ln">    <i class="k">for</i> (<i class="k">var</i> i = <i class="n">0</i>; i &lt; <i class="n">1000</i>; i++) <i class="f">f</i>();
+</span><span class="ln">    <i class="k">return</i> (GC.<i class="f">GetAllocatedBytesForCurrentThread</i>() - b) / <i class="n">1000</i>;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"Split: {Bytes(Copying)} B a line"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"Span:  {Bytes(Looking)} B a line"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Large buffers</b> of 85,000 bytes and more: rent them from <code>ArrayPool&lt;byte&gt;.Shared</code> and give them back in <code>finally</code>.</li><li><b>For files and network,</b> System.IO.Pipelines uses the same idea.</li><li><b>First ask</b> whether this code is hot at all. In most apps, the database needs a hundred times longer.</li></ul></div></section><section class="topic" id="stampede"><div class="hd"><h2>One loads, the others wait</h2><p class="lead">50 queries, or one.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>The shop opens, and the shelf with the sale item is empty. Fifty people run to the storeroom at the same time. One of them would have been enough.</p><h3>What really happens</h3><p>A popular entry expires. All requests in this moment miss it, and all start the same expensive query. The fix: the first one starts it, and the others wait for the same task.</p><h3>Why it matters</h3><p>Caches fail in the worst moment, when the traffic is highest. HybridCache protects against this. Say also what it does not do: two servers will still load the same thing once each.</p></div><figure class="fig"><div class="dia" data-dia="stampede"></div><figcaption>Each level is a little slower and knows more.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>TTL</dt><dd>How long an entry lives.</dd></div><div><dt>HybridCache</dt><dd>Memory plus a shared cache, with protection, in one API.</dd></div><div><dt>Invalidate</dt><dd>Remove an entry because the data has changed.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="stampede"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">using</i> System.Collections.Concurrent;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> calls = <i class="n">0</i>;
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">Load</i>()                 <i class="c">// the slow query</i>
+</span><span class="ln">{
+</span><span class="ln">    Interlocked.<i class="f">Increment</i>(<i class="k">ref</i> calls);
+</span><span class="ln">    <i class="k">await</i> <i class="y">Task</i>.<i class="f">Delay</i>(<i class="n">100</i>);
+</span><span class="ln">    <i class="k">return</i> <i class="s">"menu"</i>;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// 1: everybody who misses asks the database</i>
+</span><span class="ln"><i class="k">var</i> cache = <i class="k">new</i> ConcurrentDictionary&lt;<i class="y">string</i>, <i class="y">string</i>&gt;();
+</span><span class="ln"><i class="k">async</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">Naive</i>(<i class="y">string</i> k) =&gt;
+</span><span class="ln">    cache.<i class="f">TryGetValue</i>(k, <i class="k">out</i> <i class="k">var</i> v)
+</span><span class="ln">        ? v : cache[k] = <i class="k">await</i> <i class="f">Load</i>();
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// 2: everybody waits for the same task</i>
+</span><span class="ln"><i class="k">var</i> once = <i class="k">new</i> ConcurrentDictionary&lt;<i class="y">string</i>, Lazy&lt;<i class="y">Task</i>&lt;<i class="y">string</i>&gt;&gt;&gt;();
+</span><span class="ln"><i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">Shared</i>(<i class="y">string</i> k) =&gt;
+</span><span class="ln">    once.<i class="f">GetOrAdd</i>(k, _ =&gt; <i class="k">new</i>(Load)).Value;
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">await</i> <i class="y">Task</i>.<i class="f">WhenAll</i>(Enumerable.<i class="f">Range</i>(<i class="n">0</i>, <i class="n">50</i>)
+</span><span class="ln">    .<i class="f">Select</i>(_ =&gt; <i class="f">Naive</i>(<i class="s">"menu"</i>)));
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"naive:  {calls} queries"</i>);
+</span><span class="ln"> 
+</span><span class="ln">calls = <i class="n">0</i>;
+</span><span class="ln"><i class="k">await</i> <i class="y">Task</i>.<i class="f">WhenAll</i>(Enumerable.<i class="f">Range</i>(<i class="n">0</i>, <i class="n">50</i>)
+</span><span class="ln">    .<i class="f">Select</i>(_ =&gt; <i class="f">Shared</i>(<i class="s">"menu"</i>)));
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"shared: {calls} query"</i>);
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>HybridCache:</b> <code>await cache.GetOrCreateAsync("menu", LoadAsync)</code>. It is a package from Microsoft, since .NET 9.</li><li><b>Give each entry a slightly different lifetime,</b> so that not all expire together.</li><li><b>What not to cache:</b> data of one user under a key without the user, and things that must be exact, such as the stock while paying.</li><li><b>Output caching</b> stores the complete answer of an endpoint. Often this is even simpler.</li></ul></div></section><section class="topic" id="httpclient"><div class="hd"><h2>Reuse connections, not only objects</h2><p class="lead">Why using is wrong here.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>For each phone call you buy a new phone and throw it away afterwards. After some days, the whole flat is full of old phones that the bin men have not taken yet.</p><h3>What really happens</h3><p>Closing a client does not free its connection at once. The operating system keeps the port for a while. The factory separates the light client from the heavy handler, which owns the connections, and uses handlers again.</p><h3>Why it matters</h3><p>The name HttpClient and its Dispose method invite you to put it into a using block. That is exactly the mistake, and it only shows up under load. It is a popular question for people with production experience.</p></div><figure class="fig"><div class="dia" data-dia="httpclient"></div><figcaption>Both simple solutions have a hole.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Socket</dt><dd>One end of a network connection. It needs a port.</dd></div><div><dt>TIME_WAIT</dt><dd>The time in which a closed connection still blocks its port.</dd></div><div><dt>Typed client</dt><dd>A class of yours that gets a ready HttpClient.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="httpclient"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln"><i class="k">var</i> b = WebApplication.<i class="f">CreateBuilder</i>(args);
+</span><span class="ln"> 
+</span><span class="ln"><i class="c">// Wrong: new HttpClient() for every request</i>
+</span><span class="ln"> 
+</span><span class="ln">b.Services.AddHttpClient&lt;Weather&gt;(c =&gt;
+</span><span class="ln">{
+</span><span class="ln">    c.BaseAddress = <i class="k">new</i>(<i class="s">"https://api.example.com"</i>);
+</span><span class="ln">    c.Timeout = TimeSpan.<i class="f">FromSeconds</i>(<i class="n">5</i>);
+</span><span class="ln">});
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> <i class="f">Weather</i>(HttpClient http)     <i class="c">// from the factory</i>
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">public</i> <i class="y">Task</i>&lt;<i class="y">string</i>&gt; <i class="f">Today</i>(CancellationToken ct) =&gt;
+</span><span class="ln">        http.<i class="f">GetStringAsync</i>(<i class="s">"/today"</i>, ct);
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>Each host</b> has its own connections. By default there is no limit for HTTP/1.1.</li><li><b>Do not keep a typed client</b> in a singleton. Its handler would never be renewed.</li><li><b>Set a timeout.</b> The default is 100 seconds, which is far too long for a web request.</li></ul></div></section><section class="topic" id="breaker"><div class="hd"><h2>Stop calling somebody who is down</h2><p class="lead">Three protections that belong together.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>The fuse box at home. If something is wrong with the kettle, the fuse goes out before the wires burn. You wait, switch it on again, and if it holds, all is well.</p><h3>What really happens</h3><p>The breaker counts errors. If there are too many, it stops all calls for some seconds and answers with an error at once. Then it lets one through as a test. If it works, everything goes on as before.</p><h3>Why it matters</h3><p>Only retrying makes it worse: a service that is already in trouble gets three times the calls. And your own threads wait for answers that will not come. A timeout, a retry and a breaker belong together.</p></div><figure class="fig"><div class="dia" data-dia="breaker"></div><figcaption>One line of code gives you all of these. The numbers are the defaults.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Transient error</dt><dd>An error that is gone at the next try.</dd></div><div><dt>Jitter</dt><dd>A little randomness, so that not all repeat at the same moment.</dd></div><div><dt>Polly</dt><dd>The library behind it.</dd></div><div><dt>Idempotent</dt><dd>Doing it twice has the same effect as once.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="breaker"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln">b.Services
+</span><span class="ln">    .AddHttpClient&lt;PaymentClient&gt;()
+</span><span class="ln">    .<i class="f">AddStandardResilienceHandler</i>();
+</span><span class="ln"><i class="c">// limiter, 30 s in total, 3 retries,</i>
+</span><span class="ln"><i class="c">// circuit breaker, 10 s for each try</i>
+</span><span class="ln"> 
+</span><span class="ln">b.Services
+</span><span class="ln">    .AddHttpClient&lt;StockClient&gt;()
+</span><span class="ln">    .<i class="f">AddStandardResilienceHandler</i>(o =&gt;
+</span><span class="ln">    {
+</span><span class="ln">        o.Retry.MaxRetryAttempts = <i class="n">2</i>;
+</span><span class="ln">        <i class="c">// never repeat a POST blindly</i>
+</span><span class="ln">        o.Retry.<i class="f">DisableForUnsafeHttpMethods</i>();
+</span><span class="ln">        o.CircuitBreaker.BreakDuration =
+</span><span class="ln">            TimeSpan.<i class="f">FromSeconds</i>(<i class="n">10</i>);
+</span><span class="ln">    });
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>The order counts:</b> the total time lies around the retries, the time for one try inside.</li><li><b>Have an answer ready:</b> an old value from the cache, or “delivery time unknown”, is better than an error page.</li><li><b>The database</b> has its own version: <code>EnableRetryOnFailure</code> in EF Core.</li></ul></div></section><section class="topic" id="leak"><div class="hd"><h2>Yes, .NET can leak memory</h2><p class="lead">Something old still points to something new.</p></div>
+<div class="exp"><div class="say"><h3>Think of it like this</h3><p>You move out, but your name is still on a list at the gym. As long as it stands there, they keep your locker, full of your things. Nobody else can have it.</p><h3>What really happens</h3><p>The garbage collector removes what nobody can reach. If a list, an event or a timer that lives for ever still points to your object, it is reachable. So .NET keeps it, together with everything that hangs on it.</p><h3>Why it matters</h3><p>“Can there be a memory leak in .NET, with a garbage collector?” is a favourite question. The answer is yes, and it is always the same reason: something long-lived still points to something short-lived.</p></div><figure class="fig"><div class="dia" data-dia="leak"></div><figcaption>The four usual suspects.</figcaption></figure></div><h3 class="sub">Words to know</h3><dl class="words"><div><dt>Reachable</dt><dd>There is a chain of references from a root.</dd></div><div><dt>Dump</dt><dd>A picture of the memory of a running app.</dd></div><div><dt>WeakReference</dt><dd>A reference that does not keep the object alive.</dd></div></dl><h3 class="sub">Watch it step by step</h3><div class="grid"><div class="player" data-scene="leak"></div><div class="rt"><div class="code"><div class="cb"><span>C#</span><button type="button" class="cp">Copy</button></div><pre tabindex="0" aria-label="C# code"><span class="ln">WeakReference <i class="f">Open</i>(<i class="y">bool</i> unsubscribe)
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">var</i> page = <i class="k">new</i> <i class="f">Page</i>();
+</span><span class="ln">    Shop.PriceChanged += page.Refresh;
+</span><span class="ln">    <i class="k">if</i> (unsubscribe) Shop.PriceChanged -= page.Refresh;
+</span><span class="ln">    <i class="k">return</i> <i class="k">new</i> <i class="f">WeakReference</i>(page);
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">var</i> leaked = <i class="f">Open</i>(unsubscribe: <i class="y">false</i>);
+</span><span class="ln"><i class="k">var</i> clean = <i class="f">Open</i>(unsubscribe: <i class="y">true</i>);
+</span><span class="ln"> 
+</span><span class="ln">GC.<i class="f">Collect</i>();
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"leaked is alive: {leaked.IsAlive}"</i>);
+</span><span class="ln">Console.<i class="f">WriteLine</i>($<i class="s">"clean is alive:  {clean.IsAlive}"</i>);
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">static</i> <i class="k">class</i> Shop
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">public</i> <i class="k">static</i> <i class="k">event</i> Action? PriceChanged;
+</span><span class="ln">}
+</span><span class="ln"> 
+</span><span class="ln"><i class="k">class</i> Page
+</span><span class="ln">{
+</span><span class="ln">    <i class="k">readonly</i> <i class="y">byte</i>[] big = <i class="k">new</i> <i class="y">byte</i>[<i class="n">1_000_000</i>];
+</span><span class="ln">    <i class="k">public</i> <i class="k">void</i> <i class="f">Refresh</i>() { }
+</span><span class="ln">}
+</span></pre></div></div></div>
+<h3 class="sub">Good to know</h3><div class="more"><ul class="pts"><li><b>How you find it:</b> take two dumps some time apart and compare which type has grown. Then ask who holds it.</li><li><b>A limit for each cache.</b> A static Dictionary as a cache is a leak with a good name.</li><li><b>High memory is not always a leak.</b> The server GC likes to keep memory. It is a leak if it grows after each collection.</li></ul></div></section><section class="topic plain" id="slowapi"><h2>“The API is slow. What do you do?”</h2><p class="lead">A favourite question for experienced people. The order of your answer matters more than any single trick.</p><ol class="ord"><li><b>Which one, since when, how slow?</b><span>Look at p95 and p99, not at the average. Was there a deployment?</span></li><li><b>Where does the time go?</b><span>A trace shows it: database, other services or your own code. In most apps, it is the database.</span></li><li><b>If it is the database</b><span>Count the queries first (N+1). Then look at the slowest one: the plan, a missing index, too many rows or columns.</span></li><li><b>If it is another service</b><span>Calls one after another, no timeout, no cache.</span></li><li><b>If the processor is at its limit</b><span>Record with <code>dotnet-trace</code> and look at the hottest methods.</span></li><li><b>If the processor is idle and it is slow anyway</b><span>Threads are waiting: <code>.Result</code>, locks, an empty connection pool. <code>dotnet-counters</code> shows it.</span></li><li><b>If it stops from time to time</b><span>The garbage collector: look at the time in GC and at generation 2.</span></li><li><b>Change one thing, measure again</b><span>And write down before and after. This sentence is worth a lot in an interview.</span></li></ol><div class="scroll"><table class=""><thead><tr><th>Tool</th><th>Answers</th></tr></thead><tbody><tr><th scope="row"><code>dotnet-counters</code></th><td>How are processor, memory, threads and GC right now?</td></tr><tr><th scope="row"><code>dotnet-trace</code></th><td>Which methods take the time?</td></tr><tr><th scope="row"><code>dotnet-gcdump</code>, <code>dotnet-dump</code></th><td>What is in the memory, and who holds it?</td></tr><tr><th scope="row">BenchmarkDotNet</th><td>Which of two versions of a method is faster?</td></tr><tr><th scope="row">OpenTelemetry</th><td>Where does a request spend its time, over all services?</td></tr><tr><th scope="row"><code>EXPLAIN</code>, execution plan</th><td>Why is this query slow?</td></tr></tbody></table></div></section><section class="topic plain" id="numbers"><h2>What was measured for this page</h2><p class="lead">Say a number and how you got it. That sounds different from “it is faster”.</p><dl class="nums"><div><dt>315 ms</dt><dd>6 requests with await on 2 threads</dd></div><div><dt>901 ms</dt><dd>the same 6 with blocking calls</dd></div><div><dt>92 → 1.3 µs</dt><dd>first call of a method, and after the second compilation</dd></div><div><dt>32 → 4 KB</dt><dd>1,000 numbers in an ArrayList and in a List</dd></div><div><dt>4 MB → 17 KB</dt><dd>1,000 pieces of text with + and with a StringBuilder</dd></div><div><dt>40 → 0.4 ms</dt><dd>deep page with OFFSET and with keyset</dd></div><div><dt>1,000 → 320</dt><dd>rows with two Includes and with split queries</dd></div><div><dt>50 → 1</dt><dd>queries for a cache entry that has expired</dd></div></dl><p class="note">.NET 10 on Linux with two cores, PostgreSQL 16 with one million rows. Your numbers will be different. The relations stay similar.</p></section><header class="chap"><h2 class="ct">Part 7: Look it up</h2><p>For the evening before the interview.</p></header><section class="topic plain" id="choose"><h2>What to use when</h2><p class="lead">One sentence for each. Add an example of your own.</p><ul class="hb"><li><b>struct or class?</b><span>A struct for small values that do not change. Otherwise a class. For data that you compare or send, a record.</span></li><li><b>List, array or Dictionary?</b><span>Fixed size: array. Growing: List. Searching by key: Dictionary. Only “is it in there?”: HashSet.</span></li><li><b>Task or ValueTask?</b><span>Task. ValueTask only if the result is mostly ready at once, and then await it exactly once.</span></li><li><b>lock or SemaphoreSlim?</b><span>lock for a few lines without await. SemaphoreSlim if there is an await inside, or if more than one may enter.</span></li><li><b>EF Core or Dapper?</b><span>EF Core as the normal case, Dapper or raw SQL for special queries.</span></li><li><b>Include or Select?</b><span>Select if you only show data. Include if you want to change the objects.</span></li><li><b>Memory cache or Redis?</b><span>Memory for one server or for data that may differ for some seconds. Redis if all must see the same.</span></li><li><b>Channel, Hangfire or a broker?</b><span>Channel if it may be lost. Hangfire for jobs of one app. A broker between services.</span></li><li><b>throw or throw ex?</b><span><code>throw;</code> keeps the original stack trace. <code>throw ex;</code> starts a new one and hides the place of the error.</span></li><li><b>Interface or abstract class?</b><span>An interface says what something can do. An abstract class also shares code and fields, but there can be only one.</span></li></ul></section><section class="topic plain" id="selftest"><h2>Test yourself</h2><p class="lead">Twelve questions that are really asked.</p><p>Say your answer aloud first, then open it.</p><details><summary>What happens at an await, step by step?</summary><p>If the task is already finished, the method simply goes on. If not, it stores its position and its variables, returns a Task to the caller, and the thread is free. When the result arrives, a thread of the pool continues after the await. <a href="#await">See it again</a></p></details><details><summary>Your API is slow, the processor is at 10 percent. What do you suspect?</summary><p>Threads or connections are waiting. Blocking calls such as .Result, an empty connection pool, a lock, or slow calls to others one after another. <a href="#deadlock">See it again</a></p></details><details><summary>“Timeout expired … obtaining a connection from the pool.” What do you do?</summary><p>Look for connections that are not given back, for long transactions, and for calls to other services while a connection is open. Then for slow queries. Only at the very end, raise the size of the pool. <a href="#pool">See it again</a></p></details><details><summary>Why is DbContext scoped and not a singleton?</summary><p>It is not thread-safe, it remembers every object it has loaded, and one request should be one unit of work. <a href="#lifetimes">See it again</a></p></details><details><summary>How do you find and fix an N+1 problem?</summary><p>In the SQL log or in a trace: the same query many times. Fix it with a projection (Select), with Include, or by loading all needed rows in one query with Contains. <a href="#nplus1">See it again</a></p></details><details><summary>When is AsNoTracking wrong?</summary><p>When you want to change the object and save it with SaveChanges. EF Core would not notice the change. <a href="#tracking">See it again</a></p></details><details><summary>Two users save the same record. How do you notice?</summary><p>With a version column that is part of the WHERE. If 0 rows are changed, EF Core throws a DbUpdateConcurrencyException. <a href="#conflict">See it again</a></p></details><details><summary>What is the difference between IEnumerable and IQueryable?</summary><p>IEnumerable runs your code on data in memory. IQueryable holds a description that the provider translates, for example into SQL. <a href="#iqueryable">See it again</a></p></details><details><summary>Can .NET have memory leaks?</summary><p>Yes, if something long-lived, such as a static event, a cache without a limit or a timer, still points to objects that nobody needs. <a href="#leak">See it again</a></p></details><details><summary>Why should you not write new HttpClient() for each request?</summary><p>Closed connections block their ports for a while. Under load there are none left. With the factory, connections are used again and renewed from time to time. <a href="#httpclient">See it again</a></p></details><details><summary>A singleton needs a DbContext. What do you do?</summary><p>Inject IServiceScopeFactory or IDbContextFactory, and create a new context for each piece of work. <a href="#captive">See it again</a></p></details><details><summary>How would you archive ten million old rows?</summary><p>With ExecuteUpdate or SQL, in parts of for example 10,000 rows, with an index for the condition and a pause between the parts. Never load them into the app. <a href="#bulk">See it again</a></p></details></section>
+<nav class="practise" aria-label="Practise this topic"><h2>Now practise it</h2><p><a href="quiz.html?id=dotnet">.NET quiz</a><a href="questions-viewer.html?t=dotnet">.NET interview questions</a><a href="visual-postgresql.html">PostgreSQL, animated</a><a href="markdownreader.html">All guides</a></p></nav><footer class="gfoot"><p>The code for the runtime, async, LINQ, ASP.NET Core and memory was run on .NET 10. The SqlClient, Dapper, EF Core and resilience examples were compiled, but not run against a database. The SQL behind paging, two Includes and injection was run on PostgreSQL 16. Numbers in the dictionary, pool and jobs animations are examples. This page is not connected to Microsoft.</p></footer>
+</main></div>
+<script>CM.footer()</script>
+<script src="assets/catalog.js?v=515ba4c4"></script>
+<script src="assets/visual/dotnet.js?v=fa9fadb9"></script>
+</body>
+</html>
