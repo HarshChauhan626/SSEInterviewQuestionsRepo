@@ -18,7 +18,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `questions-viewer.html`, `dsa-questions-viewer.html` | Practice view for questions and DSA problems (`assets/practice.js`) |
 | `dsa-pattern-map.html` | 98 DSA patterns with step-through diagrams (`assets/pattern-map.js`, `assets/pattern-map.css`) |
 | `visual-*.html` | Animated guides. Each has its own script in `assets/visual/`; they share `assets/visual-guide.css` |
-| `agentic-ai.html`, `agentic-ai-*.html` | The agentic AI course: contents and one page per chapter. Written by `course/build.py` from `course/agentic-ai/*.md` and `course.json`, so edit those. Styles and progress are in `assets/course.css` and `assets/course.js` |
+| `agentic-ai.html`, `agentic-ai-*.html` | The agentic AI course: contents and one page per chapter. Written by `course/build.py` from `course/agentic-ai/*.md` and `course.json`, so edit those. Styles and progress are in `assets/course.css` and `assets/course.js`. The moving diagrams are in `assets/course-motion.js`; `course/agentic-ai/motion.json` says where each one goes |
 | `hld-*.html` | System design interview questions, one per page. Their sources and tests are in `hld/`, see `hld/README.md` |
 | `lld-*.html` | Low-level design interview questions, one per page. The Go code they show is in `lld/`, with tests: `cd lld && go test -race ./...` |
 | `quiz.html`, `custom-test.html` | Quizzes and mixed tests (`assets/quiz.js`) |

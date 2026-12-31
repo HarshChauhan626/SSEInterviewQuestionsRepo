@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); os.chdir(ROOT)
 C = json.load(open('course/agentic-ai/course.json'))
 CH = [c for p in C['parts'] for c in p['chapters']]
+MOVE = json.load(open('course/agentic-ai/motion.json'))
 READY = [c for c in CH if c.get('file')]
 esc = html.escape
 
@@ -63,7 +64,7 @@ with sync_playwright() as pw:
     pg.evaluate('ready()')
     for k, c in enumerate(READY):
         md = open(f'course/agentic-ai/{c["n"]:02d}.md').read()
-        r = pg.evaluate('([md, n, files]) => render(md, n, files)', [md, c['n'], {str(x['n']): x['file'] for x in READY}])
+        r = pg.evaluate('([md, n, files, m]) => render(md, n, files, m)', [md, c['n'], {str(x['n']): x['file'] for x in READY}, [m for m in MOVE if m['n'] == c['n']]])
         assert not r['errors'], (c['n'], r['errors'])
         c['minutes'] = int(re.search(r'\*\*Reading time:\*\* about (\d+) minutes', md).group(1)); c['lead'] = r['lead']
         prev, nxt = READY[k - 1] if k else None, READY[k + 1] if k + 1 < len(READY) else None
@@ -75,7 +76,7 @@ with sync_playwright() as pw:
 <div class="wrap" data-chapter="{c["n"]}"><aside id="side"><b><a class="home" href="agentic-ai.html">{esc(C["name"])}</a></b><p class="prog"></p><nav aria-label="Contents">{n}</nav></aside><main id="main">
 {r['html']}
 <nav class="practise" aria-label="Chapters"><button type="button" class="mark" id="mark" aria-pressed="false">Mark chapter {c["n"]} as read</button><div class="steps">{step}</div></nav>
-</main></div>''' + FOOT
+</main></div>''' + FOOT.replace('</body>', '<script src="assets/course-motion.js"></script>\n</body>')
         open(c['file'], 'w').write(page)
         print(c['file'], f'{len(page) // 1024} KB,', r['figures'], 'diagrams')
     b.close()

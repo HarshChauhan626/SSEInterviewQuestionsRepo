@@ -1,5 +1,5 @@
 <!doctype html><html data-theme="dark"><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/shell.css">
-<script src="../assets/vendor/marked.js"></script><script src="../assets/vendor/highlight.js"></script><script src="../assets/vendor/mermaid.js"></script></head>
+<script src="../assets/vendor/marked.js"></script><script src="../assets/vendor/highlight.js"></script><script src="../assets/vendor/mermaid.js"></script><script src="../assets/course-motion.js"></script></head>
 <body style="font-family:Onest"><p style="font-weight:600">fonts <b>bold</b></p><script>
 /* Loaded by course/build.py only. Turns one chapter in Markdown into the sections of a course page. */
 async function ready() {
@@ -13,7 +13,7 @@ async function ready() {
 }
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 9).join('-');
 const guess = (t) => /^\s*[{[]\s*\n?\s*"/.test(t) ? 'json' : /^(---|name:)/.test(t) ? '' : /\b(def|import|class|async|await)\b.*[:(\w]/.test(t) && /^\s*(#|from|import|def|class|async|@|")/m.test(t) ? 'python' : /^\s*(SELECT|CREATE|INSERT|UPDATE|DELETE|ALTER)\b/m.test(t) ? 'sql' : '';
-async function render(md, n, files) {
+async function render(md, n, files, motion) {
   const errors = [], root = document.createElement('div'); root.innerHTML = marked.parse(md, { gfm: true });
   const $$ = (s, el = root) => [...el.querySelectorAll(s)], make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const starts = (p, re) => p.tagName === 'P' && p.firstChild?.nodeName === 'STRONG' && re.test(p.firstChild.textContent);
@@ -35,6 +35,13 @@ async function render(md, n, files) {
   // Comparisons and link lists get their own look
   $$('p').forEach((p) => { if (starts(p, /^(An )?analogy/i)) p.className = 'like'; });
   $$('p').forEach((p) => { const l = p.nextElementSibling; if (starts(p, /^Read more/) && l?.tagName === 'UL') { const d = make('div', 'rm'); p.before(d); d.append(p, l); } });
+  // Moving diagrams: each follows the block whose text starts with "after" ("|" for a table that contains the words)
+  for (const m of motion) {
+    const plain = (e) => e.textContent.replace(/\s+/g, ' ').trim(), hit = [...root.children].filter((e) => (m.after[0] === '|' ? e.matches('.scroll') && plain(e).includes(m.after.slice(1)) : plain(e).startsWith(m.after)));
+    if (hit.length !== 1 || !CourseMotion.scenes[m.id]) { errors.push(`${m.id}: ${hit.length} places for "${m.after}"`); continue; }
+    const { alt, h } = CourseMotion.scenes[m.id], fig = make('figure', 'fig move'); fig.innerHTML = `<div class="flow"><svg data-move="${m.id}" viewBox="0 0 ${CourseMotion.W} ${h}" role="img"></svg></div><figcaption></figcaption>`;
+    fig.querySelector('svg').setAttribute('aria-label', alt); fig.lastChild.textContent = m.cap; hit[0].after(fig);
+  }
   // Opening: everything before the first h2
   const kids = [...root.children], h1 = kids[0], first = kids.findIndex((e) => e.tagName === 'H2'), intro = kids.slice(1, first).flatMap((e) => (e.tagName === 'BLOCKQUOTE' ? [...e.children] : [e]));
   if (h1.tagName !== 'H1' || !/^In one sentence:/.test(intro[0].textContent)) errors.push('unexpected opening');

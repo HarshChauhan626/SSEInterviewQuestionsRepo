@@ -1,0 +1,19 @@
+[
+ {"n": 1, "id": "resend", "after": "Input is 86% of the bill", "cap": "The same ten calls as in the table. The orange part is history that you pay to send again, and it grows with every step."},
+ {"n": 1, "id": "cache", "after": "The third row is the one to remember", "cap": "Green parts come from the cache, orange parts are processed again. One changing line at the top spoils everything."},
+ {"n": 2, "id": "loop", "after": "The loop exists because of the problem", "cap": "The investigation from the worked example, shortened. The model chooses, your code acts, and the transcript is the only memory."},
+ {"n": 3, "id": "checkpoint", "after": "It works like a save point", "cap": "With a checkpoint after each step, a crash costs one step and not the whole run."},
+ {"n": 3, "id": "idem", "after": "|Without a key", "cap": "The crash falls between the action and the save. Only the key tells the second attempt that the work is already done."},
+ {"n": 4, "id": "sessions", "after": "Without caching (Chapter 1), the long session", "cap": "The twelve tasks from the table, drawn to scale. A fresh session forgets the last task and reads only its notes."},
+ {"n": 5, "id": "rrf", "after": "Hybrid search runs both", "cap": "The example from the text: third place in both lists beats first place in one."},
+ {"n": 6, "id": "hnsw", "after": "Three settings matter.", "cap": "A simplified search in two dimensions. Long jumps first, then short ones, and most points are never looked at."},
+ {"n": 6, "id": "filter", "after": "An analogy. You ask a friend", "cap": "Simplified: for a tenant with 1% of the rows, ten matches need roughly a thousand rows, not forty."},
+ {"n": 7, "id": "compact", "after": "A real case. On 23 February", "cap": "The same window twice. A rule that lives in the history is summarised like everything else. A pinned rule is not."},
+ {"n": 8, "id": "replicas", "after": "Where does state live?", "cap": "The handle travels with the agent and the data stays in the database, so it does not matter which replica answers."},
+ {"n": 9, "id": "trials", "after": "Think of a bunch of keys and a lift.", "cap": "An example with a 75% agent. For keys, look at the first row of results. For a lift, look at the second."},
+ {"n": 10, "id": "gate", "after": "Everything in this chapter is", "cap": "The five tool calls from the trace later in this chapter. The gate does not ask whether the model was fooled. It looks only at the call and at what the run has read."},
+ {"n": 11, "id": "queue", "after": "The second row fixes Meera", "cap": "A small version of Saturday with four slots instead of twenty. Both halves get the same alerts at the same moments."},
+ {"n": 11, "id": "batching", "after": "One long answer held up seven short ones", "cap": "A smaller example than the simulation above: 12 requests on 4 slots. Empty space is GPU time that nobody uses."},
+ {"n": 12, "id": "deadline", "after": "What about a slow worker?", "cap": "The deadline belongs to the group. A late worker is reported by name and never left out silently."},
+ {"n": 14, "id": "runtime", "after": "Walk through it as one request", "cap": "The same runtime as in Figure 14.3, followed by one request."}
+]
