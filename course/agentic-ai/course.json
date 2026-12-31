@@ -1,0 +1,29 @@
+{
+ "name": "Agentic AI course",
+ "title": "Agentic AI, from one model call to production",
+ "lead": "A course for backend engineers. You start with a single model call and end with an agent that runs in production and that you can defend in an interview. One on-call engineer, Meera, and one incident-response agent go with you through every chapter.",
+ "description": "A free agentic AI course for backend engineers: LLM APIs, agent patterns, LangGraph, RAG, memory, MCP, evals, guardrails, production operations, multi-agent systems and interviews.",
+ "practise": [["Agentic AI interview questions", "questions-viewer.html?t=agentic-ai"], ["Agentic AI quiz", "quiz.html?id=agenticai"], ["How AI works, animated", "visual-ai.html"], ["Design an AI agent platform", "hld-ai-agents.html"]],
+ "parts": [
+  {"name": "Foundations", "about": "The model call, and the loop built on it.", "chapters": [
+   {"n": 1, "name": "LLMs as a system dependency", "about": "Tokens, structured output, caching, retries, choosing a model", "file": "agentic-ai-01-llms-as-a-system-dependency.html"},
+   {"n": 2, "name": "Agent patterns: workflow or agent", "about": "Five workflow patterns, the tool-use loop, stop conditions", "file": "agentic-ai-02-agent-patterns.html"}]},
+  {"name": "Running it reliably", "about": "Survive a crash, wait for a person, stay inside limits.", "chapters": [
+   {"n": 3, "name": "LangGraph and durable execution", "about": "State, checkpoints, side effects, approval, recovery", "file": "agentic-ai-03-langgraph-and-durable-execution.html"},
+   {"n": 4, "name": "The agent harness and long-running agents", "about": "Sessions, verification, sandbox, permissions, vendor SDKs", "file": "agentic-ai-04-agent-harness.html"}]},
+  {"name": "Knowledge and tools", "about": "What the model gets to read, remember and use.", "chapters": [
+   {"n": 5, "name": "Retrieval and agentic RAG", "about": "Chunking, hybrid search, reranking, permissions, citations", "file": "agentic-ai-05-retrieval-and-agentic-rag.html"},
+   {"n": 6, "name": "Databases in agentic systems", "about": "Vector indexes, filters, tenants, safe SQL, checkpoints", "file": "agentic-ai-06-databases-in-agentic-systems.html"},
+   {"n": 7, "name": "Context engineering and memory", "about": "What enters the window, compaction, long-term memory", "file": "agentic-ai-07-context-engineering-and-memory.html"},
+   {"n": 8, "name": "Tools, MCP, Agent Skills and A2A", "about": "MCP servers, authorisation, skills, agent to agent", "file": "agentic-ai-08-tools-mcp-and-skills.html"}]},
+  {"name": "Trust", "about": "Prove that it works, and limit the harm when it does not.", "chapters": [
+   {"n": 9, "name": "Evals", "about": "Test sets, graders, judge calibration, the CI gate", "file": "agentic-ai-09-evals.html"},
+   {"n": 10, "name": "Guardrails and security", "about": "Prompt injection, least privilege, approvals, audit logs", "file": "agentic-ai-10-guardrails-and-security.html"}]},
+  {"name": "Production", "about": "Queues, traces, cost, releases, and more than one agent.", "chapters": [
+   {"n": 11, "name": "Production operations", "about": "Workers, budgets, tracing, canaries, serving a model", "file": "agentic-ai-11-production-operations.html"},
+   {"n": 12, "name": "Multi-agent systems", "about": "Supervisors, handoffs, parallel workers, when not to", "file": "agentic-ai-12-multi-agent-systems.html"}]},
+  {"name": "Bring it together", "about": "The whole system, and how to talk about it.", "chapters": [
+   {"n": 13, "name": "Capstone: the incident-response agent", "about": "All the parts joined into one system"},
+   {"n": 14, "name": "Agent system design interviews", "about": "Framing, one reusable drawing, rough numbers, eight prompts", "file": "agentic-ai-14-system-design-interviews.html"}]}
+ ]
+}

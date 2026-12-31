@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/shell.css?v=303fdd99">
 <link rel="stylesheet" href="assets/site.css?v=4d1fd7dd">
-<script src="assets/site.js?v=ee3d743d"></script>
+<script src="assets/site.js?v=a2003525"></script>
 </head>
 <body>
 <script>CM.header('')</script>
@@ -46,6 +46,9 @@
 </section>
 
 <section style="background:var(--soft)" id="read"><div class="wrap sec">
+  <h2 id="course">Agentic AI course</h2>
+  <p class="mute" style="margin:10px 0 20px">Thirteen chapters for backend engineers, from one model call to an agent in production. <a href="agentic-ai.html" style="color:var(--rain);font-weight:600">Open the course</a></p>
+  <div class="three" id="chapters" style="gap:0 40px;margin-bottom:56px"></div>
   <h2 id="design">System design</h2>
   <p class="mute" style="margin:10px 0 20px">Sixteen questions, most of them of the kind that Indian product companies ask. Each page follows the 45 minutes: what to ask, the numbers, the drawing, the deep dives and the harder questions.</p>
   <div class="three" id="hld" style="gap:0 40px;margin-bottom:56px"></div>
@@ -67,7 +70,7 @@
 </div></section>
 </main>
 <script>CM.footer()</script>
-<script src="assets/catalog.js?v=515ba4c4"></script>
+<script src="assets/catalog.js?v=5465dfa5"></script>
 <script src="assets/vendor/marked.js?v=d7931d1c"></script>
 <script src="assets/vendor/purify.js?v=89e1fa76"></script>
 <script src="assets/vendor/highlight.js?v=57fc8222"></script>
@@ -164,6 +167,7 @@ $('#search').addEventListener('input', async (e) => {
 drawTable();
 
 $('#gauges').innerHTML = CM.gauges();
+$('#chapters').innerHTML = CM.visuals(CATALOG.course);
 $('#hld').innerHTML = CM.visuals(CATALOG.hld);
 $('#lld').innerHTML = CM.visuals(CATALOG.lld);
 $('#visual').innerHTML = CM.visuals(CATALOG.visual);

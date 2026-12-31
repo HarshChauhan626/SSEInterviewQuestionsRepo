@@ -1,0 +1,70 @@
+<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/shell.css">
+<script src="../assets/vendor/marked.js"></script><script src="../assets/vendor/highlight.js"></script><script src="../assets/vendor/mermaid.js"></script></head>
+<body style="font-family:Onest"><p style="font-weight:600">fonts <b>bold</b></p><script>
+/* Loaded by course/build.py only. Turns one chapter in Markdown into the sections of a course page. */
+async function ready() {
+  await Promise.all(['400', '500', '600'].map((w) => document.fonts.load(w + ' 16px Onest')));
+  mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'strict', fontFamily: 'Onest, sans-serif', deterministicIds: true,
+    flowchart: { useMaxWidth: false, curve: 'basis', padding: 14, wrappingWidth: 340, subGraphTitleMargin: { top: 6, bottom: 32 } }, sequence: { useMaxWidth: false, mirrorActors: false, bottomMarginAdj: 16 }, state: { useMaxWidth: false }, er: { useMaxWidth: false },
+    themeVariables: { darkMode: true, background: '#0e2536', fontSize: '16px', primaryColor: '#1a3a53', primaryBorderColor: '#6f9cc4', primaryTextColor: '#eaf0f4', secondaryColor: '#24485f', tertiaryColor: '#122e43',
+      lineColor: '#a9b9c6', textColor: '#eaf0f4', mainBkg: '#1a3a53', nodeBorder: '#6f9cc4', clusterBkg: '#122e43', clusterBorder: '#46698a', titleColor: '#eaf0f4', edgeLabelBackground: '#0e2536',
+      actorBkg: '#1a3a53', actorBorder: '#6f9cc4', actorTextColor: '#eaf0f4', actorLineColor: '#5d7f9b', signalColor: '#a9b9c6', signalTextColor: '#eaf0f4', labelBoxBkgColor: '#24485f', labelBoxBorderColor: '#6f9cc4', labelTextColor: '#eaf0f4', loopTextColor: '#eaf0f4',
+      noteBkgColor: '#ffc42e', noteBorderColor: '#ffc42e', noteTextColor: '#10202e', activationBkgColor: '#24485f', stateBkg: '#1a3a53', labelColor: '#eaf0f4', transitionColor: '#a9b9c6', transitionLabelColor: '#eaf0f4', specialStateColor: '#ffc42e', innerEndBackground: '#0e2536' } });
+}
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 9).join('-');
+const guess = (t) => /^\s*[{[]\s*\n?\s*"/.test(t) ? 'json' : /^(---|name:)/.test(t) ? '' : /\b(def|import|class|async|await)\b.*[:(\w]/.test(t) && /^\s*(#|from|import|def|class|async|@|")/m.test(t) ? 'python' : /^\s*(SELECT|CREATE|INSERT|UPDATE|DELETE|ALTER)\b/m.test(t) ? 'sql' : '';
+async function render(md, n, files) {
+  const errors = [], root = document.createElement('div'); root.innerHTML = marked.parse(md, { gfm: true });
+  const $$ = (s, el = root) => [...el.querySelectorAll(s)], make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+  const starts = (p, re) => p.tagName === 'P' && p.firstChild?.nodeName === 'STRONG' && re.test(p.firstChild.textContent);
+  // Diagrams and code
+  let figures = 0;
+  for (const c of $$('pre > code')) {
+    const pre = c.parentElement, lang = (/language-(\w+)/.exec(c.className) || [])[1] || '';
+    if (lang === 'mermaid') {
+      const id = `d${n}-${++figures}`; let svg = '';
+      try { svg = (await mermaid.render(id, c.textContent)).svg; } catch (e) { errors.push(id + ': ' + e.message); continue; }
+      const box = make('div', 'flow'); box.innerHTML = svg; box.tabIndex = 0; const s = box.firstElementChild, w = Math.ceil(+s.getAttribute('viewBox').split(' ')[2]);
+      s.querySelectorAll('*').forEach((e) => { for (const a of [...e.attributes]) if (/^data-/.test(a.name)) e.removeAttribute(a.name); }); s.querySelectorAll('path[d]').forEach((e) => e.setAttribute('d', e.getAttribute('d').replace(/-?\d+\.\d{2,}(e-?\d+)?/g, (x) => String(+(+x).toFixed(1))))); s.removeAttribute('height'); s.setAttribute('width', w); s.setAttribute('style', `min-width:${Math.min(w, Math.round(w * (w > 900 ? .62 : .74)))}px`);
+      const fig = make('figure', 'fig', box), cap = pre.nextElementSibling; pre.replaceWith(fig);
+      if (cap?.tagName === 'P' && /^Figure \d/.test(cap.textContent)) { const fc = make('figcaption'); fc.append(...(cap.children.length === 1 && cap.firstChild.nodeName === 'EM' && cap.childNodes.length === 1 ? cap.firstChild.childNodes : cap.childNodes)); cap.remove(); fig.append(fc); s.setAttribute('role', 'img'); s.setAttribute('aria-label', fc.textContent.trim()); } else errors.push(id + ': no caption');
+    } else { const l = lang === 'text' ? '' : lang || guess(c.textContent); if (l && hljs.getLanguage(l)) c.innerHTML = hljs.highlight(c.textContent, { language: l }).value; c.removeAttribute('class'); pre.tabIndex = 0; }
+  }
+  $$('table').forEach((t) => { const d = make('div', 'scroll'); t.replaceWith(d); d.append(t); d.tabIndex = 0; });
+  $$('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+  // Comparisons and link lists get their own look
+  $$('p').forEach((p) => { if (starts(p, /^(An )?analogy/i)) p.className = 'like'; });
+  $$('p').forEach((p) => { const l = p.nextElementSibling; if (starts(p, /^Read more/) && l?.tagName === 'UL') { const d = make('div', 'rm'); p.before(d); d.append(p, l); } });
+  // Opening: everything before the first h2
+  const kids = [...root.children], h1 = kids[0], first = kids.findIndex((e) => e.tagName === 'H2'), intro = kids.slice(1, first).flatMap((e) => (e.tagName === 'BLOCKQUOTE' ? [...e.children] : [e]));
+  if (h1.tagName !== 'H1' || !/^In one sentence:/.test(intro[0].textContent)) errors.push('unexpected opening');
+  intro[0].className = 'lead';
+  const lead = intro[0].textContent.replace(/^In one sentence:\s*/, '').trim(), goal = make('div', 'goal', ...intro.slice(1, -1)), left = make('div', '', h1, intro[0], intro.at(-1));
+  intro.at(-1).classList.add('how'); if (!/Builds on:/.test(intro.at(-1).textContent) || !/able to/.test(goal.textContent)) errors.push('opening parts');
+  const out = [make('section', 'hero', make('div', 'hg', left, goal))], nav = [['In this chapter', []], ['Core concepts', []], ['Apply it', []]];
+  // Sections
+  let body = null, mode = 0, ids = new Set(); const id = (t) => { let s = slug(t), k = 2; while (ids.has(s)) s = slug(t) + '-' + k++; ids.add(s); return s; };
+  const open = (h, label) => { const s = make('section', 'topic'); s.id = id(h.textContent); body = make('div', 'body', h); s.append(body); out.push(s); nav[mode][1].push([s.id, label || h.textContent]); };
+  for (const e of kids.slice(first)) {
+    if (e.tagName === 'H2' && e.textContent === 'Core concepts') { e.className = 'ct'; out.push(body = make('header', 'chap', e)); mode = 1; continue; }
+    if (e.tagName === 'H2') { if (mode === 1) mode = 2; open(e); continue; }
+    if (e.tagName === 'H3' && mode === 1) { open(e, e.textContent.replace(/^(Concept )?(\d+)[:.]\s*/, '$2. ')); continue; }
+    if (e.tagName === 'H3' && e.textContent === 'Answers') { const s = make('summary', ''); s.append(e); const d = make('details', 'answers', s); body.append(d); body = d; continue; }
+    if (e.tagName === 'H3') e.id = id(e.textContent);
+    body.append(e);
+  }
+  // The first mention of another chapter in each section becomes a link
+  for (const s of out) {
+    const done = new Set(), walk = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
+    for (let t of texts) {
+      if (t.parentElement.closest('a,code,pre,svg,h1,h2,h3,summary')) continue;
+      let m; while ((m = /\bchapter (\d+)\b/i.exec(t.data))) {
+        const hit = t.splitText(m.index), rest = hit.splitText(m[0].length), k = +m[1];
+        if (k !== n && files[k] && !done.has(k)) { const a = make('a', ''); a.href = files[k]; hit.replaceWith(a); a.append(hit); done.add(k); }
+        t = rest;
+      }
+    }
+  }
+  return { html: out.map((e) => e.outerHTML).join('\n'), title: h1.textContent, lead, nav, figures, errors };
+}
+</script></body></html>

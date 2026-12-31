@@ -151,7 +151,7 @@
     <button class="btn line" data-g="m">Missed it</button><button class="btn line" data-g="p">Partly</button><button class="btn" data-g="k">Knew it</button></div>`;
 
   // ── Topic table, used on the home page and in the question viewer ─
-  const visuals = (list) => list.map((v) => `<a class="item" href="${v.href}"><b>${esc(v.name)}</b><span>${esc(v.about)}<br>${v.n} animations</span></a>`).join('');
+  const visuals = (list) => list.map((v) => `<a class="item" href="${v.href}"><b>${esc(v.name)}</b><span>${esc(v.about)}<br>${v.note || v.n + ' animations'}</span></a>`).join('');
   const practiceUrl = (id) => `questions-viewer.html?t=${id}`;
   function topicRows(list) {
     return list.map((t) => {

@@ -699,6 +699,125 @@ window.CATALOG = {
    "group": "Notes"
   }
  ],
+ "course": [
+  {
+   "href": "agentic-ai-01-llms-as-a-system-dependency.html",
+   "name": "1. LLMs as a system dependency",
+   "about": "Tokens, structured output, caching, retries, choosing a model",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "30 minutes to read"
+  },
+  {
+   "href": "agentic-ai-02-agent-patterns.html",
+   "name": "2. Agent patterns: workflow or agent",
+   "about": "Five workflow patterns, the tool-use loop, stop conditions",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "30 minutes to read"
+  },
+  {
+   "href": "agentic-ai-03-langgraph-and-durable-execution.html",
+   "name": "3. LangGraph and durable execution",
+   "about": "State, checkpoints, side effects, approval, recovery",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "35 minutes to read"
+  },
+  {
+   "href": "agentic-ai-04-agent-harness.html",
+   "name": "4. The agent harness and long-running agents",
+   "about": "Sessions, verification, sandbox, permissions, vendor SDKs",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "35 minutes to read"
+  },
+  {
+   "href": "agentic-ai-05-retrieval-and-agentic-rag.html",
+   "name": "5. Retrieval and agentic RAG",
+   "about": "Chunking, hybrid search, reranking, permissions, citations",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "35 minutes to read"
+  },
+  {
+   "href": "agentic-ai-06-databases-in-agentic-systems.html",
+   "name": "6. Databases in agentic systems",
+   "about": "Vector indexes, filters, tenants, safe SQL, checkpoints",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "45 minutes to read"
+  },
+  {
+   "href": "agentic-ai-07-context-engineering-and-memory.html",
+   "name": "7. Context engineering and memory",
+   "about": "What enters the window, compaction, long-term memory",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "40 minutes to read"
+  },
+  {
+   "href": "agentic-ai-08-tools-mcp-and-skills.html",
+   "name": "8. Tools, MCP, Agent Skills and A2A",
+   "about": "MCP servers, authorisation, skills, agent to agent",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "45 minutes to read"
+  },
+  {
+   "href": "agentic-ai-09-evals.html",
+   "name": "9. Evals",
+   "about": "Test sets, graders, judge calibration, the CI gate",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "50 minutes to read"
+  },
+  {
+   "href": "agentic-ai-10-guardrails-and-security.html",
+   "name": "10. Guardrails and security",
+   "about": "Prompt injection, least privilege, approvals, audit logs",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "50 minutes to read"
+  },
+  {
+   "href": "agentic-ai-11-production-operations.html",
+   "name": "11. Production operations",
+   "about": "Workers, budgets, tracing, canaries, serving a model",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "50 minutes to read"
+  },
+  {
+   "href": "agentic-ai-12-multi-agent-systems.html",
+   "name": "12. Multi-agent systems",
+   "about": "Supervisors, handoffs, parallel workers, when not to",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "45 minutes to read"
+  },
+  {
+   "href": "agentic-ai-14-system-design-interviews.html",
+   "name": "14. Agent system design interviews",
+   "about": "Framing, one reusable drawing, rough numbers, eight prompts",
+   "topics": [
+    "agentic-ai"
+   ],
+   "note": "45 minutes to read"
+  }
+ ],
  "visual": [
   {
    "href": "visual-kafka.html",
