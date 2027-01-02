@@ -49,6 +49,7 @@ const VISUAL = [
   ['visual-datadog.html', 'Datadog', 'Agent, RUM, traces, logs, monitors', ['observability']],
   ['visual-grafana.html', 'Grafana stack', 'Faro, Alloy, Loki, Tempo, Mimir', ['observability']],
   ['visual-ai.html', 'How AI works', 'Tokens, attention, training, RAG, agents', ['agentic-ai', 'a2a-rag']],
+  ['visual-puzzles.html', 'Logic puzzles', 'Eggs, bridges, coins, probability: classic interview puzzles', []],
 ];
 
 // Low-level design problems: page, name, what it covers. Their Go code is in lld/

@@ -929,6 +929,13 @@ window.CATALOG = {
     "a2a-rag"
    ],
    "n": 21
+  },
+  {
+   "href": "visual-puzzles.html",
+   "name": "Logic puzzles",
+   "about": "Eggs, bridges, coins, probability: classic interview puzzles",
+   "topics": [],
+   "n": 47
   }
  ],
  "lld": [
